@@ -1,0 +1,142 @@
+/**
+ * Drag-to-orbit for the homepage section graph — the only JavaScript the 3D
+ * state needs. Loaded on the first `Включить 3D` (see the loader in
+ * `HomeRpgMap.astro`), so it never sits in the initial chunk graph.
+ *
+ * The server already drew this exact view (`project()` at `CAMERA`), so the
+ * module only recomputes positions while the pointer moves: nodes keep their
+ * `<a>` semantics, edges keep their `<line>` elements, and a page without this
+ * module is the static graph, not a broken one.
+ *
+ * Rotation is decoration: no content is reachable only by rotating. That is why
+ * there is no keyboard orbit — the arrow keys must keep scrolling the page.
+ */
+
+import { CAMERA, project, sceneX, sceneY, type Camera } from './rpg-graph';
+
+interface Payload {
+  nodes: { key: string; x: number; y: number; z: number }[];
+  edges: { from: string; to: string }[];
+}
+
+/** A press must move this far before it becomes a drag, so a click on a node
+ *  still navigates. */
+const DRAG_THRESHOLD = 5;
+const YAW_PER_PX = 0.007;
+const PITCH_PER_PX = 0.006;
+const PITCH_RANGE = { min: -0.55, max: 0.9 } as const;
+
+export function initSectionGraph(root: HTMLElement): void {
+  if (root.dataset.rpgGraphLive === '1') return;
+  const data = root.querySelector<HTMLScriptElement>('script[data-rpg-graph]');
+  const scene = root.querySelector<HTMLElement>('.rpg-scene');
+  if (!data || !scene) return;
+
+  let payload: Payload;
+  try {
+    payload = JSON.parse(data.textContent ?? '') as Payload;
+  } catch {
+    return; // a malformed payload leaves the server-rendered view untouched
+  }
+  root.dataset.rpgGraphLive = '1';
+
+  const slots = new Map<string, HTMLElement>();
+  for (const el of root.querySelectorAll<HTMLElement>('.rpg-loc[data-key]')) {
+    if (el.dataset.key) slots.set(el.dataset.key, el);
+  }
+  const lines = [...root.querySelectorAll<SVGLineElement>('.rpg-edge')];
+
+  let yaw = CAMERA.yaw;
+  let pitch = CAMERA.pitch;
+  const camera: Camera = { ...CAMERA };
+
+  const draw = (): void => {
+    camera.yaw = yaw;
+    camera.pitch = pitch;
+    const placed = new Map<string, { x: number; y: number; scale: number; depth: number }>();
+    for (const node of payload.nodes) {
+      const point = project(node, camera);
+      placed.set(node.key, {
+        x: sceneX(point),
+        y: sceneY(point),
+        scale: point.scale,
+        depth: point.depth,
+      });
+    }
+
+    for (const [key, el] of slots) {
+      const point = placed.get(key);
+      if (!point) continue;
+      el.style.setProperty('--gx', `${point.x.toFixed(2)}%`);
+      el.style.setProperty('--gy', `${point.y.toFixed(2)}%`);
+      el.style.setProperty('--gs', point.scale.toFixed(3));
+      // Nearer nodes are both larger and more opaque, so depth reads without a
+      // second colour. `scale` spans roughly 0.82–1.28 at this camera.
+      el.style.setProperty('--go', Math.min(1, 0.55 + 0.45 * (point.scale - 0.82) / 0.46).toFixed(3));
+      el.style.zIndex = String(Math.round((3.4 - point.depth) * 100));
+    }
+
+    for (const line of lines) {
+      const from = placed.get(line.dataset.from ?? '');
+      const to = placed.get(line.dataset.to ?? '');
+      if (!from || !to) continue;
+      line.setAttribute('x1', from.x.toFixed(2));
+      line.setAttribute('y1', from.y.toFixed(2));
+      line.setAttribute('x2', to.x.toFixed(2));
+      line.setAttribute('y2', to.y.toFixed(2));
+    }
+  };
+
+  let pointer: number | null = null;
+  let startX = 0;
+  let startY = 0;
+  let lastX = 0;
+  let lastY = 0;
+  let moved = false;
+
+  scene.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    pointer = event.pointerId;
+    startX = lastX = event.clientX;
+    startY = lastY = event.clientY;
+    moved = false;
+  });
+
+  scene.addEventListener('pointermove', (event) => {
+    if (pointer !== event.pointerId) return;
+    if (!moved) {
+      if (Math.hypot(event.clientX - startX, event.clientY - startY) < DRAG_THRESHOLD) return;
+      moved = true;
+      scene.setPointerCapture(event.pointerId);
+      root.dataset.rpgDragging = '1';
+    }
+    yaw += (event.clientX - lastX) * YAW_PER_PX;
+    pitch = Math.min(
+      PITCH_RANGE.max,
+      Math.max(PITCH_RANGE.min, pitch + (event.clientY - lastY) * PITCH_PER_PX),
+    );
+    lastX = event.clientX;
+    lastY = event.clientY;
+    draw();
+  });
+
+  const release = (event: PointerEvent): void => {
+    if (pointer !== event.pointerId) return;
+    pointer = null;
+    delete root.dataset.rpgDragging;
+  };
+  scene.addEventListener('pointerup', release);
+  scene.addEventListener('pointercancel', release);
+
+  // A drag that ends on a node must not navigate: the click arrives after
+  // `pointerup`, while `moved` is still true.
+  scene.addEventListener(
+    'click',
+    (event) => {
+      if (!moved) return;
+      event.preventDefault();
+      event.stopPropagation();
+    },
+    true,
+  );
+}

@@ -6,14 +6,13 @@ import { fileURLToPath } from 'node:url';
 import { SECTIONS } from '../../src/lib/sections';
 import { METRICS } from '../../src/lib/metrics';
 import {
+  HIRE_CELL,
   MAP_COLS,
   MAP_LOCATIONS,
   MAP_ROWS,
   MAPPED_KEYS,
-  SCENE_STEP,
   SLOT_KEYS,
   everySectionMapped,
-  sceneOffset,
 } from '../../src/lib/rpg-map';
 
 // The homepage's RPG board (`src/components/HomeRpgMap.astro`) reads every
@@ -23,7 +22,10 @@ import {
 //   1. every registry section is either placed or explicitly slotted — a 15th
 //      section must not silently vanish from the page's only navigation board;
 //   2. the board's plan is a plan: no two tiles share a cell, none falls off the
-//      declared grid, and the isometric offset is a real function of the cell.
+//      declared grid, and DOM order matches that plan.
+//
+// The 3D state is a graph now, not an isometric view of these cells; its
+// geometry is bound in `tests/lib/rpg-graph.test.ts`.
 //
 // The project count is pinned to the token `/about` and the hero already print,
 // so the tile cannot show a number the rest of the site does not defend.
@@ -67,14 +69,13 @@ describe('rpg map — plan geometry', () => {
     }
   });
 
-  it('derives the isometric offset from the cell, one step per column/row', () => {
-    const at = (col: number, row: number) => sceneOffset({ col, row });
-    const rem = (value: string) => Number.parseFloat(value);
-    expect(rem(at(2, 2).x) - rem(at(1, 2).x)).toBe(SCENE_STEP.x);
-    expect(rem(at(2, 3).y) - rem(at(2, 2).y)).toBe(SCENE_STEP.y);
-    // The centre of a 4×4 board is between cells 2 and 3 on both axes.
-    expect(rem(at(2, 2).x)).toBe(-SCENE_STEP.x / 2);
-    expect(rem(at(2, 2).y)).toBe(-SCENE_STEP.y / 2);
+  it('declares the locations in reading order', () => {
+    // DOM order is what Tab and a screen reader walk. Placement is explicit
+    // (`col`/`row`), so the array is the only thing that keeps the two in step —
+    // a location inserted in the wrong spot silently makes Tab jump backwards.
+    const order = MAP_LOCATIONS.map(({ row, col }) => row * MAP_COLS + col);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(order[order.length - 1]).toBeLessThan(HIRE_CELL.row * MAP_COLS + HIRE_CELL.col);
   });
 
   it('names every location in both locales', () => {

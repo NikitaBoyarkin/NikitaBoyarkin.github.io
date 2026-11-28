@@ -1,27 +1,28 @@
 ---
-// The RPG map — the homepage's navigation, staged as an isometric board.
+// The RPG map — the homepage's navigation board.
 //
-// Owner's call (2026-11-28): «навигация по сайту на главной как в RPG играх»
-// and «главная в 3D». Built as ONE DOM list with two visual states rather than a
-// scene plus a fallback: the flat grid IS the server-rendered page (what
-// Lighthouse and a JS-off visitor get), and the 3D state is the same `<ul>` with
-// `transform-style: preserve-3d`, switched by a checkbox through `:has()`.
-// No JavaScript, no new dependency, no second copy of the navigation to drift.
+// Owner's calls: «навигация по сайту как в RPG играх» and «главная в 3D … чтобы
+// понимать как связаны разделы» — the 3D state is a graph of the sections, not a
+// camera over the tiles.
 //
-// Why not three.js / the WebGPU stack: `docs/spec-homepage-performance.md`
-// (decision 2026-09-20) keeps any 3D on the homepage off the critical path, and
-// the owner chose CSS 3D explicitly. A browser without `:has()` simply stays in
-// the flat grid — the toggle is inert, nothing breaks.
+// ONE DOM list, two visual states: the flat grid IS the server-rendered page, and
+// the graph state places the same `<li>` links plus an SVG edge layer, switched by
+// a checkbox through `:has()`. The only JavaScript is `rpg-graph-client`, imported
+// on the first toggle. Why no three.js: `docs/spec-homepage-performance.md`
+// (2026-09-20) keeps 3D off the critical path; the full rationale is in
+// `docs/prd-homepage-graph.md`.
 //
-// «Найм» is a `<slot>` rather than a `MAP_LOCATIONS` entry: it is the page's one
-// primary ask and keeps the literal `class="nt-hire"` markup that
-// `tests/built/homepage-gate.test.ts` greps for. Slot content keeps the parent's
-// scope id, so `HomeNewTab`'s own `.nt-hire` rules still apply to it.
+// «Найм» is a `<slot>` so `HomeNewTab` keeps its literal `class="nt-hire"`, which
+// `tests/built/homepage-gate.test.ts` greps for; slot content keeps the parent's
+// scope id, so its own `.nt-hire` rules still apply.
 import { getCollection } from 'astro:content';
 import Icon from './Icon.astro';
 import { withBase } from '../lib/path';
 import { METRICS } from '../lib/metrics';
-import { HIRE_CELL, MAP_LOCATIONS, sceneOffset, sectionDef } from '../lib/rpg-map';
+import { HIRE_CELL, MAP_LOCATIONS, sectionDef } from '../lib/rpg-map';
+import { CAMERA, project, sceneX, sceneY, type GraphEdgeKind } from '../lib/rpg-graph';
+import { getSectionGraph } from '../lib/rpg-graph-data';
+import type { SectionKey } from '../lib/sections';
 
 interface Props {
   lang?: 'ru' | 'en';
@@ -59,7 +60,53 @@ const t = isEn
       count: 'Записей:',
     };
 
-const hireOffset = sceneOffset(HIRE_CELL);
+// Edges and positions are computed here at build time; `rpg-graph-client`
+// recomputes the same projection while the pointer drags.
+const graph = await getSectionGraph(lang);
+
+const placed = new Map<
+  SectionKey,
+  { x: number; y: number; scale: number; depth: number }
+>();
+for (const point of graph.points) {
+  const projected = project(point, CAMERA);
+  placed.set(point.key, {
+    x: sceneX(projected),
+    y: sceneY(projected),
+    scale: projected.scale,
+    depth: projected.depth,
+  });
+}
+
+const at = (key: SectionKey) => placed.get(key)!;
+// Both formulas are mirrored in `rpg-graph-client.ts`; keep them in step.
+const depthOpacity = (scale: number) => Math.min(1, 0.55 + (0.45 * (scale - 0.82)) / 0.46);
+const depthIndex = (depth: number) => Math.round((3.4 - depth) * 100);
+const sceneVars = (key: SectionKey) =>
+  `--gx:${at(key).x.toFixed(2)}%;--gy:${at(key).y.toFixed(2)}%;--gs:${at(key).scale.toFixed(3)};` +
+  `--go:${depthOpacity(at(key).scale).toFixed(3)};z-index:${depthIndex(at(key).depth)}`;
+
+const EDGE_RANK: Record<GraphEdgeKind, number> = { link: 0, composition: 1, navigation: 2 };
+const relations = new Map<SectionKey, { other: SectionKey; why: string; kind: GraphEdgeKind }[]>();
+for (const edge of graph.edges) {
+  for (const [from, to] of [
+    [edge.from, edge.to],
+    [edge.to, edge.from],
+  ] as const) {
+    const list = relations.get(from) ?? [];
+    list.push({ other: to, why: edge.why[lang], kind: edge.kind });
+    list.sort((a, b) => EDGE_RANK[a.kind] - EDGE_RANK[b.kind] || a.other.localeCompare(b.other));
+    relations.set(from, list);
+  }
+}
+const labelOf = (key: SectionKey) => sectionDef(key).label[lang];
+
+// The client's rotation starts from the build-time view, so it needs the world
+// points, not the projected ones.
+const graphPayload = JSON.stringify({
+  nodes: graph.points.map(({ key, x, y, z }) => ({ key, x, y, z })),
+  edges: graph.edges.map(({ from, to }) => ({ from, to })),
+}).replace(/</g, '\\u003c');
 ---
 
 <nav class="rpg" aria-label={t.label} data-rpg-map>
@@ -76,21 +123,44 @@ const hireOffset = sceneOffset(HIRE_CELL);
   </div>
 
   <div class="rpg-scene">
+    <svg
+      class="rpg-edges"
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {
+        graph.edges.map((edge) => (
+          <line
+            class={`rpg-edge rpg-edge--${edge.kind}`}
+            data-from={edge.from}
+            data-to={edge.to}
+            x1={at(edge.from).x.toFixed(2)}
+            y1={at(edge.from).y.toFixed(2)}
+            x2={at(edge.to).x.toFixed(2)}
+            y2={at(edge.to).y.toFixed(2)}
+            style={`--w:${edge.weight.toFixed(2)}`}
+          />
+        ))
+      }
+    </svg>
     <ul class="rpg-world">
       {
         MAP_LOCATIONS.map((location) => {
           const def = sectionDef(location.key);
-          const offset = sceneOffset(location);
           const count = location.metric ? counts[location.metric] : null;
           return (
             <li
               class="rpg-loc"
-              style={`--rpg-col:${location.col};--rpg-row:${location.row};--rpg-x:${offset.x};--rpg-y:${offset.y}`}
+              data-key={location.key}
+              style={`--rpg-col:${location.col};--rpg-row:${location.row};${sceneVars(location.key)}`}
             >
               <a class="rpg-card" href={withBase(def.href[lang])}>
                 <Icon name={def.icon} size={18} class="rpg-icon" />
                 <span class="rpg-line">
                   <span class="rpg-name">{location.name[lang]}</span>
+                  <span class="rpg-name-graph">{def.label[lang]}</span>
                   {count != null && (
                     <span class="rpg-count">
                       <span class="visually-hidden">{t.count}</span>
@@ -102,19 +172,64 @@ const hireOffset = sceneOffset(HIRE_CELL);
                   {location.flavour[lang]}
                 </span>
               </a>
+              <div class="rpg-tip">
+                <span class="rpg-tip-title">{def.label[lang]}</span>
+                <ul class="rpg-tip-list">
+                  {(relations.get(location.key) ?? []).map((relation) => (
+                    <li>
+                      <span class="rpg-tip-arrow" aria-hidden="true">
+                        {relation.kind === 'link' ? '↔' : '←'}
+                      </span>
+                      <span class="rpg-tip-other">{labelOf(relation.other)}</span>
+                      <span class="rpg-tip-why">{relation.why}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </li>
           );
         })
       }
       <li
         class="rpg-loc rpg-loc-hire"
-        style={`--rpg-col:${HIRE_CELL.col};--rpg-row:${HIRE_CELL.row};--rpg-x:${hireOffset.x};--rpg-y:${hireOffset.y}`}
+        data-key="hire"
+        style={`--rpg-col:${HIRE_CELL.col};--rpg-row:${HIRE_CELL.row};${sceneVars('hire')}`}
       >
         <slot name="hire" />
+        <div class="rpg-tip">
+          <span class="rpg-tip-title">{labelOf('hire')}</span>
+          <ul class="rpg-tip-list">
+            {(relations.get('hire') ?? []).map((relation) => (
+              <li>
+                <span class="rpg-tip-arrow" aria-hidden="true">
+                  {relation.kind === 'link' ? '↔' : '←'}
+                </span>
+                <span class="rpg-tip-other">{labelOf(relation.other)}</span>
+                <span class="rpg-tip-why">{relation.why}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </li>
     </ul>
+    <script type="application/json" data-rpg-graph set:html={graphPayload} />
   </div>
 </nav>
+
+<script>
+  // Lazy on purpose: the static graph is already drawn by the server, so drag
+  // rotation ships only for a visitor who turns 3D on. `import()` keeps the
+  // module out of the homepage's initial chunk graph.
+  const root = document.querySelector<HTMLElement>('[data-rpg-map]');
+  const toggle = root?.querySelector<HTMLInputElement>('#rpg-3d');
+  if (root && toggle) {
+    const boot = () => {
+      if (toggle.checked) void import('../lib/rpg-graph-client').then((m) => m.initSectionGraph(root));
+    };
+    toggle.addEventListener('change', boot);
+    boot();
+  }
+</script>
 
 <style>
   /* Full-bleed board: `/` lifts body's cap (`bleed` in `index.astro`), so the
@@ -264,7 +379,8 @@ const hireOffset = sceneOffset(HIRE_CELL);
     }
 
     /* Reading order takes over: explicit cells on a 2-column board would leave
-       holes, and an isometric plan is unreadable at phone width anyway. */
+       holes, and a projected sphere of thirteen nodes is unreadable at phone
+       width anyway. */
     .rpg-loc,
     .rpg-loc-hire {
       grid-column: auto;
@@ -285,60 +401,226 @@ const hireOffset = sceneOffset(HIRE_CELL);
     }
   }
 
-  /* The 3D state. Everything below is inert unless the browser supports
-     `:has()`, the board is wide enough to read, and the visitor has not asked
-     for less motion, more contrast, forced colours or a printed page. */
+  /* Same reasoning as the phone rule above: the 3D layer is gated on
+     `prefers-reduced-motion: no-preference`, so without motion the switch would
+     toggle a state that never appears. */
+  @media (prefers-reduced-motion: reduce) {
+    .rpg-switch,
+    .rpg input {
+      display: none;
+    }
+  }
+
+  /* Outside the 3D state the graph layer does not exist: the flat grid is the
+     server-rendered page, and the edges are a third representation of it. */
+  .rpg-edges,
+  .rpg-name-graph,
+  .rpg-tip {
+    display: none;
+  }
+
+  /* The 3D state — a graph of sections. Everything below is inert unless the
+     browser supports `:has()`, the board is wide enough to read, and the
+     visitor has not asked for less motion, more contrast, forced colours or a
+     printed page. */
   @media screen and (min-width: 761px) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     @supports selector(:has(*)) {
-      /* The board is wider than the flat grid: perspective magnifies the near
-         tiles, so the container grows with it instead of clipping the edges. */
       .rpg:has(input:checked) {
         inline-size: min(84rem, 100%);
       }
 
+      /* Square, because the SVG is drawn in 0..100 on both axes and a stretched
+         box would turn the sphere into an ellipse. */
       .rpg:has(input:checked) .rpg-scene {
-        perspective: 2000px;
-        block-size: clamp(46rem, 60vw, 52rem);
+        position: relative;
+        inline-size: min(100%, 44rem);
+        aspect-ratio: 1;
+        margin-inline: auto;
         margin-block-end: var(--space-2);
-        /* The projected board is wider than the scene box. `clip` keeps it from
-           growing the page's scroll area (a horizontal scrollbar appeared the
-           moment 3D was on), and the margin lets the outer tiles bleed past the
-           box instead of being cut at its edge. */
-        overflow: clip;
-        overflow-clip-margin: 8rem;
+        /* Vertical swipes still scroll the page; horizontal drags rotate. */
+        touch-action: pan-y;
+        cursor: grab;
+      }
+
+      .rpg[data-rpg-dragging] .rpg-scene {
+        cursor: grabbing;
+      }
+
+      .rpg:has(input:checked) .rpg-edges {
+        display: block;
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        overflow: visible;
+        pointer-events: none;
+      }
+
+      /* Solid = counted cross-links, dashed = built from that collection,
+         dotted = listed on /navigation/. `non-scaling-stroke` keeps one pixel
+         weight whatever the box size. */
+      .rpg-edge {
+        stroke: var(--border-color);
+        stroke-width: 1.25px;
+        vector-effect: non-scaling-stroke;
+      }
+
+      .rpg-edge--link {
+        stroke: var(--text-accent);
+        stroke-opacity: 0.55;
+      }
+
+      .rpg-edge--composition {
+        stroke-dasharray: 5 4;
+      }
+
+      .rpg-edge--navigation {
+        stroke-dasharray: 1 5;
+        stroke-opacity: 0.5;
       }
 
       .rpg:has(input:checked) .rpg-world {
         position: relative;
         display: block;
         block-size: 100%;
-        transform-style: preserve-3d;
-        transform: rotateX(56deg) rotateZ(-45deg);
-        transform-origin: center;
+        margin: 0;
       }
 
-      /* Each tile is translated on the floor plane, then counter-rotated by the
-         exact inverse (`rotateZ(45deg) rotateX(-56deg)`, reverse order) so its
-         face is upright: the board reads as a plan, the labels stay legible. */
+      /* A node is a point on the projected sphere: `--gx`/`--gy` are its percent
+         coordinates, `--gs` its perspective scale, `--go` its depth fade. */
       .rpg:has(input:checked) .rpg-loc {
         position: absolute;
-        inset-block-start: 50%;
-        inset-inline-start: 50%;
-        inline-size: 10rem;
-        margin-inline-start: -5rem;
-        margin-block-start: -3.25rem;
-        transform: translate3d(var(--rpg-x), var(--rpg-y), 0) rotateZ(45deg) rotateX(-56deg);
+        inset: auto;
+        left: var(--gx);
+        top: var(--gy);
+        inline-size: 4.25rem;
+        translate: -50% -50%;
+        scale: var(--gs);
+        opacity: var(--go);
       }
 
-      .rpg:has(input:checked) .rpg-loc-hire {
-        inline-size: 22rem;
-        margin-inline-start: -11rem;
-      }
-
-      /* Uniform height keeps neighbours from colliding on the plane; the
-         flavour line keeps its two-line clamp instead of growing the tile. */
       .rpg:has(input:checked) .rpg-card {
-        block-size: 7.5rem;
+        inline-size: 4.25rem;
+        block-size: 4.25rem;
+        justify-content: center;
+        align-items: center;
+        padding: 0;
+        gap: 0;
+        border-radius: 50%;
+        box-shadow: 0 6px 18px var(--shadow-color);
+      }
+
+      .rpg:has(input:checked) .rpg-card:hover,
+      .rpg:has(input:checked) .rpg-card:focus-visible {
+        transform: none;
+        border-color: var(--border-active);
+      }
+
+      /* The name belongs under the dot, not inside it — a circle cannot hold a
+         two-word section label without shrinking the target. */
+      .rpg:has(input:checked) .rpg-line {
+        position: absolute;
+        inset-block-start: calc(100% + var(--space-1));
+        inset-inline-start: 50%;
+        translate: -50% 0;
+        justify-content: center;
+        max-inline-size: 7.5rem;
+        text-align: center;
+      }
+
+      .rpg:has(input:checked) .rpg-name,
+      .rpg:has(input:checked) .rpg-count,
+      .rpg:has(input:checked) .rpg-flavour {
+        display: none;
+      }
+
+      .rpg:has(input:checked) .rpg-name-graph {
+        display: inline;
+        font-size: 0.75rem;
+        font-weight: 600;
+        line-height: 1.2;
+      }
+
+      /* «Найм» rides in the board as a slot, so its card lives in HomeNewTab's
+         scope — the one place a `:global()` is unavoidable. */
+      .rpg:has(input:checked) :global(.nt-hire) {
+        inline-size: 4.25rem;
+        block-size: 4.25rem;
+        padding: 0;
+        justify-content: center;
+        align-items: center;
+        border-radius: 50%;
+        text-align: center;
+      }
+
+      .rpg:has(input:checked) :global(.nt-hire-headline),
+      .rpg:has(input:checked) :global(.nt-hire-hint) {
+        display: none;
+      }
+
+      /* The hover/focus card: what this section is connected to, and why. */
+      .rpg:has(input:checked) .rpg-loc:hover .rpg-tip,
+      .rpg:has(input:checked) .rpg-loc:focus-within .rpg-tip {
+        display: block;
+      }
+
+      .rpg-tip {
+        position: absolute;
+        inset-block-start: calc(100% + 1.75rem);
+        inset-inline-start: 50%;
+        translate: -50% 0;
+        z-index: 9;
+        inline-size: max-content;
+        max-inline-size: 17rem;
+        padding: var(--space-3);
+        border: 1px solid var(--border-active);
+        border-radius: var(--radius-lg);
+        background: var(--gradient-surface);
+        box-shadow: 0 14px 30px var(--shadow-color);
+        text-align: start;
+        /* Undo the node's perspective scale so the text stays at reading size. */
+        scale: calc(1 / var(--gs));
+        transform-origin: top center;
+        /* The card hangs below its node and would otherwise swallow the hover
+           and clicks of whatever sits behind it. */
+        pointer-events: none;
+      }
+
+      .rpg-tip-title {
+        display: block;
+        margin-block-end: var(--space-1);
+        font-size: 0.8125rem;
+        font-weight: 600;
+      }
+
+      .rpg-tip-list {
+        display: grid;
+        gap: 2px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .rpg-tip-list li {
+        display: grid;
+        grid-template-columns: auto auto;
+        gap: 0 var(--space-1);
+        font-size: 0.75rem;
+        line-height: 1.35;
+        color: var(--text-muted);
+      }
+
+      .rpg-tip-arrow {
+        color: var(--text-accent);
+      }
+
+      .rpg-tip-other {
+        color: var(--text-normal);
+        font-weight: 500;
+      }
+
+      .rpg-tip-why {
+        grid-column: 2;
       }
     }
   }

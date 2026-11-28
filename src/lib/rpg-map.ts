@@ -2,12 +2,12 @@
  * The RPG map — the homepage's second navigation surface (owner's call,
  * 2026-11-28: «навигация по сайту на главной как в RPG играх»).
  *
- * Rendered by `src/components/HomeRpgMap.astro`. This module owns the ONLY
- * layout authority for it: the flat mode places a location with
- * `grid-column`/`grid-row` from `col`/`row`, and the isometric mode derives its
- * `translate3d` offset from the same pair, so the two layouts cannot disagree
- * about where a section lives. `tests/lib/rpg-map.test.ts` binds the invariants
- * (unique cells, every registry section accounted for, both locales named).
+ * Rendered by `src/components/HomeRpgMap.astro`. This module owns the flat
+ * board: `col`/`row` are the explicit `grid-column`/`grid-row` cells. The 3D
+ * state is no longer an isometric view of these cells — it is a graph, and its
+ * geometry lives in `src/lib/rpg-graph.ts`. `tests/lib/rpg-map.test.ts` binds the
+ * invariants (unique cells, every registry section accounted for, both locales
+ * named).
  *
  * Two sections are deliberately absent:
  *   - `home` — the reader is standing on it;
@@ -26,19 +26,6 @@ import { SECTIONS, type SectionKey } from './sections';
 export const MAP_COLS = 4;
 export const MAP_ROWS = 4;
 
-/** One step of the isometric plane, in `rem`.
- *
- *  Measured in the *projected* plane, not the world one: after
- *  `rotateZ(-45deg) rotateX(56deg)` a world step of `s` lands on screen as
- *  `(0.707s, 0.416s)`, so the earlier "X must exceed the tile width" reading
- *  was optimistic by √2 and the tiles overlapped on the real board (10 pairs,
- *  verified in Chromium at 1440/1280/1100/1024/900/768). The pair must clear
- *  `0.707·x ≥ half-width·(s_A+s_B)` and `0.416·y ≥ half-height·(s_A+s_B)`.
- *  At 10rem tiles (6.5rem tall) and `perspective: 2800px`, 17/19 is the
- *  smallest pair with zero collisions; `tests/lib/rpg-map.test.ts` binds the
- *  per-cell step, the browser measurement lives in the plan, not a unit test. */
-export const SCENE_STEP = { x: 18, y: 21 } as const;
-
 /** Which honest figure a tile may print. `null`/absent = no number: a made-up
  *  count is worse than no count (`claim-mechanism.md`). */
 export type MapMetric = 'projects' | 'posts' | 'terms';
@@ -46,7 +33,8 @@ export type MapMetric = 'projects' | 'posts' | 'terms';
 export interface MapLocation {
   /** Registry key — the card's href, icon and label source. */
   key: SectionKey;
-  /** Flat-mode cell, 1-based. Also the isometric origin: see `sceneOffset`. */
+  /** Flat-mode cell, 1-based. The graph state ignores it: a node's place there
+   *  comes from `layoutSectionGraph()` in `rpg-graph.ts`. */
   col: number;
   row: number;
   /** RPG name, per locale. Not the drawer label — this is the place, not the page. */
@@ -169,19 +157,6 @@ export const MAPPED_KEYS: readonly SectionKey[] = [
 
 export function sectionDef(key: SectionKey) {
   return SECTIONS.find((section) => section.key === key)!;
-}
-
-/**
- * `translate3d` offsets from the board's centre, in `rem`.
- *
- * Centre is the middle of the declared grid (`(MAP_COLS + 1) / 2`), so the
- * board stays centred whatever its size and a new column shifts the whole plan
- * evenly instead of pushing one edge out.
- */
-export function sceneOffset(location: Pick<MapLocation, 'col' | 'row'>) {
-  const x = (location.col - (MAP_COLS + 1) / 2) * SCENE_STEP.x;
-  const y = (location.row - (MAP_ROWS + 1) / 2) * SCENE_STEP.y;
-  return { x: `${x}rem`, y: `${y}rem` };
 }
 
 /** Sections in the registry that the map does not place and does not slot. */

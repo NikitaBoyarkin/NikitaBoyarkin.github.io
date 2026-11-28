@@ -474,31 +474,38 @@ renders one `<ul>` holding every section in `src/lib/sections.ts` except `home` 
 standing on it), plus «Найм», which stays a `<slot>` so `HomeNewTab` keeps its literal
 `class="nt-hire"` markup.
 
-- `src/lib/rpg-map.ts` is the only layout authority. It declares `MAP_COLS`/`MAP_ROWS` (4×4) and each
-  location's `col`/`row`; the flat mode writes that pair into `grid-column`/`grid-row`, and the
-  isometric mode feeds the same pair to `sceneOffset()`, which steps `(col - (MAP_COLS + 1) / 2)` from
-  the board centre in `SCENE_STEP` `rem`. The two layouts cannot disagree about where a section lives,
-  because neither computes a position the other does not read.
-- CSS 3D, not three.js or WebGPU: `perspective: 2000px` on the scene over a `preserve-3d` world
-  rotated `rotateX(56deg) rotateZ(-45deg)`, with each tile counter-rotated by the exact inverse so its
-  face stays upright. No dependency, no scene loader, no second copy of the navigation — the tiles
-  remain real links, text and focus order. `docs/spec-homepage-performance.md` (decision 2026-09-20)
-  keeps 3D on the homepage out of the Lighthouse window, and a WebGL scene is precisely the payload
-  that decision rules out; the only bytes here are the media block already in the page's stylesheet.
+- `src/lib/rpg-map.ts` declares the flat board: `MAP_COLS`/`MAP_ROWS` (4×4) and each location's `col`/`row`,
+  which the stylesheet writes straight into `grid-column`/`grid-row`. The flat grid is what the server
+  renders, and it is the whole navigation when 3D is off.
+- The 3D state is a graph of the sections, not a camera over the grid (owner's call, 2026-11-28: «чтобы
+  понимать как связаны разделы»). Three files own it, split the way `graph.ts`/`graph-data.ts` already are:
+  `src/lib/rpg-graph.ts` (pure: edge model, Fibonacci two-shell layout, `project()`), `rpg-graph-data.ts`
+  (build-time: the real cross-links from `link-index`, so an edge labelled «N перекрёстных ссылок» is a
+  count) and `rpg-graph-client.ts` (drag-to-orbit, loaded on first toggle). SSR and the browser call the
+  same `project()` at the same `CAMERA`, so the drawn view and the rotating one cannot disagree.
+- Every edge has a mechanism. `link` edges come from counted cross-links between entries; `composition`
+  edges name the page that is built from another section's collection (`/graph/`, `/explorer/`,
+  `/topics/`, `/demos/`, `/talks/`); `navigation` edges are `/navigation/`, which is rendered from
+  `SECTIONS` itself. Each carries a one-line `why`, printed in the node's hover card, and
+  `tests/lib/rpg-graph.test.ts` reads the named page off disk — an edge cannot outlive its mechanism.
+- No three.js, no WebGPU: nodes are the same `<li>` links translated by `left`/`top`/`scale`, edges are
+  `<line>`s in one `viewBox="0 0 100 100"` SVG. The only JavaScript is the 2.1 KB orbit chunk, imported
+  dynamically on the first toggle and therefore absent from the homepage's initial JS —
+  `docs/spec-homepage-performance.md` (decision 2026-09-20) keeps 3D out of the Lighthouse window.
 - 3D is opt-in, and SSR ships the flat grid. `#rpg-3d` is a `visually-hidden` checkbox; the stylesheet
-  reads its `:checked` state through `:has()` on the nav, so the switch costs no JavaScript. The whole
-  3D block sits inside `@supports selector(:has(*))` and `@media screen and (min-width: 761px) and
-  (prefers-reduced-motion: no-preference) and (forced-colors: none)` — a browser without `:has()`, a
-  phone, a reader who asked for less motion, a forced-colours mode and a print all keep the flat grid,
-  and the toggle is inert rather than broken.
-- Geometry is measured, not assumed. `SCENE_STEP` `{x: 18, y: 21}` with 10rem tiles (`block-size: 7.5rem`)
-  at `perspective: 2000px` is the shipped pair: it gives 0 tile collisions out of 78 on the RU and EN
-  boards at 1440×900, keeps the board inside the viewport (`scrollWidth` 1440 = viewport) and leaves a
-  readable depth ramp. The earlier "X must exceed the tile width" reading in `rpg-map.ts` was wrong by √2:
-  after `rotateZ(-45deg) rotateX(56deg)` a world step lands on screen at `0.707x`, so 21rem projected to
-  less than the tile and ten pairs overlapped — verified in Chromium at six widths. The scene carries
-  `overflow: clip` with `overflow-clip-margin: 8rem`, because a projected board is wider than its box and
-  `hidden` would have grown the page's scroll area.
+  reads its `:checked` state through `:has()` on the nav, so the switch itself costs no JavaScript. The
+  whole 3D block sits inside `@supports selector(:has(*))` and `@media screen and (min-width: 761px) and
+  (prefers-reduced-motion: no-preference) and (forced-colors: none)`, and the switch is hidden wherever
+  that gate fails — a phone, a reader who asked for less motion, a forced-colours mode and a print keep
+  the flat grid instead of showing a control with no effect.
+- The layout is deterministic, not simulated: the root (`navigation`) at the origin, the rest on two
+  shells by degree, spread with the golden angle, at `CAMERA` yaw 0.55 / pitch 0.28 / focus 9 and
+  `SPREAD` 16% per world unit. A force simulation would have made the built HTML untestable and the
+  picture different on every build. The drag is decoration in the literal sense: no destination is
+  reachable only by rotating, so the arrow keys keep scrolling the page.
+- The hover card is `pointer-events: none` and counter-scaled against the node's depth scale — it hangs
+  below a node and would otherwise swallow the hover and the click of whatever sits behind it. It opens
+  on `:hover` and on `:focus-within`, so it is reachable from the keyboard through the node's own link.
 - Known limit, accepted: `.rpg-flavour` keeps its two-line clamp, so at 200% text the second line is cut
   visually (the full string stays in `title` and in the DOM for assistive tech). The 3D layer itself is
   media-gated below 761px, so 200% zoom on a desktop drops out of 3D into the flat grid, where tiles grow.
@@ -507,12 +514,20 @@ standing on it), plus «Найм», which stays a `<slot>` so `HomeNewTab` keeps
   new hex — `src/lib/brand.ts` stays the single source — and no `--dv-*` on a tile, because every tile
   is an affordance.
 - Below 761px the board folds to two columns and the explicit cells are released (`grid-column: auto`)
-  so tiles flow in reading order, and the switch hides: an isometric plan is unreadable at phone width.
-- `tests/lib/rpg-map.test.ts` binds the plan: no two locations share a cell, none falls outside the
-  declared grid, `sceneOffset` moves exactly one `SCENE_STEP` per column and row, both locales are
-  named, and whichever tile prints a count prints a real one (projects against the CV-bound token,
-  terms and posts against the collections). The coverage check carries a mutation control — a
-  hypothetical 15th section is reported missing, so the check can go red.
+  so tiles flow in reading order, and the switch hides: a projected sphere of thirteen nodes is
+  unreadable at phone width.
+- `tests/lib/rpg-map.test.ts` binds the flat plan: no two locations share a cell, none falls outside the
+  declared grid, DOM order matches the plan, both locales are named, and whichever tile prints a count
+  prints a real one (projects against the CV-bound token, terms and posts against the collections). The
+  coverage check carries a mutation control — a hypothetical 15th section is reported missing, so the
+  check can go red.
+- `tests/lib/rpg-graph.test.ts` binds the graph: endpoints are registry sections, no self- or duplicated
+  pairs, every node has an edge, `navigation` reaches all of them, the layout is a function of its
+  input, the projection is periodic and keeps every node inside the scene box, and each declared edge's
+  mechanism is found in the file that builds it. `tests/built/homepage-graph.test.ts` re-reads `dist/`:
+  the payload matches the drawn lines, every node is still a real href, and the orbit chunk is not on
+  the page's critical path. `bun run verify:home-graph` drives a browser for what markup cannot show —
+  the drag rotates, a click still navigates, no console errors.
 - `tests/built/homepage-gate.test.ts` binds the built page: the `<nav data-rpg-map>` block must carry a
   link for every `SECTIONS` entry except `home`, so a section cannot fall off the board without the
   gate failing.
