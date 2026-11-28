@@ -24,6 +24,8 @@
 // body… верни кнопки соцсетей в header»). The heading is `Base.astro`'s
 // visually-hidden `<h1>`, the ask is the bar's Telegram CTA, and this surface is
 // the RPG board on the drifting ground and nothing else.
+import { formatNumber } from '../lib/format';
+import { METRICS } from '../lib/metrics';
 import { withBase } from '../lib/path';
 import HeroShader from './HeroShader.astro';
 import HomeRpgMap from './HomeRpgMap.astro';
@@ -34,16 +36,28 @@ interface Props {
 const { lang = 'ru' } = Astro.props;
 const isEn = lang === 'en';
 
+// The proposition strip's numbers. Straight from `METRICS` — the token
+// `tests/lib/metrics.test.ts` binds to the Volta case page — so this strip
+// cannot become a fourth place a headline figure drifts.
+const n = (value: number, decimals?: number) => formatNumber(value, decimals, lang);
+const caseHref = withBase(isEn ? 'en/projects/volta/' : 'projects/volta/');
+
 const t = isEn
   ? {
       hireEyebrow: 'Hiring',
       hireHeadline: 'Three ways in: HR, manager, colleague',
       hireHint: 'Choose',
+      ledeWho: `Nikita Boyarkin — Product Analyst: funnel, A/B tests and retention across ${n(METRICS.portfolio.projects)} cases, each with open code and a live demo.`,
+      ledeProof: `Volta NeoBank — +${n(METRICS.abKyc.deltaPp, 2)} pp KYC conversion, €${n(METRICS.abKyc.annualEurK, 1)}K over 12 months at ${n(METRICS.abKyc.roiX, 1)}× ROI, M3 retention +${n(METRICS.retention.deltaPp, 1)} pp.`,
+      ledeLink: 'Open the case →',
     }
   : {
       hireEyebrow: 'Найм',
       hireHeadline: 'Три входа: HR, менеджер, коллега',
       hireHint: 'Выбрать',
+      ledeWho: `Никита Бояркин — продуктовый аналитик: воронка, A/B-тесты и retention на ${n(METRICS.portfolio.projects)} кейсе с открытым кодом и живыми демо.`,
+      ledeProof: `Volta NeoBank — +${n(METRICS.abKyc.deltaPp, 2)} п.п. конверсии KYC, €${n(METRICS.abKyc.annualEurK, 1)}K за 12 месяцев при ROI ${n(METRICS.abKyc.roiX, 1)}×, M3-retention +${n(METRICS.retention.deltaPp, 1)} п.п.`,
+      ledeLink: 'Открыть кейс →',
     };
 
 ---
@@ -67,6 +81,26 @@ const t = isEn
         </span>
       </a>
     </HomeRpgMap>
+
+    {/* 2026-11-29 (GEO): the page's only propositional text.
+        Measured before this landed: the built `/` carried 3 357 characters of
+        text, ~92% of it navigation chrome — a crawler that does not execute JS
+        (every AI crawler except Googlebot) saw a board of section names and no
+        statement of who this is or what was proved. This is that statement.
+
+        It sits OUTSIDE `<nav class="rpg">` deliberately: main-content
+        extraction drops text inside a navigation landmark as boilerplate, so a
+        caption in the board's own head would ship in the HTML and still never
+        be quoted.
+
+        Reverses the 2026-11-04 «что подтверждено» removal on the owner's call
+        (2026-11-29). Two constraints keep it from re-taking the fold the RPG
+        board was built to own: it carries no `<h1>` (`homepage-gate.test.ts`
+        asserts the body has no second heading) and it is clamped to ~2 lines. */}
+    <p class="nt-lede">
+      {t.ledeWho} <span class="nt-lede-proof">{t.ledeProof}</span>{' '}
+      <a class="nt-lede-link" href={caseHref}>{t.ledeLink}</a>
+    </p>
 
   </div>
 </section>
@@ -208,6 +242,37 @@ const t = isEn
     inline-size: 100%;
   }
 
+  /* The proposition strip (2026-11-29, GEO). Muted and ruled off from the board
+     above: it is a caption — one a machine reader and a human both read — not a
+     fourth band competing for the fold. `max-inline-size` in `ch` is what keeps
+     it to ~2 lines at every width, so the board still owns the first screen. */
+  .nt-lede {
+    max-inline-size: 64ch;
+    margin: 0;
+    padding-block-start: var(--space-3);
+    border-block-start: 1px solid var(--border-color);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+    text-align: center;
+    text-wrap: pretty;
+  }
+
+  /* The link is the one accented token here: the figures are running prose, so
+     painting them `--text-accent-figure` would turn a caption into a metrics
+     band and take the eye off the board. */
+  .nt-lede-link {
+    color: var(--text-accent);
+    white-space: nowrap;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .nt-lede-link:focus-visible {
+    outline: 2px solid var(--text-accent);
+    outline-offset: 2px;
+  }
+
   /* «Найм» is the board's widest button (two cells of the plan), not a tile:
      eyebrow, headline and the arrow share one line, the same pill the section
      buttons use. The headline takes the muted ink so the eyebrow still leads. */
@@ -291,6 +356,12 @@ const t = isEn
 
     .nt-hire {
       padding: var(--space-2) var(--space-3);
+    }
+
+    /* The strip may run to three lines on a phone; it must not cost the board
+       more than that. */
+    .nt-lede {
+      font-size: 0.8125rem;
     }
   }
 

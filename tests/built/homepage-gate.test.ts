@@ -153,6 +153,37 @@ describe('homepage new tab (built HTML)', () => {
       expect(d, `${lang}: a persona card is back`).not.toContain('nt-persona');
     });
 
+    it(`${file}: carries one proposition in <main>, outside the nav landmark`, () => {
+      // Added 2026-11-29 with the GEO strip. `/` had been cut back three times
+      // (04.11, 08.11, 28.11 — history in HomeNewTab.astro) and by 2026-11-28
+      // was 3 357 characters of text, ~92% navigation chrome: no proposition a
+      // JS-less crawler could read. This pins the property that makes the strip
+      // worth having — OUTSIDE `<nav data-rpg-map>` (extraction drops nav text
+      // as boilerplate), INSIDE `<main>` — plus its figure and its receipt.
+      const d = doc();
+      const lede = d.indexOf('class="nt-lede"');
+      expect(lede, `${lang}: the proposition strip is gone`).toBeGreaterThan(-1);
+
+      const navAt = d.indexOf('data-rpg-map');
+      expect(lede > navAt && lede < d.indexOf('</nav>', navAt), `${lang}: strip inside nav`).toBe(
+        false,
+      );
+      const mainAt = d.indexOf('id="main"');
+      expect(lede > mainAt && lede < d.indexOf('</main>', mainAt), `${lang}: strip outside main`).toBe(
+        true,
+      );
+
+      const block = d.slice(lede, d.indexOf('</p>', lede));
+      // Written with the locale's separator from `METRICS.abKyc.deltaPp`: pinned
+      // literally so a formatter regression that flips the comma lands here.
+      expect(block, `${lang}: strip lost its figure`).toContain(
+        lang === 'en' ? '+5.72 pp' : '+5,72 п.п.',
+      );
+      expect(block, `${lang}: strip has no receipt`).toContain(
+        `href="${lang === 'en' ? '/en/projects/volta/' : '/projects/volta/'}"`,
+      );
+    });
+
     it(`${file}: the RPG board carries every registry section`, () => {
       // Added 2026-11-28 with the RPG map (owner's call). The board is the
       // page's navigation now, so a section missing from it is a dead end —

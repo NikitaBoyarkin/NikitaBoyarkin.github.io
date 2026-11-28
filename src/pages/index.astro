@@ -48,6 +48,12 @@ const jsonLd = {
  * 2026-11-04 at the owner's request: `/` is the new-tab surface and nothing else.
  * The role landings carry the narrative; `/about/` keeps the «Сейчас» tab. Do not
  * re-add them here without a decision to reverse that.
+ *
+ * 2026-11-29: that decision was reversed for one strip — the GEO proposition in
+ * `HomeNewTab.astro` (`.nt-lede`), added because the built `/` was 3 357 chars of
+ * text with no statement a JS-less crawler could read. It is bound by
+ * `tests/built/homepage-gate.test.ts`, which also pins it outside the nav
+ * landmark. The «Сейчас» cell stays out.
  */
 ---
 
