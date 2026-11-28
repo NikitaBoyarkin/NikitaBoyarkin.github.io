@@ -11,6 +11,7 @@ stops with an explanation instead of sending a doomed request.
 """
 
 import argparse
+import csv
 import importlib.util
 import json
 import os
@@ -86,9 +87,11 @@ def base_url():
     return f"{host}/api/projects/{project}"
 
 
-def api_key():
+def api_key(required=True):
     key = os.environ.get("POSTHOG_API_KEY", "")
     if not key:
+        if not required:
+            return None
         sys.exit("POSTHOG_API_KEY is not set. Load it first:\n"
                  "  set -a && source monitoring/.env && set +a")
     if key.startswith("phc_"):
@@ -102,7 +105,7 @@ def api_key():
 
 def run_query(sql, attempts=4):
     """POST the HogQL to the Query API, retrying dropped connections."""
-    payload = json.dumps({"query": sql}).encode()
+    payload = json.dumps({"query": {"kind": "HogQLQuery", "query": sql}}).encode()
     headers = {
         "Authorization": f"Bearer {api_key()}",
         "Content-Type": "application/json",
@@ -152,7 +155,9 @@ def main():
     parser.add_argument("--list", action="store_true", help="list the queries and exit")
     parser.add_argument("--run", default=None, help="query id (e.g. 20) or 'all'")
     parser.add_argument("--days", type=int, default=90, help="window for one-off runs")
-    parser.add_argument("--json", action="store_true", help="print raw JSON")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--json", action="store_true", help="print raw JSON")
+    output.add_argument("--csv", action="store_true", help="print CSV (header row + data)")
     args = parser.parse_args()
 
     queries = all_queries()
@@ -169,11 +174,18 @@ def main():
 
     contact_events = load_contact_events()
     out = {}
+    writer = csv.writer(sys.stdout, lineterminator="\n") if args.csv else None
     for query in selected:
         sql = render(query, args.days, contact_events)
         result = run_query(sql)
         columns, rows = as_rows(result)
         out[query["id"]] = {"title": query["title"], "columns": columns, "rows": rows}
+        if writer:
+            if len(selected) > 1:
+                sys.stdout.write(f"# {query['id']} · {query['title']}\n")
+            writer.writerow(columns)
+            writer.writerows(rows)
+            continue
         if args.json:
             continue
         print(f"\n=== {query['id']} · {query['title']} ({len(rows)} rows) ===")

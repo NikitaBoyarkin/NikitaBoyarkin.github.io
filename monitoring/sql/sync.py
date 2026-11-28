@@ -51,8 +51,11 @@ def tiles_of(dashboard_id):
         insight = tile.get("insight") or {}
         query = insight.get("query") or {}
         source = query.get("source") or query
-        out[insight.get("name")] = {"id": insight.get("id"),
-                                   "sql": (source.get("query") or "").strip()}
+        out[insight.get("name")] = {
+            "id": insight.get("id"),
+            "sql": (source.get("query") or "").strip(),
+            "description": (insight.get("description") or "").strip(),
+        }
     return out
 
 
@@ -81,17 +84,22 @@ def apply(queries, contact_events):
     for query in queries:
         payload = render(query, contact_events)
         current = existing.get(payload["name"])
-        if current and current["sql"] == payload["query"]["source"]["query"].strip():
+        sql_now = payload["query"]["source"]["query"].strip()
+        description_now = (payload["description"] or "").strip()
+        if current and (current["sql"], current["description"]) == (sql_now, description_now):
             skipped += 1
             continue
         if current:
-            http("PATCH", f"/insights/{current['id']}/", {"query": payload["query"]})
+            http("PATCH", f"/insights/{current['id']}/",
+                 {"query": payload["query"], "description": payload["description"]})
             insight_id = current["id"]
             patched += 1
         else:
             insight_id = http("POST", "/insights/", payload)["id"]
             created += 1
-        http("PATCH", f"/insights/{insight_id}/", {"dashboards": [dashboard_id]})
+            # Only a new insight needs attaching; an existing one came from this
+            # dashboard's tiles, and `dashboards` replaces the whole list.
+            http("PATCH", f"/insights/{insight_id}/", {"dashboards": [dashboard_id]})
     print(f"created={created} patched={patched} skipped={skipped}")
 
 
@@ -121,7 +129,9 @@ def main():
     args = parser.parse_args()
     queries = sql_lib.all_queries()
     contact_events = sql_lib.load_contact_events()
-    sql_lib.api_key()  # fails fast with the phc_/phx_ hint
+    # A dry run touches no API, so a missing key is fine — but a *supplied* key
+    # is validated here, so a phc_/phx_ mix-up still fails fast.
+    sql_lib.api_key(required=False)
     if args.verify:
         return verify(queries, contact_events)
     if not args.apply:

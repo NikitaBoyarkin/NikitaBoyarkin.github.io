@@ -57,11 +57,17 @@ set -a && source monitoring/.env && set +a   # нужен personal API key (phx_
 
 python3 run.py --list                        # инвентарь
 python3 run.py --run 20 --days 90            # один запрос в таблицу
+python3 run.py --run 20 --csv                # CSV: строка заголовка + данные
 python3 run.py --run all --json              # все, JSON
-python3 sync.py                              # dry-run: что будет создано
+python3 sync.py                              # dry-run: что будет создано (ключ не нужен)
 python3 sync.py --apply                      # создать/обновить дашборд и тайлы
 python3 sync.py --verify                     # read-only прогон сохранённых запросов
 ```
+
+`sync.py --apply` идемпотентен по паре **(SQL, description)**: изменённый
+`-- description:` в файле доезжает до инсайта тем же `PATCH`, что и SQL.
+`--run all --csv` печатает несколько CSV-блоков подряд, каждый под строкой
+`# <id> · <title>` — это не один документ, режьте по `#`.
 
 `POSTHOG_API_KEY` в шелле по умолчанию — `phc_...` (project token). Для API нужен
 `phx_...`; оба скрипта проверяют префикс и падают с подсказкой, а не с 401.

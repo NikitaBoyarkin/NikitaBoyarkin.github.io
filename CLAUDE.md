@@ -121,6 +121,9 @@ bun run sync:activity
 │   ├── generate-home-og.mjs # homepage identity banner (bun run og:home)
 │   ├── og-fonts/            # static Inter/Cormorant TTF + fonts.conf for the OG renderer
 │   └── lib/og-render.mjs    # shared rsvg spawn + WCAG AA contrast assert
+├── monitoring/               # PostHog automation; needs a personal phx_ key in monitoring/.env
+│   ├── dashboards/           # create_dashboards.py (native insight set) + verify_tiles.py, verify_dashboards.py
+│   └── sql/                  # versioned HogQL: queries/*.sql, run.py (Query API), sync.py (builds dashboard «08»)
 ├── .github/workflows/
 │   └── deploy.yml           # builds, lighthouse CI, deploys dist/ to GitHub Pages
 ├── rust/og-pixels/          # Rust rasteriser for the OG cards (the JS passes at 1/3.6 the wall time)
@@ -428,7 +431,7 @@ The original HTML5 UP "Massively" template assets (`public/assets/`, `public/des
 Versioned HogQL lives in `monitoring/sql/queries/*.sql` (14 files, four sections:
 traffic, funnel, content, health) rather than inside `create_dashboards.py`.
 
-- `python3 monitoring/sql/run.py --list | --run <id> | --run all [--days N] [--json]`
+- `python3 monitoring/sql/run.py --list | --run <id> | --run all [--days N] [--json | --csv]`
 - `python3 monitoring/sql/sync.py [--apply | --verify]` — idempotent provisioning of
   the «08 · SQL-аналитика» dashboard (project `451732`), dry run by default.
 - Needs a personal API key (`phx_…`) in `monitoring/.env`; the shell's
