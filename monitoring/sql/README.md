@@ -56,6 +56,7 @@ WITH ... WHERE timestamp >= now() - INTERVAL 90 DAY AND {filters} ...
 set -a && source monitoring/.env && set +a   # нужен personal API key (phx_...)
 
 python3 run.py --list                        # инвентарь
+python3 run.py --list --csv                  # инвентарь одной таблицей id,section,title
 python3 run.py --run 20 --days 90            # один запрос в таблицу
 python3 run.py --run 20 --csv                # CSV: строка заголовка + данные
 python3 run.py --run all --json              # все, JSON
@@ -64,10 +65,18 @@ python3 sync.py --apply                      # создать/обновить �
 python3 sync.py --verify                     # read-only прогон сохранённых запросов
 ```
 
-`sync.py --apply` идемпотентен по паре **(SQL, description)**: изменённый
-`-- description:` в файле доезжает до инсайта тем же `PATCH`, что и SQL.
-`--run all --csv` печатает несколько CSV-блоков подряд, каждый под строкой
-`# <id> · <title>` — это не один документ, режьте по `#`.
+`sync.py --apply` идемпотентен по тому, что собирает `render()`: **(SQL, description,
+display, date_range)**. Изменённое `-- description:`, `-- display:` или `-- date_range:`
+в файле доезжает до тайла тем же `PATCH`, что и SQL. `-- title:` — ключ синка: два файла
+с одинаковым заголовком или файл без `-- title:` останавливают прогон с exit ≠ 0 и списком
+файлов. Идемпотентность держится на том, что PostHog возвращает `display` и
+`source.filters.dateRange` в том же виде, в каком их отправили.
+
+`--run all --csv` — **не одна таблица**: блок на запрос, каждый начинается строкой
+заголовка, где первый столбец `query_id`, дальше столбцы этого запроса. Схемы у запросов
+разные, поэтому `pandas.read_csv` на таком файле падает (`Expected 3 fields ... saw 4`) —
+читайте через `csv.reader` и разбиение по строкам, где первая колонка `query_id`.
+Одиночный `--run <id> --csv` печатает просто заголовок + данные, без `query_id`.
 
 `POSTHOG_API_KEY` в шелле по умолчанию — `phc_...` (project token). Для API нужен
 `phx_...`; оба скрипта проверяют префикс и падают с подсказкой, а не с 401.

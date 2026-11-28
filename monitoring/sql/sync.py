@@ -14,7 +14,10 @@ takes --apply. --verify re-runs the stored queries read-only.
 import argparse
 import json
 import sys
+import time
+import urllib.error
 import urllib.request
+from pathlib import Path
 
 import run as sql_lib
 
@@ -25,15 +28,36 @@ DASHBOARD_DESCRIPTION = (
 )
 
 
-def http(method, path, body=None):
+def http(method, path, body=None, attempts=3):
+    """Call the PostHog API, retrying transport errors and 5xx — never 4xx."""
+    # ponytail: retried POST may duplicate an insight | when: a duplicate appears by name
     data = json.dumps(body).encode() if body is not None else None
     headers = {"Authorization": f"Bearer {sql_lib.api_key()}",
                "Content-Type": "application/json"}
-    request = urllib.request.Request(
-        sql_lib.base_url() + path, data=data, headers=headers, method=method
-    )
-    with urllib.request.urlopen(request, timeout=60) as response:
-        return json.loads(response.read().decode() or "{}")
+    url = sql_lib.base_url() + path
+    last = None
+    for attempt in range(attempts):
+        try:
+            request = urllib.request.Request(url, data=data, headers=headers, method=method)
+            with urllib.request.urlopen(request, timeout=60) as response:
+                raw = response.read().decode()
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode(errors="replace")[:400]
+            last = f"HTTP {exc.code}: {detail}"
+            if exc.code < 500 and exc.code not in (408, 429):
+                break
+        except OSError as exc:  # URLError, ssl.SSLEOFError, socket timeouts
+            last = str(exc)
+        else:
+            try:
+                return json.loads(raw or "{}")
+            except ValueError:
+                raise SystemExit(f"sync failed: {method} {path}: non-JSON body: {raw[:200]}") from None
+        if attempt < attempts - 1:
+            print(f"retry {attempt + 1}/{attempts - 1}: {method} {path} ({last})",
+                  file=sys.stderr)
+            time.sleep(2)
+    raise SystemExit(f"sync failed: {method} {path}: {last}")
 
 
 def dashboard_by_name():
@@ -51,12 +75,31 @@ def tiles_of(dashboard_id):
         insight = tile.get("insight") or {}
         query = insight.get("query") or {}
         source = query.get("source") or query
+        date_range = (source.get("filters") or {}).get("dateRange") or {}
         out[insight.get("name")] = {
             "id": insight.get("id"),
             "sql": (source.get("query") or "").strip(),
             "description": (insight.get("description") or "").strip(),
+            "display": query.get("display") or "",
+            "date_range": date_range.get("date_from") or "",
         }
     return out
+
+
+def check_unique_titles(queries):
+    """`title` keys the sync — a duplicate silently drops one tile."""
+    by_title = {}
+    for query in queries:
+        by_title.setdefault(query["title"], []).append(query["file"])
+    dupes = sorted((title, files) for title, files in by_title.items() if len(files) > 1)
+    if dupes:
+        lines = "\n".join(f"  «{title}»: {', '.join(files)}" for title, files in dupes)
+        sys.exit("duplicate -- title: across queries/*.sql — title is the sync key, so\n"
+                 "one of these tiles would silently win:\n" + lines)
+    undeclared = sorted(q["file"] for q in queries if q["title"] == Path(q["file"]).stem)
+    if undeclared:
+        sys.exit("missing -- title: in " + ", ".join(undeclared) +
+                 "\n(a file name would become the sync key and orphan a later tile)")
 
 
 def render(query, contact_events):
@@ -68,6 +111,21 @@ def render(query, contact_events):
             "query": {"kind": "DataVisualizationNode", "display": query["display"],
                       "source": {"kind": "HogQLQuery", "query": sql,
                                  "filters": {"dateRange": {"date_from": query["date_range"]}}}}}
+
+
+def tile_state(payload):
+    """Everything render() owns — compared whole, so display/date drift lands.
+
+    Mirrors `tiles_of()` field for field: add a field in both or `apply()`
+    raises KeyError mid-batch.
+    """
+    source = payload["query"]["source"]
+    return {
+        "sql": source["query"].strip(),
+        "description": (payload["description"] or "").strip(),
+        "display": payload["query"]["display"],
+        "date_range": source["filters"]["dateRange"]["date_from"],
+    }
 
 
 def apply(queries, contact_events):
@@ -84,9 +142,8 @@ def apply(queries, contact_events):
     for query in queries:
         payload = render(query, contact_events)
         current = existing.get(payload["name"])
-        sql_now = payload["query"]["source"]["query"].strip()
-        description_now = (payload["description"] or "").strip()
-        if current and (current["sql"], current["description"]) == (sql_now, description_now):
+        wanted = tile_state(payload)
+        if current and all(current[key] == value for key, value in wanted.items()):
             skipped += 1
             continue
         if current:
@@ -94,6 +151,7 @@ def apply(queries, contact_events):
                  {"query": payload["query"], "description": payload["description"]})
             insight_id = current["id"]
             patched += 1
+            print(f"patched  {payload['name']}")
         else:
             insight_id = http("POST", "/insights/", payload)["id"]
             created += 1
@@ -128,10 +186,11 @@ def main():
     parser.add_argument("--verify", action="store_true", help="read-only row-count check")
     args = parser.parse_args()
     queries = sql_lib.all_queries()
+    check_unique_titles(queries)
     contact_events = sql_lib.load_contact_events()
     # A dry run touches no API, so a missing key is fine — but a *supplied* key
     # is validated here, so a phc_/phx_ mix-up still fails fast.
-    sql_lib.api_key(required=False)
+    sql_lib.api_key_or_none()
     if args.verify:
         return verify(queries, contact_events)
     if not args.apply:

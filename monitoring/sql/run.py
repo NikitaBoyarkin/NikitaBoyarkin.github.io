@@ -87,19 +87,26 @@ def base_url():
     return f"{host}/api/projects/{project}"
 
 
-def api_key(required=True):
-    key = os.environ.get("POSTHOG_API_KEY", "")
+def api_key_or_none() -> str | None:
+    """The validated key, or None when POSTHOG_API_KEY is not set at all."""
+    key = os.environ.get("POSTHOG_API_KEY", "").strip()
     if not key:
-        if not required:
-            return None
-        sys.exit("POSTHOG_API_KEY is not set. Load it first:\n"
-                 "  set -a && source monitoring/.env && set +a")
+        return None
     if key.startswith("phc_"):
         sys.exit(
             "POSTHOG_API_KEY looks like a project token (phc_...), not an API key.\n"
             "Create a personal API key (phx_...) in PostHog → Settings → API keys,\n"
             "put it in monitoring/.env, then: set -a && source monitoring/.env && set +a"
         )
+    return key
+
+
+def api_key() -> str:
+    """The key, or exit with load instructions — so `Bearer None` cannot happen."""
+    key = api_key_or_none()
+    if key is None:
+        sys.exit("POSTHOG_API_KEY is not set. Load it first:\n"
+                 "  set -a && source monitoring/.env && set +a")
     return key
 
 
@@ -162,6 +169,11 @@ def main():
 
     queries = all_queries()
     if args.list or not args.run:
+        if args.csv:
+            writer = csv.writer(sys.stdout, lineterminator="\n")
+            writer.writerow(["id", "section", "title"])
+            writer.writerows([q["id"], q["section"], q["title"]] for q in queries)
+            return
         for query in queries:
             print(f"{query['id']:>3}  {query['section']:<8}  {query['title']}")
         return
@@ -174,6 +186,7 @@ def main():
 
     contact_events = load_contact_events()
     out = {}
+    multi = args.run == "all"
     writer = csv.writer(sys.stdout, lineterminator="\n") if args.csv else None
     for query in selected:
         sql = render(query, args.days, contact_events)
@@ -181,10 +194,14 @@ def main():
         columns, rows = as_rows(result)
         out[query["id"]] = {"title": query["title"], "columns": columns, "rows": rows}
         if writer:
-            if len(selected) > 1:
-                sys.stdout.write(f"# {query['id']} · {query['title']}\n")
-            writer.writerow(columns)
-            writer.writerows(rows)
+            # One document: with several queries `query_id` leads every row, so
+            # the file parses as a single CSV instead of `#`-separated blocks.
+            if multi:
+                writer.writerow(["query_id", *columns])
+                writer.writerows([query["id"], *row] for row in rows)
+            else:
+                writer.writerow(columns)
+                writer.writerows(rows)
             continue
         if args.json:
             continue
