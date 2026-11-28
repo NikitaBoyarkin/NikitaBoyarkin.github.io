@@ -564,7 +564,11 @@ const graphPayload = JSON.stringify({
         inset: auto;
         left: var(--gx);
         top: var(--gy);
-        inline-size: 4.25rem;
+        /* The node box is the circle's box: 3.75rem, the same figure the card
+           fills and `--rpg-node-ratio` divides by. At 4.25rem the card sat half
+           a step left of the coordinate `placeLabels()` reasons about, and every
+           `--ldx` came out 13% too long — the label then grazed a neighbour. */
+        inline-size: 3.75rem;
         translate: -50% -50%;
         scale: var(--gs);
         opacity: var(--go);
@@ -630,7 +634,7 @@ const graphPayload = JSON.stringify({
 
       /* The name sits where `placeLabels()` put it — `--ldx`/`--ldy` are scene
          percent from the node's centre — instead of always under the dot, where
-         a nearer node covered it. The node box is 4.25rem inside a 44rem scene
+         a nearer node covered it. The node box is 3.75rem inside a 44rem scene
          (`--rpg-node-ratio`) and carries `scale: var(--gs)`, hence the division:
          the offset is in scene units, the property is in node-percent. */
       .rpg:has(input:checked) .rpg-line {

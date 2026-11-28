@@ -33,6 +33,7 @@ const t = isEn
   ? {
       clockLabel: 'Current time',
       placeholder: 'Search projects, writing, glossary…',
+      placeholderShort: 'Search…',
       empty: 'Nothing found',
       all: 'All results',
       found: 'Results',
@@ -41,6 +42,7 @@ const t = isEn
   : {
       clockLabel: 'Текущее время',
       placeholder: 'Поиск по проектам, статьям, словарю…',
+      placeholderShort: 'Поиск…',
       empty: 'Ничего не найдено',
       all: 'Все результаты',
       found: 'Найдено',
@@ -53,6 +55,7 @@ const t = isEn
   data-nth
   data-index-url={indexUrl}
   data-explorer-url={explorerUrl}
+  data-placeholder-short={t.placeholderShort}
   data-empty={t.empty}
   data-all={t.all}
   data-found={t.found}
@@ -76,6 +79,33 @@ const t = isEn
       `<form>` would be carried into the submit path for no gain. The wrapper is
       the positioned ancestor the dropdown hangs from. */}
   <div class="nth-search">
+    {/* Collapsed by default (owner's call, 2026-11-28): the bar spends its row
+        on the identity, the chips and the Telegram CTA, so search is a magnifier
+        rather than a field. The form stays in the DOM — the island's tests and
+        `#nt-input` contract key off it — only `display: none` until the toggle
+        sets `data-open` on the wrapper. */}
+    <button
+      class="nth-toggle"
+      id="nt-toggle"
+      type="button"
+      aria-label={t.searchLabel}
+      aria-expanded="false"
+      aria-controls="nt-form"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+        set:html={ICON.search}
+      />
+    </button>
     <form class="nth-form" id="nt-form" role="search" aria-label={t.searchLabel} autocomplete="off">
       <svg
         class="nth-form-icon"
@@ -162,6 +192,49 @@ const t = isEn
     const status = document.getElementById('nt-status');
     const indexUrl = root.dataset.indexUrl;
     if (!form || !input || !results || !indexUrl) return;
+
+    // A phone bar has ~168px for the field; the desktop placeholder needs 246,
+    // so it was cut after «Поиск». Short text instead of hiding the brand.
+    const shortPlaceholder = root.dataset.placeholderShort;
+    if (shortPlaceholder && window.matchMedia('(max-width: 767px)').matches) {
+      input.placeholder = shortPlaceholder;
+    }
+
+    // The magnifier opens the field in place; Escape — or a click outside it —
+    // collapses it again. `data-open` on the wrapper is the whole state, so the
+    // collapsed bar and the open field are one element and no layout is re-run
+    // on load.
+    const toggle = document.getElementById('nt-toggle') as HTMLButtonElement | null;
+    const wrap = form.parentElement;
+    const setOpen = (open: boolean, focusBack = false): void => {
+      if (!wrap || !toggle) return;
+      if (open) wrap.dataset.open = '1';
+      else delete wrap.dataset.open;
+      toggle.setAttribute('aria-expanded', String(open));
+      if (open) {
+        input.focus();
+        return;
+      }
+      input.value = '';
+      close();
+      if (focusBack) toggle.focus();
+    };
+    if (toggle) {
+      toggle.addEventListener('click', () => setOpen(!wrap?.hasAttribute('data-open')));
+      // A click anywhere else means "done": collapse, but do not steal focus
+      // from whatever the visitor aimed at.
+      document.addEventListener('click', (e) => {
+        if (wrap?.hasAttribute('data-open') && !wrap.contains(e.target as Node)) setOpen(false);
+      });
+      // Bound on the wrapper, not the input: once focus moves into the results
+      // list, an Escape aimed at the input never arrived.
+      wrap?.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && wrap.hasAttribute('data-open')) {
+          e.stopPropagation();
+          setOpen(false, true);
+        }
+      });
+    }
 
     const explorerUrl = root.dataset.explorerUrl || '/';
     const typeOf = (tp: string) => root.dataset[`type${tp[0].toUpperCase()}${tp.slice(1)}`] || tp;
@@ -350,7 +423,10 @@ const t = isEn
         if (!slash && !cmdK) return;
         e.preventDefault();
         e.stopPropagation();
-        input!.focus();
+        // The field is collapsed by default, and a `display: none` input cannot
+        // take focus — the shortcut opens it first, same as SearchBox opens the
+        // drawer before focusing its panel.
+        setOpen(true);
       },
       true,
     );
@@ -434,6 +510,25 @@ const t = isEn
     letter-spacing: 0.02em;
   }
 
+  /* Open, the field needs the row the clock was using: the clock is a status
+     line, the placeholder is a sentence (246px of it), and at 1024px the bar
+     had 108px of field left — «Поиск по про…». */
+  .nav-nth:has(.nth-search[data-open]) .nth-now {
+    display: none;
+  }
+
+  /* While the field is open the bar shows the field: the chips step out and
+     come back on Escape. Above 1023px there is room for both. */
+  @media (max-width: 1023px) {
+    /* `.nav-chips` is the layout's, not this island's: without :global() Astro
+       scopes the selector to elements this component renders, and the rule
+       never matches (measured 768px: 214px of field against a 246px
+       placeholder). */
+    body:has(.nth-search[data-open]) :global(.nav-chips) {
+      display: none;
+    }
+  }
+
   .nth-now-sep {
     color: var(--text-muted);
   }
@@ -446,18 +541,49 @@ const t = isEn
 
   /* Compact field: the bar also carries the chips and the Telegram CTA
      (owner's call, 2026-11-28), so the search gives width rather than taking
-     it. 13rem reads four or five words of the placeholder before truncating. */
+     it. Collapsed it is the magnifier's width and nothing more. */
   .nth-search {
     position: relative;
-    flex: 1 1 10rem;
+    flex: none;
+  }
+
+  /* Open, the field takes the width the collapsed button does not. 18rem is
+     the placeholder's own length («Поиск по проектам, статьям, словарю…» at
+     0.8125rem); at 13rem it was cut after the third word (owner's call,
+     2026-11-28). `1 1` still lets it yield when the bar runs out of room. */
+  .nth-search[data-open] {
+    flex: 1 1 18rem;
     min-inline-size: 0;
-    max-inline-size: 13rem;
+    max-inline-size: 24rem;
+  }
+
+  .nth-toggle {
+    display: grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-full);
+    background-color: color-mix(in srgb, var(--card-background) 92%, transparent);
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .nth-toggle:hover,
+  .nth-toggle:focus-visible {
+    border-color: var(--border-active);
+    color: var(--text-accent);
+  }
+
+  .nth-search[data-open] .nth-toggle {
+    display: none;
   }
 
   /* Compact form of the hero field: same affordances, one row of the bar
-     instead of a 38rem band. */
+     instead of a 38rem band. Hidden until the magnifier opens it. */
   .nth-form {
-    display: flex;
+    display: none;
     align-items: center;
     gap: var(--space-2);
     inline-size: 100%;
@@ -466,6 +592,10 @@ const t = isEn
     border-radius: var(--radius-full);
     background-color: color-mix(in srgb, var(--card-background) 92%, transparent);
     transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .nth-search[data-open] .nth-form {
+    display: flex;
   }
 
   .nth-form:focus-within {
@@ -528,7 +658,7 @@ const t = isEn
 
     /* A fixed basis wraps the bar's two toggles onto a second row at 390px;
        with a zero basis the field simply takes what is left. */
-    .nth-search {
+    .nth-search[data-open] {
       flex: 1 1 0;
       max-inline-size: none;
       /* `static` hands the dropdown to the bar (`position: sticky` is the

@@ -379,6 +379,14 @@ describe('rpg graph — label placement', () => {
     expect(scene, 'the scene box the percentages are measured against').toContain(
       `inline-size: min(100%, ${SCENE_REM}rem)`,
     );
+    // The node box is what `--gx`/`--gy` centre, what `--ldx` is a percent of,
+    // and what the circle is drawn in — one number, three jobs. It was 4.25rem
+    // around a 3.75rem card, so every circle landed 4px left of its coordinate
+    // and every label offset came out 13% long (the graze, 2026-11-28).
+    const node = ruleFor(source, '.rpg:has(input:checked) .rpg-loc {');
+    expect(node, 'the box the circle and the label offsets are measured in').toContain(
+      `inline-size: ${NODE_REM}rem`,
+    );
     const card = ruleFor(source, '.rpg:has(input:checked) .rpg-card {');
     expect(card, 'the node the radius is measured from').toContain(`inline-size: ${NODE_REM}rem`);
     expect(card, 'the node box is square, or the radius is two numbers').toContain(

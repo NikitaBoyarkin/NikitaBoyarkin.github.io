@@ -221,13 +221,16 @@ export function layoutSectionGraph(edges: readonly SectionEdge[]): SectionPoint[
  * A label hung straight under its node is covered by whichever node the camera
  * puts in front of it (measured 2026-11-28 on the built page: six labels behind
  * a foreign circle at the default camera, three label-on-label after a drag).
- * `placeLabels()` picks, per node, the first of eight directions whose label box
- * is clear of every circle and every label already placed. Pure and
- * deterministic, so the build and the drag frame cannot disagree.
+ * `placeLabels()` picks, per node, the first of 16 directions on the nearest of
+ * seven distance rings whose label box is clear of every circle and every label
+ * already placed. Pure and deterministic, so the build and the drag frame
+ * cannot disagree.
  *
  * Units are scene percent: the scene box is `44rem` square and a node is a
- * `4.25rem` circle. `tests/lib/rpg-graph.test.ts` reads both back out of the
- * stylesheet.
+ * `3.75rem` circle, box and all. `tests/lib/rpg-graph.test.ts` reads both back
+ * out of the stylesheet — the node box used to be 4.25rem around a 3.75rem card,
+ * which drew every circle 4px off its coordinate and stretched every label
+ * offset by 4.25/3.75.
  * ------------------------------------------------------------------------- */
 
 export const SCENE_REM = 44;
@@ -347,7 +350,7 @@ export function placeLabels(
     // A hair wider than the drawn circle: the render rounds `--ldx`/`--gs` to
     // three decimals, and a label that clears by a tenth of a pixel still reads
     // as touching. `collisions()` in the test uses the true radius, so the
-    // resolver is now strictly stricter than the check.
+    // resolver is strictly stricter than the check.
     r: (NODE_RADIUS_PCT + pct(0.15)) * node.scale,
   }));
   const order = [...nodes].sort((a, b) => a.depth - b.depth || a.key.localeCompare(b.key));
