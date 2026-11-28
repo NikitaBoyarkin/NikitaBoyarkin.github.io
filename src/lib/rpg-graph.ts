@@ -1,7 +1,7 @@
 /**
  * The homepage's 3D graph: sections as nodes, their relations as edges.
  *
- * Owner's call (2026-11-28): the «Включить 3D» state of `/` is a graph, not an
+ * Owner's call (2026-11-28): the «Граф» state of `/` is a graph, not an
  * isometric board of tiles — the point is to see how the sections connect. The
  * flat grid stays the server-rendered state; this module owns the 3D state's
  * geometry only, so the same functions run at build time (SSR markup) and in the

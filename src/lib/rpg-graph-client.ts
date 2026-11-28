@@ -1,6 +1,6 @@
 /**
  * Drag-to-orbit for the homepage section graph — the only JavaScript the 3D
- * state needs. Loaded on the first `Включить 3D` (see the loader in
+ * state needs. Loaded on the first «Граф» (see the loader in
  * `HomeRpgMap.astro`), so it never sits in the initial chunk graph.
  *
  * The server already drew this exact view (`project()` at `CAMERA`), so the
@@ -46,6 +46,33 @@ export function initSectionGraph(root: HTMLElement): void {
   }
   const lines = [...root.querySelectorAll<SVGLineElement>('.rpg-edge')];
 
+  // Hover or focus lights a node's own edges and steps every other node back.
+  // The 3D state exists to show how one section is wired; a lit line among
+  // twelve equal ones does not read. The attributes are matched by the
+  // component's stylesheet, so this module owns no styling of its own.
+  const focusNode = (key: string | null): void => {
+    for (const line of lines) {
+      const owns =
+        key !== null && (line.dataset.from === key || line.dataset.to === key);
+      if (owns) line.dataset.lit = '1';
+      else delete line.dataset.lit;
+      if (key !== null && !owns) line.dataset.dim = '1';
+      else delete line.dataset.dim;
+    }
+    for (const [slotKey, el] of slots) {
+      el.classList.toggle('is-dim', key !== null && slotKey !== key);
+    }
+  };
+
+  for (const el of slots.values()) {
+    const key = el.dataset.key;
+    if (!key) continue;
+    el.addEventListener('pointerenter', () => focusNode(key));
+    el.addEventListener('pointerleave', () => focusNode(null));
+    el.addEventListener('focusin', () => focusNode(key));
+    el.addEventListener('focusout', () => focusNode(null));
+  }
+
   let yaw = CAMERA.yaw;
   let pitch = CAMERA.pitch;
   const camera: Camera = { ...CAMERA };
@@ -71,8 +98,9 @@ export function initSectionGraph(root: HTMLElement): void {
       el.style.setProperty('--gy', `${point.y.toFixed(2)}%`);
       el.style.setProperty('--gs', point.scale.toFixed(3));
       // Nearer nodes are both larger and more opaque, so depth reads without a
-      // second colour. `scale` spans roughly 0.82–1.28 at this camera.
-      el.style.setProperty('--go', Math.min(1, 0.55 + 0.45 * (point.scale - 0.82) / 0.46).toFixed(3));
+      // second colour. Mirrors `depthOpacity` in `HomeRpgMap.astro`;
+      // `scale` spans roughly 0.82–1.28 at this camera.
+      el.style.setProperty('--go', Math.min(1, 0.42 + 0.58 * (point.scale - 0.82) / 0.46).toFixed(3));
       el.style.zIndex = String(Math.round((3.4 - point.depth) * 100));
     }
 
@@ -96,6 +124,9 @@ export function initSectionGraph(root: HTMLElement): void {
 
   scene.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
+    // A capture swallows the node's own `pointerleave`, so a highlight left over
+    // from the hover would stay lit through the whole rotation.
+    focusNode(null);
     pointer = event.pointerId;
     startX = lastX = event.clientX;
     startY = lastY = event.clientY;

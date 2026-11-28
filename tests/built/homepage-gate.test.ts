@@ -163,6 +163,12 @@ describe('homepage new tab (built HTML)', () => {
       const from = d.indexOf('data-rpg-map');
       expect(from, `${lang}: the RPG board is missing from the homepage`).toBeGreaterThan(-1);
       expect(d, `${lang}: the 3D switch is missing`).toContain('id="rpg-3d"');
+      // The switch is labelled «Граф» / «Graph» (owner's call, 2026-11-28): it
+      // used to read «Включить 3D», which named the technique instead of the
+      // view. Pinned so a later pass cannot rename it back by accident.
+      const switchOn = d.match(/class="rpg-switch-on"[^>]*>([^<]*)</);
+      expect(switchOn, `${lang}: the switch has no label`).not.toBeNull();
+      expect(switchOn![1].trim()).toBe(lang === 'en' ? 'Graph' : 'Граф');
 
       const block = d.slice(from, d.indexOf('</nav>', from));
       const hrefs = new Set([...block.matchAll(/href="([^"]+)"/g)].map((m) => m[1]));

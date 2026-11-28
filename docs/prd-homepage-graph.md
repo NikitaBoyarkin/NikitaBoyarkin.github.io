@@ -1,7 +1,9 @@
-# PRD — Homepage section graph (the 3D toggle)
+# PRD — Homepage section graph (the «Граф» toggle)
 
 Status: implemented 2026-11-28. Owner's request: «Включить 3D на главной был вид Графа чтобы понимать
-как связаны разделы».
+как связаны разделы». The switch was renamed «Граф» (EN «Graph», off-state «Кнопки»/«Buttons») the same
+day, and the flat board became a matrix of compact buttons — the label names the view, and the board is
+navigation, not content.
 
 ## Problem
 

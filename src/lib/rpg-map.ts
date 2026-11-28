@@ -39,7 +39,9 @@ export interface MapLocation {
   row: number;
   /** RPG name, per locale. Not the drawer label — this is the place, not the page. */
   name: { ru: string; en: string };
-  /** One line of flavour, per locale. */
+  /** The button's tooltip, per locale — one line of flavour. It used to print
+   *  under the tile name; the flat board is compact buttons now, so it rides on
+   *  the anchor's `title` and keeps the meaning without a second row. */
   flavour: { ru: string; en: string };
   metric?: MapMetric;
 }

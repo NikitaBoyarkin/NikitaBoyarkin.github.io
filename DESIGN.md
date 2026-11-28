@@ -476,7 +476,12 @@ standing on it), plus «Найм», which stays a `<slot>` so `HomeNewTab` keeps
 
 - `src/lib/rpg-map.ts` declares the flat board: `MAP_COLS`/`MAP_ROWS` (4×4) and each location's `col`/`row`,
   which the stylesheet writes straight into `grid-column`/`grid-row`. The flat grid is what the server
-  renders, and it is the whole navigation when 3D is off.
+  renders, and it is the whole navigation when the graph is off.
+- The flat board is a matrix of **compact buttons** (owner's call, 2026-11-28: «разделы компактными
+  кнопками»): one line per destination — icon, name, count — in a pill at `--radius-full`, with the
+  columns capped by the board's own `min(100%, 56rem)` so the heading, the switch and the buttons share
+  one column. The two-line flavour did not disappear: it is the button's `title`. «Найм» is the widest
+  button (two cells of the plan) and follows the same pill: eyebrow, headline and the arrow on one row.
 - The 3D state is a graph of the sections, not a camera over the grid (owner's call, 2026-11-28: «чтобы
   понимать как связаны разделы»). Three files own it, split the way `graph.ts`/`graph-data.ts` already are:
   `src/lib/rpg-graph.ts` (pure: edge model, Fibonacci two-shell layout, `project()`), `rpg-graph-data.ts`
@@ -492,12 +497,21 @@ standing on it), plus «Найм», which stays a `<slot>` so `HomeNewTab` keeps
   `<line>`s in one `viewBox="0 0 100 100"` SVG. The only JavaScript is the 2.1 KB orbit chunk, imported
   dynamically on the first toggle and therefore absent from the homepage's initial JS —
   `docs/spec-homepage-performance.md` (decision 2026-09-20) keeps 3D out of the Lighthouse window.
-- 3D is opt-in, and SSR ships the flat grid. `#rpg-3d` is a `visually-hidden` checkbox; the stylesheet
-  reads its `:checked` state through `:has()` on the nav, so the switch itself costs no JavaScript. The
-  whole 3D block sits inside `@supports selector(:has(*))` and `@media screen and (min-width: 761px) and
+- 3D is opt-in, and SSR ships the flat grid. `#rpg-3d` is a `visually-hidden` checkbox and the switch is
+  labelled **«Граф» / «Graph»** (renamed from «Включить 3D» on 2026-11-28: the label names the view, not
+  the technique); the stylesheet reads its `:checked` state through `:has()` on the nav, so the switch
+  itself costs no JavaScript. The whole 3D block sits inside `@supports selector(:has(*))` and
+  `@media screen and (min-width: 761px) and
   (prefers-reduced-motion: no-preference) and (forced-colors: none)`, and the switch is hidden wherever
   that gate fails — a phone, a reader who asked for less motion, a forced-colours mode and a print keep
   the flat grid instead of showing a control with no effect.
+- The graph reads as a constellation: nodes are accent-ringed circles with a radial tint, the edge layer
+  carries one `drop-shadow` halo, `--w` (printed at build time, unread until 2026-11-28) sets each line's
+  thickness, and a radial nebula sits under the sphere. Depth is the fade `0.42 → 1` across the camera's
+  scale span. Hovering or focusing a node lights its own edges and steps every other node down
+  (`data-lit`/`data-dim` on the lines, `.is-dim` on the nodes — set by `rpg-graph-client.ts`, styled
+  here), because reading one section's relations is the entire point of the view. `--text-accent` stays
+  under 15% of the surface: the glow is a shadow, not a fill.
 - The layout is deterministic, not simulated: the root (`navigation`) at the origin, the rest on two
   shells by degree, spread with the golden angle, at `CAMERA` yaw 0.55 / pitch 0.28 / focus 9 and
   `SPREAD` 16% per world unit. A force simulation would have made the built HTML untestable and the
@@ -506,9 +520,10 @@ standing on it), plus «Найм», which stays a `<slot>` so `HomeNewTab` keeps
 - The hover card is `pointer-events: none` and counter-scaled against the node's depth scale — it hangs
   below a node and would otherwise swallow the hover and the click of whatever sits behind it. It opens
   on `:hover` and on `:focus-within`, so it is reachable from the keyboard through the node's own link.
-- Known limit, accepted: `.rpg-flavour` keeps its two-line clamp, so at 200% text the second line is cut
-  visually (the full string stays in `title` and in the DOM for assistive tech). The 3D layer itself is
-  media-gated below 761px, so 200% zoom on a desktop drops out of 3D into the flat grid, where tiles grow.
+- Known limit, accepted: the flat button is one line, so a long flavour string lives only in `title`
+  (the full text stays in the DOM for assistive tech, not on screen). The 3D layer itself is
+  media-gated below 761px, so 200% zoom on a desktop drops out of 3D into the flat board, where the
+  buttons wrap.
 - Colour is token-only: `--gradient-surface`, `--border-color` / `--border-active`, `--text-normal`,
   `--text-muted`, `--text-accent`, `--shadow-color`, with `--space-*` and `--radius-*` for geometry. No
   new hex — `src/lib/brand.ts` stays the single source — and no `--dv-*` on a tile, because every tile

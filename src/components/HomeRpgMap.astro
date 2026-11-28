@@ -48,15 +48,15 @@ const t = isEn
   ? {
       label: 'Sections map',
       heading: 'Sections',
-      to3d: 'Enable 3D',
-      to2d: 'Back to flat',
+      to3d: 'Graph',
+      to2d: 'Buttons',
       count: 'Entries:',
     }
   : {
       label: 'Карта разделов',
       heading: 'Разделы',
-      to3d: 'Включить 3D',
-      to2d: 'Вернуть плоско',
+      to3d: 'Граф',
+      to2d: 'Кнопки',
       count: 'Записей:',
     };
 
@@ -79,8 +79,11 @@ for (const point of graph.points) {
 }
 
 const at = (key: SectionKey) => placed.get(key)!;
-// Both formulas are mirrored in `rpg-graph-client.ts`; keep them in step.
-const depthOpacity = (scale: number) => Math.min(1, 0.55 + (0.45 * (scale - 0.82)) / 0.46);
+// Both formulas are mirrored in `rpg-graph-client.ts`; keep them in step. The
+// fade runs 0.42 → 1 across the camera's 0.82–1.28 scale span: a wider range
+// than the first pass, because depth is the only thing telling a projected
+// sphere apart from a flat scatter once the nodes glow.
+const depthOpacity = (scale: number) => Math.min(1, 0.42 + (0.58 * (scale - 0.82)) / 0.46);
 const depthIndex = (depth: number) => Math.round((3.4 - depth) * 100);
 const sceneVars = (key: SectionKey) =>
   `--gx:${at(key).x.toFixed(2)}%;--gy:${at(key).y.toFixed(2)}%;--gs:${at(key).scale.toFixed(3)};` +
@@ -156,21 +159,22 @@ const graphPayload = JSON.stringify({
               data-key={location.key}
               style={`--rpg-col:${location.col};--rpg-row:${location.row};${sceneVars(location.key)}`}
             >
-              <a class="rpg-card" href={withBase(def.href[lang])}>
-                <Icon name={def.icon} size={18} class="rpg-icon" />
+              <a
+                class="rpg-card"
+                href={withBase(def.href[lang])}
+                title={location.flavour[lang]}
+              >
+                <Icon name={def.icon} size={16} class="rpg-icon" />
                 <span class="rpg-line">
                   <span class="rpg-name">{location.name[lang]}</span>
                   <span class="rpg-name-graph">{def.label[lang]}</span>
-                  {count != null && (
-                    <span class="rpg-count">
-                      <span class="visually-hidden">{t.count}</span>
-                      {count}
-                    </span>
-                  )}
                 </span>
-                <span class="rpg-flavour" title={location.flavour[lang]}>
-                  {location.flavour[lang]}
-                </span>
+                {count != null && (
+                  <span class="rpg-count">
+                    <span class="visually-hidden">{t.count}</span>
+                    {count}
+                  </span>
+                )}
               </a>
               <div class="rpg-tip">
                 <span class="rpg-tip-title">{def.label[lang]}</span>
@@ -234,8 +238,11 @@ const graphPayload = JSON.stringify({
 <style>
   /* Full-bleed board: `/` lifts body's cap (`bleed` in `index.astro`), so the
      board is the screen — the 64rem reading cap here was fighting it. */
+  /* The flat board is capped and centred so the heading, the switch and the
+     buttons share one column; the 3D state widens it below. */
   .rpg {
-    inline-size: 100%;
+    inline-size: min(100%, 56rem);
+    margin-inline: auto;
     margin-block-start: var(--space-6);
     text-align: start;
   }
@@ -293,12 +300,13 @@ const graphPayload = JSON.stringify({
     display: inline;
   }
 
-  /* Flat: the shipped state. Explicit cells keep the board's plan legible even
-     before any 3D exists. */
+  /* Flat: the shipped state. Explicit cells keep the board's plan legible, but
+     the columns are capped so the board reads as a matrix of compact buttons
+     rather than four stretched tiles (owner's call, 2026-11-28). */
   .rpg-world {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-3);
+    gap: var(--space-2) var(--space-3);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -314,14 +322,18 @@ const graphPayload = JSON.stringify({
     grid-column: var(--rpg-col) / span 2;
   }
 
+  /* A pill, not a card: one line, icon → name → count. The two-line flavour
+     became the button's `title`, so the destination keeps its explanation
+     without paying for a second row of height (the repo's rule for clamped
+     copy: the full string stays reachable). */
   .rpg-card {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
+    align-items: center;
+    gap: var(--space-2);
     block-size: 100%;
-    padding: var(--space-3) var(--space-4);
+    padding: var(--space-2) var(--space-4);
     border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-full);
     background: var(--gradient-surface);
     color: var(--text-normal);
     text-decoration: none;
@@ -340,38 +352,42 @@ const graphPayload = JSON.stringify({
     outline-offset: 2px;
   }
 
+  .rpg-icon {
+    flex: none;
+    color: var(--text-muted);
+    transition: color 0.18s ease;
+  }
+
+  .rpg-card:hover .rpg-icon,
+  .rpg-card:focus-visible .rpg-icon {
+    color: var(--text-accent);
+  }
+
   .rpg-line {
     display: flex;
+    flex: 1 1 auto;
     align-items: baseline;
     gap: var(--space-2);
     min-inline-size: 0;
   }
 
   .rpg-name {
-    font-size: 0.9375rem;
+    overflow: hidden;
+    font-size: 0.875rem;
     font-weight: 600;
-    line-height: 1.25;
-    text-wrap: balance;
+    line-height: 1.3;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   .rpg-count {
-    margin-inline-start: auto;
-    font-size: 0.8125rem;
+    flex: none;
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
     color: var(--text-muted);
   }
 
-  /* Two lines with `title`, the repo's rule for a clamped one-liner: the full
-     text stays reachable instead of being silently cut. */
-  .rpg-flavour {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    font-size: var(--text-body);
-    line-height: 1.35;
-    color: var(--text-muted);
-  }
+  /* 13rem × 4 is wider than a tablet, so the cap only holds on a desktop. */
 
   @media (max-width: 760px) {
     .rpg-world {
@@ -454,20 +470,27 @@ const graphPayload = JSON.stringify({
         block-size: 100%;
         overflow: visible;
         pointer-events: none;
+        /* The constellation's halo: one shadow on the whole layer is cheaper
+           than a filter per line, and thirteen strokes are the entire budget. */
+        filter: drop-shadow(0 0 2px color-mix(in srgb, var(--text-accent) 40%, transparent));
       }
 
       /* Solid = counted cross-links, dashed = built from that collection,
-         dotted = listed on /navigation/. `non-scaling-stroke` keeps one pixel
-         weight whatever the box size. */
+         dotted = listed on /navigation/. `non-scaling-stroke` keeps the pixel
+         weight whatever the box size; the thickness itself now follows `--w`,
+         which the SSR markup already printed and nothing read until 2026-11-28 —
+         a busier relation draws a heavier line. */
       .rpg-edge {
         stroke: var(--border-color);
-        stroke-width: 1.25px;
+        stroke-width: calc(0.75px + 1.5px * var(--w));
+        stroke-linecap: round;
         vector-effect: non-scaling-stroke;
+        transition: stroke-opacity 0.18s ease, stroke-width 0.18s ease;
       }
 
       .rpg-edge--link {
         stroke: var(--text-accent);
-        stroke-opacity: 0.55;
+        stroke-opacity: 0.6;
       }
 
       .rpg-edge--composition {
@@ -477,6 +500,34 @@ const graphPayload = JSON.stringify({
       .rpg-edge--navigation {
         stroke-dasharray: 1 5;
         stroke-opacity: 0.5;
+      }
+
+      /* Lit: the node's own lines get heavier and lose the depth fade, but keep
+         their kind's colour — painting all of them accent turned the hovered
+         constellation into a red wall in the light theme. */
+      .rpg-edge[data-lit] {
+        stroke-opacity: 1;
+        stroke-width: calc(1px + 1.5px * var(--w));
+      }
+
+      .rpg-edge[data-dim] {
+        stroke-opacity: 0.25;
+      }
+
+      /* The nebula under the sphere: a ground for the constellation, gone the
+         moment the reader is not looking at it (it lives only in the checked
+         state, so the flat board never pays for it). */
+      .rpg:has(input:checked) .rpg-scene::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: radial-gradient(
+          58% 58% at 50% 50%,
+          color-mix(in srgb, var(--text-accent) 10%, transparent),
+          transparent 72%
+        );
+        pointer-events: none;
       }
 
       .rpg:has(input:checked) .rpg-world {
@@ -497,6 +548,28 @@ const graphPayload = JSON.stringify({
         translate: -50% -50%;
         scale: var(--gs);
         opacity: var(--go);
+        transition: scale 0.2s ease, opacity 0.2s ease;
+      }
+
+      /* A drag rewrites `--gs` every frame; a 0.2s transition on it would smear
+         the depth scale into the rotation. */
+      .rpg[data-rpg-dragging] .rpg-loc {
+        transition: none;
+      }
+
+      /* The node pops toward the reader on hover — `--gs` is a number, so the
+         bump is a multiplier, not a second transform. */
+      .rpg:has(input:checked) .rpg-loc:hover,
+      .rpg:has(input:checked) .rpg-loc:focus-within {
+        scale: calc(var(--gs) * 1.06);
+        opacity: 1;
+      }
+
+      /* The hovered node keeps its place; an unconnected neighbour steps back so
+         the lit edges are the only thing competing for the eye. Not lower than
+         this: at 0.3 the sphere read as an empty stage rather than as a focus. */
+      .rpg:has(input:checked) .rpg-loc.is-dim {
+        opacity: calc(var(--go) * 0.38);
       }
 
       .rpg:has(input:checked) .rpg-card {
@@ -507,13 +580,32 @@ const graphPayload = JSON.stringify({
         padding: 0;
         gap: 0;
         border-radius: 50%;
-        box-shadow: 0 6px 18px var(--shadow-color);
+        border-color: color-mix(in srgb, var(--text-accent) 35%, var(--border-color));
+        background:
+          radial-gradient(
+            120% 120% at 50% 20%,
+            color-mix(in srgb, var(--text-accent) 16%, transparent),
+            transparent 70%
+          ),
+          var(--gradient-surface);
+        box-shadow:
+          0 0 0 4px color-mix(in srgb, var(--text-accent) 6%, transparent),
+          0 6px 18px var(--shadow-color);
       }
 
       .rpg:has(input:checked) .rpg-card:hover,
       .rpg:has(input:checked) .rpg-card:focus-visible {
         transform: none;
-        border-color: var(--border-active);
+        border-color: var(--text-accent);
+        box-shadow:
+          0 0 0 7px color-mix(in srgb, var(--text-accent) 13%, transparent),
+          0 10px 26px var(--shadow-color);
+      }
+
+      /* The icon is the node's only content inside the circle, so it takes the
+         accent there — in the flat board it stays muted. */
+      .rpg:has(input:checked) .rpg-icon {
+        color: var(--text-accent);
       }
 
       /* The name belongs under the dot, not inside it — a circle cannot hold a
@@ -529,16 +621,18 @@ const graphPayload = JSON.stringify({
       }
 
       .rpg:has(input:checked) .rpg-name,
-      .rpg:has(input:checked) .rpg-count,
-      .rpg:has(input:checked) .rpg-flavour {
+      .rpg:has(input:checked) .rpg-count {
         display: none;
       }
 
+      /* The label sits on top of the edge layer now that the lines glow, so it
+         carries a ground shadow instead of relying on the page behind it. */
       .rpg:has(input:checked) .rpg-name-graph {
         display: inline;
         font-size: 0.75rem;
         font-weight: 600;
         line-height: 1.2;
+        text-shadow: 0 1px 4px var(--background-primary);
       }
 
       /* «Найм» rides in the board as a slot, so its card lives in HomeNewTab's
