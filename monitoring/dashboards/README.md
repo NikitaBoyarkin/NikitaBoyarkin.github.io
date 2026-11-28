@@ -163,3 +163,9 @@ All of the following were confirmed against `us.posthog.com` — the v1 notes be
 8. `EventsQuery` (v1 builder, still used by the v1 set) filters via HogQL `where: ["event = 'search_used'"]` and uses `after` rather than `dateRange`.
 9. **Updating an insight**: `PATCH /insights/{id}/ {"query": …}` returns 200 and round-trips the query unchanged (verified 2026-10-18) — this is what the `dynamic` tile sync uses.
 10. **HogQL CTE + `arrayJoin` + `LEFT JOIN`** works: `WITH expected AS (SELECT arrayJoin([…]) AS event), agg AS (…) SELECT … FROM expected LEFT JOIN agg ON …`. That is how the dead-event detector compares a static list against live data in one query.
+## SQL as files
+
+HogQL here is embedded in Python. Since 2026-11-28 the versioned, runnable SQL
+layer lives in `monitoring/sql/` — 14 `.sql` files, `run.py` (Query API) and
+`sync.py`, which assembles the «08 · SQL-аналитика» dashboard from those files.
+Contract, query inventory and the `{filters}` / `minIf` traps: `monitoring/sql/README.md`.

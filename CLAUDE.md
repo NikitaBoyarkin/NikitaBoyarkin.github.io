@@ -423,3 +423,17 @@ Verified by measurement, not assertion: throttled CLS 0.687 → 0.0075, Lighthou
 ## Legacy Files
 
 The original HTML5 UP "Massively" template assets (`public/assets/`, `public/design/`) have been removed.
+## SQL analytics (`monitoring/sql/`)
+
+Versioned HogQL lives in `monitoring/sql/queries/*.sql` (14 files, four sections:
+traffic, funnel, content, health) rather than inside `create_dashboards.py`.
+
+- `python3 monitoring/sql/run.py --list | --run <id> | --run all [--days N] [--json]`
+- `python3 monitoring/sql/sync.py [--apply | --verify]` — idempotent provisioning of
+  the «08 · SQL-аналитика» dashboard (project `451732`), dry run by default.
+- Needs a personal API key (`phx_…`) in `monitoring/.env`; the shell's
+  `POSTHOG_API_KEY` is the `phc_…` project token and both scripts reject it with a hint.
+- Every file carries `-- title/description/section/display/date_range` headers, uses
+  `{filters}` for the dashboard date picker and `{{contact_events}}` for the shared
+  contact-event list. HogQL trap: `minIf` returns 1970-01-01 when nothing matches, so
+  funnels wrap steps in `if(countIf(cond) = 0, NULL, …)`.
