@@ -122,7 +122,7 @@ const posthogHost = import.meta.env.PUBLIC_POSTHOG_HOST || "https://us.i.posthog
     </style>
   </head>
   <body>
-    <p>Переходим на <a id="out" href={fallbackUrl}>{destination.label}</a>…</p>
+    <p>Переходим на <a id="out" href={fallbackUrl} data-campaign={pathCampaign}>{destination.label}</a>…</p>
     <script
       is:inline
       define:vars={{
@@ -131,7 +131,6 @@ const posthogHost = import.meta.env.PUBLIC_POSTHOG_HOST || "https://us.i.posthog
         base: destination.url,
         source: destination.source,
         medium: destination.medium,
-        pathCampaign,
         posthogKey,
         posthogHost,
       }}
@@ -142,8 +141,9 @@ const posthogHost = import.meta.env.PUBLIC_POSTHOG_HOST || "https://us.i.posthog
       // flushes even as the page unloads.
       (function () {
         var params = new URLSearchParams(window.location.search);
+        var link = document.getElementById("out");
         var placement = params.get("c") || "deck";
-        var campaign = params.get("cmp") || pathCampaign;
+        var campaign = params.get("cmp") || (link ? link.dataset.campaign : "");
 
         var url = new URL(base);
         url.searchParams.set("utm_source", source);
@@ -153,7 +153,6 @@ const posthogHost = import.meta.env.PUBLIC_POSTHOG_HOST || "https://us.i.posthog
         url.searchParams.set("utm_term", target);
         var dest = url.toString();
 
-        var link = document.getElementById("out");
         if (link) link.setAttribute("href", dest);
 
         function distinctId() {

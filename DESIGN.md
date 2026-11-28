@@ -466,6 +466,56 @@ DOM: `.canvas-viewport` (100vh, `overflow: hidden`) → `.canvas-world`
   interactive strokes and focus at `--border-active`. No `--dv-*` on anything
   interactive.
 
+## RPG map (homepage nav)
+
+`/` and `/en/` carry a second navigation surface below the hero: `src/components/HomeRpgMap.astro`
+renders one `<ul>` holding every section in `src/lib/sections.ts` except `home` (the reader is
+standing on it), plus «Найм», which stays a `<slot>` so `HomeNewTab` keeps its literal
+`class="nt-hire"` markup.
+
+- `src/lib/rpg-map.ts` is the only layout authority. It declares `MAP_COLS`/`MAP_ROWS` (4×4) and each
+  location's `col`/`row`; the flat mode writes that pair into `grid-column`/`grid-row`, and the
+  isometric mode feeds the same pair to `sceneOffset()`, which steps `(col - (MAP_COLS + 1) / 2)` from
+  the board centre in `SCENE_STEP` `rem`. The two layouts cannot disagree about where a section lives,
+  because neither computes a position the other does not read.
+- CSS 3D, not three.js or WebGPU: `perspective: 2000px` on the scene over a `preserve-3d` world
+  rotated `rotateX(56deg) rotateZ(-45deg)`, with each tile counter-rotated by the exact inverse so its
+  face stays upright. No dependency, no scene loader, no second copy of the navigation — the tiles
+  remain real links, text and focus order. `docs/spec-homepage-performance.md` (decision 2026-09-20)
+  keeps 3D on the homepage out of the Lighthouse window, and a WebGL scene is precisely the payload
+  that decision rules out; the only bytes here are the media block already in the page's stylesheet.
+- 3D is opt-in, and SSR ships the flat grid. `#rpg-3d` is a `visually-hidden` checkbox; the stylesheet
+  reads its `:checked` state through `:has()` on the nav, so the switch costs no JavaScript. The whole
+  3D block sits inside `@supports selector(:has(*))` and `@media screen and (min-width: 761px) and
+  (prefers-reduced-motion: no-preference) and (forced-colors: none)` — a browser without `:has()`, a
+  phone, a reader who asked for less motion, a forced-colours mode and a print all keep the flat grid,
+  and the toggle is inert rather than broken.
+- Geometry is measured, not assumed. `SCENE_STEP` `{x: 18, y: 21}` with 10rem tiles (`block-size: 7.5rem`)
+  at `perspective: 2000px` is the shipped pair: it gives 0 tile collisions out of 78 on the RU and EN
+  boards at 1440×900, keeps the board inside the viewport (`scrollWidth` 1440 = viewport) and leaves a
+  readable depth ramp. The earlier "X must exceed the tile width" reading in `rpg-map.ts` was wrong by √2:
+  after `rotateZ(-45deg) rotateX(56deg)` a world step lands on screen at `0.707x`, so 21rem projected to
+  less than the tile and ten pairs overlapped — verified in Chromium at six widths. The scene carries
+  `overflow: clip` with `overflow-clip-margin: 8rem`, because a projected board is wider than its box and
+  `hidden` would have grown the page's scroll area.
+- Known limit, accepted: `.rpg-flavour` keeps its two-line clamp, so at 200% text the second line is cut
+  visually (the full string stays in `title` and in the DOM for assistive tech). The 3D layer itself is
+  media-gated below 761px, so 200% zoom on a desktop drops out of 3D into the flat grid, where tiles grow.
+- Colour is token-only: `--gradient-surface`, `--border-color` / `--border-active`, `--text-normal`,
+  `--text-muted`, `--text-accent`, `--shadow-color`, with `--space-*` and `--radius-*` for geometry. No
+  new hex — `src/lib/brand.ts` stays the single source — and no `--dv-*` on a tile, because every tile
+  is an affordance.
+- Below 761px the board folds to two columns and the explicit cells are released (`grid-column: auto`)
+  so tiles flow in reading order, and the switch hides: an isometric plan is unreadable at phone width.
+- `tests/lib/rpg-map.test.ts` binds the plan: no two locations share a cell, none falls outside the
+  declared grid, `sceneOffset` moves exactly one `SCENE_STEP` per column and row, both locales are
+  named, and whichever tile prints a count prints a real one (projects against the CV-bound token,
+  terms and posts against the collections). The coverage check carries a mutation control — a
+  hypothetical 15th section is reported missing, so the check can go red.
+- `tests/built/homepage-gate.test.ts` binds the built page: the `<nav data-rpg-map>` block must carry a
+  link for every `SECTIONS` entry except `home`, so a section cannot fall off the board without the
+  gate failing.
+
 ## Do's and Don'ts
 
 - Don't put a `--dv-*` token on anything interactive — dataviz colour is information, and the coral action accent only stays at 10% if it keeps the affordances to itself.

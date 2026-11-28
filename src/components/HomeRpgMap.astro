@@ -223,10 +223,6 @@ const hireOffset = sceneOffset(HIRE_CELL);
     outline-offset: 2px;
   }
 
-  .rpg-icon {
-    color: var(--text-accent);
-  }
-
   .rpg-line {
     display: flex;
     align-items: baseline;
@@ -277,7 +273,12 @@ const hireOffset = sceneOffset(HIRE_CELL);
       grid-column: span 2;
     }
 
-    .rpg-switch {
+    /* The 3D layer is media-gated to `min-width: 761px`, so on a phone the
+       switch can do nothing — and hiding only the label left the checkbox in
+       the Tab order as an invisible 1×1 stop that toggled a state with no
+       visible effect. Take the input out of that order with it. */
+    .rpg-switch,
+    .rpg input {
       display: none;
     }
   }
@@ -287,10 +288,22 @@ const hireOffset = sceneOffset(HIRE_CELL);
      for less motion, more contrast, forced colours or a printed page. */
   @media screen and (min-width: 761px) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     @supports selector(:has(*)) {
+      /* The board is wider than the flat grid: perspective magnifies the near
+         tiles, so the container grows with it instead of clipping the edges. */
+      .rpg:has(input:checked) {
+        inline-size: min(84rem, 100%);
+      }
+
       .rpg:has(input:checked) .rpg-scene {
-        perspective: 1400px;
-        block-size: clamp(30rem, 52vw, 40rem);
+        perspective: 2000px;
+        block-size: clamp(46rem, 60vw, 52rem);
         margin-block-end: var(--space-2);
+        /* The projected board is wider than the scene box. `clip` keeps it from
+           growing the page's scroll area (a horizontal scrollbar appeared the
+           moment 3D was on), and the margin lets the outer tiles bleed past the
+           box instead of being cut at its edge. */
+        overflow: clip;
+        overflow-clip-margin: 8rem;
       }
 
       .rpg:has(input:checked) .rpg-world {
@@ -309,21 +322,21 @@ const hireOffset = sceneOffset(HIRE_CELL);
         position: absolute;
         inset-block-start: 50%;
         inset-inline-start: 50%;
-        inline-size: 15rem;
-        margin-inline-start: -7.5rem;
-        margin-block-start: -4rem;
+        inline-size: 10rem;
+        margin-inline-start: -5rem;
+        margin-block-start: -3.25rem;
         transform: translate3d(var(--rpg-x), var(--rpg-y), 0) rotateZ(45deg) rotateX(-56deg);
       }
 
       .rpg:has(input:checked) .rpg-loc-hire {
-        inline-size: 32rem;
-        margin-inline-start: -16rem;
+        inline-size: 22rem;
+        margin-inline-start: -11rem;
       }
 
       /* Uniform height keeps neighbours from colliding on the plane; the
          flavour line keeps its two-line clamp instead of growing the tile. */
       .rpg:has(input:checked) .rpg-card {
-        block-size: 8rem;
+        block-size: 7.5rem;
       }
     }
   }

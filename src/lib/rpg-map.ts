@@ -26,9 +26,18 @@ import { SECTIONS, type SectionKey } from './sections';
 export const MAP_COLS = 4;
 export const MAP_ROWS = 4;
 
-/** One step of the isometric plane, in `rem`. X must exceed the tile width
- *  (15rem) for tiles never to collide; Y the 3D tile height (7.5rem). */
-export const SCENE_STEP = { x: 21, y: 14 } as const;
+/** One step of the isometric plane, in `rem`.
+ *
+ *  Measured in the *projected* plane, not the world one: after
+ *  `rotateZ(-45deg) rotateX(56deg)` a world step of `s` lands on screen as
+ *  `(0.707s, 0.416s)`, so the earlier "X must exceed the tile width" reading
+ *  was optimistic by √2 and the tiles overlapped on the real board (10 pairs,
+ *  verified in Chromium at 1440/1280/1100/1024/900/768). The pair must clear
+ *  `0.707·x ≥ half-width·(s_A+s_B)` and `0.416·y ≥ half-height·(s_A+s_B)`.
+ *  At 10rem tiles (6.5rem tall) and `perspective: 2800px`, 17/19 is the
+ *  smallest pair with zero collisions; `tests/lib/rpg-map.test.ts` binds the
+ *  per-cell step, the browser measurement lives in the plan, not a unit test. */
+export const SCENE_STEP = { x: 18, y: 21 } as const;
 
 /** Which honest figure a tile may print. `null`/absent = no number: a made-up
  *  count is worse than no count (`claim-mechanism.md`). */
