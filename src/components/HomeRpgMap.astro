@@ -20,7 +20,15 @@ import Icon from './Icon.astro';
 import { withBase } from '../lib/path';
 import { METRICS } from '../lib/metrics';
 import { HIRE_CELL, MAP_LOCATIONS, sectionDef } from '../lib/rpg-map';
-import { CAMERA, project, sceneX, sceneY, type GraphEdgeKind } from '../lib/rpg-graph';
+import {
+  CAMERA,
+  SCENE_NODE_RATIO,
+  placeLabels,
+  project,
+  sceneX,
+  sceneY,
+  type GraphEdgeKind,
+} from '../lib/rpg-graph';
 import { getSectionGraph } from '../lib/rpg-graph-data';
 import type { SectionKey } from '../lib/sections';
 
@@ -85,9 +93,21 @@ const at = (key: SectionKey) => placed.get(key)!;
 // sphere apart from a flat scatter once the nodes glow.
 const depthOpacity = (scale: number) => Math.min(1, 0.42 + (0.58 * (scale - 0.82)) / 0.46);
 const depthIndex = (depth: number) => Math.round((3.4 - depth) * 100);
-const sceneVars = (key: SectionKey) =>
-  `--gx:${at(key).x.toFixed(2)}%;--gy:${at(key).y.toFixed(2)}%;--gs:${at(key).scale.toFixed(3)};` +
-  `--go:${depthOpacity(at(key).scale).toFixed(3)};z-index:${depthIndex(at(key).depth)}`;
+// `--ldx`/`--ldy` are the label's centre relative to its node, in scene percent
+// — a slot clear of every circle and every other label, not «under the dot».
+const placements = placeLabels(
+  graph.points.map((point) => ({ key: point.key, ...at(point.key) })),
+  new Map(MAP_LOCATIONS.map((location) => [location.key, sectionDef(location.key).label[lang]])),
+);
+
+const sceneVars = (key: SectionKey) => {
+  const label = placements.get(key);
+  return (
+    `--gx:${at(key).x.toFixed(2)}%;--gy:${at(key).y.toFixed(2)}%;--gs:${at(key).scale.toFixed(3)};` +
+    `--go:${depthOpacity(at(key).scale).toFixed(3)};z-index:${depthIndex(at(key).depth)};` +
+    `--ldx:${(label?.dx ?? 0).toFixed(2)};--ldy:${(label?.dy ?? 0).toFixed(2)}`
+  );
+};
 
 const EDGE_RANK: Record<GraphEdgeKind, number> = { link: 0, composition: 1, navigation: 2 };
 const relations = new Map<SectionKey, { other: SectionKey; why: string; kind: GraphEdgeKind }[]>();
@@ -112,7 +132,7 @@ const graphPayload = JSON.stringify({
 }).replace(/</g, '\\u003c');
 ---
 
-<nav class="rpg" aria-label={t.label} data-rpg-map>
+<nav class="rpg" aria-label={t.label} data-rpg-map style={`--rpg-node-ratio:${SCENE_NODE_RATIO}`}>
   <div class="rpg-head">
     <h2 class="rpg-heading">{t.heading}</h2>
     {/* Zero-JS switch: the stylesheet reads its `:checked` state through
@@ -573,8 +593,8 @@ const graphPayload = JSON.stringify({
       }
 
       .rpg:has(input:checked) .rpg-card {
-        inline-size: 4.25rem;
-        block-size: 4.25rem;
+        inline-size: 3.75rem;
+        block-size: 3.75rem;
         justify-content: center;
         align-items: center;
         padding: 0;
@@ -608,14 +628,22 @@ const graphPayload = JSON.stringify({
         color: var(--text-accent);
       }
 
-      /* The name belongs under the dot, not inside it — a circle cannot hold a
-         two-word section label without shrinking the target. */
+      /* The name sits where `placeLabels()` put it — `--ldx`/`--ldy` are scene
+         percent from the node's centre — instead of always under the dot, where
+         a nearer node covered it. The node box is 4.25rem inside a 44rem scene
+         (`--rpg-node-ratio`) and carries `scale: var(--gs)`, hence the division:
+         the offset is in scene units, the property is in node-percent. */
       .rpg:has(input:checked) .rpg-line {
         position: absolute;
-        inset-block-start: calc(100% + var(--space-1));
-        inset-inline-start: 50%;
-        translate: -50% 0;
+        left: calc(50% + var(--ldx) * var(--rpg-node-ratio) / var(--gs) * 1%);
+        top: calc(50% + var(--ldy) * var(--rpg-node-ratio) / var(--gs) * 1%);
+        translate: -50% -50%;
         justify-content: center;
+        /* `max-content`, not shrink-to-fit: an absolutely positioned box sizes
+           itself against the space left of `left:`, so a label on the right of
+           its dot was squeezed to half the node width and wrapped early — its
+           real box then disagreed with the one `labelBox()` reserved. */
+        inline-size: max-content;
         max-inline-size: 7.5rem;
         text-align: center;
       }
@@ -636,15 +664,34 @@ const graphPayload = JSON.stringify({
       }
 
       /* «Найм» rides in the board as a slot, so its card lives in HomeNewTab's
-         scope — the one place a `:global()` is unavoidable. */
+         scope — the one place a `:global()` is unavoidable. It is the one
+         primary ask on the page, so in the graph it is the brightest node: an
+         accent fill, a wider ring and a halo the other twelve do not get, and
+         no depth fade. */
       .rpg:has(input:checked) :global(.nt-hire) {
-        inline-size: 4.25rem;
-        block-size: 4.25rem;
+        inline-size: 3.75rem;
+        block-size: 3.75rem;
         padding: 0;
         justify-content: center;
         align-items: center;
         border-radius: 50%;
+        border-color: var(--text-accent);
+        background:
+          radial-gradient(
+            120% 120% at 50% 20%,
+            color-mix(in srgb, var(--text-accent) 34%, transparent),
+            transparent 72%
+          ),
+          color-mix(in srgb, var(--text-accent) 14%, var(--background-primary));
+        box-shadow:
+          0 0 0 6px color-mix(in srgb, var(--text-accent) 20%, transparent),
+          0 0 26px color-mix(in srgb, var(--text-accent) 40%, transparent),
+          0 8px 22px var(--shadow-color);
         text-align: center;
+      }
+
+      .rpg:has(input:checked) .rpg-loc-hire {
+        opacity: 1;
       }
 
       .rpg:has(input:checked) :global(.nt-hire-headline),

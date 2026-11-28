@@ -12,7 +12,15 @@
  * there is no keyboard orbit — the arrow keys must keep scrolling the page.
  */
 
-import { CAMERA, project, sceneX, sceneY, type Camera } from './rpg-graph';
+import {
+  CAMERA,
+  placeLabels,
+  project,
+  sceneX,
+  sceneY,
+  type Camera,
+  type GraphNodeView,
+} from './rpg-graph';
 
 interface Payload {
   nodes: { key: string; x: number; y: number; z: number }[];
@@ -45,6 +53,14 @@ export function initSectionGraph(root: HTMLElement): void {
     if (el.dataset.key) slots.set(el.dataset.key, el);
   }
   const lines = [...root.querySelectorAll<SVGLineElement>('.rpg-edge')];
+
+  // Label text never changes, so it is read once: `placeLabels()` needs it to
+  // reserve a box, and it must be the same string the build used.
+  const texts = new Map<string, string>();
+  for (const [key, el] of slots) {
+    const label = el.querySelector('.rpg-name-graph')?.textContent;
+    if (label) texts.set(key, label);
+  }
 
   // Hover or focus lights a node's own edges and steps every other node back.
   // The 3D state exists to show how one section is wired; a lit line among
@@ -102,6 +118,19 @@ export function initSectionGraph(root: HTMLElement): void {
       // `scale` spans roughly 0.82–1.28 at this camera.
       el.style.setProperty('--go', Math.min(1, 0.42 + 0.58 * (point.scale - 0.82) / 0.46).toFixed(3));
       el.style.zIndex = String(Math.round((3.4 - point.depth) * 100));
+    }
+
+    // Same call the build makes: a label moves to whichever of the eight
+    // directions is free, so rotating never buries one under a nearer circle.
+    const views: GraphNodeView[] = payload.nodes.flatMap((node) => {
+      const point = placed.get(node.key);
+      return point ? [{ key: node.key, ...point }] : [];
+    });
+    for (const [key, placement] of placeLabels(views, texts)) {
+      const el = slots.get(key);
+      if (!el) continue;
+      el.style.setProperty('--ldx', placement.dx.toFixed(2));
+      el.style.setProperty('--ldy', placement.dy.toFixed(2));
     }
 
     for (const line of lines) {

@@ -8,14 +8,24 @@ import {
   CAMERA,
   GRAPH_NODES,
   GRAPH_ROOT,
+  LABEL_GAP_PCT,
+  LABEL_LINE_REM,
+  LABEL_MAX_REM,
+  NODE_RADIUS_PCT,
+  NODE_REM,
+  SCENE_NODE_RATIO,
+  SCENE_REM,
   SHELL_RADII,
   edgePairKey,
+  labelBox,
   layoutSectionGraph,
+  placeLabels,
   project,
   sceneX,
   sceneY,
   sortEdges,
   structuralEdges,
+  type GraphNodeView,
   type SectionEdge,
 } from '../../src/lib/rpg-graph';
 
@@ -237,5 +247,152 @@ describe('rpg graph — projection', () => {
       expect(y).toBeGreaterThan(12);
       expect(y).toBeLessThan(88);
     }
+  });
+});
+
+// Labels used to hang straight under their dot, inside the node's own stacking
+// context, so the nearest circle painted over them: six such collisions at the
+// default camera on the built page, three label-on-label after a drag
+// (measured 2026-11-28). `placeLabels()` now picks a free direction. These
+// tests bind the two claims that fix rests on — a placed label touches nothing,
+// and the geometry the stylesheet positions from is the geometry computed here.
+// The measurement above is a browser fact, so `bun run verify:home-graph` and
+// the screenshot pass are what prove the rendered result; this file proves the
+// function.
+
+const LANGUAGES = ['ru', 'en'] as const;
+
+const sceneViews = (lang: 'ru' | 'en'): GraphNodeView[] =>
+  layoutSectionGraph(edges).map((point) => {
+    const projected = project(point, CAMERA);
+    return {
+      key: point.key,
+      x: sceneX(projected),
+      y: sceneY(projected),
+      scale: projected.scale,
+      depth: projected.depth,
+    };
+  });
+
+/** «Найм» carries its name inside its own circle (the slotted card), so it has
+ *  no label box to place — it still blocks everybody else's. */
+const labelsFor = (lang: 'ru' | 'en') =>
+  new Map(
+    SECTIONS.filter((section) => section.key !== 'home' && section.key !== 'hire').map(
+      (section) => [section.key as string, section.label[lang]],
+    ),
+  );
+
+interface LabelBox {
+  key: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+const boxOf = (key: string, text: string, x: number, y: number, scale: number): LabelBox => {
+  const box = labelBox(text);
+  return { key, x, y, w: box.w * scale, h: box.h * scale };
+};
+
+const placedBoxes = (lang: 'ru' | 'en'): LabelBox[] => {
+  const views = sceneViews(lang);
+  const texts = labelsFor(lang);
+  const placements = placeLabels(views, texts);
+  return views.flatMap((view) => {
+    const placement = placements.get(view.key);
+    const text = texts.get(view.key);
+    if (!placement || text == null) return [];
+    return [boxOf(view.key, text, view.x + placement.dx, view.y + placement.dy, view.scale)];
+  });
+};
+
+/** Every label-on-circle and label-on-label touch. A label is allowed to graze
+ *  its own circle only up to zero — the placement reserves `LABEL_GAP_PCT`. */
+const collisions = (boxes: readonly LabelBox[], views: readonly GraphNodeView[]): string[] => {
+  const found: string[] = [];
+  for (const box of boxes) {
+    for (const view of views) {
+      const r = NODE_RADIUS_PCT * view.scale;
+      const nx = Math.min(Math.max(view.x, box.x - box.w / 2), box.x + box.w / 2);
+      const ny = Math.min(Math.max(view.y, box.y - box.h / 2), box.y + box.h / 2);
+      if (Math.hypot(view.x - nx, view.y - ny) < r) found.push(`${box.key} × ${view.key} circle`);
+    }
+    for (const other of boxes) {
+      if (other.key <= box.key) continue;
+      const ox = Math.min(box.x + box.w / 2, other.x + other.w / 2) - Math.max(box.x - box.w / 2, other.x - other.w / 2);
+      const oy = Math.min(box.y + box.h / 2, other.y + other.h / 2) - Math.max(box.y - box.h / 2, other.y - other.h / 2);
+      if (ox > 0 && oy > 0) found.push(`${box.key} × ${other.key} label`);
+    }
+  }
+  return found;
+};
+
+const ruleFor = (source: string, selector: string): string => {
+  const start = source.indexOf(selector);
+  if (start < 0) throw new Error(`${selector} is not in the stylesheet`);
+  return source.slice(start, source.indexOf('}', start));
+};
+
+describe('rpg graph — label placement', () => {
+  for (const lang of LANGUAGES) {
+    it(`places every ${lang} label clear of every circle and every other label`, () => {
+      const views = sceneViews(lang);
+      const boxes = placedBoxes(lang);
+      expect(boxes.length, 'every node with a label got one').toBe(GRAPH_NODES.length - 1);
+      expect(collisions(boxes, views)).toEqual([]);
+    });
+  }
+
+  it('keeps every label inside the square scene, where a corner would clip it', () => {
+    for (const box of placedBoxes('ru')) {
+      expect(box.x - box.w / 2).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.w / 2).toBeLessThanOrEqual(100);
+      expect(box.y - box.h / 2).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.h / 2).toBeLessThanOrEqual(100);
+    }
+  });
+
+  it('is a function: the same view places the same labels', () => {
+    const views = sceneViews('ru');
+    expect([...placeLabels(views, labelsFor('ru'))]).toEqual([...placeLabels(views, labelsFor('ru'))]);
+  });
+
+  it('mutation control: «always under the dot» still collides, so the check can go red', () => {
+    const views = sceneViews('ru');
+    const texts = labelsFor('ru');
+    const naive = views.flatMap((view) => {
+      const text = texts.get(view.key);
+      if (text == null) return [];
+      const h = labelBox(text).h * view.scale;
+      // What the stylesheet did until 2026-11-28: one gap below the circle.
+      const y = view.y + NODE_RADIUS_PCT * view.scale + LABEL_GAP_PCT * view.scale + h / 2;
+      return [boxOf(view.key, text, view.x, y, view.scale)];
+    });
+    expect(collisions(naive, views).length).toBeGreaterThan(0);
+  });
+
+  it('reads its geometry from the stylesheet it drives', () => {
+    const source = read('src/components/HomeRpgMap.astro');
+    const scene = ruleFor(source, '.rpg:has(input:checked) .rpg-scene {');
+    expect(scene, 'the scene box the percentages are measured against').toContain(
+      `inline-size: min(100%, ${SCENE_REM}rem)`,
+    );
+    const card = ruleFor(source, '.rpg:has(input:checked) .rpg-card {');
+    expect(card, 'the node the radius is measured from').toContain(`inline-size: ${NODE_REM}rem`);
+    expect(card, 'the node box is square, or the radius is two numbers').toContain(
+      `block-size: ${NODE_REM}rem`,
+    );
+    const label = ruleFor(source, '.rpg:has(input:checked) .rpg-name-graph {');
+    expect(label, 'the line height `labelBox()` counts').toContain('font-size: 0.75rem');
+    expect(label).toContain('line-height: 1.2');
+    const line = ruleFor(source, '.rpg:has(input:checked) .rpg-line {');
+    expect(line, 'the width `labelBox()` wraps at').toContain(`max-inline-size: ${LABEL_MAX_REM}rem`);
+    expect(line).toContain('var(--ldx)');
+    expect(line).toContain('var(--ldy)');
+    expect(line).toContain('var(--rpg-node-ratio) / var(--gs)');
+    expect(LABEL_LINE_REM).toBeCloseTo(0.75 * 1.2, 9);
+    expect(SCENE_NODE_RATIO * NODE_REM).toBeCloseTo(SCENE_REM, 9);
   });
 });
