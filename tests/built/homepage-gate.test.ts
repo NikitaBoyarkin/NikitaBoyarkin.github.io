@@ -153,6 +153,28 @@ describe('homepage new tab (built HTML)', () => {
       expect(d, `${lang}: a persona card is back`).not.toContain('nt-persona');
     });
 
+    it(`${file}: the RPG board carries every registry section`, () => {
+      // Added 2026-11-28 with the RPG map (owner's call). The board is the
+      // page's navigation now, so a section missing from it is a dead end —
+      // unless the drawer still carries it, which is exactly what this makes
+      // unnecessary to check by eye. `home` is absent by design: the reader is
+      // standing on it.
+      const d = doc();
+      const from = d.indexOf('data-rpg-map');
+      expect(from, `${lang}: the RPG board is missing from the homepage`).toBeGreaterThan(-1);
+      expect(d, `${lang}: the 3D switch is missing`).toContain('id="rpg-3d"');
+
+      const block = d.slice(from, d.indexOf('</nav>', from));
+      const hrefs = new Set([...block.matchAll(/href="([^"]+)"/g)].map((m) => m[1]));
+      const expected = SECTIONS.filter((section) => section.key !== 'home').map((section) =>
+        asPath(section.href[lang]),
+      );
+      expect(
+        expected.filter((href) => !hrefs.has(href)),
+        `${lang}: sections off the board`,
+      ).toEqual([]);
+    });
+
     it(`${file}: carries the heading as real text`, () => {
       const match = doc().match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
       expect(match, `${file}: no <h1>`).not.toBeNull();

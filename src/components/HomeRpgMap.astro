@@ -1,0 +1,330 @@
+---
+// The RPG map — the homepage's navigation, staged as an isometric board.
+//
+// Owner's call (2026-11-28): «навигация по сайту на главной как в RPG играх»
+// and «главная в 3D». Built as ONE DOM list with two visual states rather than a
+// scene plus a fallback: the flat grid IS the server-rendered page (what
+// Lighthouse and a JS-off visitor get), and the 3D state is the same `<ul>` with
+// `transform-style: preserve-3d`, switched by a checkbox through `:has()`.
+// No JavaScript, no new dependency, no second copy of the navigation to drift.
+//
+// Why not three.js / the WebGPU stack: `docs/spec-homepage-performance.md`
+// (decision 2026-09-20) keeps any 3D on the homepage off the critical path, and
+// the owner chose CSS 3D explicitly. A browser without `:has()` simply stays in
+// the flat grid — the toggle is inert, nothing breaks.
+//
+// «Найм» is a `<slot>` rather than a `MAP_LOCATIONS` entry: it is the page's one
+// primary ask and keeps the literal `class="nt-hire"` markup that
+// `tests/built/homepage-gate.test.ts` greps for. Slot content keeps the parent's
+// scope id, so `HomeNewTab`'s own `.nt-hire` rules still apply to it.
+import { getCollection } from 'astro:content';
+import Icon from './Icon.astro';
+import { withBase } from '../lib/path';
+import { METRICS } from '../lib/metrics';
+import { HIRE_CELL, MAP_LOCATIONS, sceneOffset, sectionDef } from '../lib/rpg-map';
+
+interface Props {
+  lang?: 'ru' | 'en';
+}
+const { lang = 'ru' } = Astro.props;
+const isEn = lang === 'en';
+
+// Real figures, never invented: projects come from the CV-bound token the
+// metrics test guards, the other two are collection lengths at build time.
+// No draft filter: a `getCollection(key, cb)` overload resolves the callback
+// against a union of every collection's schema when the key is a ternary, and
+// neither collection holds a draft today.
+// ponytail: counts include drafts | when: the first `draft: true` lands in posts/ or glossary/
+const posts = isEn ? await getCollection('posts-en') : await getCollection('posts');
+const terms = isEn ? await getCollection('glossary-en') : await getCollection('glossary');
+const counts = {
+  projects: METRICS.portfolio.projects,
+  posts: posts.length,
+  terms: terms.length,
+};
+
+const t = isEn
+  ? {
+      label: 'Sections map',
+      heading: 'Sections',
+      to3d: 'Enable 3D',
+      to2d: 'Back to flat',
+      count: 'Entries:',
+    }
+  : {
+      label: 'Карта разделов',
+      heading: 'Разделы',
+      to3d: 'Включить 3D',
+      to2d: 'Вернуть плоско',
+      count: 'Записей:',
+    };
+
+const hireOffset = sceneOffset(HIRE_CELL);
+---
+
+<nav class="rpg" aria-label={t.label} data-rpg-map>
+  <div class="rpg-head">
+    <h2 class="rpg-heading">{t.heading}</h2>
+    {/* Zero-JS switch: the stylesheet reads its `:checked` state through
+        `:has()` on this nav. `visually-hidden` keeps it tabbable, so the
+        control is reachable and announced without a script. */}
+    <input class="visually-hidden" type="checkbox" id="rpg-3d" />
+    <label class="rpg-switch" for="rpg-3d">
+      <span class="rpg-switch-on">{t.to3d}</span>
+      <span class="rpg-switch-off">{t.to2d}</span>
+    </label>
+  </div>
+
+  <div class="rpg-scene">
+    <ul class="rpg-world">
+      {
+        MAP_LOCATIONS.map((location) => {
+          const def = sectionDef(location.key);
+          const offset = sceneOffset(location);
+          const count = location.metric ? counts[location.metric] : null;
+          return (
+            <li
+              class="rpg-loc"
+              style={`--rpg-col:${location.col};--rpg-row:${location.row};--rpg-x:${offset.x};--rpg-y:${offset.y}`}
+            >
+              <a class="rpg-card" href={withBase(def.href[lang])}>
+                <Icon name={def.icon} size={18} class="rpg-icon" />
+                <span class="rpg-line">
+                  <span class="rpg-name">{location.name[lang]}</span>
+                  {count != null && (
+                    <span class="rpg-count">
+                      <span class="visually-hidden">{t.count}</span>
+                      {count}
+                    </span>
+                  )}
+                </span>
+                <span class="rpg-flavour" title={location.flavour[lang]}>
+                  {location.flavour[lang]}
+                </span>
+              </a>
+            </li>
+          );
+        })
+      }
+      <li
+        class="rpg-loc rpg-loc-hire"
+        style={`--rpg-col:${HIRE_CELL.col};--rpg-row:${HIRE_CELL.row};--rpg-x:${hireOffset.x};--rpg-y:${hireOffset.y}`}
+      >
+        <slot name="hire" />
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<style>
+  .rpg {
+    inline-size: min(64rem, 100%);
+    margin-block-start: var(--space-6);
+    text-align: start;
+  }
+
+  .rpg-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-3);
+    margin-block-end: var(--space-3);
+  }
+
+  .rpg-heading {
+    margin: 0;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* A small pill, not a button: it never leaves the page and it is the only
+     thing on the board that is not a destination. */
+  .rpg-switch {
+    margin-inline-start: auto;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-full);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: border-color 0.18s ease, color 0.18s ease;
+  }
+
+  .rpg-switch:hover {
+    border-color: var(--border-active);
+    color: var(--text-normal);
+  }
+
+  .rpg input:focus-visible + .rpg-switch {
+    outline: 2px solid var(--text-accent);
+    outline-offset: 2px;
+  }
+
+  .rpg-switch-off {
+    display: none;
+  }
+
+  .rpg:has(input:checked) .rpg-switch-on {
+    display: none;
+  }
+
+  .rpg:has(input:checked) .rpg-switch-off {
+    display: inline;
+  }
+
+  /* Flat: the shipped state. Explicit cells keep the board's plan legible even
+     before any 3D exists. */
+  .rpg-world {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rpg-loc {
+    grid-column: var(--rpg-col);
+    grid-row: var(--rpg-row);
+    min-inline-size: 0;
+  }
+
+  .rpg-loc-hire {
+    grid-column: var(--rpg-col) / span 2;
+  }
+
+  .rpg-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    block-size: 100%;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background: var(--gradient-surface);
+    color: var(--text-normal);
+    text-decoration: none;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .rpg-card:hover,
+  .rpg-card:focus-visible {
+    border-color: var(--border-active);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px var(--shadow-color);
+  }
+
+  .rpg-card:focus-visible {
+    outline: 2px solid var(--text-accent);
+    outline-offset: 2px;
+  }
+
+  .rpg-icon {
+    color: var(--text-accent);
+  }
+
+  .rpg-line {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  .rpg-name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .rpg-count {
+    margin-inline-start: auto;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+  }
+
+  /* Two lines with `title`, the repo's rule for a clamped one-liner: the full
+     text stays reachable instead of being silently cut. */
+  .rpg-flavour {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: var(--text-body);
+    line-height: 1.35;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 760px) {
+    .rpg-world {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Reading order takes over: explicit cells on a 2-column board would leave
+       holes, and an isometric plan is unreadable at phone width anyway. */
+    .rpg-loc,
+    .rpg-loc-hire {
+      grid-column: auto;
+      grid-row: auto;
+    }
+
+    .rpg-loc-hire {
+      grid-column: span 2;
+    }
+
+    .rpg-switch {
+      display: none;
+    }
+  }
+
+  /* The 3D state. Everything below is inert unless the browser supports
+     `:has()`, the board is wide enough to read, and the visitor has not asked
+     for less motion, more contrast, forced colours or a printed page. */
+  @media screen and (min-width: 761px) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    @supports selector(:has(*)) {
+      .rpg:has(input:checked) .rpg-scene {
+        perspective: 1400px;
+        block-size: clamp(30rem, 52vw, 40rem);
+        margin-block-end: var(--space-2);
+      }
+
+      .rpg:has(input:checked) .rpg-world {
+        position: relative;
+        display: block;
+        block-size: 100%;
+        transform-style: preserve-3d;
+        transform: rotateX(56deg) rotateZ(-45deg);
+        transform-origin: center;
+      }
+
+      /* Each tile is translated on the floor plane, then counter-rotated by the
+         exact inverse (`rotateZ(45deg) rotateX(-56deg)`, reverse order) so its
+         face is upright: the board reads as a plan, the labels stay legible. */
+      .rpg:has(input:checked) .rpg-loc {
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-start: 50%;
+        inline-size: 15rem;
+        margin-inline-start: -7.5rem;
+        margin-block-start: -4rem;
+        transform: translate3d(var(--rpg-x), var(--rpg-y), 0) rotateZ(45deg) rotateX(-56deg);
+      }
+
+      .rpg:has(input:checked) .rpg-loc-hire {
+        inline-size: 32rem;
+        margin-inline-start: -16rem;
+      }
+
+      /* Uniform height keeps neighbours from colliding on the plane; the
+         flavour line keeps its two-line clamp instead of growing the tile. */
+      .rpg:has(input:checked) .rpg-card {
+        block-size: 8rem;
+      }
+    }
+  }
+</style>
