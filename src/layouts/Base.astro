@@ -15,6 +15,7 @@ import { SECTIONS, sectionForPath, sectionOgPath } from '../lib/sections';
 import Analytics from '../components/Analytics.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import LangSwitch from '../components/LangSwitch.astro';
+import HeaderNewTab from '../components/HeaderNewTab.astro';
 import SearchBox from '../components/SearchBox.astro';
 import SiteTabs from '../components/SiteTabs.astro';
 import BeaconMetrics from '../components/BeaconMetrics.astro';
@@ -211,6 +212,9 @@ const t = {
   skip: isEn ? 'Skip to content' : 'Перейти к содержимому',
   roleTitle: isEn ? 'Product Analyst' : 'Продуктовый аналитик',
   navContact: isEn ? 'Contact' : 'Контакты',
+  // Names the brand link on `/`, where the bar drops the wordmark below 520px
+  // and the portrait is `alt=""` — without this the link has no accessible name.
+  navAbout: isEn ? 'About me' : 'Обо мне',
   // The bar's visible action. «Написать» / «Message me» names the *act* the
   // button performs, not the destination shape: the chip next to it already
   // says "Telegram", and two labels for one link would read as two actions.
@@ -506,13 +510,40 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
          and the drawer paints over the bar there. */
     }
     <header class="nav-mobile">
-      <a href={aboutHref} class="nav-brand">
-        <svg class="nav-brand-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={ICON.about} />
+      {/* The page's one `<h1>` on `/`: the identity left the body on 2026-11-28,
+          and a page without a heading is neither crawlable nor navigable by
+          screen-reader heading list. Real text, visually hidden. */}
+      {isHome && (
+        <h1 class="visually-hidden">
+          {isEn ? 'Nikita Boyarkin' : 'Никита Бояркин'} — {t.roleTitle}
+        </h1>
+      )}
+      <a href={aboutHref} class="nav-brand" aria-label={isHome ? t.navAbout : undefined}>
+        {/* On `/` the bar opens with the portrait instead of the «about» glyph
+            (owner's call, 2026-11-28). `alt=""`: the h1 in the hero names the
+            person, so a described alt would announce the identity twice. */}
+        {isHome ? (
+          <img
+            class="nav-portrait"
+            src={withBase('images/00_profile.webp')}
+            alt=""
+            width="32"
+            height="32"
+            loading="eager"
+            decoding="async"
+          />
+        ) : (
+          <svg class="nav-brand-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={ICON.about} />
+        )}
         <span class="nav-brand-text">
           <b>Nikita Boyarkin</b>
           <span class="nav-brand-role">{t.roleTitle}</span>
         </span>
       </a>
+      {/* Homepage only: the live clock and the site search, moved out of the
+          hero. On every other page the bar keeps its navigation groups, since
+          the search there lives in the drawer (`SearchBox`). */}
+      {isHome && <HeaderNewTab lang={lang} />}
       {/* One hiring entry point in place of the three persona buttons
           (2026-11-13, owner's call): the role landings are reached from the hub
           and from each landing's own role switch, so the bar no longer carries
@@ -1284,6 +1315,49 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
          bar still identifies the site. */
       .is-home .nav-mobile .nav-brand-role {
         display: none;
+      }
+
+      /* The homepage bar is the new-tab surface (owner's call, 2026-11-28):
+         portrait, clock, search, the outbound chips and the Telegram CTA take
+         the row, so only the two navigation lists step aside. Both keep their
+         rows in the drawer — the inline pair («Главная», «Навигация») is what
+         `/navigation/` exists for — so nothing becomes unreachable. Scoped to
+         `.is-home .nav-mobile` so the other pages keep the bar they had. */
+      .is-home .nav-mobile .nav-hire,
+      .is-home .nav-mobile .nav-inline {
+        display: none;
+      }
+
+      /* 32px: a face, not a hero. The bar is ~65px tall and the portrait must
+         not raise `--nav-mobile-h` — every sticky offset below reads it. */
+      .nav-portrait {
+        flex: none;
+        display: block;
+        inline-size: 32px;
+        block-size: 32px;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-full);
+        background-color: var(--background-secondary);
+        object-fit: cover;
+      }
+
+      /* Phones: the search needs the row, so the wordmark drops and the brand
+         link becomes the portrait alone — named by the `aria-label` in the
+         markup, since `alt=""` leaves it nameless otherwise. */
+      @media (max-width: 520px) {
+        .is-home .nav-mobile .nav-brand {
+          padding: var(--space-1);
+        }
+
+        .is-home .nav-mobile .nav-brand-text {
+          display: none;
+        }
+
+        /* No width left for a labelled CTA beside the field and the two
+           toggles; the drawer carries the same action. */
+        .is-home .nav-mobile .nav-bar-cta {
+          display: none;
+        }
       }
 
       /* Wide bar: name and role share one baseline instead of stacking, so the

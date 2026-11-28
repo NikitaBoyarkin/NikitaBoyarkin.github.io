@@ -19,12 +19,11 @@
 // `tests/lib/persona.test.ts` guards it — and every removed destination keeps a
 // row in the drawer, so nothing became unreachable.
 //
-// The search is deliberately its own small island rather than a second mount of
-// `SearchBox`: that component owns the drawer's panel and keys off fixed ids
-// (`#search-toggle`, `#search-panel`), so a second instance on the same page
-// would collide. This one reads the same `search-index.json` and hands a longer
-// query off to the Explorer surface, which already accepts `?q=`.
-import { BRAND_ICON, ICON } from '../lib/icons';
+// 2026-11-28: the clock, the portrait, the search, the name/role heading and the
+// Telegram button all left the body for the top bar (owner's call — «убери из
+// body… верни кнопки соцсетей в header»). The heading is `Base.astro`'s
+// visually-hidden `<h1>`, the ask is the bar's Telegram CTA, and this surface is
+// the RPG board on the drifting ground and nothing else.
 import { withBase } from '../lib/path';
 import HeroShader from './HeroShader.astro';
 import HomeRpgMap from './HomeRpgMap.astro';
@@ -35,143 +34,24 @@ interface Props {
 const { lang = 'ru' } = Astro.props;
 const isEn = lang === 'en';
 
-const indexUrl = withBase('search-index.json');
-const explorerUrl = withBase(isEn ? 'en/explorer/' : 'explorer/');
-
 const t = isEn
   ? {
-      clockLabel: 'Current time',
-      placeholder: 'Search projects, writing, glossary…',
-      empty: 'Nothing found',
-      all: 'All results',
-      found: 'Results',
-      searchLabel: 'Site search',
       hireEyebrow: 'Hiring',
       hireHeadline: 'Three ways in: HR, manager, colleague',
       hireHint: 'Choose',
-      name: 'Nikita Boyarkin',
-      role: 'Product Analyst',
     }
   : {
-      clockLabel: 'Текущее время',
-      placeholder: 'Поиск по проектам, статьям, словарю…',
-      empty: 'Ничего не найдено',
-      all: 'Все результаты',
-      found: 'Найдено',
-      searchLabel: 'Поиск по сайту',
       hireEyebrow: 'Найм',
       hireHeadline: 'Три входа: HR, менеджер, коллега',
       hireHint: 'Выбрать',
-      name: 'Никита Бояркин',
-      role: 'Продуктовый аналитик',
     };
-
-// The CV download button was removed on the owner's call (2026-11-01) — the PDF
-// is no longer offered from the site, so there is nothing here to point at.
-const TELEGRAM_URL = 'https://t.me/lofinibo';
 
 ---
 
 
-<section
-  class="newtab"
-  data-nt
-  data-index-url={indexUrl}
-  data-explorer-url={explorerUrl}
-  data-empty={t.empty}
-  data-all={t.all}
-  data-found={t.found}
-  data-type-project={isEn ? 'Project' : 'Проект'}
-  data-type-post={isEn ? 'Post' : 'Запись'}
-  data-type-term={isEn ? 'Glossary' : 'Словарь'}
-  data-type-source={isEn ? 'Library' : 'Библиотека'}
-  data-type-part={isEn ? 'Module' : 'Модуль'}
-  data-type-topic={isEn ? 'Topic' : 'Тема'}
->
+<section class="newtab" data-nt>
   <HeroShader />
   <div class="nt-center">
-    {/* The clock kept its `id` (the built gate reads it) but lost its scale: it
-        is a status line now, saying "this page is live" above the identity
-        instead of owning the first screen. The date rode along with it — a
-        new-tab page needs no calendar when the reason to be here is a CV. */}
-    <p class="nt-now">
-      <time class="nt-clock" id="nt-clock" aria-label={t.clockLabel}>--:--</time>
-      <span class="nt-now-sep" aria-hidden="true">·</span>
-      <span class="nt-date" id="nt-date"></span>
-    </p>
-
-    {/* who → what to do. The portrait is a plain 64px <img>:
-        `HeroAvatar` next door mounts a ~960 KB 3D bundle on demand, which has no
-        business on the page a recruiter lands on first. */}
-    <div class="nt-intro">
-      {/* `alt=""`: the name is the `<h1>` right beside this image, so a described
-          alt would make a screen reader announce the same identity twice. The
-          portrait is decoration that builds recognition, not information. */}
-      <img
-        class="nt-portrait"
-        src={withBase('images/00_profile.webp')}
-        alt=""
-        width="64"
-        height="64"
-        loading="eager"
-        decoding="async"
-      />
-      <h1 class="nt-id">
-        <span class="nt-name">{t.name}</span>
-        <span class="nt-role">{t.role}</span>
-      </h1>
-    </div>
-
-    <div class="nt-ctas">
-      <a class="button" href={TELEGRAM_URL} data-analytics="telegram_hero">
-        <svg
-          class="btn-icon"
-          viewBox="0 0 24 24"
-          width="16"
-          height="16"
-          fill="currentColor"
-          aria-hidden="true"
-          focusable="false"
-          set:html={BRAND_ICON.telegram}
-        />
-        Telegram
-      </a>
-    </div>
-
-    <form class="nt-form" id="nt-form" role="search" aria-label={t.searchLabel} autocomplete="off">
-      <svg
-        class="nt-form-icon"
-        viewBox="0 0 24 24"
-        width="18"
-        height="18"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-        focusable="false"
-        set:html={ICON.search}
-      />
-      <input
-        class="nt-input"
-        id="nt-input"
-        type="search"
-        name="q"
-        placeholder={t.placeholder}
-        aria-label={t.searchLabel}
-        aria-expanded="false"
-        aria-controls="nt-results"
-        aria-autocomplete="list"
-        role="combobox"
-        aria-keyshortcuts="/"
-      />
-    </form>
-    <ul class="nt-results" id="nt-results" role="listbox" aria-label={t.searchLabel} hidden></ul>
-    {/* Announces the result count as the query changes; the listbox itself is
-        silent until an option is focused. */}
-    <p class="visually-hidden" id="nt-status" aria-live="polite"></p>
-
     {/* 2026-11-28: the single strip band became the RPG board (owner's call —
         «навигация как в RPG играх»). The hiring strip rides in it as the board's
         gate, keeping its `.nt-hire` markup — the built gate greps for that
@@ -191,306 +71,19 @@ const TELEGRAM_URL = 'https://t.me/lofinibo';
   </div>
 </section>
 
-<script>
-  import {
-    highlightRanges,
-    prepareIndex,
-    rankEntries,
-    tokenize,
-    type PreparedIndex,
-    type SearchEntry,
-  } from '../lib/search-rank';
-  import { track, whenAnalyticsReady } from '../lib/analytics';
-
-  const MAX_ROWS = 6;
-
-  function init() {
-    const root = document.querySelector<HTMLElement>('[data-nt]');
-    if (!root) return;
-
-    const locale = document.documentElement.lang === 'en' ? 'en-GB' : 'ru-RU';
-    const clock = document.getElementById('nt-clock') as HTMLTimeElement | null;
-    const dateEl = document.getElementById('nt-date');
-
-    // Minute precision, so a 10s tick only exists to catch the rollover without
-    // a busy loop.
-    const timeFmt = new Intl.DateTimeFormat(locale, {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    });
-    const dateFmt = new Intl.DateTimeFormat(locale, {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    });
-    if (clock && dateEl) {
-      const tick = () => {
-        const now = new Date();
-        clock.textContent = timeFmt.format(now);
-        clock.dateTime = now.toISOString();
-        dateEl.textContent = dateFmt.format(now).replace(/^\p{Ll}/u, (c) => c.toUpperCase());
-      };
-      tick();
-      setInterval(tick, 10_000);
-    }
-
-    const form = document.getElementById('nt-form') as HTMLFormElement | null;
-    const input = document.getElementById('nt-input') as HTMLInputElement | null;
-    const results = document.getElementById('nt-results');
-    const status = document.getElementById('nt-status');
-    const indexUrl = root.dataset.indexUrl;
-    if (!form || !input || !results || !indexUrl) return;
-
-    const explorerUrl = root.dataset.explorerUrl || '/';
-    const typeOf = (tp: string) => root.dataset[`type${tp[0].toUpperCase()}${tp.slice(1)}`] || tp;
-
-    const lang: 'ru' | 'en' = document.documentElement.lang === 'en' ? 'en' : 'ru';
-
-    let index: PreparedIndex | null = null;
-    let rows: SearchEntry[] = [];
-    let active = -1;
-    let lastReported = '';
-
-    async function getIndex(): Promise<void> {
-      if (!index) {
-        try {
-          const res = await fetch(indexUrl!);
-          if (res.ok) index = prepareIndex((await res.json()) as SearchEntry[]);
-        } catch {
-          // Leave `index` null: one flaky fetch used to disable the hero search
-          // for the rest of the page session, with no way to recover.
-        }
-      }
-    }
-
-    function close() {
-      results!.hidden = true;
-      results!.innerHTML = '';
-      input!.setAttribute('aria-expanded', 'false');
-      input!.removeAttribute('aria-activedescendant');
-      if (status) status.textContent = '';
-      active = -1;
-    }
-
-    /** Marked result text as DOM nodes: `highlightRanges` returns code-unit
-     *  offsets into the untouched string, so case/`ё` folding never travels
-     *  through an HTML string. Index data is set as text nodes and can never be
-     *  parsed as markup. */
-    function markedFragment(text: string, tokens: string[]): DocumentFragment {
-      const frag = document.createDocumentFragment();
-      let at = 0;
-      for (const [rawStart, rawEnd] of highlightRanges(text, tokens)) {
-        // Contract: sorted and non-overlapping. The clamp only guards against
-        // duplicating or dropping text if that ever slips.
-        const start = Math.max(at, rawStart);
-        const end = Math.min(text.length, Math.max(start, rawEnd));
-        if (start > at) frag.append(document.createTextNode(text.slice(at, start)));
-        if (end > start) {
-          const mark = document.createElement('mark');
-          mark.append(document.createTextNode(text.slice(start, end)));
-          frag.append(mark);
-        }
-        at = end;
-      }
-      if (at < text.length) frag.append(document.createTextNode(text.slice(at)));
-      return frag;
-    }
-
-    function render() {
-      const raw = input!.value.trim();
-      const tokens = tokenize(raw);
-      if (!tokens.length) {
-        close();
-        return;
-      }
-
-      rows = rankEntries(index || [], tokens, lang, MAX_ROWS);
-
-      results!.innerHTML = '';
-      if (!rows.length) {
-        const empty = document.createElement('li');
-        empty.className = 'nt-result nt-result-empty';
-        empty.textContent = root!.dataset.empty || '';
-        results!.append(empty);
-      } else {
-        rows.forEach((r, i) => {
-          const li = document.createElement('li');
-          li.className = 'nt-result';
-          li.setAttribute('role', 'option');
-          li.setAttribute('aria-selected', 'false');
-          li.dataset.idx = String(i);
-          li.id = `nt-option-${i}`;
-
-          const a = document.createElement('a');
-          a.href = r.href;
-
-          const type = document.createElement('span');
-          type.className = 'nt-result-type';
-          type.textContent = typeOf(r.type);
-
-          const title = document.createElement('span');
-          title.className = 'nt-result-title';
-          title.append(markedFragment(r.title, tokens));
-          a.append(type, title);
-
-          if (r.desc) {
-            const desc = document.createElement('span');
-            desc.className = 'nt-result-desc';
-            desc.append(markedFragment(r.desc, tokens));
-            a.append(desc);
-          }
-          li.append(a);
-          results!.append(li);
-        });
-
-        // The Explorer handoff only helps when the hero list has something;
-        // offering "all results" over an empty state was a dead end.
-        const more = document.createElement('li');
-        more.className = 'nt-result nt-result-all';
-        const moreLink = document.createElement('a');
-        moreLink.href = `${explorerUrl}?q=${encodeURIComponent(raw)}`;
-        moreLink.textContent = root!.dataset.all || '';
-        more.append(moreLink);
-        results!.append(more);
-      }
-
-      results!.hidden = false;
-      input!.setAttribute('aria-expanded', 'true');
-      input!.removeAttribute('aria-activedescendant');
-      active = -1;
-      if (status) {
-        status.textContent = rows.length
-          ? `${root!.dataset.found || ''}: ${rows.length}`
-          : root!.dataset.empty || '';
-      }
-
-      if (raw !== lastReported) {
-        lastReported = raw;
-        track(rows.length ? 'search_used' : 'search_no_results', {
-          query: raw.slice(0, 100),
-          results_count: rows.length,
-          locale: lang,
-          surface: 'hero',
-        });
-      }
-    }
-
-    let debounce: ReturnType<typeof setTimeout> | undefined;
-    input.addEventListener('input', () => {
-      clearTimeout(debounce);
-      debounce = setTimeout(async () => {
-        await getIndex();
-        render();
-      }, 120);
-    });
-
-    function move(delta: number) {
-      const items = results!.querySelectorAll<HTMLElement>('.nt-result[data-idx]');
-      if (!items.length) return;
-      active = (active + delta + items.length) % items.length;
-      items.forEach((it, i) => {
-        it.classList.toggle('is-active', i === active);
-        it.setAttribute('aria-selected', String(i === active));
-      });
-      const current = items[active];
-      if (current?.id) input!.setAttribute('aria-activedescendant', current.id);
-    }
-
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        move(1);
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        move(-1);
-      } else if (e.key === 'Escape') {
-        close();
-        input.blur();
-      }
-    });
-
-    // `/` and `⌘K` belong to the hero on this page. Capture phase plus
-    // `stopPropagation` keeps SearchBox's bubble-phase handler from opening the
-    // drawer panel at the same time; once the drawer is open, that handler wins.
-    document.addEventListener(
-      'keydown',
-      (e) => {
-        if (document.body.classList.contains('nav-open')) return;
-        const el = document.activeElement;
-        const typing = !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA');
-        // `e.code` is the physical key: with a ЙЦУКЕН layout `e.key` reports the
-        // produced character (`ё`/`.`), so `e.key === '/'` alone never fired.
-        // Same rule as SearchBox's handler.
-        const slash = (e.code === 'Slash' || e.key === '/') && !typing;
-        const cmdK = (e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey);
-        if (!slash && !cmdK) return;
-        e.preventDefault();
-        e.stopPropagation();
-        input!.focus();
-      },
-      true,
-    );
-
-    // The capture causes the navigation, so it must wait for the SDK (bounded)
-    // — an in-flight capture dies with the page otherwise. Same as SearchBox.
-    function go(href: string, rank: number, type: string) {
-      whenAnalyticsReady(() => {
-        track('search_result_click', {
-          query: input!.value.trim().slice(0, 100),
-          rank,
-          href,
-          type,
-          locale: lang,
-          surface: 'hero',
-        });
-        window.location.href = href;
-      });
-    }
-
-    results!.addEventListener('click', (e) => {
-      const a = (e.target as Element | null)?.closest('a');
-      // Modified clicks (new tab, download) keep native behaviour.
-      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-      const idx = a.closest('.nt-result')?.getAttribute('data-idx');
-      e.preventDefault();
-      if (idx == null) {
-        go(a.href, rows.length + 1, 'all');
-        return;
-      }
-      go(a.href, Number(idx) + 1, rows[Number(idx)].type);
-    });
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const query = input.value.trim();
-      if (!query) return;
-      const i = active >= 0 && rows[active] ? active : 0;
-      const target = rows[i];
-      go(
-        target ? target.href : `${explorerUrl}?q=${encodeURIComponent(query)}`,
-        target ? i + 1 : rows.length + 1,
-        target ? target.type : 'all',
-      );
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!root.contains(e.target as Node)) close();
-    });
-  }
-
-  init();
-</script>
-
 <style>
-  /* Centred in the viewport minus the sticky bar, so the clock sits where the
-     eye expects a new-tab page's clock to sit. `align-content: center` keeps it
-     centred without the overflow clipping `place-items` causes on short phones. */
+  /* Centred in the viewport minus the sticky bar, so the identity sits where
+     the eye expects a new-tab page's clock to sit. `align-content: center`
+     keeps it centred without the overflow clipping `place-items` causes on
+     short phones. */
   .newtab {
     display: grid;
     align-content: center;
     min-block-size: calc(100dvh - var(--nav-mobile-h) - var(--space-12));
     padding-block: var(--space-10);
+    /* `bleed` drops body's gutter on `/`; the board still keeps the site's page
+       gutter so it never touches the window edge. */
+    padding-inline: var(--page-pad);
   }
 
   /* Ground drift — the only animated gradient on the site, and only here.
@@ -615,154 +208,6 @@ const TELEGRAM_URL = 'https://t.me/lofinibo';
     inline-size: 100%;
   }
 
-  /* Status line, not a display number: the clock used to be the largest thing
-     on the page (clamp 3.5–8rem) and answered a question nobody asked. At 0.875rem
-     it still says the page is live without spending the fold. */
-  .nt-now {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--space-2);
-    margin: 0;
-    font-size: 0.875rem;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .nt-clock {
-    font: inherit;
-    letter-spacing: 0.02em;
-  }
-
-  .nt-now-sep {
-    color: var(--text-muted);
-  }
-
-  /* A <span>, not a <p>: it shares the status line with the clock. */
-  .nt-date {
-    font: inherit;
-    color: var(--text-muted);
-  }
-
-  .nt-intro {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-4);
-    margin-block-start: var(--space-2);
-    text-align: start;
-  }
-
-  /* 64px on purpose: big enough to read as a face, small enough that the
-     portrait never becomes the LCP element the <head> does not preload. */
-  .nt-portrait {
-    flex: none;
-    inline-size: 64px;
-    block-size: 64px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-full);
-    background-color: var(--background-secondary);
-    object-fit: cover;
-  }
-
-  .nt-id {
-    display: grid;
-    gap: var(--space-1);
-    min-inline-size: 0;
-    margin: 0;
-  }
-
-  .nt-name {
-    font-family: var(--font-display);
-    font-size: clamp(1.75rem, 4.5vw, 2.5rem);
-    font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    color: var(--text-normal);
-    text-wrap: balance;
-  }
-
-  /* The role is the one line the built gate greps for — kept as real text in
-     the <h1>, at a size that reads as a subtitle. Owner's «тёмная» theme is
-     cyberpunk: cream there, brand indigo on the cream page, coral on indigo. */
-  .nt-role {
-    font-size: 1rem;
-    font-weight: 500;
-    color: var(--text-accent);
-  }
-
-  :global([data-theme='light']) .nt-role {
-    color: #1400c3;
-  }
-
-  :global([data-theme='cyberpunk']) .nt-role {
-    color: #f8f2d8;
-  }
-
-  .nt-ctas {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2) var(--space-3);
-    margin-block-start: var(--space-1);
-  }
-
-  .nt-form {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    inline-size: min(38rem, 100%);
-    padding: var(--space-3) var(--space-5);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-full);
-    background-color: color-mix(in srgb, var(--card-background) 92%, transparent);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    transition: border-color 0.18s ease, box-shadow 0.18s ease;
-  }
-
-  .nt-form:focus-within {
-    border-color: var(--border-active);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--text-accent) 18%, transparent);
-  }
-
-  .nt-form-icon {
-    flex: none;
-    color: var(--text-muted);
-  }
-
-  .nt-input {
-    flex: 1;
-    min-inline-size: 0;
-    border: 0;
-    background: transparent;
-    color: var(--text-normal);
-    font: inherit;
-    font-size: 1rem;
-  }
-
-  .nt-input::placeholder {
-    color: var(--text-muted);
-  }
-
-  .nt-input:focus {
-    outline: none;
-  }
-
-  .nt-results {
-    inline-size: min(38rem, 100%);
-    margin: var(--space-2) 0 0;
-    padding: var(--space-1);
-    list-style: none;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    background: var(--gradient-surface);
-    box-shadow: 0 18px 40px var(--shadow-color);
-    text-align: start;
-  }
-
   /* The hiring gate of the RPG board: eyebrow, headline and «Выбрать →» stacked
      in one tile. It used to be a full-width horizontal strip — a tile inside the
      board cannot be horizontal, and the whole tile is still the link. */
@@ -836,28 +281,12 @@ const TELEGRAM_URL = 'https://t.me/lofinibo';
       padding-block: var(--space-4);
     }
 
-    /* The portrait and the name stay on one row — stacking them would cost a
-       whole line of the fold for a 56px face. */
-    .nt-intro {
-      gap: var(--space-3);
-    }
-
-    .nt-portrait {
-      inline-size: 56px;
-      block-size: 56px;
-    }
-
-    .nt-form {
-      padding: var(--space-3) var(--space-4);
-    }
-
     .nt-hire {
       padding: var(--space-3) var(--space-4);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .nt-form,
     .nt-hire,
     .nt-hire-arrow {
       transition: none;
@@ -867,69 +296,5 @@ const TELEGRAM_URL = 'https://t.me/lofinibo';
     .newtab::after {
       display: none;
     }
-  }
-  /* The result rows are built by the island, so they carry no scoped attribute
-     and need `:global` — which Astro rewrites inside a scoped block (a literal
-     `:global(` in an imported stylesheet would be dropped by the browser). */
-  :global(.nt-result) {
-    border-radius: var(--radius-sm);
-  }
-
-  :global(.nt-result a) {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0 var(--space-2);
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-sm);
-    color: inherit;
-    text-decoration: none;
-  }
-
-  :global(.nt-result.is-active a),
-  :global(.nt-result a:hover) {
-    background-color: color-mix(in srgb, var(--text-accent) 12%, transparent);
-  }
-
-  :global(.nt-result-type) {
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    align-self: center;
-  }
-
-  :global(.nt-result-title) {
-    font-size: 0.9375rem;
-    font-weight: 500;
-    color: var(--text-normal);
-  }
-
-  :global(.nt-result-desc) {
-    grid-column: 2;
-    font-size: 0.8125rem;
-    line-height: 1.4;
-    color: var(--text-muted);
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-line-clamp: 1;
-    -webkit-box-orient: vertical;
-  }
-
-  :global(.nt-result-empty) {
-    padding: var(--space-3);
-    font-size: 0.875rem;
-    color: var(--text-muted);
-  }
-
-  :global(.nt-result-all a) {
-    display: block;
-    padding: var(--space-2) var(--space-3);
-    border-top: 1px solid var(--border-color);
-    margin-top: var(--space-1);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--text-accent);
-    text-decoration: none;
   }
 </style>

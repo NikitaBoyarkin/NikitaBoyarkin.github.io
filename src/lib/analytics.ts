@@ -157,7 +157,6 @@ export interface AnalyticsEventMap {
   // `cv_download` was declared here for a day and then removed with the CV
   // button: an event nothing emits is a dashboard view with no numerator.
   telegram_header: { path: string };
-  telegram_hero: { path: string };
   // The "now" bento cell on `/`, `/en/` and the colleague landings. Separate
   // from the other `bento_*` names because it answers a different question
   // ("what is in progress?"), and the old homepage `bento_graph` series cannot

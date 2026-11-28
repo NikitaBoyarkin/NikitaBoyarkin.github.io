@@ -204,15 +204,33 @@ describe('homepage new tab (built HTML)', () => {
       );
     });
 
-    it(`${file}: the h1, the clock and the search render in that order`, () => {
+    it(`${file}: the heading, the clock and the search all live in the top bar`, () => {
       const d = doc();
-      const h1At = d.indexOf('<h1');
-      expect(h1At, `${lang}: no <h1>`).toBeGreaterThan(-1);
+      const barAt = d.indexOf('<header class="nav-mobile"');
+      const barEnd = d.indexOf('</header>', barAt);
+      expect(barAt, `${lang}: no top bar`).toBeGreaterThan(-1);
+      expect(barEnd, `${lang}: the top bar is not closed`).toBeGreaterThan(barAt);
 
-      const clockAt = d.indexOf('id="nt-clock"');
-      const searchAt = d.indexOf('id="nt-input"');
-      expect(clockAt, `${lang}: no clock`).toBeGreaterThan(-1);
-      expect(searchAt, `${lang}: no search field`).toBeGreaterThan(clockAt);
+      // The identity left the body on the owner's call (2026-11-28): «убери из
+      // body Никита Бояркин / Продуктовый аналитик / Telegram». The `<h1>` moved
+      // into the bar (visually hidden, so the page still has one), the clock and
+      // the search with it. Ids stay, so the analytics series and
+      // `search-quality.test.ts` keep working; the position moved.
+      const bar = d.slice(barAt, barEnd);
+      expect(bar, `${lang}: no <h1> in the bar`).toContain('<h1');
+      expect(bar, `${lang}: the clock left the bar`).toContain('id="nt-clock"');
+      expect(bar, `${lang}: the search field left the bar`).toContain('id="nt-input"');
+      expect(bar, `${lang}: the portrait left the bar`).toContain('class="nav-portrait"');
+      // The outbound chips came back to the bar the same day.
+      expect(bar, `${lang}: the social chips left the bar`).toContain('class="nav-chips"');
+
+      // …and the body keeps none of them: a second heading, field or CTA below
+      // the bar is the duplication this asserts against.
+      const body = d.slice(barEnd);
+      expect(body, `${lang}: the hero clock is back`).not.toContain('id="nt-clock"');
+      expect(body, `${lang}: the hero search is back`).not.toContain('id="nt-input"');
+      expect(body, `${lang}: the hero Telegram CTA is back`).not.toContain('telegram_hero');
+      expect(body, `${lang}: a second <h1> is back in the body`).not.toContain('<h1');
 
       // The shortcut chips («Проекты · Статьи · Словарь …») left the homepage on
       // 2026-11-08; the drawer is the one navigation surface, so their return

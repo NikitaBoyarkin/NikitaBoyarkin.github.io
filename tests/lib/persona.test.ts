@@ -343,12 +343,19 @@ describe('homepage primary CTA (docs/cta-inventory.md)', () => {
     }
   });
 
-  it('carries the Telegram action in the hero and in the top bar', () => {
-    // The replacement for the CV button, and the reason the hero still has a
+  it('carries the Telegram action in the top bar, not in the body', () => {
+    // The replacement for the CV button, and the reason the page still has a
     // primary action at all: a page whose only CTA is a footer link is the
-    // finding this whole wave was built to fix.
-    expect(gate()).toContain('data-analytics="telegram_hero"');
+    // finding this whole wave was built to fix. Moved from the hero to the bar
+    // on 2026-11-28 (owner's call — «убери из body … Telegram»); the bar's CTA
+    // is visible on `/` again, so the page still has one.
     expect(bar()).toContain('data-analytics="telegram_header"');
+    expect(gate(), 'the hero Telegram CTA is back in the body').not.toContain(
+      'data-analytics="telegram_hero"',
+    );
+    // The social chips left the bar in the new-tab pass and came back with this
+    // one; they are the hero CTA's replacement on the homepage row.
+    expect(bar()).toContain('class="nav-chips"');
     // The retired booking button stays retired, and the booking URL still belongs
     // to the contact pages even though the homepage no longer links it.
     expect(gate(), 'the booking button must not be back on the homepage').not.toContain('booking_click');

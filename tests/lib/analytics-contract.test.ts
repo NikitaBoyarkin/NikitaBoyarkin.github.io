@@ -111,6 +111,10 @@ describe('retired events have no emitter', () => {
       // Переименовано в `talk_open` 2026-11-13: имя общее с сестринским
       // `mm-program-page`, чтобы один тайл «топ докладов» читал оба сайта.
       'talk_opened',
+      // Ушла с главной 2026-11-28: hero-кнопка Telegram переехала в шапку как
+      // `telegram_header`. Событие без эмиттера — срез дашборда с нулевым
+      // числителем, поэтому имя в карте больше не живёт.
+      'telegram_hero',
     ];
     const live = retired.filter(
       (name) => src.includes(`track('${name}`) || src.includes(`data-analytics="${name}"`),

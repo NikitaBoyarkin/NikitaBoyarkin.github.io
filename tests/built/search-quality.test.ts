@@ -321,12 +321,13 @@ async function searchInUi(path: string, query: string, facet?: string): Promise<
   const page = await browser!.newPage();
   try {
     await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle' });
-    // On `/` the `/` shortcut belongs to the hero search now, so open the header
-    // panel the way a pointer user would: drawer first, then its toggle. The
-    // assertions below still guard the Pagefind wiring this test exists for.
+    // On `/` the `/` shortcut belongs to the top bar's search, so open the
+    // header panel the way a pointer user would: drawer first, then its toggle.
+    // The field is addressed by id, not by `input[type=search]`: the bar's own
+    // field is first in the DOM since 2026-11-28 and would swallow the query.
     await page.locator('#nav-toggle').click();
     await page.locator('#search-toggle').click();
-    await page.locator('input[type="search"]').first().fill(query);
+    await page.locator('#search-input').fill(query);
     await page.waitForTimeout(1000);
     if (facet) {
       await page.locator(`[data-facet="${facet}"]`).click();

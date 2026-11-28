@@ -117,8 +117,10 @@ const hireOffset = sceneOffset(HIRE_CELL);
 </nav>
 
 <style>
+  /* Full-bleed board: `/` lifts body's cap (`bleed` in `index.astro`), so the
+     board is the screen — the 64rem reading cap here was fighting it. */
   .rpg {
-    inline-size: min(64rem, 100%);
+    inline-size: 100%;
     margin-block-start: var(--space-6);
     text-align: start;
   }
