@@ -139,8 +139,8 @@ const fullOgImage = ogImage.startsWith('http')
    tabs shows five or six of this site's, and identical glyphs there tell the
    reader nothing. The rule itself is `src/lib/favicon.ts`, shared with
    `SiteTabs` so the strip and the browser tab cannot disagree; everything it
-   does not name — the home page first among them — keeps the NB lettermark,
-   which is the one tab where the brand is the identity.
+   does not name — falls back to the NB lettermark, which is also the mark
+   `apple-touch-icon.png` is cut from. Every section, home included, has its own.
    `scripts/generate-icons.mjs` draws the files. */
 const faviconFile = (() => {
   const rel = faviconForPath(Astro.url.pathname).replace(/^\//, '');

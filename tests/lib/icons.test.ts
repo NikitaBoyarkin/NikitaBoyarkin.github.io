@@ -24,6 +24,7 @@ import { join, resolve } from 'node:path';
 
 import { ICON, BRAND_ICON } from '../../src/lib/icons';
 import { SECTIONS } from '../../src/lib/sections';
+import { hexPathFlat, ACCENT_ON_BLUE } from '../../src/lib/brand';
 
 const SRC = resolve(__dirname, '../../src');
 
@@ -57,10 +58,10 @@ describe('section tab icons (src/lib/sections.ts ↔ public/icons/)', () => {
   const ICONS = resolve(__dirname, '../../public/icons');
   const EXTRA = ['contact', 'search', 'feedback', 'games', 'board', 'diagram'];
 
-  it('has a generated favicon for every registered section but home', () => {
-    const missing = SECTIONS.filter((s) => s.key !== 'home')
-      .map((s) => `favicon-${s.key}.svg`)
-      .filter((f) => !existsSync(join(ICONS, f)));
+  it('has a generated favicon for every registered section', () => {
+    const missing = SECTIONS.map((s) => `favicon-${s.key}.svg`).filter(
+      (f) => !existsSync(join(ICONS, f))
+    );
     expect(missing, `run \`bun run icons\``).toEqual([]);
   });
 
@@ -69,11 +70,40 @@ describe('section tab icons (src/lib/sections.ts ↔ public/icons/)', () => {
     expect(missing, `run \`bun run icons\``).toEqual([]);
   });
 
-  it('every generated icon is a 100×100 svg with the hexagon fill', () => {
+  it('every generated icon is a 100×100 svg cut from the same two hexagons', () => {
+    // The silhouette is not retyped anywhere: both the brand favicon and every
+    // section icon carry the frame path and the inner blue path `hexPathFlat`
+    // produces, so the mark cannot drift between the tab strip and the tab.
+    const frame = `d="${hexPathFlat(50, 50, 50)}"`;
+    const cell = `d="${hexPathFlat(50, 50, 46)}"`;
+    const brand = readFileSync(resolve(__dirname, '../../public/favicon.svg'), 'utf8');
+    expect(brand).toContain(frame);
+    expect(brand).toContain(cell);
     for (const file of readdirSync(ICONS).filter((f) => f.endsWith('.svg'))) {
       const svg = readFileSync(join(ICONS, file), 'utf8');
       expect(svg, file).toContain('viewBox="0 0 100 100"');
-      expect(svg, file).toContain('M96 50');
+      expect(svg, file).toContain(frame);
+      expect(svg, file).toContain(cell);
+      // The accent frame is the owner's request, so it is pinned rather than
+      // left to whatever hex the generator happens to carry.
+      expect(svg, file).toContain(`fill="${ACCENT_ON_BLUE}"`);
+    }
+  });
+
+  it('gives every tab icon a distinct glyph', () => {
+    // `/demos/<slug>/` (board → `chart`) and `/repo-audit/` shipped the same
+    // picture once, because their two glyph names held the identical `<path>`.
+    // A tab strip of identical icons is unreadable, and nothing else notices.
+    // Compared on the rendered artefacts, so the check covers the `EXTRA` page
+    // groups too without a second name map to keep in step.
+    const seen = new Map<string, string>();
+    for (const file of readdirSync(ICONS).filter((f) => f.endsWith('.svg'))) {
+      const svg = readFileSync(join(ICONS, file), 'utf8');
+      const glyph = svg.match(/<g [^>]*>(.*)<\/g>/)?.[1] ?? '';
+      expect(glyph.length, `${file} has no glyph`).toBeGreaterThan(0);
+      const clash = seen.get(glyph);
+      expect(clash, `${file} draws the same glyph as ${clash}`).toBeUndefined();
+      seen.set(glyph, file);
     }
   });
 });

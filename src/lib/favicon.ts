@@ -42,9 +42,9 @@ export function faviconKeyForPath(pathname: string): string | null {
 /** `public/` path of the icon, leading slash included; the brand mark as fallback. */
 export function faviconForPath(pathname: string): string {
   const key = faviconKeyForPath(pathname);
-  /* `home` has no generated file on purpose (the NB lettermark IS its icon), so
-     both it and an unrouted page fall back to the brand mark — the same file the
-     browser tab then shows. */
-  if (!key || key === 'home') return '/favicon.svg';
+  /* Every named section — home included — owns a generated tab icon. Only a
+     route the registry does not name falls back to `favicon.svg`, the NB
+     lettermark, which is also the file iOS gets as `apple-touch-icon`. */
+  if (!key) return '/favicon.svg';
   return `/icons/favicon-${key}.svg`;
 }

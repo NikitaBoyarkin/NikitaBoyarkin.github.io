@@ -186,8 +186,9 @@ export function hexPoints(cx: number, cy: number, r: number): string {
 
 /**
  * SVG `points` for a flat-top hexagon (vertices on the horizontal axis),
- * centred at (cx, cy) with circumradius r. This is the NB brand mark, and it
- * matches the nav logo geometry in `src/layouts/Base.astro` (`.nav-logo`).
+ * centred at (cx, cy) with circumradius r. This is the NB brand mark's shape:
+ * `public/favicon.svg` and every section tab icon in `public/icons/` are cut
+ * from it (both written by `scripts/generate-icons.mjs`).
  */
 export function hexPointsFlat(cx: number, cy: number, r: number): string {
   const h = (r * Math.sqrt(3)) / 2;
@@ -201,4 +202,16 @@ export function hexPointsFlat(cx: number, cy: number, r: number): string {
   ]
     .map(([x, y]) => `${fmt(x)},${fmt(y)}`)
     .join(' ');
+}
+
+/**
+ * The same flat-top hexagon as a path `d`, for the two places that fill it
+ * rather than stroke it (`public/favicon.svg` and the section tab icons).
+ * Derived from `hexPointsFlat`, so the vertex list exists exactly once.
+ */
+export function hexPathFlat(cx: number, cy: number, r: number): string {
+  const vertices = hexPointsFlat(cx, cy, r)
+    .split(' ')
+    .map((point, i) => `${i === 0 ? 'M' : 'L'}${point}`);
+  return `${vertices.join(' ')}Z`;
 }

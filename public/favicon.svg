@@ -4,9 +4,11 @@
        letters merge into one blob, so the fill carries the mark and the
        lettermark is knocked out of it. One fixed palette for both colour
        schemes — the mark reads the same on light and dark browser chrome. */
+    .frame { fill: #fe4e02; }
     .cell { fill: #1400c3; }
     .mono { fill: #f8f2d8; }
   </style>
-  <path class="cell" d="M96 50 73 89.8 27 89.8 4 50 27 10.2 73 10.2Z"/>
-  <text class="mono" x="50" y="65" font-family="Inter, system-ui, sans-serif" font-size="42" font-weight="800" letter-spacing="-2" text-anchor="middle">NB</text>
+  <path class="frame" d="M0.0,50.0 L25.0,6.7 L75.0,6.7 L100.0,50.0 L75.0,93.3 L25.0,93.3Z"/>
+  <path class="cell" d="M4.0,50.0 L27.0,10.2 L73.0,10.2 L96.0,50.0 L73.0,89.8 L27.0,89.8Z"/>
+  <text class="mono" x="50" y="64" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="800" letter-spacing="-1.5" text-anchor="middle">NB</text>
 </svg>

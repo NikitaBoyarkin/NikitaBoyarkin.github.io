@@ -19,9 +19,9 @@ describe('faviconForPath', () => {
     expect(faviconForPath('/en/glossary/window-function/')).toBe('/icons/favicon-glossary.svg');
   });
 
-  it('keeps the brand mark for home and for a page outside the registry', () => {
-    expect(faviconForPath('/')).toBe('/favicon.svg');
-    expect(faviconForPath('/en/')).toBe('/favicon.svg');
+  it('keeps the brand mark only for a page outside the registry', () => {
+    expect(faviconForPath('/')).toBe('/icons/favicon-home.svg');
+    expect(faviconForPath('/en/')).toBe('/icons/favicon-home.svg');
     expect(faviconForPath('/unrouted-page/')).toBe('/favicon.svg');
   });
 
