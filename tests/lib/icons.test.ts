@@ -24,7 +24,7 @@ import { join, resolve } from 'node:path';
 
 import { ICON, BRAND_ICON } from '../../src/lib/icons';
 import { SECTIONS } from '../../src/lib/sections';
-import { hexPathFlat, ACCENT_ON_BLUE } from '../../src/lib/brand';
+import { hexPathFlat, CREAM_SURFACE } from '../../src/lib/brand';
 
 const SRC = resolve(__dirname, '../../src');
 
@@ -84,9 +84,12 @@ describe('section tab icons (src/lib/sections.ts ↔ public/icons/)', () => {
       expect(svg, file).toContain('viewBox="0 0 100 100"');
       expect(svg, file).toContain(frame);
       expect(svg, file).toContain(cell);
-      // The accent frame is the owner's request, so it is pinned rather than
-      // left to whatever hex the generator happens to carry.
-      expect(svg, file).toContain(`fill="${ACCENT_ON_BLUE}"`);
+      // The palette is the owner's request, so it is pinned rather than left
+      // to whatever hex the generator happens to carry: blue frame, cream cell,
+      // orange glyph.
+      expect(svg, file).toContain('fill="#1400c3"');
+      expect(svg, file).toContain(`fill="${CREAM_SURFACE}"`);
+      expect(svg, file).toContain('stroke="#ff4e02"');
     }
   });
 

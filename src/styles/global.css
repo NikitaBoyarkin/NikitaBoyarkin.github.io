@@ -1034,6 +1034,24 @@ nav ul.links a[aria-current="page"] {
   padding: var(--space-2) var(--space-4);
   font-size: 0.85rem;
   border-radius: var(--radius-md);
+  /* Owner's call (2026-11-29): the CTA wears the cream picture surface — the
+     same bed the icons sit on — with brand-blue ink (10.28:1 on it). */
+  background: #f8f2d8;
+  color: #1400c3;
+  /* On the light theme the page itself is cream, so the fill alone would not
+     separate the button from the bar — a brand-blue hairline carries the edge. */
+  border: 1px solid rgba(20, 0, 195, 0.22);
+}
+
+.nav-cta:not(:disabled):hover {
+  background: #efe7c4;
+}
+
+/* Inside a cream button the glyph's own cream tile is invisible, so it drops
+   the bed and keeps only the orange ink. */
+.nav-cta .btn-icon {
+  background: transparent !important;
+  color: #ff4e02 !important;
 }
 
 .cta-row {
@@ -4286,4 +4304,19 @@ html[data-theme="cyberpunk"] .theme-toggle .glyph-cyber,
    geometry above stays the single source of truth. */
 [data-theme="light"] [data-pixel-burst]::after {
   background-image: url('/fx/pixel-burst-light.png');
+}
+
+/* --- Icon tile -------------------------------------------------------------
+   Owner's palette (2026-11-29): every glyph sits on a cream bed and paints in
+   orange — the mini-favicon family. `!important` because component-scoped
+   rules (`.chip-icon[data-astro-cid-…]`, `.filter-tag svg`) outrank a single
+   class and would otherwise keep the old theme ink.
+   ponytail: !important instead of an :where()/token rewrite | when: the tiles
+   need a per-theme variant or a second ink.
+   ------------------------------------------------------------------------- */
+.icon-tile {
+  background: #f8f2d8 !important;
+  color: #ff4e02 !important;
+  border-radius: 24%;
+  flex: none;
 }

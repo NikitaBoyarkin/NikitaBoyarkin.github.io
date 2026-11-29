@@ -29,6 +29,11 @@ interface Props {
 
 const { name, size = 16, class: className, label } = Astro.props;
 
+/** Owner's scale (2026-11-29): every icon renders 1.5× the size it asks for. */
+const SCALE = 1.5;
+const box = Math.round(size * SCALE);
+const tile = ['icon-tile', className].filter(Boolean).join(' ');
+
 const isBrand = Object.prototype.hasOwnProperty.call(BRAND_ICON, name);
 const markup = isBrand
   ? BRAND_ICON[name as BrandIconName]
@@ -36,10 +41,10 @@ const markup = isBrand
 ---
 
 <svg
-  class={className}
+  class={tile}
   viewBox="0 0 24 24"
-  width={size}
-  height={size}
+  width={box}
+  height={box}
   fill={isBrand ? 'currentColor' : 'none'}
   stroke={isBrand ? undefined : 'currentColor'}
   stroke-width={isBrand ? undefined : 2}

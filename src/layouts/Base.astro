@@ -533,7 +533,7 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
             decoding="async"
           />
         ) : (
-          <svg class="nav-brand-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={ICON.about} />
+          <svg class="icon-tile nav-brand-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={ICON.about} />
         )}
         <span class="nav-brand-text">
           <b>Nikita Boyarkin</b>
@@ -554,10 +554,10 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
         aria-current={isNavCurrent('hire') ? 'page' : undefined}
       >
         <svg
-          class="btn-icon"
+          class="icon-tile btn-icon"
           viewBox="0 0 24 24"
-          width="14"
-          height="14"
+          width="21"
+          height="21"
           fill="none"
           stroke="currentColor"
           stroke-width="2"
@@ -579,10 +579,10 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
           <li>
             <a href={item.href} aria-current={isNavCurrent(item.key) ? 'page' : undefined}>
               <svg
-                class="nav-inline-icon"
+                class="icon-tile nav-inline-icon"
                 viewBox="0 0 24 24"
-                width="16"
-                height="16"
+                width="24"
+                height="24"
                 fill="none"
                 stroke="currentColor"
                 stroke-width="2"
@@ -606,23 +606,23 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
           phone copy (`.nav-social`, below 768px) shows the words. */}
       <div class="nav-chips">
         <a class="nav-chip" href="https://github.com/NikitaBoyarkin" data-analytics="github_footer">
-          <svg class="chip-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.github} />
+          <svg class="icon-tile chip-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.github} />
           <span class="nav-chip-label">GitHub</span></a
         >
         <a class="nav-chip" href="https://www.linkedin.com/in/nikita-boyarkin" data-analytics="linkedin_footer">
-          <svg class="chip-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.linkedin} />
+          <svg class="icon-tile chip-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.linkedin} />
           <span class="nav-chip-label">LinkedIn</span></a
         >
         <a class="nav-chip" href="https://t.me/lofinibo" data-analytics="telegram_footer">
-          <svg class="chip-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.telegram} />
+          <svg class="icon-tile chip-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.telegram} />
           <span class="nav-chip-label">Telegram</span></a
         >
         <a class="nav-chip" href="https://huggingface.co/lofinibo" data-analytics="huggingface_footer">
-          <svg class="chip-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.huggingface} />
+          <svg class="icon-tile chip-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.huggingface} />
           <span class="nav-chip-label">Hugging Face</span></a
         >
         <a class="nav-chip" href="https://t.me/nbxplay" data-analytics="community_footer">
-          <svg class="chip-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.community} />
+          <svg class="icon-tile chip-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.community} />
           <span class="nav-chip-label">{isEn ? 'Community' : 'Комьюнити'}</span></a
         >
       </div>
@@ -635,7 +635,7 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
           wrap the bar. Its own event name: the chip keeps `telegram_footer` so
           the existing PostHog series stays comparable. */}
       <a class="button nav-cta nav-bar-cta" href="https://t.me/lofinibo" data-analytics="telegram_header">
-        <svg class="btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.telegram} />
+        <svg class="icon-tile btn-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.telegram} />
         {t.navTelegram}
       </a>
 
@@ -647,14 +647,14 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
           `data-theme` attribute the boot script already sets does the whole
           job with zero JavaScript (see `.glyph` rules in global.css). */}
       <button id="theme-toggle" class="theme-toggle" aria-label={`${t.themeLabel}dark${t.themeCycle}`} data-theme-label={t.themeLabel} data-theme-cycle={t.themeCycle} type="button" title={t.themeTitle}>
-        <svg class="glyph glyph-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={THEME_MOON} /></svg>
-        <svg class="glyph glyph-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={THEME_SUN} /></svg>
-        <svg class="glyph glyph-cyber" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={THEME_CYBER} /></svg>
+        <svg class="icon-tile glyph glyph-moon" viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={THEME_MOON} /></svg>
+        <svg class="icon-tile glyph glyph-sun" viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={THEME_SUN} /></svg>
+        <svg class="icon-tile glyph glyph-cyber" viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={THEME_CYBER} /></svg>
       </button>
 
       <button id="nav-toggle" class="nav-toggle" type="button" aria-label={t.navOpen} aria-expanded="false" aria-controls="nav-links" data-label-open={t.navOpen} data-label-close={t.navClose}>
-        <svg class="glyph glyph-menu" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={NAV_MENU} /></svg>
-        <svg class="glyph glyph-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={NAV_CLOSE} /></svg>
+        <svg class="icon-tile glyph glyph-menu" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={NAV_MENU} /></svg>
+        <svg class="icon-tile glyph glyph-close" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={NAV_CLOSE} /></svg>
       </button>
 
       {/* With scripting off the drawer never slides in (`body.nav-open` is set
@@ -685,7 +685,7 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
 
     <nav id="site-nav" aria-label={isEn ? 'Main navigation' : 'Основная навигация'}>
       <a href={aboutHref} class="nav-brand">
-        <svg class="nav-brand-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={ICON.about} />
+        <svg class="icon-tile nav-brand-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={ICON.about} />
         <span class="nav-brand-text">
           <b>Nikita Boyarkin</b>
           <span class="nav-brand-role">{t.roleTitle}</span>
@@ -707,7 +707,7 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
           data-analytics-surface="nav"
         >
           <svg
-            class="btn-icon"
+            class="icon-tile btn-icon"
             viewBox="0 0 24 24"
             width="16"
             height="16"
@@ -734,23 +734,23 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
           focusable. From 768px up the bar keeps the group and this one is hidden. */}
       <div class="nav-social">
         <a class="nav-chip" href="https://github.com/NikitaBoyarkin" data-analytics="github_footer">
-          <svg class="chip-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.github} />
+          <svg class="icon-tile chip-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.github} />
           <span class="nav-chip-label">GitHub</span></a
         >
         <a class="nav-chip" href="https://www.linkedin.com/in/nikita-boyarkin" data-analytics="linkedin_footer">
-          <svg class="chip-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.linkedin} />
+          <svg class="icon-tile chip-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.linkedin} />
           <span class="nav-chip-label">LinkedIn</span></a
         >
         <a class="nav-chip" href="https://t.me/lofinibo" data-analytics="telegram_footer">
-          <svg class="chip-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.telegram} />
+          <svg class="icon-tile chip-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.telegram} />
           <span class="nav-chip-label">Telegram</span></a
         >
         <a class="nav-chip" href="https://huggingface.co/lofinibo" data-analytics="huggingface_footer">
-          <svg class="chip-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.huggingface} />
+          <svg class="icon-tile chip-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.huggingface} />
           <span class="nav-chip-label">Hugging Face</span></a
         >
         <a class="nav-chip" href="https://t.me/nbxplay" data-analytics="community_footer">
-          <svg class="chip-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.community} />
+          <svg class="icon-tile chip-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.community} />
           <span class="nav-chip-label">{isEn ? 'Community' : 'Комьюнити'}</span></a
         >
       </div>
@@ -770,10 +770,10 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
                 data-astro-prefetch={item.key === 'repo-audit' ? 'false' : 'hover'}
               >
                 <svg
-                  class="link-icon"
+                  class="icon-tile link-icon"
                   viewBox="0 0 24 24"
-                  width="16"
-                  height="16"
+                  width="24"
+                  height="24"
                   fill="none"
                   stroke="currentColor"
                   stroke-width="2"
@@ -825,7 +825,7 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
           data-analytics-surface="footer"
         >
           <svg
-            class="btn-icon"
+            class="icon-tile btn-icon"
             viewBox="0 0 24 24"
             width="16"
             height="16"

@@ -19,8 +19,8 @@
 // not copied here: they come from the `SECTIONS` registry and `ICON` map, so a
 // section that changes its nav icon changes its tab icon with it.
 //
-// The frame is `ACCENT_ON_BLUE` (`#fe4e02`) from `src/lib/brand.ts` — the accent
-// the brand already puts on its royal-blue surface.
+// Owner's palette (2026-11-29): blue frame `#1400c3`, cream `#f8f2d8` inside
+// the hexagon, orange glyph `#ff4e02`.
 //
 // Home is not an exception any more (owner's call, 2026-11-29): `/` gets the
 // house glyph inside the same framed hexagon as every other section, so the tab
@@ -38,23 +38,26 @@ import sharp from 'sharp';
 
 import { ICON } from '../src/lib/icons.ts';
 import { SECTIONS } from '../src/lib/sections.ts';
-import { ACCENT_ON_BLUE, hexPathFlat } from '../src/lib/brand.ts';
+import { CREAM_SURFACE, hexPathFlat } from '../src/lib/brand.ts';
 
 const ROOT = process.cwd();
 const SVG = path.join(ROOT, 'public/favicon.svg');
 const OUT = path.join(ROOT, 'public/apple-touch-icon.png');
 const ICON_DIR = path.join(ROOT, 'public/icons');
-const FILL = '#1400c3';
-const INK = '#f8f2d8';
+const FILL = CREAM_SURFACE;
+const INK = '#ff4e02';
 
 /**
- * The frame every icon carries: the marketing-surface accent, a band of
- * `ACCENT_ON_BLUE` around the blue mark. Two flat-top hexagons — the accent at
- * circumradius 50 (it reaches the canvas edge left and right), the blue mark at
- * 44 inside it — rather than a stroked outline, so the band keeps the same
- * width on every side and survives a 16px tab as a solid orange rim.
+ * Owner's palette (2026-11-29): a blue frame `#1400c3`, the cream `#f8f2d8`
+ * filling the hexagon, the glyph `#ff4e02`. Two flat-top hexagons — the frame
+ * at circumradius 50 (it reaches the canvas edge left and right), the cream
+ * cell at 46 inside it — rather than a stroked outline, so the band keeps the
+ * same width on every side and survives a 16px tab as a solid blue rim.
+ *
+ * The owner wrote `#ff4e02`; `ACCENT_ON_BLUE` in `brand.ts` is `#fe4e02`, one
+ * step off — this file follows the owner's hex, not the token.
  */
-const FRAME = ACCENT_ON_BLUE;
+const FRAME = '#1400c3';
 const FRAME_OUTER = hexPathFlat(50, 50, 50);
 const FRAME_INNER = hexPathFlat(50, 50, 46);
 
@@ -116,10 +119,10 @@ const EXTRA = {
 const GLYPH = { box: 60, stroke: 2.5 };
 
 /**
- * One 100×100 icon: the accent frame, the blue mark, then the glyph.
+ * One 100×100 icon: the orange frame, the cream cell, then the blue glyph.
  *
  * `color` feeds the few glyphs that paint `currentColor` (the `topics` tag's
- * dot) so they stay cream instead of falling back to black.
+ * dot) so they stay orange instead of falling back to black.
  */
 const draw = (glyph) => {
   const scale = (GLYPH.box / 24).toFixed(4);

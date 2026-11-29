@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <path fill="#fe4e02" d="M0.0,50.0 L25.0,6.7 L75.0,6.7 L100.0,50.0 L75.0,93.3 L25.0,93.3Z"/>
-  <path fill="#1400c3" d="M4.0,50.0 L27.0,10.2 L73.0,10.2 L96.0,50.0 L73.0,89.8 L27.0,89.8Z"/>
-  <g fill="none" stroke="#f8f2d8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" color="#f8f2d8" transform="translate(20 20) scale(2.5000)"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></g>
+  <path fill="#1400c3" d="M0.0,50.0 L25.0,6.7 L75.0,6.7 L100.0,50.0 L75.0,93.3 L25.0,93.3Z"/>
+  <path fill="#f8f2d8" d="M4.0,50.0 L27.0,10.2 L73.0,10.2 L96.0,50.0 L73.0,89.8 L27.0,89.8Z"/>
+  <g fill="none" stroke="#ff4e02" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" color="#ff4e02" transform="translate(20 20) scale(2.5000)"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></g>
 </svg>

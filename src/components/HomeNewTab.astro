@@ -28,6 +28,7 @@ import { formatNumber } from '../lib/format';
 import { METRICS } from '../lib/metrics';
 import { withBase } from '../lib/path';
 import HeroShader from './HeroShader.astro';
+import Icon from './Icon.astro';
 import HomeRpgMap from './HomeRpgMap.astro';
 
 interface Props {
@@ -45,7 +46,6 @@ const caseHref = withBase(isEn ? 'en/projects/volta/' : 'projects/volta/');
 const t = isEn
   ? {
       hireEyebrow: 'Hiring',
-      hireHeadline: 'Three ways in: HR, manager, colleague',
       hireHint: 'Choose',
       ledeWho: `Nikita Boyarkin — Product Analyst: funnel, A/B tests and retention across ${n(METRICS.portfolio.projects)} cases, each with open code and a live demo.`,
       ledeProof: `Volta NeoBank — +${n(METRICS.abKyc.deltaPp, 2)} pp KYC conversion, €${n(METRICS.abKyc.annualEurK, 1)}K over 12 months at ${n(METRICS.abKyc.roiX, 1)}× ROI, M3 retention +${n(METRICS.retention.deltaPp, 1)} pp.`,
@@ -53,7 +53,6 @@ const t = isEn
     }
   : {
       hireEyebrow: 'Найм',
-      hireHeadline: 'Три входа: HR, менеджер, коллега',
       hireHint: 'Выбрать',
       ledeWho: `Никита Бояркин — продуктовый аналитик: воронка, A/B-тесты и retention на ${n(METRICS.portfolio.projects)} кейсе с открытым кодом и живыми демо.`,
       ledeProof: `Volta NeoBank — +${n(METRICS.abKyc.deltaPp, 2)} п.п. конверсии KYC, €${n(METRICS.abKyc.annualEurK, 1)}K за 12 месяцев при ROI ${n(METRICS.abKyc.roiX, 1)}×, M3-retention +${n(METRICS.retention.deltaPp, 1)} п.п.`,
@@ -73,8 +72,8 @@ const t = isEn
         below still reach it. */}
     <HomeRpgMap lang={lang}>
       <a slot="hire" class="nt-hire" data-pixel-burst href={withBase(isEn ? 'en/hire/' : 'hire/')}>
+        <Icon name="users" size={14} />
         <span class="nt-hire-eyebrow">{t.hireEyebrow}</span>
-        <span class="nt-hire-headline">{t.hireHeadline}</span>
         <span class="nt-hire-hint">
           <span class="nt-hire-hint-text">{t.hireHint}</span>
           <span class="nt-hire-arrow" aria-hidden="true">→</span>
@@ -274,15 +273,17 @@ const t = isEn
   }
 
   /* «Найм» is the board's widest button (two cells of the plan), not a tile:
-     eyebrow, headline and the arrow share one line, the same pill the section
-     buttons use. The headline takes the muted ink so the eyebrow still leads. */
+     the glyph, the eyebrow and the arrow share one compact pill — no headline
+     since 2026-11-29 (owner's call), so the strip hugs its content instead of
+     stretching across the board's gate cell. */
   .nt-hire {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
-    block-size: 100%;
+    gap: var(--space-1);
+    block-size: auto;
+    inline-size: fit-content;
     justify-content: flex-start;
-    padding: var(--space-2) var(--space-4);
+    padding: 0.2rem var(--space-2) 0.2rem 0.2rem;
     border: 1px solid var(--border-color);
     border-radius: var(--radius-full);
     background: var(--gradient-surface);
@@ -310,23 +311,12 @@ const t = isEn
     color: var(--text-accent);
   }
 
-  .nt-hire-headline {
-    flex: 0 1 auto;
-    min-inline-size: 0;
-    overflow: hidden;
-    font-size: 0.8125rem;
-    line-height: 1.4;
-    color: var(--text-muted);
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
   .nt-hire-hint {
     display: flex;
     flex: none;
     align-items: baseline;
     gap: var(--space-1);
-    margin-inline-start: auto;
+    margin-inline-start: var(--space-1);
     font-size: 0.8125rem;
     font-weight: 500;
     color: var(--text-muted);
