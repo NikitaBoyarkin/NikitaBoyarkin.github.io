@@ -56,28 +56,28 @@ export const MAP_LOCATIONS: readonly MapLocation[] = [
   {
     key: 'navigation',
     col: 1,
-    row: 1,
+    row: 2,
     name: { ru: 'Карта земель', en: 'Realm map' },
     flavour: { ru: 'Все разделы одной лентой', en: 'Every section in one row' },
   },
   {
     key: 'about',
     col: 2,
-    row: 1,
+    row: 2,
     name: { ru: 'Таверна', en: 'The tavern' },
     flavour: { ru: 'Опыт, стек, как сотрудничать', en: 'Experience, stack, how to work together' },
   },
   {
     key: 'projects',
     col: 3,
-    row: 1,
+    row: 2,
     name: { ru: 'Город кейсов', en: 'Case city' },
     flavour: { ru: 'A/B, retention, дашборды', en: 'A/B, retention, dashboards' },
     metric: 'projects',
   },
   {
     key: 'glossary',
-    col: 1,
+    col: 4,
     row: 2,
     name: { ru: 'Словарь', en: 'Lexicon' },
     flavour: { ru: 'Термины и их связи', en: 'Terms and their links' },
@@ -85,28 +85,28 @@ export const MAP_LOCATIONS: readonly MapLocation[] = [
   },
   {
     key: 'graph',
-    col: 2,
-    row: 2,
+    col: 1,
+    row: 3,
     name: { ru: 'Башня связей', en: 'Link tower' },
     flavour: { ru: 'Как понятия собираются в петлю', en: 'How concepts compose into a loop' },
   },
   {
     key: 'demos',
-    col: 3,
-    row: 2,
+    col: 2,
+    row: 3,
     name: { ru: 'Арена демо', en: 'Demo arena' },
     flavour: { ru: 'Доски на данных проектов', en: 'Boards on each project’s own data' },
   },
   {
     key: 'talks',
-    col: 4,
-    row: 2,
+    col: 3,
+    row: 3,
     name: { ru: 'Зал докладов', en: 'Talks hall' },
     flavour: { ru: 'Программа Матемаркетинг 2026', en: 'Matemarketing 2026 programme' },
   },
   {
     key: 'writing',
-    col: 1,
+    col: 4,
     row: 3,
     name: { ru: 'Полка статей', en: 'Article shelf' },
     flavour: { ru: 'Метрики, эксперименты, данные', en: 'Metrics, experiments, data' },
@@ -114,36 +114,43 @@ export const MAP_LOCATIONS: readonly MapLocation[] = [
   },
   {
     key: 'library',
-    col: 2,
-    row: 3,
+    col: 1,
+    row: 4,
     name: { ru: 'Библиотека', en: 'Library' },
     flavour: { ru: 'Книги и курсы методологии', en: 'Books and courses behind the method' },
   },
   {
     key: 'explorer',
-    col: 3,
-    row: 3,
+    col: 2,
+    row: 4,
     name: { ru: 'Обозреватель', en: 'Explorer' },
     flavour: { ru: 'Всё в одном фильтре', en: 'Everything in one filter' },
   },
   {
     key: 'topics',
-    col: 1,
+    col: 3,
     row: 4,
     name: { ru: 'Темы', en: 'Topics' },
     flavour: { ru: 'Подборки по темам', en: 'Collections by topic' },
   },
   {
     key: 'repo-audit',
-    col: 2,
+    col: 4,
     row: 4,
     name: { ru: 'Аудит репозиториев', en: 'Repo audit' },
     flavour: { ru: 'Что держится, а что ломается', en: 'What holds, what breaks' },
   },
 ] as const;
 
-/** Cells the slot-rendered «Найм» tile occupies (the gate of the map). */
-export const HIRE_CELL = { col: 3, row: 4, cols: 2 } as const;
+/**
+ * Cells the slot-rendered «Найм» bar occupies. Since 2026-11-29 it is the
+ * board's first row and spans all four columns (owner's call: «в body кнопка
+ * найм должна быть первой») — one CTA over twelve equal pills, and the grid is
+ * exactly full: 4 hire cells + 12 locations = `MAP_COLS × MAP_ROWS`.
+ * `HomeRpgMap` renders it before the locations so DOM order follows the plan;
+ * `tests/lib/rpg-map.test.ts` binds both the order and the full grid.
+ */
+export const HIRE_CELL = { col: 1, row: 1, cols: MAP_COLS } as const;
 
 /**
  * Sections the map accounts for without a `MAP_LOCATIONS` entry. Kept as an

@@ -799,8 +799,8 @@ body.nav-open .nav-scrim {
   background: var(--background-secondary);
   border: 1px solid var(--border-color);
   border-radius: 50%;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   cursor: pointer;
   transition:
     transform 0.3s ease,
@@ -824,7 +824,7 @@ body.nav-open .nav-scrim {
   transform: scale(0.95);
 }
 
-/* Header controls are drawn at 28–32px on purpose — the bar must stay short —
+/* Header controls are drawn at 34px on purpose — the bar must stay short —
    but a 32px circle is below the 44×44 touch floor and the chips sit in a row,
    so a thumb lands on the neighbour. Coarse pointers only: a mouse does not
    need the padding, and the bar would grow ~12px taller on desktop for nothing. */
@@ -851,8 +851,8 @@ body.nav-open .nav-scrim {
   display: none;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   background: var(--background-secondary);
   border: 1px solid var(--border-color);

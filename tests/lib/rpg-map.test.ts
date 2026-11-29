@@ -69,13 +69,41 @@ describe('rpg map — plan geometry', () => {
     }
   });
 
-  it('declares the locations in reading order', () => {
+  it('declares the locations in reading order, after the hire bar', () => {
     // DOM order is what Tab and a screen reader walk. Placement is explicit
     // (`col`/`row`), so the array is the only thing that keeps the two in step —
     // a location inserted in the wrong spot silently makes Tab jump backwards.
     const order = MAP_LOCATIONS.map(({ row, col }) => row * MAP_COLS + col);
     expect(order).toEqual([...order].sort((a, b) => a - b));
-    expect(order[order.length - 1]).toBeLessThan(HIRE_CELL.row * MAP_COLS + HIRE_CELL.col);
+
+    // «Найм» opens the board (owner's call, 2026-11-29: «в body кнопка найм
+    // должна быть первой»), so its cells are the first row — the plan is only
+    // honest if every location still sits after them in reading order.
+    const hireCells = Array.from(
+      { length: HIRE_CELL.cols },
+      (_, index) => HIRE_CELL.row * MAP_COLS + HIRE_CELL.col + index,
+    );
+    expect(HIRE_CELL.col + HIRE_CELL.cols - 1, 'the hire bar runs off the grid').toBeLessThanOrEqual(
+      MAP_COLS,
+    );
+    expect(hireCells, 'the hire bar is not in the first row').toEqual([5, 6, 7, 8]);
+    expect(order[0], 'a location is placed before the hire bar').toBeGreaterThan(
+      hireCells[hireCells.length - 1],
+    );
+    expect(order.filter((cell) => hireCells.includes(cell)), 'a location sits on the hire bar').toEqual(
+      [],
+    );
+  });
+
+  it('fills the grid exactly — no empty cell on the board', () => {
+    // 4 hire cells + 12 locations = 4 × 4. A board with a hole reads as a
+    // half-finished plan, which is the defect this pins (2026-11-29).
+    const occupied = new Set<number>();
+    for (let offset = 0; offset < HIRE_CELL.cols; offset += 1) {
+      occupied.add(HIRE_CELL.row * MAP_COLS + HIRE_CELL.col + offset);
+    }
+    for (const { row, col } of MAP_LOCATIONS) occupied.add(row * MAP_COLS + col);
+    expect(occupied.size).toBe(MAP_COLS * MAP_ROWS);
   });
 
   it('names every location in both locales', () => {

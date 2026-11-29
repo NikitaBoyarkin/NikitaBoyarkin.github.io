@@ -272,19 +272,19 @@ const t = isEn
     outline-offset: 2px;
   }
 
-  /* «Найм» is the board's widest button (two cells of the plan), not a tile:
-     the glyph, the eyebrow and the arrow share one compact pill — no headline
-     since 2026-11-29 (owner's call), so the strip hugs its content instead of
-     stretching across the board's gate cell. */
+  /* «Найм» is the board's first row, full width (owner's call, 2026-11-29: «в
+     body кнопка найм должна быть первой»), and the same 44px height as every
+     pill under it: eyebrow left, «Выбрать →» right, the bar's width doing the
+     pointing instead of a bigger box. */
   .nt-hire {
     display: flex;
     align-items: center;
-    gap: var(--space-1);
-    block-size: auto;
-    inline-size: fit-content;
-    justify-content: flex-start;
-    padding: 0.2rem var(--space-2) 0.2rem 0.2rem;
-    border: 1px solid var(--border-color);
+    gap: var(--space-2);
+    block-size: 2.75rem;
+    inline-size: 100%;
+    justify-content: space-between;
+    padding: 0 var(--space-4) 0 var(--space-3);
+    border: 1px solid var(--border-active);
     border-radius: var(--radius-full);
     background: var(--gradient-surface);
     text-decoration: none;
@@ -302,8 +302,12 @@ const t = isEn
     outline-offset: 2px;
   }
 
+  /* `margin-inline-end: auto` keeps the glyph + eyebrow on the left edge and
+     pushes «Выбрать →» to the right one, instead of centring the eyebrow
+     between them (`space-between` with three children). */
   .nt-hire-eyebrow {
     flex: none;
+    margin-inline-end: auto;
     font-size: 0.6875rem;
     font-weight: 600;
     letter-spacing: 0.06em;
@@ -322,10 +326,10 @@ const t = isEn
     color: var(--text-muted);
   }
 
-  /* Only the arrow survives the compact pill: «Выбрать» is what the whole
-     button already says, and the arrow is the affordance. */
+  /* The wide bar has room for the verb, so it says what it does; the 3D state
+     hides the whole hint and keeps the arrow only. */
   .nt-hire-hint-text {
-    display: none;
+    display: inline;
   }
 
   .nt-hire:hover .nt-hire-arrow,
@@ -345,7 +349,7 @@ const t = isEn
     }
 
     .nt-hire {
-      padding: var(--space-2) var(--space-3);
+      padding: 0 var(--space-3);
     }
 
     /* The strip may run to three lines on a phone; it must not cost the board

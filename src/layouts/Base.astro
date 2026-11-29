@@ -647,14 +647,14 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
           `data-theme` attribute the boot script already sets does the whole
           job with zero JavaScript (see `.glyph` rules in global.css). */}
       <button id="theme-toggle" class="theme-toggle" aria-label={`${t.themeLabel}dark${t.themeCycle}`} data-theme-label={t.themeLabel} data-theme-cycle={t.themeCycle} type="button" title={t.themeTitle}>
-        <svg class="icon-tile glyph glyph-moon" viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={THEME_MOON} /></svg>
-        <svg class="icon-tile glyph glyph-sun" viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={THEME_SUN} /></svg>
-        <svg class="icon-tile glyph glyph-cyber" viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={THEME_CYBER} /></svg>
+        <svg class="icon-tile glyph glyph-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={THEME_MOON} /></svg>
+        <svg class="icon-tile glyph glyph-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={THEME_SUN} /></svg>
+        <svg class="icon-tile glyph glyph-cyber" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={THEME_CYBER} /></svg>
       </button>
 
       <button id="nav-toggle" class="nav-toggle" type="button" aria-label={t.navOpen} aria-expanded="false" aria-controls="nav-links" data-label-open={t.navOpen} data-label-close={t.navClose}>
-        <svg class="icon-tile glyph glyph-menu" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={NAV_MENU} /></svg>
-        <svg class="icon-tile glyph glyph-close" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={NAV_CLOSE} /></svg>
+        <svg class="icon-tile glyph glyph-menu" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={NAV_MENU} /></svg>
+        <svg class="icon-tile glyph glyph-close" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={NAV_CLOSE} /></svg>
       </button>
 
       {/* With scripting off the drawer never slides in (`body.nav-open` is set
@@ -1184,7 +1184,10 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
         align-items: center;
         justify-content: center;
         gap: var(--space-2);
-        padding: var(--space-1) var(--space-3);
+        /* One control height across the bar — chips, both round toggles and the
+           filled action all sit on 34px (2026-11-29, owner's call). */
+        block-size: 2.125rem;
+        padding: 0 var(--space-2);
         border: 1px solid var(--border-active);
         border-radius: var(--radius-md);
         background: transparent;

@@ -95,9 +95,15 @@ const depthOpacity = (scale: number) => Math.min(1, 0.42 + (0.58 * (scale - 0.82
 const depthIndex = (depth: number) => Math.round((3.4 - depth) * 100);
 // `--ldx`/`--ldy` are the label's centre relative to its node, in scene percent
 // — a slot clear of every circle and every other label, not «under the dot».
+// «Найм» is slotted, not in `MAP_LOCATIONS`, so its text is added by hand: a
+// node missing from this map gets no placement and its label lands dead centre.
+const labelTexts = new Map<string, string>(
+  MAP_LOCATIONS.map((location) => [location.key, sectionDef(location.key).label[lang]]),
+);
+labelTexts.set('hire', sectionDef('hire').label[lang]);
 const placements = placeLabels(
   graph.points.map((point) => ({ key: point.key, ...at(point.key) })),
-  new Map(MAP_LOCATIONS.map((location) => [location.key, sectionDef(location.key).label[lang]])),
+  labelTexts,
 );
 
 const sceneVars = (key: SectionKey) => {
@@ -169,6 +175,37 @@ const graphPayload = JSON.stringify({
       }
     </svg>
     <ul class="rpg-world">
+      {/* «Найм» opens the board (owner's call, 2026-11-29): it is the first row
+          of the plan, full width, and the first thing Tab and a screen reader
+          reach. `HIRE_CELL` owns the cell, `rpg-map.test.ts` the order. */}
+      <li
+        class="rpg-loc rpg-loc-hire"
+        data-key="hire"
+        style={`--rpg-col:${HIRE_CELL.col};--rpg-row:${HIRE_CELL.row};--rpg-span:${HIRE_CELL.cols};${sceneVars('hire')}`}
+      >
+        <slot name="hire" />
+        {/* The graph node is a bare circle, so «Найм» needs the same text label
+            the other twelve carry: `.rpg-name-graph` is `display: none` in the
+            flat board (the bar already says it) and shown in the 3D state, where
+            `sceneVars('hire')` has already given this `<li>` its `--ldx`/`--ldy`. */}
+        <span class="rpg-line">
+          <span class="rpg-name-graph">{labelOf('hire')}</span>
+        </span>
+        <div class="rpg-tip">
+          <span class="rpg-tip-title">{labelOf('hire')}</span>
+          <ul class="rpg-tip-list">
+            {(relations.get('hire') ?? []).map((relation) => (
+              <li>
+                <span class="rpg-tip-arrow" aria-hidden="true">
+                  {relation.kind === 'link' ? '↔' : '←'}
+                </span>
+                <span class="rpg-tip-other">{labelOf(relation.other)}</span>
+                <span class="rpg-tip-why">{relation.why}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </li>
       {
         MAP_LOCATIONS.map((location) => {
           const def = sectionDef(location.key);
@@ -215,27 +252,6 @@ const graphPayload = JSON.stringify({
           );
         })
       }
-      <li
-        class="rpg-loc rpg-loc-hire"
-        data-key="hire"
-        style={`--rpg-col:${HIRE_CELL.col};--rpg-row:${HIRE_CELL.row};${sceneVars('hire')}`}
-      >
-        <slot name="hire" />
-        <div class="rpg-tip">
-          <span class="rpg-tip-title">{labelOf('hire')}</span>
-          <ul class="rpg-tip-list">
-            {(relations.get('hire') ?? []).map((relation) => (
-              <li>
-                <span class="rpg-tip-arrow" aria-hidden="true">
-                  {relation.kind === 'link' ? '↔' : '←'}
-                </span>
-                <span class="rpg-tip-other">{labelOf(relation.other)}</span>
-                <span class="rpg-tip-why">{relation.why}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </li>
     </ul>
     <script type="application/json" data-rpg-graph set:html={graphPayload} />
   </div>
@@ -339,20 +355,23 @@ const graphPayload = JSON.stringify({
     min-inline-size: 0;
   }
 
+  /* «Найм» is the board's first row and spans every column (2026-11-29), so the
+     grid closes with no holes: 4 + 12 = `MAP_COLS × MAP_ROWS`. */
   .rpg-loc-hire {
-    grid-column: var(--rpg-col) / span 2;
+    grid-column: var(--rpg-col) / span var(--rpg-span);
   }
 
   /* A pill, not a card: one line, icon → name → count. The two-line flavour
      became the button's `title`, so the destination keeps its explanation
      without paying for a second row of height (the repo's rule for clamped
-     copy: the full string stays reachable). */
+     copy: the full string stays reachable). Every button is the same 44px
+     pill — the grid owns the width, this owns the height. */
   .rpg-card {
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    block-size: 100%;
-    padding: var(--space-2) var(--space-4);
+    block-size: 2.75rem;
+    padding: 0 var(--space-4);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-full);
     background: var(--gradient-surface);
@@ -700,7 +719,11 @@ const graphPayload = JSON.stringify({
       }
 
       .rpg:has(input:checked) :global(.nt-hire-headline),
-      .rpg:has(input:checked) :global(.nt-hire-hint) {
+      .rpg:has(input:checked) :global(.nt-hire-hint),
+      /* The eyebrow is text, and the graph node is a bare circle like the other
+         thirteen: inside 3.75rem it overflowed the halo and read as a label
+         printed on the node. The hover card names the section. */
+      .rpg:has(input:checked) :global(.nt-hire-eyebrow) {
         display: none;
       }
 
