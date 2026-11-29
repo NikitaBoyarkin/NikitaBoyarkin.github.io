@@ -16,6 +16,7 @@
  *     entries, or a page that is built from another section's collection;
  *   · every edge carries a one-line `why`, printed in the node's hover card.
  */
+import { NODE_RADIUS_PCT } from './rpg-labels';
 import { SECTIONS, type SectionKey } from './sections';
 
 export type GraphEdgeKind = 'link' | 'composition' | 'navigation';
@@ -75,10 +76,11 @@ export const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
 export const CAMERA: Camera = { yaw: 0.55, pitch: 0.28, focus: 9 };
 
-/** Percent of the scene box per unit of projected radius. The outermost shell
- *  (1.95) lands within about 24–76% of the box at this camera, so a 4.25rem node
- *  on a 44rem box never crosses the edge; `rpg-graph.test.ts` asserts the 12–88%
- *  envelope so a wider spread or a new shell turns red instead of clipping. */
+/** Percent of the scene box per unit of projected radius. A shell placed by
+ *  `layoutSectionGraph()` is re-fitted to the box afterwards (`fitPoints()`), so
+ *  this is the scale the layout is *measured* at, not the one it ends up drawn
+ *  at; `rpg-graph.test.ts` asserts every circle stays inside the box, so a wider
+ *  spread or a new shell turns red instead of clipping. */
 export const SPREAD = 16;
 
 /** Scene coordinates in the SVG's 0..100 space (the scene box is square). */
@@ -120,7 +122,10 @@ export function structuralEdges(): SectionEdge[] {
       from: GRAPH_ROOT,
       to: key,
       kind: 'navigation',
-      weight: 0.35,
+      // `weight` is the line's thickness, and this line is texture, not signal:
+      // all twelve nodes carry it, so a heavy spoke would say nothing while
+      // out-weighing the four counted cross-links. Kept below every other kind.
+      weight: 0.12,
       why: { ru: 'перечислен на /navigation/', en: 'listed on /navigation/' },
     });
   }
@@ -157,7 +162,7 @@ export function structuralEdges(): SectionEdge[] {
   ];
 
   for (const [from, targets, why] of composition) {
-    for (const to of targets) edges.push({ from, to, kind: 'composition', weight: 0.5, why });
+    for (const to of targets) edges.push({ from, to, kind: 'composition', weight: 0.55, why });
   }
 
   return edges;
@@ -176,12 +181,17 @@ export function sortEdges(edges: readonly SectionEdge[]): SectionEdge[] {
 }
 
 /**
- * Deterministic 3D placement: the root at the origin, the rest on two shells by
- * degree (busiest nearest), spread with the golden angle. No force simulation —
- * the page is static, and a layout that changes between builds would make the
- * built HTML untestable.
+ * The seed: the root at the origin, the rest on two shells by degree (busiest
+ * nearest), spread with the golden angle. No force simulation — the page is
+ * static, and a layout that changes between builds would make the built HTML
+ * untestable.
+ *
+ * This is the shape the reader would get with no further work: shells say how
+ * busy a section is, but two nodes can project onto each other and the whole
+ * drawing sits well inside the box. `layoutSectionGraph()` adds `relaxPoints()`
+ * and `fitPoints()` on top; the shell invariant is asserted on this function.
  */
-export function layoutSectionGraph(edges: readonly SectionEdge[]): SectionPoint[] {
+export function seedSectionGraph(edges: readonly SectionEdge[]): SectionPoint[] {
   const degree = new Map<SectionKey, number>(GRAPH_NODES.map((key) => [key, 0]));
   for (const edge of edges) {
     degree.set(edge.from, (degree.get(edge.from) ?? 0) + 1);
@@ -212,186 +222,153 @@ export function layoutSectionGraph(edges: readonly SectionEdge[]): SectionPoint[
     }
   }
 
+  // Owner's call (2026-11-29): «Найм» sits where `repo-audit` was seeded — the
+  // top of the picture, the first thing the eye lands on. The two swap seats
+  // rather than «Найм» simply overwriting one: both stay on a declared shell,
+  // the picture keeps its density, and the swap is a permutation, so the layout
+  // stays deterministic.
+  const hire = points.find((point) => point.key === 'hire');
+  const anchor = points.find((point) => point.key === HIRE_ANCHOR);
+  if (hire && anchor) {
+    [hire.x, anchor.x] = [anchor.x, hire.x];
+    [hire.y, anchor.y] = [anchor.y, hire.y];
+    [hire.z, anchor.z] = [anchor.z, hire.z];
+  }
+
   return points;
 }
+/** The node «Найм» takes its seat from — see the swap in `seedSectionGraph()`. */
+const HIRE_ANCHOR: SectionKey = 'repo-audit';
 
-/* ---------------------------------------------------------------------------
- * Label placement
- *
- * A label hung straight under its node is covered by whichever node the camera
- * puts in front of it (measured 2026-11-28 on the built page: six labels behind
- * a foreign circle at the default camera, three label-on-label after a drag).
- * `placeLabels()` picks, per node, the first of 16 directions on the nearest of
- * seven distance rings whose label box is clear of every circle and every label
- * already placed. Pure and deterministic, so the build and the drag frame
- * cannot disagree.
- *
- * Units are scene percent: the scene box is `44rem` square and a node is a
- * `3.75rem` circle, box and all. `tests/lib/rpg-graph.test.ts` reads both back
- * out of the stylesheet — the node box used to be 4.25rem around a 3.75rem card,
- * which drew every circle 4px off its coordinate and stretched every label
- * offset by 4.25/3.75.
- * ------------------------------------------------------------------------- */
+/** Clear space kept between two circles, in radii: `relaxPoints()` pushes a pair
+ *  apart until their distance is this multiple of the two radii summed. */
+const MIN_GAP = 1.15;
+/** Each pass moves a pair by half its deficit; four passes close a cluster
+ *  without the last one overshooting. */
+const RELAX_PASSES = 4;
+/** Percent of the scene box the drawing is fitted to. */
+const FIT_TARGET = 92;
+/** The perspective divide is not linear in the world coordinates, so one fit
+ *  pass lands short; three converge. */
+const FIT_PASSES = 3;
 
-export const SCENE_REM = 44;
-export const NODE_REM = 3.75;
-export const LABEL_MAX_REM = 7.5;
-/** `font-size: 0.75rem` × `line-height: 1.2`. */
-export const LABEL_LINE_REM = 0.9;
-/** Node box ÷ scene box — the stylesheet divides its offset by it. */
-export const SCENE_NODE_RATIO = SCENE_REM / NODE_REM;
-/** Circle radius in scene percent at `scale: 1`. */
-export const NODE_RADIUS_PCT = (NODE_REM / 2 / SCENE_REM) * 100;
-/** Clear space between a circle edge and a label box, in scene percent. */
-export const LABEL_GAP_PCT = (0.4 / SCENE_REM) * 100;
-
-const pct = (rem: number): number => (rem / SCENE_REM) * 100;
-
-/** Mean glyph width in em, used only to reserve a box — the browser wraps the
- *  real text inside it. Measured on the built page: 0.60 em/char for a long
- *  Cyrillic label, 0.68 for a four-letter one, so 0.72 is a margin over both. */
-const CHAR_EM = 0.72;
-/** A space, in em, so a two-word label wraps where the browser wraps it. */
-const SPACE_EM = 0.25;
-
-/** The space a label needs at `scale: 1`, in scene percent. Greedy word wrap at
- *  `LABEL_MAX_REM`, which is what the box does once it is `max-content`. */
-export function labelBox(text: string): { w: number; h: number } {
-  const max = LABEL_MAX_REM;
-  const width = (word: string): number => word.length * 0.75 * CHAR_EM;
-  const space = 0.75 * SPACE_EM;
-  let lines = 1;
-  let line = 0;
-  let widest = 0;
-  for (const word of text.split(/\s+/).filter(Boolean)) {
-    const wordWidth = width(word);
-    const next = line === 0 ? wordWidth : line + space + wordWidth;
-    if (next > max && line > 0) {
-      widest = Math.max(widest, line);
-      lines += 1;
-      line = wordWidth;
-    } else {
-      line = next;
-    }
-  }
-  widest = Math.max(widest, line);
-  return { w: pct(Math.min(widest, max)), h: pct(lines * LABEL_LINE_REM) };
-}
-
-/** A node as the projection hands it to the DOM: scene percent, plus the
- *  perspective `scale` its whole box is multiplied by. */
-export interface GraphNodeView {
+interface Circle {
   key: string;
   x: number;
   y: number;
-  scale: number;
-  depth: number;
+  r: number;
 }
 
-export interface LabelPlacement {
-  /** Scene percent from the node's centre to the label's centre. */
-  dx: number;
-  dy: number;
-}
-
-/** Below first — the reading position a label is expected in — then above, right
- *  and left, then the remaining twelve rays of a 22.5° sweep, so a node wedged
- *  between two neighbours finds a slot at 45° instead of jumping to a far ring. */
-const DIRECTION_TURNS = [0, 8, 4, 12, 1, 2, 3, 5, 6, 7, 9, 10, 11, 13, 14, 15];
-const DIRECTIONS: readonly (readonly [number, number])[] = DIRECTION_TURNS.map(
-  (turn): readonly [number, number] => {
-    const angle = (turn / 16) * Math.PI * 2;
-    return [Math.sin(angle), Math.cos(angle)];
-  },
-);
-
-/** Distance rings in circle-radius units. The inner shell projects into a small
- *  blob at this camera (`navigation`, `graph`, `library` land within 8% of each
- *  other), so a label in the core has to step past a neighbour rather than sit
- *  beside it. Nearest ring first, so a free label stays attached to its dot. */
-const REACH_STEPS = [1, 1.6, 2.4, 3.4, 4.6, 6, 8] as const;
-
-interface Box {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
-/** Intersection area — 0 when the boxes only touch. */
-const boxOverlap = (a: Box, b: Box): number => {
-  const ox = Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2);
-  const oy = Math.min(a.y + a.h / 2, b.y + b.h / 2) - Math.max(a.y - a.h / 2, b.y - b.h / 2);
-  return ox > 0 && oy > 0 ? ox * oy : 0;
-};
-
-/** Squared penetration depth, not the exact lens area: this only ranks
- *  candidates when none is free. */
-const circleOverlap = (a: Box, c: { x: number; y: number; r: number }): number => {
-  const nx = Math.min(Math.max(c.x, a.x - a.w / 2), a.x + a.w / 2);
-  const ny = Math.min(Math.max(c.y, a.y - a.h / 2), a.y + a.h / 2);
-  const gap = c.r - Math.hypot(c.x - nx, c.y - ny);
-  return gap > 0 ? gap * gap : 0;
+/** A point as the projection draws it: scene percent, plus the radius the
+ *  perspective scale gives its circle. */
+const circleOf = (point: SectionPoint, camera: Camera): Circle => {
+  const projected = project(point, camera);
+  return {
+    key: point.key,
+    x: sceneX(projected),
+    y: sceneY(projected),
+    r: NODE_RADIUS_PCT * projected.scale,
+  };
 };
 
 /**
- * Nearest node first: it is the largest and the most legible, so it gets its
- * preferred direction. `texts` is keyed by node; a node without text (the
- * slotted «Найм», whose label sits inside its circle) is not placed but still
- * blocks.
+ * Pushes overlapping circles apart in the world's x/y plane until no pair is
+ * closer than `MIN_GAP` radii. Deterministic: pairs are visited in array order
+ * and every move is analytic, so the build and a re-run agree byte for byte.
+ *
+ * Measured at the default camera only — a drag can bring two nodes onto each
+ * other again, and that is accepted: the picture the reader arrives on is the
+ * one that has to be legible.
  */
-export function placeLabels(
-  nodes: readonly GraphNodeView[],
-  texts: ReadonlyMap<string, string>,
-): Map<string, LabelPlacement> {
-  const circles = nodes.map((node) => ({
-    x: node.x,
-    y: node.y,
-    // A hair wider than the drawn circle: the render rounds `--ldx`/`--gs` to
-    // three decimals, and a label that clears by a tenth of a pixel still reads
-    // as touching. `collisions()` in the test uses the true radius, so the
-    // resolver is strictly stricter than the check.
-    r: (NODE_RADIUS_PCT + pct(0.15)) * node.scale,
-  }));
-  const order = [...nodes].sort((a, b) => a.depth - b.depth || a.key.localeCompare(b.key));
-  const placed: Box[] = [];
-  const result = new Map<string, LabelPlacement>();
+export function relaxPoints(
+  points: readonly SectionPoint[],
+  camera: Camera = CAMERA,
+): SectionPoint[] {
+  const out = points.map((point) => ({ ...point }));
+  const circles = out.map((point) => circleOf(point, camera));
 
-  for (const node of order) {
-    const text = texts.get(node.key);
-    if (text == null) continue;
-    const raw = labelBox(text);
-    const w = raw.w * node.scale;
-    const h = raw.h * node.scale;
-    const r = NODE_RADIUS_PCT * node.scale;
-    const gap = LABEL_GAP_PCT * node.scale;
-
-    let best: { box: Box; dx: number; dy: number; score: number } | null = null;
-    for (const step of REACH_STEPS) {
-      for (const [ux, uy] of DIRECTIONS) {
-        // The box edge touches the circle's tangent in this direction.
-        const reach = (r + gap) * step + Math.abs(ux) * (w / 2) + Math.abs(uy) * (h / 2);
-        // Inside the square scene, so a corner label is never clipped.
-        const dx = Math.min(100 - w / 2 - node.x, Math.max(w / 2 - node.x, ux * reach));
-        const dy = Math.min(100 - h / 2 - node.y, Math.max(h / 2 - node.y, uy * reach));
-        const box = { x: node.x + dx, y: node.y + dy, w, h };
-
-        let score = 0;
-        for (const circle of circles) score += circleOverlap(box, circle);
-        for (const other of placed) score += boxOverlap(box, other);
-        if (score === 0) {
-          best = { box, dx, dy, score };
-          break;
-        }
-        if (!best || score < best.score) best = { box, dx, dy, score };
+  for (let pass = 0; pass < RELAX_PASSES; pass += 1) {
+    for (let i = 0; i < out.length; i += 1) {
+      for (let j = i + 1; j < out.length; j += 1) {
+        const a = circles[i];
+        const b = circles[j];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const distance = Math.hypot(dx, dy);
+        const wanted = MIN_GAP * (a.r + b.r);
+        if (distance >= wanted) continue;
+        // Two nodes projected onto the same point have no direction to push
+        // along; a fixed axis keeps the result deterministic.
+        const ux = distance > 1e-6 ? dx / distance : 1;
+        const uy = distance > 1e-6 ? dy / distance : 0;
+        const push = (wanted - distance) / 2 / SPREAD;
+        out[i].x -= ux * push;
+        out[i].y -= uy * push;
+        out[j].x += ux * push;
+        out[j].y += uy * push;
+        // Keep the picture current, so the next pair is measured against where
+        // this one actually went.
+        circles[i] = circleOf(out[i], camera);
+        circles[j] = circleOf(out[j], camera);
       }
-      if (best?.score === 0) break;
     }
-
-    if (!best) continue;
-    placed.push(best.box);
-    result.set(node.key, { dx: best.dx, dy: best.dy });
   }
 
-  return result;
+  return out;
 }
+
+/**
+ * Scales and centres the *world* points so the drawn circles fill `FIT_TARGET`
+ * percent of the scene box and sit in its middle. World coordinates, not scene
+ * ones: the client rotates the payload and replays the same `project()` +
+ * `sceneX/sceneY`, so normalising here is what leaves `rpg-graph-client.ts`
+ * untouched.
+ */
+export function fitPoints(
+  points: readonly SectionPoint[],
+  camera: Camera = CAMERA,
+): SectionPoint[] {
+  let out = points.map((point) => ({ ...point }));
+
+  for (let pass = 0; pass < FIT_PASSES; pass += 1) {
+    const circles = out.map((point) => circleOf(point, camera));
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (const circle of circles) {
+      // The circle, not its centre: a big near node near the edge is what clips.
+      minX = Math.min(minX, circle.x - circle.r);
+      maxX = Math.max(maxX, circle.x + circle.r);
+      minY = Math.min(minY, circle.y - circle.r);
+      maxY = Math.max(maxY, circle.y + circle.r);
+    }
+    const scale = FIT_TARGET / Math.max(maxX - minX, maxY - minY);
+    // Scene percent → world units, and undoing this pass's own zoom, so the
+    // translation survives the multiplication below.
+    const shiftX = (50 - (minX + maxX) / 2) / SPREAD / scale;
+    const shiftY = (50 - (minY + maxY) / 2) / SPREAD / scale;
+    out = out.map((point) => ({
+      key: point.key,
+      x: (point.x + shiftX) * scale,
+      y: (point.y + shiftY) * scale,
+      z: point.z * scale,
+    }));
+  }
+
+  return out;
+}
+
+/**
+ * The picture the homepage draws: shells as the seed, overlapping circles
+ * pushed apart, then fitted to the scene box. Pure and deterministic — same
+ * edges in, same coordinates out, which is what lets the built HTML be tested.
+ */
+export function layoutSectionGraph(edges: readonly SectionEdge[]): SectionPoint[] {
+  return fitPoints(relaxPoints(seedSectionGraph(edges)));
+}
+
+/* Label placement lives in its own module: it is a different job (text boxes,
+ * not the sphere) and this file is under a size budget. Re-exported so every
+ * existing import keeps working. */
+export * from './rpg-labels';

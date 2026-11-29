@@ -70,6 +70,33 @@ try {
     check('dragging rotates the graph', beforeDrag !== afterDrag);
     check('the URL did not change on a drag', page.url().endsWith('index.html'));
 
+    // Depth is carried by the circle, not by the whole node: a faded label in
+    // the back of the sphere is a label nobody reads.
+    const opacities = await page.$$eval('.rpg-loc', (nodes) =>
+      nodes.map((node) => Number(getComputedStyle(node).opacity)),
+    );
+    const faint = opacities.filter((value) => value < 0.9);
+    check('depth does not fade the labels', faint.length === 0, `${faint.length} node(s) below 0.9`);
+
+    // The legend is what makes the three dash patterns mean something without a
+    // hover, and its counts are computed from the same edges the SVG draws.
+    const legend = await page.evaluate(() => {
+      const list = document.querySelector('.rpg-legend');
+      if (!list) return null;
+      return {
+        display: getComputedStyle(list).display,
+        chips: list.querySelectorAll('.rpg-legend-item').length,
+        counts: [...list.querySelectorAll('.rpg-legend-count')].map((el) => Number(el.textContent)),
+      };
+    });
+    check('the legend is shown with the graph', legend?.display === 'flex', String(legend?.display));
+    check('one chip per edge kind', legend?.chips === 3, `${legend?.chips} chips`);
+    check(
+      'the legend counts every drawn edge',
+      legend?.counts.reduce((sum, count) => sum + count, 0) === drawn,
+      `${legend?.counts} vs ${drawn} lines`,
+    );
+
     // Hovering a node explains why it is connected.
     await page.hover('.rpg-loc[data-key="projects"] .rpg-card');
     const tip = await page.$eval(
@@ -92,6 +119,8 @@ try {
     const page = await open(1440, { reducedMotion: 'reduce' });
     const switchVisible = await page.$eval('.rpg-switch', (node) => getComputedStyle(node).display);
     check('reduced motion keeps the flat board', switchVisible === 'none', switchVisible);
+    const legend = await page.$eval('.rpg-legend', (node) => getComputedStyle(node).display);
+    check('reduced motion has no legend', legend === 'none', legend);
     await page.close();
   }
 
@@ -100,6 +129,8 @@ try {
     const page = await open(390);
     const switchVisible = await page.$eval('.rpg-switch', (node) => getComputedStyle(node).display);
     check('the phone hides the 3D switch', switchVisible === 'none', switchVisible);
+    const legend = await page.$eval('.rpg-legend', (node) => getComputedStyle(node).display);
+    check('the phone has no legend', legend === 'none', legend);
     await page.close();
   }
 

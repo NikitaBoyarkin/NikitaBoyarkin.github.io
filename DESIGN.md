@@ -530,17 +530,32 @@ standing on it), plus «Найм», which stays a `<slot>` so `HomeNewTab` keeps
   that gate fails — a phone, a reader who asked for less motion, a forced-colours mode and a print keep
   the flat grid instead of showing a control with no effect.
 - The graph reads as a constellation: nodes are accent-ringed circles with a radial tint, the edge layer
-  carries one `drop-shadow` halo, `--w` (printed at build time, unread until 2026-11-28) sets each line's
-  thickness, and a radial nebula sits under the sphere. Depth is the fade `0.42 → 1` across the camera's
-  scale span. Hovering or focusing a node lights its own edges and steps every other node down
-  (`data-lit`/`data-dim` on the lines, `.is-dim` on the nodes — set by `rpg-graph-client.ts`, styled
-  here), because reading one section's relations is the entire point of the view. `--text-accent` stays
-  under 15% of the surface: the glow is a shadow, not a fill.
-- The layout is deterministic, not simulated: the root (`navigation`) at the origin, the rest on two
-  shells by degree, spread with the golden angle, at `CAMERA` yaw 0.55 / pitch 0.28 / focus 9 and
-  `SPREAD` 16% per world unit. A force simulation would have made the built HTML untestable and the
-  picture different on every build. The drag is decoration in the literal sense: no destination is
-  reachable only by rotating, so the arrow keys keep scrolling the page.
+  carries one `drop-shadow` halo, and a radial nebula sits under the sphere. Line thickness follows `--w`
+  over `1 + 2.4·w` px, so the three kinds are separable by eye: a `navigation` spoke is texture at
+  ~1.3 px, a counted cross-link reaches ~3.3 px. Depth is the fade `0.42 → 1` across the camera's scale
+  span, and it sits on the **circle** (`.rpg-card`), not on the node box: at 0.42 the label went under
+  4.5:1 in the back of the sphere, and a graph whose names vanish is a scatter plot. `.is-dim` — the
+  hover step-back — keeps a 0.55 floor for the same reason. Hovering or focusing a node lights its own
+  edges and steps every other node down (`data-lit`/`data-dim` on the lines, `.is-dim` on the nodes — set
+  by `rpg-graph-client.ts`, styled here), because reading one section's relations is the entire point of
+  the view. `--text-accent` stays under 15% of the surface: the glow is a shadow, not a fill.
+- Three dash patterns mean nothing without a key, so a legend sits under the scene — three chips, each a
+  short dash drawn with its edge's own pattern and colour, plus a count computed from `graph.edges` (never
+  typed in). It shares the 3D block's media/`@supports` gate, so a phone and a reduced-motion reader get
+  neither a graph nor a legend for one.
+- The layout is deterministic, not simulated: `seedSectionGraph()` puts the root (`navigation`) at the
+  origin and the rest on two shells by degree, spread with the golden angle, at `CAMERA` yaw 0.55 /
+  pitch 0.28 / focus 9 and `SPREAD` 16% per world unit. Two pure passes then make it readable:
+  `relaxPoints()` pushes overlapping circles apart in the world's x/y plane (target gap 1.15 radii,
+  fixed pair order, no randomness — measured at the default camera only; a drag can overlap two nodes
+  again and that is accepted), and `fitPoints()` scales and centres the world points so the drawn circles
+  fill 92% of the scene box, iterated because the perspective divide is not linear. A force simulation
+  would have made the built HTML untestable and the picture different on every build. The drag is
+  decoration in the literal sense: no destination is reachable only by rotating, so the arrow keys keep
+  scrolling the page.
+- «Найм» takes the top seat of the seed (owner's call, 2026-11-29): `seedSectionGraph()` swaps its
+  coordinates with `repo-audit`, so the page's primary ask is the first node the eye lands on. A swap,
+  not an override — both stay on declared shells and the permutation keeps the layout deterministic.
 - The hover card is `pointer-events: none` and counter-scaled against the node's depth scale — it hangs
   below a node and would otherwise swallow the hover and the click of whatever sits behind it. It opens
   on `:hover` and on `:focus-within`, so it is reachable from the keyboard through the node's own link.

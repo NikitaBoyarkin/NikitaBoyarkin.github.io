@@ -59,6 +59,12 @@ const t = isEn
       to3d: 'Graph',
       to2d: 'Buttons',
       count: 'Entries:',
+      legendLabel: 'Edge kinds',
+      legend: {
+        link: 'solid — counted cross-links',
+        composition: 'dashed — the page is built from that section',
+        navigation: 'dotted — listed on /navigation/',
+      },
     }
   : {
       label: 'Карта разделов',
@@ -66,6 +72,12 @@ const t = isEn
       to3d: 'Граф',
       to2d: 'Кнопки',
       count: 'Записей:',
+      legendLabel: 'Типы связей',
+      legend: {
+        link: 'сплошная — перекрёстные ссылки',
+        composition: 'пунктир — страница собирается из раздела',
+        navigation: 'точки — перечислено в навигации',
+      },
     };
 
 // Edges and positions are computed here at build time; `rpg-graph-client`
@@ -132,10 +144,22 @@ const labelOf = (key: SectionKey) => sectionDef(key).label[lang];
 
 // The client's rotation starts from the build-time view, so it needs the world
 // points, not the projected ones.
+// `kind` rides in the payload (the client ignores it) so the legend's counts
+// can be checked against the graph the page actually shipped.
 const graphPayload = JSON.stringify({
   nodes: graph.points.map(({ key, x, y, z }) => ({ key, x, y, z })),
-  edges: graph.edges.map(({ from, to }) => ({ from, to })),
+  edges: graph.edges.map(({ from, to, kind }) => ({ from, to, kind })),
 }).replace(/</g, '\\u003c');
+
+// Counted, never typed in: the legend has to add up to the lines on screen.
+const edgeCounts: Record<GraphEdgeKind, number> = { link: 0, composition: 0, navigation: 0 };
+for (const edge of graph.edges) edgeCounts[edge.kind] += 1;
+
+const legend = (['link', 'composition', 'navigation'] as const).map((kind) => ({
+  kind,
+  text: t.legend[kind],
+  count: edgeCounts[kind],
+}));
 ---
 
 <nav class="rpg" aria-label={t.label} data-rpg-map style={`--rpg-node-ratio:${SCENE_NODE_RATIO}`}>
@@ -255,6 +279,21 @@ const graphPayload = JSON.stringify({
     </ul>
     <script type="application/json" data-rpg-graph set:html={graphPayload} />
   </div>
+
+  {/* The three line kinds, explained once. Hidden outside the graph state and
+      under the same media/`@supports` gate as the graph itself (phone,
+      reduced motion, forced colours: no legend, because no graph). */}
+  <ul class="rpg-legend" aria-label={t.legendLabel} data-rpg-legend>
+    {
+      legend.map((item) => (
+        <li class="rpg-legend-item">
+          <span class={`rpg-legend-key rpg-legend-key--${item.kind}`} aria-hidden="true" />
+          <span class="rpg-legend-text">{item.text}</span>
+          <span class="rpg-legend-count">{item.count}</span>
+        </li>
+      ))
+    }
+  </ul>
 </nav>
 
 <script>
@@ -471,6 +510,7 @@ const graphPayload = JSON.stringify({
      server-rendered page, and the edges are a third representation of it. */
   .rpg-edges,
   .rpg-name-graph,
+  .rpg-legend,
   .rpg-tip {
     display: none;
   }
@@ -517,12 +557,12 @@ const graphPayload = JSON.stringify({
 
       /* Solid = counted cross-links, dashed = built from that collection,
          dotted = listed on /navigation/. `non-scaling-stroke` keeps the pixel
-         weight whatever the box size; the thickness itself now follows `--w`,
-         which the SSR markup already printed and nothing read until 2026-11-28 —
-         a busier relation draws a heavier line. */
+         weight whatever the box size; the thickness follows `--w`, the line's
+         weight, and the span is deliberately wide enough to read: a texture
+         spoke lands near 1.3 px while the busiest cross-link reaches 3.3 px. */
       .rpg-edge {
         stroke: var(--border-color);
-        stroke-width: calc(0.75px + 1.5px * var(--w));
+        stroke-width: calc(1px + 2.4px * var(--w));
         stroke-linecap: round;
         vector-effect: non-scaling-stroke;
         transition: stroke-opacity 0.18s ease, stroke-width 0.18s ease;
@@ -547,7 +587,7 @@ const graphPayload = JSON.stringify({
          constellation into a red wall in the light theme. */
       .rpg-edge[data-lit] {
         stroke-opacity: 1;
-        stroke-width: calc(1px + 1.5px * var(--w));
+        stroke-width: calc(1.25px + 2.4px * var(--w));
       }
 
       .rpg-edge[data-dim] {
@@ -577,8 +617,59 @@ const graphPayload = JSON.stringify({
         margin: 0;
       }
 
+      /* The three line kinds — the graph answers «how are sections connected»
+         only if the reader can tell a counted cross-link from a spoke without
+         hovering. Counts come from the same `graph.edges` the lines do. */
+      .rpg:has(input:checked) .rpg-legend {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--space-2) var(--space-5);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: var(--text-sm);
+        color: var(--text-muted);
+      }
+
+      .rpg-legend-item {
+        display: flex;
+        align-items: baseline;
+        gap: var(--space-2);
+      }
+
+      /* A short dash drawn with the edge's own pattern and colour, so a chip
+         cannot drift from the line it explains. */
+      .rpg-legend-key {
+        align-self: center;
+        inline-size: 1.25rem;
+        border-block-start: 2px solid var(--border-color);
+      }
+
+      .rpg-legend-key--link {
+        border-color: var(--text-accent);
+        opacity: 0.6;
+      }
+
+      .rpg-legend-key--composition {
+        border-block-start-style: dashed;
+      }
+
+      .rpg-legend-key--navigation {
+        border-block-start-style: dotted;
+        opacity: 0.5;
+      }
+
+      .rpg-legend-count {
+        font-variant-numeric: tabular-nums;
+        color: var(--text-normal);
+      }
+
       /* A node is a point on the projected sphere: `--gx`/`--gy` are its percent
-         coordinates, `--gs` its perspective scale, `--go` its depth fade. */
+         coordinates, `--gs` its perspective scale, `--go` the depth fade. The
+         fade sits on the circle, not on this box: at 0.42 the whole node — name
+         included — dropped under 4.5:1 in the back of the sphere, and a graph
+         whose labels vanish is a scatter plot. */
       .rpg:has(input:checked) .rpg-loc {
         position: absolute;
         inset: auto;
@@ -591,7 +682,7 @@ const graphPayload = JSON.stringify({
         inline-size: 3.75rem;
         translate: -50% -50%;
         scale: var(--gs);
-        opacity: var(--go);
+        opacity: 1;
         transition: scale 0.2s ease, opacity 0.2s ease;
       }
 
@@ -610,13 +701,16 @@ const graphPayload = JSON.stringify({
       }
 
       /* The hovered node keeps its place; an unconnected neighbour steps back so
-         the lit edges are the only thing competing for the eye. Not lower than
-         this: at 0.3 the sphere read as an empty stage rather than as a focus. */
+         the lit edges are the only thing competing for the eye. Floor at 0.55:
+         the label is inside this box too, and a dimmed label below that stops
+         being readable rather than merely quieter. */
       .rpg:has(input:checked) .rpg-loc.is-dim {
-        opacity: calc(var(--go) * 0.38);
+        opacity: max(0.55, calc(var(--go) * 0.38));
       }
 
       .rpg:has(input:checked) .rpg-card {
+        /* Depth reads as size and as the circle's fade; the name stays whole. */
+        opacity: var(--go);
         inline-size: 3.75rem;
         block-size: 3.75rem;
         justify-content: center;

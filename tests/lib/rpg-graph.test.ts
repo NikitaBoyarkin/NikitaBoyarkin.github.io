@@ -8,7 +8,6 @@ import {
   CAMERA,
   GRAPH_NODES,
   GRAPH_ROOT,
-  LABEL_GAP_PCT,
   LABEL_LINE_REM,
   LABEL_MAX_REM,
   NODE_RADIUS_PCT,
@@ -17,12 +16,15 @@ import {
   SCENE_REM,
   SHELL_RADII,
   edgePairKey,
+  fitPoints,
   labelBox,
   layoutSectionGraph,
   placeLabels,
   project,
+  relaxPoints,
   sceneX,
   sceneY,
+  seedSectionGraph,
   sortEdges,
   structuralEdges,
   type GraphNodeView,
@@ -66,6 +68,46 @@ const degrees = (list: readonly SectionEdge[]) => {
     degree.set(edge.to, (degree.get(edge.to) ?? 0) + 1);
   }
   return degree;
+};
+
+/** Each node as the projection draws it: scene percent plus the radius the
+ *  perspective scale gives its circle. */
+const circlesAt = (points: ReturnType<typeof layoutSectionGraph>) =>
+  points.map((point) => {
+    const projected = project(point, CAMERA);
+    return {
+      key: point.key,
+      x: sceneX(projected),
+      y: sceneY(projected),
+      r: NODE_RADIUS_PCT * projected.scale,
+    };
+  });
+
+/** Pairs whose circles intersect. */
+const overlaps = (circles: ReturnType<typeof circlesAt>): string[] => {
+  const found: string[] = [];
+  for (let i = 0; i < circles.length; i += 1) {
+    for (let j = i + 1; j < circles.length; j += 1) {
+      const a = circles[i];
+      const b = circles[j];
+      if (Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r) found.push(`${a.key} × ${b.key}`);
+    }
+  }
+  return found;
+};
+
+const bboxOf = (circles: ReturnType<typeof circlesAt>) => {
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const circle of circles) {
+    minX = Math.min(minX, circle.x - circle.r);
+    maxX = Math.max(maxX, circle.x + circle.r);
+    minY = Math.min(minY, circle.y - circle.r);
+    maxY = Math.max(maxY, circle.y + circle.r);
+  }
+  return { minX, maxX, minY, maxY };
 };
 
 describe('rpg graph — edges', () => {
@@ -181,16 +223,17 @@ describe('rpg graph — declared edges name a real mechanism', () => {
 });
 
 describe('rpg graph — layout', () => {
+  const seed = seedSectionGraph(edges);
   const points = layoutSectionGraph(edges);
 
-  it('places every section exactly once, the root at the origin', () => {
-    expect(points.map((point) => point.key).sort()).toEqual([...GRAPH_NODES].sort());
-    const root = points.find((point) => point.key === GRAPH_ROOT)!;
+  it('seeds every section exactly once, the root at the origin', () => {
+    expect(seed.map((point) => point.key).sort()).toEqual([...GRAPH_NODES].sort());
+    const root = seed.find((point) => point.key === GRAPH_ROOT)!;
     expect([root.x, root.y, root.z]).toEqual([0, 0, 0]);
   });
 
-  it('puts every other node on a declared shell', () => {
-    for (const point of points) {
+  it('seeds every other node on a declared shell', () => {
+    for (const point of seed) {
       if (point.key === GRAPH_ROOT) continue;
       const radius = Math.hypot(point.x, point.y, point.z);
       const shell = SHELL_RADII.slice(1).find((r) => Math.abs(radius - r) < 1e-9);
@@ -200,16 +243,32 @@ describe('rpg graph — layout', () => {
 
   it('is a function: two builds produce identical coordinates', () => {
     expect(layoutSectionGraph(edges)).toEqual(points);
+    expect(relaxPoints(seed)).toEqual(relaxPoints(seed));
+    expect(fitPoints(seed)).toEqual(fitPoints(seed));
   });
 
   it('mutation control: a point dragged off its shell is reported', () => {
-    const broken = points.map((point) => ({ ...point, x: point.x + 0.4 }));
+    const broken = seed.map((point) => ({ ...point, x: point.x + 0.4 }));
     const offShell = broken.filter((point) => {
       if (point.key === GRAPH_ROOT) return false;
       const radius = Math.hypot(point.x, point.y, point.z);
       return !SHELL_RADII.slice(1).some((r) => Math.abs(radius - r) < 1e-9);
     });
     expect(offShell.length).toBeGreaterThan(0);
+  });
+
+  it('draws no circle on top of another', () => {
+    // The seed can project two nodes onto each other — the shells are a ranking,
+    // not a separation guarantee. `relaxPoints()` is what makes the picture
+    // readable without hover.
+    const found = overlaps(circlesAt(points));
+    expect(found).toEqual([]);
+  });
+
+  it('mutation control: the overlap check can go red, and relaxation clears it', () => {
+    const crowded = points.map((point, i) => (i === 1 ? { ...point, x: points[0].x, y: points[0].y, z: points[0].z } : point));
+    expect(overlaps(circlesAt(crowded)).length).toBeGreaterThan(0);
+    expect(overlaps(circlesAt(relaxPoints(crowded)))).toEqual([]);
   });
 });
 
@@ -236,17 +295,20 @@ describe('rpg graph — projection', () => {
     expect(b.depth).toBeCloseTo(a.depth, 9);
   });
 
-  it('keeps every node inside the square scene box', () => {
-    // The client writes these percentages straight into `left`/`top`.
-    for (const point of layoutSectionGraph(edges)) {
-      const projected = project(point);
-      const x = sceneX(projected);
-      const y = sceneY(projected);
-      expect(x).toBeGreaterThan(12);
-      expect(x).toBeLessThan(88);
-      expect(y).toBeGreaterThan(12);
-      expect(y).toBeLessThan(88);
-    }
+  it('fits the drawing to the scene box: every circle inside, most of the box used', () => {
+    // The client writes these percentages straight into `left`/`top`, so the
+    // bound is the drawn circle, not the coordinate: a big near node at the
+    // edge is what clips. 12–88% was the old envelope — arbitrary numbers that
+    // left 15% of the scene empty on each side.
+    const circles = circlesAt(layoutSectionGraph(edges));
+    const { minX, maxX, minY, maxY } = bboxOf(circles);
+    expect(minX).toBeGreaterThanOrEqual(0);
+    expect(maxX).toBeLessThanOrEqual(100);
+    expect(minY).toBeGreaterThanOrEqual(0);
+    expect(maxY).toBeLessThanOrEqual(100);
+    const used = Math.max(maxX - minX, maxY - minY);
+    expect(used, 'the picture fills the scene').toBeGreaterThanOrEqual(85);
+    expect(used, 'and leaves the labels somewhere to stand').toBeLessThanOrEqual(100);
   });
 });
 
@@ -359,18 +421,16 @@ describe('rpg graph — label placement', () => {
     expect([...placeLabels(views, labelsFor('ru'))]).toEqual([...placeLabels(views, labelsFor('ru'))]);
   });
 
-  it('mutation control: «always under the dot» still collides, so the check can go red', () => {
+  it('mutation control: a label parked on a node is reported, so the check can go red', () => {
+    // «Always under the dot» was the control until 2026-11-29: after relaxation
+    // and fit it no longer collides at this camera, so a control that leans on
+    // it would silently stop testing anything. Park a label on another node's
+    // circle instead — the detector has to name that pair.
     const views = sceneViews('ru');
     const texts = labelsFor('ru');
-    const naive = views.flatMap((view) => {
-      const text = texts.get(view.key);
-      if (text == null) return [];
-      const h = labelBox(text).h * view.scale;
-      // What the stylesheet did until 2026-11-28: one gap below the circle.
-      const y = view.y + NODE_RADIUS_PCT * view.scale + LABEL_GAP_PCT * view.scale + h / 2;
-      return [boxOf(view.key, text, view.x, y, view.scale)];
-    });
-    expect(collisions(naive, views).length).toBeGreaterThan(0);
+    const [first, second] = views;
+    const box = boxOf(first.key, texts.get(first.key)!, second.x, second.y, second.scale);
+    expect(collisions([box], views)).toContain(`${first.key} × ${second.key} circle`);
   });
 
   it('reads its geometry from the stylesheet it drives', () => {

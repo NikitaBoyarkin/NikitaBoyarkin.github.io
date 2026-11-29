@@ -27,7 +27,7 @@ const html = new Map<string, string>();
 
 interface Payload {
   nodes: { key: string; x: number; y: number; z: number }[];
-  edges: { from: string; to: string }[];
+  edges: { from: string; to: string; kind: 'link' | 'composition' | 'navigation' }[];
 }
 
 const payload = (source: string): Payload => {
@@ -55,6 +55,31 @@ describe('homepage graph — the built board', () => {
         const edge = data.edges.find((candidate) => candidate.from === from && candidate.to === to);
         expect(edge, `${from}→${to} is drawn but not in the payload`).toBeDefined();
       }
+    }
+  });
+
+  it('explains the three edge kinds with counted chips', () => {
+    // The graph answers «how are sections connected» only if a reader can tell a
+    // counted cross-link from a navigation spoke without hovering. The counts
+    // are computed from the payload's own edges, so a chip cannot drift from the
+    // lines it explains.
+    for (const page of PAGES) {
+      const source = html.get(page.file)!;
+      const data = payload(source);
+      const list = source.match(/<ul class="rpg-legend"[^>]*data-rpg-legend[^>]*>([\s\S]*?)<\/ul>/);
+      expect(list, 'the legend is in the markup').not.toBeNull();
+
+      const chips = [...list![1].matchAll(/<li class="rpg-legend-item"[^>]*>([\s\S]*?)<\/li>/g)];
+      expect(chips, 'one chip per edge kind').toHaveLength(3);
+
+      const counted: Record<string, number> = { link: 0, composition: 0, navigation: 0 };
+      for (const edge of data.edges) counted[edge.kind] += 1;
+
+      const shown = chips.map((chip) =>
+        Number(chip[1].match(/rpg-legend-count"[^>]*>(\d+)</)![1]),
+      );
+      expect(shown).toEqual([counted.link, counted.composition, counted.navigation]);
+      expect(shown.reduce((sum, count) => sum + count, 0)).toBe(data.edges.length);
     }
   });
 

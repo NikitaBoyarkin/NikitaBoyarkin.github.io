@@ -21,7 +21,8 @@ the node.
 |---|---|
 | What is a node? | A section from `src/lib/sections.ts`, minus `home` (the reader stands on it) — plus «Найм», which is a slot. |
 | What is an edge? | One of three kinds, each with a mechanism (below). No decorative edges. |
-| How is it laid out? | Deterministically at build time: `navigation` at the origin, the rest on two shells by degree, spread with the golden angle. No force simulation. |
+| How is it laid out? | Deterministically at build time: `navigation` at the origin, the rest on two shells by degree, spread with the golden angle. Then two pure passes: `relaxPoints()` separates overlapping circles, `fitPoints()` scales and centres the world points so the drawing fills 92% of the scene box. No force simulation. |
+| How does the reader tell the kinds apart? | A legend of three chips under the scene — dash pattern, sentence, and a count computed from `graph.edges`. Same media/`@supports` gate as the graph, so it exists exactly where the graph does. |
 | Where does the rotation live? | A 2.1 KB lazy module, imported on the first toggle. SSR ships the same view, so 3D-off and JS-off are the flat grid. |
 | How does the reader learn the "why"? | A hover/focus card on each node listing its relations and the reason for each. |
 
@@ -32,6 +33,10 @@ the node.
 | `link` | solid, accent | counted cross-links between entries, from `link-index` | no — the count is computed at build |
 | `composition` | dashed | the page is built from that section's collection (`/graph/`, `/explorer/`, `/topics/`, `/demos/`, `/talks/`) | guarded — `tests/lib/rpg-graph.test.ts` reads the builder file off disk |
 | `navigation` | dotted | `/navigation/` is rendered from `SECTIONS` itself | guarded — the same test asserts the import |
+
+The twelve `navigation` spokes are **texture by design**: every section carries one, so a heavier line
+would say nothing while out-weighing the four counted cross-links. They stay the thinnest stroke in the
+graph and are explained by the legend rather than made legible on their own.
 
 A pair that would appear twice (a declared relation *and* counted links) keeps the declared edge only:
 one line, one sentence, not two lines saying the same thing.
@@ -52,9 +57,11 @@ one line, one sentence, not two lines saying the same thing.
 | edge endpoints are registry sections; no self/duplicate pairs; every node connected | `tests/lib/rpg-graph.test.ts` |
 | each `composition` edge's page still reads that collection | same file, reads the page source |
 | layout is a function: same input, same coordinates | same file |
-| projection is periodic in yaw, keeps nodes inside the scene box | same file |
-| built payload matches the drawn lines; every node is a real href; orbit chunk is lazy | `tests/built/homepage-graph.test.ts` |
-| the drag rotates, a click still navigates, no console errors, reduced motion and phone keep the flat board | `bun run verify:home-graph` (Playwright) |
+| no two circles overlap at the default camera; relaxation clears a forced overlap | same file |
+| every circle stays inside the scene box and the drawing fills ≥ 85% of it | same file |
+| projection is periodic in yaw | same file |
+| built payload matches the drawn lines; every node is a real href; the legend's counts equal the payload's edges per kind; orbit chunk is lazy | `tests/built/homepage-graph.test.ts` |
+| the drag rotates, a click still navigates, no console errors, labels at opacity 1, legend visible with matching counts, reduced motion and phone keep the flat board and no legend | `bun run verify:home-graph` (Playwright) |
 | design rationale and limits | `DESIGN.md` § "RPG map (homepage nav)" |
 
 ## Known limits
@@ -65,3 +72,9 @@ one line, one sentence, not two lines saying the same thing.
   so it never blocks a click, and the flat grid remains the complete navigation.
 - `prefers-reduced-motion: reduce` hides the switch entirely rather than showing a toggle that does
   nothing — the same rule the phone breakpoint already followed.
+- Relaxation is measured at the default camera. Rotating can bring two circles onto each other again;
+  the picture the reader arrives on is the one that has to be legible, and the client re-places labels
+  every frame anyway.
+- A far node is drawn at `scale ≈ 0.78`, so its label renders around 10 px. It is legible (full opacity,
+  high-contrast colour) but reads quieter than a near one — an accepted consequence of carrying depth as
+  size. Compensating the label size would break the box `labelBox()` reserves and the tests that bind it.
