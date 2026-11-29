@@ -139,7 +139,7 @@ const graphPayload = JSON.stringify({
         `:has()` on this nav. `visually-hidden` keeps it tabbable, so the
         control is reachable and announced without a script. */}
     <input class="visually-hidden" type="checkbox" id="rpg-3d" />
-    <label class="rpg-switch" for="rpg-3d">
+    <label class="rpg-switch" data-pixel-burst for="rpg-3d">
       <span class="rpg-switch-on">{t.to3d}</span>
       <span class="rpg-switch-off">{t.to2d}</span>
     </label>
@@ -181,6 +181,7 @@ const graphPayload = JSON.stringify({
             >
               <a
                 class="rpg-card"
+                data-pixel-burst
                 href={withBase(def.href[lang])}
                 title={location.flavour[lang]}
               >

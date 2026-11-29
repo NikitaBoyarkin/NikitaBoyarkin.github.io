@@ -413,6 +413,21 @@ Five named tokens, one family, declared once in `:root` and consumed at five sur
 - **Removed in `@media print`, `@media (forced-colors: active)` and `@media (prefers-contrast: more)`**: one block collapses all five tokens to their flat equivalents, the same list and the same reasoning as the wallpaper below. `html:root` wins the theme blocks on specificity, not on source order.
 - **Not transitionable.** A gradient cannot be animated by the `background-color` transition the components already carry, so hover stays on `transform` and `box-shadow`; a `background-image` transition was deliberately not added.
 - **One animated surface: the homepage ground drift.** `HomeNewTab` lays an oversized copy of `--gradient-page` at `z-index: -2` behind the new-tab content and slides it on a 24s closed-orbit `transform` animation. No new token and no new stop — the drift reuses the page ground the contrast pass already samples — and moving an oversized layer by `transform` rather than animating `background-position` keeps it compositor-only. It is decoration with the family's opt-outs: removed under `print`, `forced-colors`, `prefers-contrast: more` and `prefers-reduced-motion`. A second layer on the same surface drifts a full-strength `--text-accent` bloom on a reversed 34s orbit at `opacity` 0.22 (0.28 on cream) — the page ground cannot supply the colour legibility on its own, since its stops are one near-identical step apart by design and cyberpunk's are the same value. `mix-blend-mode` was the first choice and measured inert in this stacking position: soft-light, overlay, screen and multiply each moved the frame by ≤2/255, against 46/255 for `normal`, so the layer carries no blend mode and `opacity` is the only strength lever. Measured contribution of that layer: max ΔRGB 30–51 per theme; `audit-palette-coverage` keeps the accent bucket at ≤1.7% against the 15% ceiling.
+  - **The board's buttons carry one-shot pixel VFX (2026-11-29).** A 23-frame sprite sheet
+    (`public/fx/pixel-burst.png`, rendered from pixelfx's `pickups/collect-burst` in the coral
+    ramp) steps across a `::after` on `.rpg-card`, `.nt-hire` and `.rpg-switch` while the pointer
+    or focus is on them, then stops. It is feedback, not a surface: it runs only under
+    `@media (hover: hover)`, lasts 1.15 s, and is `display: none` under `print`,
+    `forced-colors: active`, `prefers-contrast: more` and `prefers-reduced-motion: reduce`.
+    **Two sheets, one per ground (2026-11-29).** The effect draws its flash, cross and fast ring
+    with a hard-coded `WHITE` that `palette` cannot reach, so cream `#f4efca` swallowed the whole
+    burst. `pixel-burst-light.png` is the same 23 frames with the accent ramp reversed to ink
+    (`#1c0d06`) and that white remapped, swapped in by one `background-image` override under
+    `[data-theme="light"]` — geometry, keyframes and frame count stay in one place. Pixel art reads
+    intensity as contrast against its ground, so on cream the flash is the darkest value, not the
+    lightest. Zero JS — `tests/built/homepage-gate.test.ts` keeps `/` a non-canvas page, and
+    `tests/lib/pixel-burst.test.ts` binds each sheet's geometry to the stylesheet and asserts the
+    light sheet carries no near-white ink.
 
 ## Wallpaper
 

@@ -72,7 +72,7 @@ const t = isEn
         attribute, and slot content keeps this component's scope id, so the rules
         below still reach it. */}
     <HomeRpgMap lang={lang}>
-      <a slot="hire" class="nt-hire" href={withBase(isEn ? 'en/hire/' : 'hire/')}>
+      <a slot="hire" class="nt-hire" data-pixel-burst href={withBase(isEn ? 'en/hire/' : 'hire/')}>
         <span class="nt-hire-eyebrow">{t.hireEyebrow}</span>
         <span class="nt-hire-headline">{t.hireHeadline}</span>
         <span class="nt-hire-hint">

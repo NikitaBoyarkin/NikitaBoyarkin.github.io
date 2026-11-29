@@ -4206,3 +4206,84 @@ html[data-theme="cyberpunk"] .theme-toggle .glyph-cyber,
 #search-toggle[aria-expanded="true"] .glyph-x {
   display: block;
 }
+
+/* ============================================================
+   Pixel burst — the homepage board's one-shot button VFX
+   Rendered from pixelfx (`pickups/collect-burst`, MIT, via the `pixel-art-fx`
+   skill) as a 23-frame sprite sheet in the site's coral ramp, so the burst adds
+   no colour the palette does not already ship.
+
+   Two sheets, because the effect draws its core with a hard-coded WHITE that
+   `palette` cannot reach: `pixel-burst.png` is the coral ramp on the dark and
+   cyberpunk grounds, `pixel-burst-light.png` is the same effect with the ramp
+   reversed to ink and that white remapped, so it reads on cream `#f4efca`.
+   One sheet would have to pick a ground and disappear on the other.
+
+   A sheet and not a canvas: `/` is pinned as not-a-canvas by
+   `tests/built/homepage-gate.test.ts` (the retired hero canvas fitted its world
+   from a pre-paint `clientHeight` and pushed the fold), and a CSS sheet is also
+   the cheaper shape — no JS, no hydration, and the motion gate is a media
+   query rather than a module that has to decline.
+
+   Geometry is bound to the assets: frame 78×88, 23 frames, sheet 1794×88 at
+   1:1. `tests/lib/pixel-burst.test.ts` reads both PNGs and fails when these
+   numbers drift apart. The pseudo-element's origin sits 30px below the pill's
+   centre because the effect's own origin is its floor — the flash then lands on
+   the button instead of floating above it.
+   ============================================================ */
+[data-pixel-burst] {
+  position: relative;
+}
+
+[data-pixel-burst]::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(50% - 36px);
+  inset-block-start: calc(50% - 51px);
+  inline-size: 78px;
+  block-size: 88px;
+  background: url('/fx/pixel-burst.png') 0 0 / 1794px 88px no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+  /* Hidden until the burst runs: without this the sheet's first frame would sit
+     on every button all the time. */
+  opacity: 0;
+}
+
+/* The animation is applied only while the pointer or focus is on the button.
+   Removing it (rather than letting it finish in place) is also what restarts it
+   on the next hover — an animation that never leaves cannot replay. */
+@media (hover: hover) {
+  [data-pixel-burst]:hover::after,
+  [data-pixel-burst]:focus-visible::after {
+    opacity: 1;
+    animation: pixel-burst 1.15s steps(23) forwards;
+  }
+}
+
+@keyframes pixel-burst {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: -1794px 0;
+  }
+}
+
+/* Decoration, like the ground drift's own opt-outs: a reader who asked for less
+   motion, a forced-colours mode, a stronger-contrast palette and a printed page
+   get a button that only changes its border. */
+@media print, (forced-colors: active), (prefers-contrast: more), (prefers-reduced-motion: reduce) {
+  [data-pixel-burst]::after {
+    display: none;
+  }
+}
+
+/* Cream is the quiet theme, and the coral ramp reads on it about as well as
+   white does — so the light theme gets its own sheet rather than the effect
+   being switched off. Same size, same frames, same keyframes: only the image
+   changes, which is why `background-image` alone is overridden here and the
+   geometry above stays the single source of truth. */
+[data-theme="light"] [data-pixel-burst]::after {
+  background-image: url('/fx/pixel-burst-light.png');
+}
