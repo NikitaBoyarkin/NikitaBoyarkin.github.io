@@ -1,0 +1,58 @@
+---
+/**
+ * Article meta strip — the four cells that sit under the hero.
+ *
+ * Ported from the research-article template: a single row divided by hairlines
+ * (not by gaps), each cell carrying a small-caps label above its value. It
+ * replaces the one-line `дата · обновлено · N мин · Nikita Boyarkin` that a post
+ * used to print, because that line compressed four different facts into one
+ * sentence at one weight — nothing in it could be scanned for.
+ *
+ * A `<dl>` rather than a grid of `<div>`s: each pair really is a term and its
+ * definition, and a screen reader announces the label with the value.
+ */
+interface Props {
+  lang?: 'ru' | 'en';
+  author: string;
+  /** Already formatted — the caller owns date formatting and locale. */
+  published: string;
+  /** Already formatted, or null when the post was never revised. */
+  updated?: string | null;
+  /** Already formatted, e.g. «7 мин». */
+  readingTime: string;
+}
+
+const { lang = 'ru', author, published, updated = null, readingTime } = Astro.props;
+
+const t =
+  lang === 'en'
+    ? { author: 'Author', published: 'Published', updated: 'Updated', reading: 'Reading' }
+    : { author: 'Автор', published: 'Опубликовано', updated: 'Обновлено', reading: 'Чтение' };
+---
+
+<dl class="post-metabar reveal reveal-delay-1">
+  <div class="post-metabar-cell">
+    <dt class="post-metabar-label">{t.author}</dt>
+    <dd class="post-metabar-value">{author}</dd>
+  </div>
+  <div class="post-metabar-cell">
+    <dt class="post-metabar-label">{t.published}</dt>
+    <dd class="post-metabar-value">{published}</dd>
+  </div>
+  <div class="post-metabar-cell">
+    <dt class="post-metabar-label">{t.updated}</dt>
+    {
+      updated ? (
+        <dd class="post-metabar-value">{updated}</dd>
+      ) : (
+        <dd class="post-metabar-value post-metabar-value--empty" aria-label={lang === 'en' ? 'never revised' : 'без правок'}>
+          —
+        </dd>
+      )
+    }
+  </div>
+  <div class="post-metabar-cell">
+    <dt class="post-metabar-label">{t.reading}</dt>
+    <dd class="post-metabar-value">{readingTime}</dd>
+  </div>
+</dl>

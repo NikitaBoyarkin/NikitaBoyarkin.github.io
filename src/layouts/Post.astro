@@ -2,6 +2,8 @@
 import Base from './Base.astro';
 import InnerTOC from '../components/InnerTOC.astro';
 import InlineTOC from '../components/InlineTOC.astro';
+import ArticleHero from '../components/ArticleHero.astro';
+import ArticleMeta from '../components/ArticleMeta.astro';
 import SectionTabs from '../components/SectionTabs.astro';
 import Backlinks from '../components/Backlinks.astro';
 import NextStep from '../components/NextStep.astro';
@@ -139,15 +141,15 @@ const articleJsonLdGraph = { '@context': 'https://schema.org', '@graph': [articl
   <div id="reading-progress" aria-hidden="true"></div>
 
   <article class="post-content">
-    <header class="post-header reveal">
-      <span class="post-tag">{categoryDisplay}</span>
-      <h1 class="post-title">{title}</h1>
-      <div class="post-meta">
-        {formatDate(date, lang)}
-        {updated ? ` · ${lang === 'en' ? 'updated' : 'обновлено'} ${formatDate(updated, lang)}` : ''}
-        {' · '}{readTime} {minLabel} · Nikita Boyarkin
-      </div>
-    </header>
+    <ArticleHero eyebrow={categoryDisplay} title={title} dek={excerpt} />
+
+    <ArticleMeta
+      lang={lang}
+      author="Nikita Boyarkin"
+      published={formatDate(date, lang)}
+      updated={updated ? formatDate(updated, lang) : null}
+      readingTime={readTime ? `${readTime} ${minLabel}` : minLabel}
+    />
 
     <InlineTOC lang={lang} html={rendered} />
 

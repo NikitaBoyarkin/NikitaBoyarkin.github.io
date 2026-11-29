@@ -1,19 +1,31 @@
 /* blog-style.css — Blog styles extending project-style.css */
 
-/* Page title */
+/* Page title — the index opening block, sharing the article hero's rhythm.
+   No `font-size` here: `tests/lib/typography-scale.test.ts` resolves `.page-title`
+   to the registered page-title level in global.css and fails if this block
+   restates a size. */
 .page-title {
   font-family: var(--font-display);
   font-weight: 700;
-  margin-bottom: var(--space-8);
-  color: var(--text-normal);
+  line-height: 1.05;
   letter-spacing: -0.02em;
+  color: var(--text-normal);
+  max-width: 20ch;
+  margin-bottom: var(--space-5);
+  text-wrap: balance;
 }
 
-/* One line of orientation above a list or board — muted, not a paragraph. */
+/* The standfirst above a list or board — the same role and size as `.post-dek`,
+   so the index and the article open on the same note. `--text-muted` is the
+   measured AA ink on every theme's page ground; a mixed value is a colour
+   `contrast-gate.js` cannot resolve against a token. */
 .page-intro {
   color: var(--text-muted);
-  margin-bottom: var(--space-6);
-  max-width: 68ch;
+  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+  line-height: 1.5;
+  max-width: 56ch;
+  margin-bottom: var(--space-8);
+  text-wrap: pretty;
 }
 
 /* Filter tags */
@@ -243,33 +255,116 @@ button.blog-card-tag:hover {
   pointer-events: none;
 }
 
-.post-header {
-  margin-bottom: var(--space-10);
+/* ── Article hero ────────────────────────────────────────────────────────────
+
+   Reading-template opening block (see ArticleHero.astro): small-caps eyebrow,
+   display title, dek. The size is declared on the block, not on the h1, because
+   `tests/lib/typography-scale.test.ts` freezes the number of `font-size` rules
+   that resolve to a page-title level — the h1 inherits `1em` and the registry
+   stays at one. */
+
+.post-hero {
+  font-size: clamp(2rem, 1.1rem + 3vw, 3.25rem);
+  margin-bottom: var(--space-8);
 }
 
-.post-tag {
-  display: inline-block;
-  padding: var(--space-1) var(--space-3);
-  background: var(--background-tertiary);
-  color: var(--text-accent);
-  border-radius: var(--radius-full);
-  font-size: 0.8rem;
-  font-weight: 500;
-  margin-bottom: var(--space-4);
+.post-eyebrow {
+  margin: 0 0 var(--space-4);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
 .post-title {
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 1em;
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.01em;
   color: var(--text-normal);
-  margin-bottom: var(--space-3);
-  line-height: 1.3;
-  letter-spacing: -0.02em;
+  margin: 0;
+  max-width: 22ch;
+  text-wrap: balance;
 }
 
-.post-meta {
-  font-size: 0.9rem;
+/* The standfirst. `--text-muted` rather than a `color-mix` toward the body ink:
+   a mixed value is a colour `contrast-gate.js` cannot resolve against a token,
+   and the muted ink is already measured AA on every theme's page ground. */
+.post-dek {
+  margin: var(--space-5) 0 0;
+  max-width: 56ch;
+  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+  line-height: 1.5;
   color: var(--text-muted);
-  margin-bottom: var(--space-6);
+  text-wrap: pretty;
+}
+
+/* ── Article meta strip ───────────────────────────────────────────────────────
+
+   Four cells divided by hairlines, not by gaps: the divider is a border on each
+   cell after the first, so the strip works on the page's gradient ground without
+   needing an opaque fill to paint the gaps the other way round. */
+
+.post-metabar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 var(--space-10);
+  border-block: 1px solid var(--border-color);
+}
+
+.post-metabar-cell {
+  min-width: 0;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+}
+
+.post-metabar-cell + .post-metabar-cell {
+  border-inline-start: 1px solid var(--border-color);
+}
+
+.post-metabar-label {
+  margin: 0 0 var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  font-variant-caps: all-small-caps;
+  color: var(--text-muted);
+}
+
+.post-metabar-value {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--text-normal);
+  overflow-wrap: anywhere;
+}
+
+.post-metabar-value--empty {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Below 900px the strip folds to two columns; the first cell of every row after
+   the first loses its start hairline and takes a top one instead. It stays at
+   two columns down to 320px rather than stacking: four full-width rows put ~900px
+   of metadata between the title and the first sentence. */
+@media (max-width: 900px) {
+  .post-metabar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .post-metabar-cell {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+
+  .post-metabar-cell:nth-child(odd) {
+    border-inline-start: 0;
+  }
+
+  .post-metabar-cell:nth-child(n + 3) {
+    border-block-start: 1px solid var(--border-color);
+  }
 }
 
 .post-content {

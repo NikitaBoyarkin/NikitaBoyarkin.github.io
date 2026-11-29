@@ -1,0 +1,30 @@
+---
+/**
+ * Article hero — the reading template's opening block.
+ *
+ * Ported from the research-article reading template the HF Swarms report uses:
+ * a small-caps eyebrow over a display title, then a dek. What is deliberately
+ * NOT ported: the hero banner (an interactive embed on their page) and the
+ * centred alignment — this site reads left-aligned, and the article's own
+ * headings are left-aligned too.
+ *
+ * The size lives on `.post-hero`, not on `.post-title`: `typography-scale.test.ts`
+ * freezes the number of `font-size` rules that resolve to the page-title level,
+ * so the h1 inherits `1em` from its block and the registry stays at one.
+ */
+interface Props {
+  /** Category label, printed as the eyebrow. */
+  eyebrow?: string;
+  title: string;
+  /** Standfirst — the post's `excerpt`. */
+  dek?: string;
+}
+
+const { eyebrow, title, dek } = Astro.props;
+---
+
+<header class="post-hero reveal">
+  {eyebrow && <p class="post-eyebrow">{eyebrow}</p>}
+  <h1 class="post-title">{title}</h1>
+  {dek && <p class="post-dek">{dek}</p>}
+</header>

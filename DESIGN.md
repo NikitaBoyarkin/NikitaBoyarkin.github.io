@@ -377,6 +377,15 @@ The cyberpunk theme keeps the dark theme's accent so accent-tint recipes (badges
 - The search dropdown anchors to the left edge of its toggle and opens rightward; on the rail it overhangs into the content column, and the rail stops clipping only while the panel is open. Inside the mobile drawer the panel fits the drawer width instead of overhanging a box that would cut it.
 - The rail is opaque with a single inline-end hairline. Blur belongs to the mobile bar, which does have content scrolling under it.
 
+## Article template (reading layout)
+
+- **Ported from the research-article template** the HF Swarms report ships (its CSS is generated from `research-article-template`, so the tokens below are read off the built page, not guessed): hairline-divided meta strip, small-caps labels, display title over a dek, hairline section rules. What was **not** ported: the monochrome palette, Source Sans Pro, the centred hero, and the interactive hero banner. Colour and type stay on this site's own tokens — the port is layout and type rhythm only.
+- **`ArticleHero`** (`src/components/ArticleHero.astro`) is eyebrow → `h1` → dek, left-aligned. The block's `font-size` is a `clamp()` on `.post-hero`, and the `h1` inherits `1em`: `tests/lib/typography-scale.test.ts` freezes the count of `font-size` rules resolving to a page-title level, so putting the size on the heading would add a second registered rule.
+- **`ArticleMeta`** (`src/components/ArticleMeta.astro`) is a `<dl>` of four cells — author, published, updated, reading time — divided by `border-inline-start` on every cell after the first, not by a `background`-filled `gap`. A gap needs an opaque cell fill, and the page ground is a gradient; a border draws on it without one. Below 900px it folds to two columns and stays there down to 320px — four stacked full-width rows put ~900px of metadata between the title and the first sentence.
+- **Headings inside prose are body ink, not the accent.** `.prose h2` is `--text-normal` over a 1px rule; `h3` is 700 at a fluid size; `h4` is uppercase and tracked so it still reads as a fourth level once the size step is gone. The accent is the page's action colour — a column of coral headings spends it on navigation and leaves nothing louder for a link.
+- **The reading measure stays 66ch** (unchanged by the port). The reference template reads at 664–780px with 17px type; 66ch at this site's 18px is ≈620px, inside the same band. Raising `--prose-measure` would contradict the D24 readability decision and `tests/lib/prose-setting.test.ts`.
+- **Deliberately unchanged:** the left TOC rail still starts collapsed on a post. `Post.astro` documents why — the section tabs already index the page, and two indexes of one article is a choice the reader should not have to make. `/writing/` keeps its snap-track carousel; only its header takes the hero rhythm (`.page-title` + `.page-intro`).
+
 ## Elevation & Depth
 
 - Hover lift is translateY plus a shadow derived from the shadow token — never scale or opacity alone.

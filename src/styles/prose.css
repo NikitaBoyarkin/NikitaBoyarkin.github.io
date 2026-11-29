@@ -70,25 +70,40 @@
   scroll-margin-top: var(--space-6);
 }
 
+/* Reading-template section scale (ported from the HF Swarms article): the h2 is
+   body ink over a hairline, not the accent. The accent is the page's action
+   colour — a whole row of coral headings spends it on navigation the reader is
+   already doing, and leaves nothing louder for a link. Sizes are fluid because
+   the measure is fixed: at 66ch a flat 1.5rem reads smaller on a 1440px screen
+   than on a 900px one. */
 .prose h2 {
-  font-size: 1.5rem;
+  font-size: clamp(1.375rem, 1.1rem + 0.9vw, 2rem);
   font-weight: 600;
-  color: var(--text-accent);
-  margin-block: var(--space-10) var(--space-4);
-  padding-bottom: var(--space-2);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--text-normal);
+  margin-block: var(--space-12) var(--space-4);
+  padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--border-color);
 }
 
 .prose h3 {
-  font-size: 1.2rem;
-  font-weight: 600;
-  margin-block: var(--space-8) var(--space-3);
+  font-size: clamp(1.125rem, 1.02rem + 0.35vw, 1.375rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-normal);
+  margin-block: var(--space-8) var(--space-4);
 }
 
+/* Small-caps run-in, the template's fourth level: uppercase and tracked, which
+   is what keeps it distinct from a bold paragraph once the size step is gone. */
 .prose h4 {
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 600;
-  margin-block: var(--space-6) var(--space-2);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-normal);
+  margin-block: var(--space-6) var(--space-3);
 }
 
 /* ── Paragraphs ────────────────────────────────────────────────────────── */
