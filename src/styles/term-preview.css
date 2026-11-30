@@ -1,0 +1,49 @@
+/* Glossary term preview — the floating card a post shows over an auto-linked
+   glossary term (data built in `src/lib/term-preview.ts`, behaviour in
+   `layouts/Post.astro`). Kept out of `blog.css`: that sheet is already at the
+   repo's large-file budget, and this is a self-contained seam — one component's
+   styles, imported by the one template that renders it.
+
+   Colours stay on the page's own tokens: the card surface is
+   `--card-background`, so dark / light / cyberpunk re-tint for free and the
+   contrast gate keeps its inputs. `pointer-events: none` is load-bearing — the
+   card sits 8px below its link, and a hittable card would steal the hover from
+   under the cursor and flicker shut. */
+.term-preview {
+  position: fixed;
+  z-index: var(--z-panel);
+  max-width: min(34ch, calc(100vw - 24px));
+  padding: var(--space-3) var(--space-4);
+  background: var(--card-background);
+  color: var(--text-normal);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 32px var(--shadow-color);
+  pointer-events: none;
+}
+
+.term-preview[hidden] {
+  display: none;
+}
+
+.term-preview-title {
+  margin: 0 0 var(--space-1);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.term-preview-desc {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.term-preview-hint {
+  margin: var(--space-2) 0 0;
+  color: var(--text-accent);
+  font-size: 0.8rem;
+  line-height: 1.3;
+}

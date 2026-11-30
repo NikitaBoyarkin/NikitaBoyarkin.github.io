@@ -10,8 +10,11 @@ import NextStep from '../components/NextStep.astro';
 import { formatDate, estimateReadTime } from '../lib/date';
 import '../styles/blog.css';
 import '../styles/prose.css';
+import '../styles/term-preview.css';
 import { withBase } from '../lib/path';
 import { categoryLabel } from '../lib/categories';
+import { getCollection } from 'astro:content';
+import { collectGlossarySlugs, buildTermPreviewPayload, serializeTermPreviewPayload } from '../lib/term-preview';
 
 interface Props {
   title: string;
@@ -65,6 +68,29 @@ const sections = [...rendered.matchAll(/<h2\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)
   const full = decodeEntities(m[2].replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
   return { id: m[1], full, label: shortLabel(full) };
 });
+
+// Glossary term preview: the linker (`src/lib/glossary-linker.ts`) turned each
+// term's first mention into a plain link. This collects the slugs that link
+// actually produced and inlines only their titles + descriptions, so the card
+// never fetches and never ships a term the article does not mention. With JS
+// off the link is unchanged; the card is enhancement, not a dependency.
+const glossaryHrefPrefix = lang === 'en' ? '/en/glossary/' : '/glossary/';
+const glossarySlugs = collectGlossarySlugs(rendered, glossaryHrefPrefix);
+const glossaryTerms = glossarySlugs.length
+  ? await getCollection(lang === 'en' ? 'glossary-en' : 'glossary', (term) => !term.data.draft)
+  : [];
+const termPreviewPayload = buildTermPreviewPayload(
+  glossarySlugs,
+  glossaryTerms.map((term) => ({
+    slug: term.id.replace(/\.mdx?$/, ''),
+    title: term.data.title,
+    description: term.data.description,
+  })),
+);
+const termPreviewJson = Object.keys(termPreviewPayload).length > 0
+  ? serializeTermPreviewPayload(termPreviewPayload)
+  : '';
+const termHint = lang === 'en' ? 'Click to open the term' : 'Клик — открыть термин';
 const categoryDisplay = categoryLabel(category, lang);
 const dateModified = updated?.toISOString() ?? date.toISOString();
 const minLabel = lang === 'en' ? 'min read' : 'мин чтения';
@@ -139,6 +165,17 @@ const articleJsonLdGraph = { '@context': 'https://schema.org', '@graph': [articl
   <InnerTOC selector="#post-content" lang={lang} defaultHidden />
 
   <div id="reading-progress" aria-hidden="true"></div>
+
+  {termPreviewJson && (
+    <>
+      <script type="application/json" id="term-preview-data" set:html={termPreviewJson}></script>
+      <div class="term-preview" id="term-preview" role="tooltip" hidden>
+        <p class="term-preview-title"></p>
+        <p class="term-preview-desc"></p>
+        <p class="term-preview-hint">{termHint}</p>
+      </div>
+    </>
+  )}
 
   <article class="post-content">
     <ArticleHero eyebrow={categoryDisplay} title={title} dek={excerpt} />
@@ -232,6 +269,78 @@ const articleJsonLdGraph = { '@context': 'https://schema.org', '@graph': [articl
       window.addEventListener('scroll', onScroll, { passive: true });
       window.addEventListener('resize', onScroll);
       onScroll();
+    })();
+  </script>
+
+  <script is:inline>
+    // Glossary term preview card (progressive enhancement).
+    // Hover/focus on an auto-linked term shows its title + description; the link
+    // itself is unchanged, so click-to-navigate and no-JS readers keep working.
+    // Coarse pointers are left alone — a tap should navigate, not open a card.
+    // The card is `pointer-events: none`, so the 8px gap under a link cannot
+    // flicker it shut on the way to the card.
+    (function () {
+      if (!window.matchMedia || !window.matchMedia('(hover: hover)').matches) return;
+      var data = document.getElementById('term-preview-data');
+      var card = document.getElementById('term-preview');
+      if (!data || !card) return;
+      var terms;
+      try {
+        terms = JSON.parse(data.textContent || '{}');
+      } catch (e) {
+        return;
+      }
+      var title = card.querySelector('.term-preview-title');
+      var desc = card.querySelector('.term-preview-desc');
+      var current = null;
+
+      function slugOf(link) {
+        var parts = new URL(link.href, location.href).pathname.split('/');
+        return parts[parts.length - 2] || '';
+      }
+
+      function place(link) {
+        var r = link.getBoundingClientRect();
+        var margin = 12;
+        var w = card.offsetWidth;
+        var h = card.offsetHeight;
+        var left = Math.min(Math.max(margin, r.left + r.width / 2 - w / 2), window.innerWidth - w - margin);
+        var top = r.bottom + 8;
+        if (top + h > window.innerHeight - margin) top = Math.max(margin, r.top - h - 8);
+        card.style.left = left + 'px';
+        card.style.top = top + 'px';
+      }
+
+      function show(link) {
+        var term = terms[slugOf(link)];
+        if (!term) return;
+        title.textContent = term.t;
+        desc.textContent = term.d;
+        card.hidden = false;
+        link.setAttribute('aria-describedby', 'term-preview');
+        current = link;
+        place(link);
+      }
+
+      function hide() {
+        if (current) current.removeAttribute('aria-describedby');
+        current = null;
+        card.hidden = true;
+      }
+
+      Array.prototype.forEach.call(
+        document.querySelectorAll('#post-content a[href*="glossary/"]'),
+        function (link) {
+          if (!terms[slugOf(link)]) return;
+          link.addEventListener('mouseenter', function () { show(link); });
+          link.addEventListener('mouseleave', hide);
+          link.addEventListener('focus', function () { show(link); });
+          link.addEventListener('blur', hide);
+        }
+      );
+      window.addEventListener('scroll', function () { if (current) hide(); }, { passive: true, capture: true });
+      window.addEventListener('resize', hide);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
     })();
   </script>
 </Base>
