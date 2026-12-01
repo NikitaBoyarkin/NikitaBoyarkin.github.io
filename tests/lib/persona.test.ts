@@ -371,6 +371,40 @@ describe('homepage primary CTA (docs/cta-inventory.md)', () => {
 });
 
 // ---------------------------------------------------------------------------
+// Header CTA across widths (2026-12-01). The Telegram ask used to be a desktop
+// row-only button — `display: none` below 1024px, with the drawer's copy as the
+// phone's sole route. Owner's call: the CTA belongs in the header at every
+// width, including the phone bar, where it keeps only its glyph.
+describe('header Telegram CTA across widths', () => {
+  const bar = () => src('src/layouts/Base.astro');
+
+  /** The body of the first `selector { … }` rule in the layout's <style>. */
+  const rule = (source: string, selector: string) => {
+    const at = source.indexOf(`${selector} {`);
+    return at < 0 ? '' : source.slice(at, source.indexOf('}', at));
+  };
+
+  it('stays in the bar at every width instead of a display: none cutover', () => {
+    const base = rule(bar(), '.nav-bar-cta');
+    expect(base, 'the base rule must render the button, not drop it').toContain(
+      'display: inline-flex',
+    );
+    expect(
+      base,
+      'a display: none base rule takes the ask off every phone again',
+    ).not.toContain('display: none');
+  });
+
+  it('keeps the label as the accessible name while it is clipped', () => {
+    // The glyph beside the label is `aria-hidden`, so `display: none` on the text
+    // would leave a nameless button on the phone bar. It is clipped instead, and
+    // the 1024px rule restores it in flow.
+    expect(bar()).toContain('<span class="nav-bar-cta-label">');
+    expect(rule(bar(), '.nav-bar-cta-label')).toContain('position: absolute');
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Sticky action rail (D7) — retired 2026-10-24. The rail carried exactly one
 // action, the CV download, so removing the CV removed the rail with it. These
 // assertions guard the removal: Base.astro must not grow the rail, its prop, or

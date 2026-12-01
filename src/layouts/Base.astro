@@ -629,14 +629,15 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
 
       {/* The bar's one labelled action, beside the identity chips: the same ask
           as the drawer's Telegram button, but readable without opening the menu.
-          Below 1024px the bar has no width left for it — brand + role group +
-          labelled chips + two toggles already fill the row — so the drawer keeps
-          the only copy there and the button is dropped rather than allowed to
-          wrap the bar. Its own event name: the chip keeps `telegram_footer` so
-          the existing PostHog series stays comparable. */}
+          From 1024px up it carries its label; below that the row has no width
+          for words (brand + role group + chips + two toggles fill it), so the
+          same anchor stays in the bar as a square glyph button — the label is
+          visually hidden rather than dropped, so the accessible name survives.
+          Its own event name: the chip keeps `telegram_footer` so the existing
+          PostHog series stays comparable. */}
       <a class="button nav-cta nav-bar-cta" href="https://t.me/lofinibo" data-analytics="telegram_header">
         <svg class="icon-tile btn-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.telegram} />
-        {t.navTelegram}
+        <span class="nav-bar-cta-label">{t.navTelegram}</span>
       </a>
 
       {/* Theme toggle — moved to the always-visible top bar. It is a global
@@ -1236,19 +1237,46 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
         border-color: var(--text-accent);
       }
 
-      /* The bar's labelled action. Hidden until the row can hold it — `display:
-         none` rather than a clipped label keeps it out of the tab order and the
-         a11y tree, the same contract `.nav-inline` uses below its cutover.
-         1024px is the bar's own gutter breakpoint (the gap tightens below it to
-         buy width); above it the chips are icon-only, so there is room for one
-         filled button. */
+      /* The bar's labelled action. Above 1024px the row can hold the word and
+         the button is a filled `.nav-cta`; below it the label is clipped and the
+         anchor becomes a square glyph button instead, so the ask is still one
+         tap away on a phone (owner's call, 2026-12-01: the Telegram CTA belongs
+         in the header at every width, not only in the drawer). 1024px is the
+         bar's own gutter breakpoint (the gap tightens below it to buy width). */
       .nav-bar-cta {
-        display: none;
+        display: inline-flex;
+        /* A 34px square: the same control height the chips and both round
+           toggles sit on, so the bar never grows past `--nav-mobile-h`. */
+        inline-size: 2.125rem;
+        block-size: 2.125rem;
+        padding: 0;
+        gap: 0;
+        /* `relative` anchors the clipped label to this box rather than to the
+           page. */
+        position: relative;
+      }
+
+      /* Visually hidden, not `display: none`: the glyph beside it is
+         `aria-hidden`, so this text is the anchor's only accessible name. */
+      .nav-bar-cta-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
       }
 
       @media (min-width: 1024px) {
         .nav-bar-cta {
-          display: inline-flex;
+          inline-size: auto;
+          block-size: auto;
+          padding: var(--space-2) var(--space-4);
+          gap: var(--space-2);
+          position: static;
           /* The bar's own height is a token (`--nav-mobile-h: 65px`) that the
              drawer, the projects filter bar and the graph overlay all pin
              themselves to, so this button may not push the row 2px taller. The
@@ -1256,6 +1284,26 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
              4px block padding puts it at ~26px — still above the 24px WCAG 2.5.8
              floor, and it sits on a desktop-only row. */
           padding-block: var(--space-1);
+        }
+
+        .nav-bar-cta-label {
+          position: static;
+          width: auto;
+          height: auto;
+          margin: 0;
+          padding: 0;
+          overflow: visible;
+          clip-path: none;
+          white-space: nowrap;
+        }
+      }
+
+      /* A 34px square is a cramped thumb target, and this is the bar's only
+         ask: coarse pointers pay the 44px pad, exactly like the chips. */
+      @media (pointer: coarse) {
+        .nav-bar-cta {
+          min-width: 44px;
+          min-height: 44px;
         }
       }
 
@@ -1353,12 +1401,6 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
         }
 
         .is-home .nav-mobile .nav-brand-text {
-          display: none;
-        }
-
-        /* No width left for a labelled CTA beside the field and the two
-           toggles; the drawer carries the same action. */
-        .is-home .nav-mobile .nav-bar-cta {
           display: none;
         }
       }
