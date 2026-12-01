@@ -1,0 +1,148 @@
+---
+// Dev-only: which file renders this page, one click to copy its absolute path.
+//
+// Never shipped, and that is enforced by construction rather than by a flag:
+// the markup, the style and the script all live inside the `source &&` branch,
+// and `source` is only computed when `import.meta.env.DEV` is true — which
+// Astro folds to `false` at build time. `is:inline` is load-bearing: a plain
+// `<script>`/`<style>` is hoisted into every page's bundle regardless of the
+// branch above it (measured: the panel's script landed in all 305 built pages,
+// its CSS in Base.<hash>.css), while `is:inline` is emitted exactly where it
+// is written, so a false branch emits nothing.
+//
+// "Only me" rides on two gates: the build gate above (a built site has no
+// panel at all) and the hostname gate in the script below — `astro dev --host`
+// would otherwise show it to anyone on the LAN.
+import { sourceForPath } from '../lib/dev-source';
+
+// Copy the path, or open the file in Zed. The scheme is `zed://file<abs>`;
+// `encodeURI` is what survives the spaces in `00 ide/00 portfolio` — verified
+// against the running editor (its LSP came up holding the decoded path).
+const source = import.meta.env.DEV ? sourceForPath(Astro.url.pathname) : null;
+---
+
+{
+  source && (
+    <>
+      <div class="dev-source" data-dev-source data-file={source.abs}>
+        <span class="dev-source-tag">DEV</span>
+        <code class="dev-source-path" title={source.abs}>
+          {source.rel}
+        </code>
+        <button class="dev-source-copy" type="button">
+          скопировать
+        </button>
+        <a class="dev-source-edit" href={`zed://file${encodeURI(source.abs)}`}>
+          редактировать
+        </a>
+      </div>
+
+      {/* Bottom-left on purpose: the `AskMe` FAB owns bottom-right at the same
+          `--z-float` layer, and the two would overlap on `/contact/`. */}
+      <style is:inline>
+        .dev-source {
+          position: fixed;
+          inset-block-end: calc(var(--space-4) + env(safe-area-inset-bottom));
+          inset-inline-start: max(var(--space-4), env(safe-area-inset-left));
+          z-index: var(--z-float);
+          display: flex;
+          align-items: center;
+          gap: var(--space-2);
+          max-width: min(34rem, calc(100vw - 2 * var(--space-4)));
+          padding: var(--space-2) var(--space-3);
+          border: 1px dashed var(--border-color);
+          border-radius: var(--radius-md);
+          background: var(--background-secondary);
+          font-family: var(--font-mono);
+          font-size: 0.72rem;
+          line-height: 1.3;
+        }
+        .dev-source-tag {
+          flex: none;
+          color: var(--text-accent);
+          font-weight: 600;
+          letter-spacing: 0.04em;
+        }
+        .dev-source-path {
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          font-family: inherit;
+          /* Selectable by hand too, for the case where the clipboard API is blocked. */
+          user-select: all;
+        }
+        .dev-source-copy,
+        .dev-source-edit {
+          flex: none;
+          padding: 0;
+          border: 0;
+          background: none;
+          color: var(--text-accent);
+          font: inherit;
+          cursor: pointer;
+          text-decoration: underline;
+          text-underline-offset: 2px;
+        }
+        .dev-source-copy:focus-visible,
+        .dev-source-edit:focus-visible {
+          outline: 2px solid var(--text-accent);
+          outline-offset: 2px;
+        }
+        /* Phones: the path truncates to its tail, which is the informative half. */
+        @media (max-width: 767px) {
+          .dev-source {
+            inset-inline-end: max(var(--space-4), env(safe-area-inset-right));
+          }
+        }
+      </style>
+
+      <script is:inline>
+        (() => {
+          const panel = document.querySelector('[data-dev-source]');
+          if (!panel) return;
+
+          // The same local-only rule `Ingest.astro` uses: a dev server bound to
+          // the LAN (`--host`) must not hand this to a guest.
+          const IS_LOCAL = /^(localhost|127\.0\.0\.1|::1|\[::1\]|0\.0\.0\.0)$/.test(
+            window.location.hostname,
+          );
+          if (!IS_LOCAL) {
+            panel.remove();
+            return;
+          }
+
+          const button = panel.querySelector('.dev-source-copy');
+          const file = panel.dataset.file || '';
+
+          const copyText = async (text) => {
+            try {
+              await navigator.clipboard.writeText(text);
+              return true;
+            } catch {
+              // The clipboard API needs a secure context and permission;
+              // localhost is secure, but a blocked prompt still lands here.
+              const area = document.createElement('textarea');
+              area.value = text;
+              area.setAttribute('readonly', '');
+              area.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+              document.body.append(area);
+              area.select();
+              const ok = document.execCommand('copy');
+              area.remove();
+              return ok;
+            }
+          };
+
+          button.addEventListener('click', async () => {
+            const ok = await copyText(file);
+            button.textContent = ok ? 'скопировано' : 'не вышло';
+            window.setTimeout(() => {
+              button.textContent = 'скопировать';
+            }, 1200);
+          });
+        })();
+      </script>
+    </>
+  )
+}
