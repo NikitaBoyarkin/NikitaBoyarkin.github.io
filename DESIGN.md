@@ -100,6 +100,14 @@ Goal: shift the homepage from a "dashboard-by-numbers" stack to an editorial + b
 - **Known debt — unused components (resolved).** On disk but imported by nothing: `Manifesto`, `TopicMap`, `ProjectTimeline`, `CollaborationFormats` (~487 lines). Deleted in commit `90630fa` — task P3-2 in `docs/prd-v8-tasks.md`.
 - **Known debt — orphan dependency.** `@paper-design/shaders` has had no consumer since the shader hero background was retired; recorded in `docs/prd-hero-banner-brand-polish.md` «Открытые вопросы» §2. Removal is task P3-3.
 
+### Homepage AJTBD bento (2026-12)
+
+- `/` and `/en/` gained one section: `src/components/HomeBento.astro`, mounted by `HomeNewTab.astro`.
+- Order on the page (owner's call, 2026-12-01 — «сначала идёт кнопка Найм, потом бенто карточки»): the «Найм / Выбрать →» bar, then the bento, then the sections map. The bar left the board's `hire` slot for the body; the board keeps a hidden `/hire/` node so the registry assertion in `homepage-gate.test.ts` and the 3D graph still see the destination, and shows it only in the graph state. The GEO proposition strip (`.nt-lede`, 2026-11-29) was removed the same day — its job is now carried by the bento's «Кто я» cell, and the gate's proposition assertion retargeted onto `.home-bento`.
+- Framing is AJTBD (`Obsidian/Z-core/AJTBD-анализ - Miro.md`), not a skills wall: one **Big Job** cell (who I am), one **audience** cell (segmentation by the job each reader comes with), four **Core Job** cells written as `Когда → хочу → чтобы` plus a success criterion, and one **skills** cell where the tools are grouped under the job families they serve.
+- Layout reuses the existing `.bento-grid.bento-mosaic` recipe (three columns, wide cells spanning two, one column under 640px). No new tokens, no new card system.
+- Heading is `<h2>` on purpose: `tests/built/homepage-gate.test.ts` pins the body to a single `<h1>` (the top bar's). Figures come from `METRICS` so they cannot drift from the case pages `tests/lib/metrics.test.ts` binds them to.
+
 ### Phase 3 (completed)
 
 - Self-hosted **Cormorant** display serif with full Cyrillic coverage (variable weight 400–700), replacing the generic system stack.

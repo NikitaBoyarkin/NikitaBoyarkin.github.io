@@ -1,0 +1,357 @@
+---
+// «Кто я → какие работы закрываю → чем» — the AJTBD bento under the RPG board.
+//
+// Why it is shaped like jobs and not like a skills list: the owner asked for the
+// three answers a first-time reader needs, framed by AJTBD
+// (`Obsidian/Z-core/AJTBD-анализ - Miro.md`). The method's own rule is that a
+// product is chosen for the *job* it completes, so the cells lead with a Core
+// Job written as `Когда … → хочу … → чтобы …`, and the tools arrive underneath
+// as the Small Jobs that serve that job. A chip wall of SQL/Python tells a
+// reader nothing about what they get; four jobs with a success criterion do.
+//
+// Two constraints come from the surface it sits on:
+// - `/` is a new-tab page; the board owns the first screen. This section starts
+//   below the fold and must not compete with it, hence the plain section-level
+//   `<h2>` and no hero styling.
+// - `tests/built/homepage-gate.test.ts` forbids a second `<h1>` in the body, so
+//   every heading here is `<h2>`/`<h3>`.
+//
+// Chips reuse the site's `.bento-chip` recipe and `SkillIcon`; the numbers come
+// from `METRICS`, the same single source the hero strip reads, so a drifted
+// figure here would fail `tests/lib/metrics.test.ts` rather than ship.
+import { METRICS } from '../lib/metrics';
+import { formatNumber } from '../lib/format';
+import { withBase } from '../lib/path';
+import SkillIcon from './SkillIcon.astro';
+
+interface Props {
+  lang?: 'ru' | 'en';
+}
+const { lang = 'ru' } = Astro.props;
+const isEn = lang === 'en';
+const n = (value: number) => formatNumber(value, undefined, lang);
+
+const t = isEn
+  ? {
+      title: 'What I do and for whom',
+      lede: 'Not a list of skills — four jobs I take to a measurable result, and the tools each one needs.',
+      whoLabel: 'Who I am',
+      whoHeading: 'Nikita Boyarkin — product analyst',
+      whoBody:
+        'Big job: help a product team decide on data and carry the decision to measurable growth — hypothesis → experiment → metric → decision.',
+      whoMeta: `${n(METRICS.portfolio.projects)} cases with open code and a live demo.`,
+      whoLink: 'About me →',
+      audienceLabel: 'Who this is for',
+      audience: [
+        ['HR', 'check that the numbers are real, not claimed'],
+        ['Team lead', 'close the product-analytics gap on a project'],
+        ['PM', 'take the method, the code and the template'],
+      ],
+      jobLabel: 'Job',
+      when: 'When',
+      want: 'I want',
+      so: 'So that',
+      criteria: 'Success criterion:',
+      jobs: [
+        {
+          name: 'Funnel diagnosis',
+          when: 'a step conversion drops and it is unclear where users are lost',
+          want: 'to see the step and the segment that loses the most',
+          so: 'the effort goes into one point instead of the whole funnel',
+          criteria: 'the step is named, the loss is priced in money',
+          tools: ['SQL', 'DuckDB', 'Plotly'],
+        },
+        {
+          name: 'An experiment instead of an argument',
+          when: 'the team argues whether to change X or Y',
+          want: 'a statistically sound answer with the effect bounds',
+          so: 'the decision survives the team review and the budget',
+          criteria: 'SRM and AA checked, effect with a CI, guardrail metrics',
+          tools: ['A/B', 'AA-tests', 'Causal inference'],
+        },
+        {
+          name: 'Retention and LTV',
+          when: 'growth leans on acquisition while churn eats the revenue',
+          want: 'to know which cohorts stay and what they are worth',
+          so: 'we choose whom to retain and with what',
+          criteria: 'retention curves by cohort, LTV in money',
+          tools: ['cohort analysis', 'retention curves', 'pandas'],
+        },
+        {
+          name: 'Customer segmentation',
+          when: 'the retention and marketing budget is limited',
+          want: 'to split customers by behaviour and revenue share',
+          so: 'the effort lands where the money is',
+          criteria: 'segments with revenue share before/after',
+          tools: ['RFM', 'SQL', 'scikit-learn'],
+        },
+      ],
+      skillsLabel: 'Skills — the tools behind these jobs',
+      skills: [
+        ['Analysis', ['SQL', 'Python', 'pandas', 'NumPy', 'DuckDB']],
+        ['Visualization', ['Plotly', 'Tableau', 'Superset', 'Streamlit', 'D3']],
+        ['Experiments', ['A/B', 'AA-tests', 'Causal inference']],
+        ['Infra', ['PostgreSQL', 'dbt', 'Airflow', 'Docker', 'Supabase', 'PostHog']],
+      ] as Array<[string, string[]]>,
+      skillsLink: 'All projects →',
+    }
+  : {
+      title: 'Что я делаю и для кого',
+      lede: 'Не список навыков — четыре работы, которые довожу до измеримого результата, и инструменты под каждую.',
+      whoLabel: 'Кто я',
+      whoHeading: 'Никита Бояркин — продуктовый аналитик',
+      whoBody:
+        'Большая работа: помочь продуктовой команде принимать решения на данных и доводить их до измеримого роста — гипотеза → эксперимент → метрика → решение.',
+      whoMeta: `${n(METRICS.portfolio.projects)} кейс с открытым кодом и живым демо.`,
+      whoLink: 'Обо мне →',
+      audienceLabel: 'Для кого',
+      audience: [
+        ['HR', 'проверить, что цифры настоящие, а не заявленные'],
+        ['Тимлид', 'закрыть разрыв в продуктовой аналитике на проекте'],
+        ['PM', 'забрать метод, код и шаблон'],
+      ],
+      jobLabel: 'Работа',
+      when: 'Когда',
+      want: 'Хочу',
+      so: 'Чтобы',
+      criteria: 'Критерий успеха:',
+      jobs: [
+        {
+          name: 'Диагностика воронки',
+          when: 'конверсия на шаге падает и не видно, где теряются пользователи',
+          want: 'увидеть шаг и сегмент, где теряется больше всего',
+          so: 'усилие уходит в одну точку, а не во всю воронку',
+          criteria: 'шаг назван, потеря оценена в деньгах',
+          tools: ['SQL', 'DuckDB', 'Plotly'],
+        },
+        {
+          name: 'Эксперимент вместо спора',
+          when: 'команда спорит, менять X или Y',
+          want: 'статистически надёжный ответ с границами эффекта',
+          so: 'решение выдерживает проверку командой и бюджетом',
+          criteria: 'SRM и AA проверены, эффект с CI, guardrail-метрики',
+          tools: ['A/B', 'AA-tests', 'Causal inference'],
+        },
+        {
+          name: 'Удержание и LTV',
+          when: 'рост держится на привлечении, а отток съедает выручку',
+          want: 'понять, какие когорты остаются и сколько приносят',
+          so: 'выбираем, кого удерживать и чем',
+          criteria: 'retention-кривые по когортам, LTV в деньгах',
+          tools: ['когортный анализ', 'retention-кривые', 'pandas'],
+        },
+        {
+          name: 'Сегментация клиентов',
+          when: 'бюджет на удержание и маркетинг ограничен',
+          want: 'разложить клиентов по поведению и вкладу в выручку',
+          so: 'усилие попадает туда, где деньги',
+          criteria: 'сегменты с долей выручки до/после',
+          tools: ['RFM', 'SQL', 'scikit-learn'],
+        },
+      ],
+      skillsLabel: 'Навыки — инструменты под эти работы',
+      skills: [
+        ['Анализ', ['SQL', 'Python', 'pandas', 'NumPy', 'DuckDB']],
+        ['Визуализация', ['Plotly', 'Tableau', 'Superset', 'Streamlit', 'D3']],
+        ['Эксперименты', ['A/B', 'AA-tests', 'Causal inference']],
+        ['Инфра', ['PostgreSQL', 'dbt', 'Airflow', 'Docker', 'Supabase', 'PostHog']],
+      ] as Array<[string, string[]]>,
+      skillsLink: 'Все проекты →',
+    };
+
+const aboutHref = withBase(isEn ? 'en/about/' : 'about/');
+const projectsHref = withBase(isEn ? 'en/projects/' : 'projects/');
+---
+
+<section class="home-bento" aria-labelledby="home-bento-title">
+  <h2 id="home-bento-title" class="hb-title">{t.title}</h2>
+  <p class="hb-lede">{t.lede}</p>
+
+  <div class="bento-grid bento-mosaic">
+    {/* Кто я — the Big Job. Spans two of the three mosaic columns. */}
+    <article class="bento-cell bento-cell-wide hb-cell">
+      <p class="bento-cell-title">{t.whoLabel}</p>
+      <h3 class="bento-cell-heading">{t.whoHeading}</h3>
+      <p class="bento-cell-text">{t.whoBody}</p>
+      <p class="hb-meta">{t.whoMeta}</p>
+      <a class="bento-cell-link" href={aboutHref}>{t.whoLink}</a>
+    </article>
+
+    {/* Для кого — AJTBD segmentation by job, not by demographics. */}
+    <article class="bento-cell hb-cell">
+      <p class="bento-cell-title">{t.audienceLabel}</p>
+      <ul class="hb-audience">
+        {t.audience.map(([role, job]) => (
+          <li>
+            <span class="hb-audience-role">{role}</span>
+            <span class="hb-audience-job">{job}</span>
+          </li>
+        ))}
+      </ul>
+    </article>
+
+    {/* Core Jobs. */}
+    {t.jobs.map((job, i) => (
+      <article class="bento-cell hb-cell">
+        <p class="bento-cell-title">{t.jobLabel} {String(i + 1).padStart(2, '0')}</p>
+        <h3 class="bento-cell-heading hb-job-name">{job.name}</h3>
+        <dl class="hb-seq">
+          <dt>{t.when}</dt>
+          <dd>{job.when}</dd>
+          <dt>{t.want}</dt>
+          <dd>{job.want}</dd>
+          <dt>{t.so}</dt>
+          <dd>{job.so}</dd>
+        </dl>
+        <p class="hb-criteria"><span>{t.criteria}</span> {job.criteria}</p>
+        <div class="bento-chip-list">
+          {job.tools.map((tool) => (
+            <span class="bento-chip">{/^[A-Za-z]/.test(tool) ? <SkillIcon name={tool} /> : null}{tool}</span>
+          ))}
+        </div>
+      </article>
+    ))}
+
+    {/* Навыки — the Small Jobs, grouped by the job family they serve. */}
+    <article class="bento-cell bento-cell-wide hb-cell">
+      <p class="bento-cell-title">{t.skillsLabel}</p>
+      <div class="stack-groups">
+        {t.skills.map(([group, tools]) => (
+          <div class="stack-group">
+            <span class="stack-group-name">{group}</span>
+            <div class="bento-chip-list">
+              {tools.map((tool) => (
+                <span class="bento-chip">{/^[A-Za-z]/.test(tool) ? <SkillIcon name={tool} /> : null}{tool}</span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <a class="bento-cell-link" href={projectsHref}>{t.skillsLink}</a>
+    </article>
+  </div>
+</section>
+
+<style>
+  /* Sits below the new-tab fold, not in it. `bleed` on `/` drops body's gutter,
+     so this section puts the page gutter back itself. */
+  .home-bento {
+    padding-inline: var(--page-pad);
+    margin-block: var(--space-16) var(--space-12);
+  }
+
+  .hb-title {
+    font-family: var(--font-display);
+    font-size: var(--type-section-h2);
+    font-weight: 700;
+    color: var(--text-normal);
+    margin: 0 0 var(--space-3);
+  }
+
+  .hb-lede {
+    max-width: 62ch;
+    margin: 0 0 var(--space-8);
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  /* A job card carries more than the generic cell: keep the same surface
+     recipe, tighten the internal rhythm. */
+  .hb-cell {
+    gap: var(--space-2);
+  }
+
+  .hb-job-name {
+    font-size: 1.05rem;
+  }
+
+  .hb-meta {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .hb-audience {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .hb-audience li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .hb-audience li:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .hb-audience-role {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-accent);
+  }
+
+  .hb-audience-job {
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--text-normal);
+  }
+
+  /* The AJTBD formula: When → want → so that. Label column auto-sizes, so the
+     three rows stay aligned without a fixed width. */
+  .hb-seq {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+  }
+
+  .hb-seq dt {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding-top: 0.25em;
+  }
+
+  .hb-seq dd {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--text-normal);
+  }
+
+  .hb-criteria {
+    margin: var(--space-1) 0 0;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--text-normal);
+  }
+
+  .hb-criteria span {
+    color: var(--text-muted);
+  }
+
+  .hb-cell .bento-chip-list,
+  .hb-cell .stack-groups {
+    margin-top: var(--space-2);
+  }
+
+  @media (max-width: 640px) {
+    .home-bento {
+      margin-block: var(--space-12) var(--space-8);
+    }
+  }
+</style>

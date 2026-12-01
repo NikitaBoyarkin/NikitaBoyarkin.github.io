@@ -157,30 +157,38 @@ describe('homepage new tab (built HTML)', () => {
       // Added 2026-11-29 with the GEO strip. `/` had been cut back three times
       // (04.11, 08.11, 28.11 — history in HomeNewTab.astro) and by 2026-11-28
       // was 3 357 characters of text, ~92% navigation chrome: no proposition a
-      // JS-less crawler could read. This pins the property that makes the strip
-      // worth having — OUTSIDE `<nav data-rpg-map>` (extraction drops nav text
-      // as boilerplate), INSIDE `<main>` — plus its figure and its receipt.
+      // JS-less crawler could read. This pins the property that makes the
+      // proposition worth having — OUTSIDE `<nav data-rpg-map>` (extraction
+      // drops nav text as boilerplate), INSIDE `<main>` — plus identity and a
+      // receipt.
+      //
+      // 2026-12-01: the strip itself (`.nt-lede`) left on the owner's call; the
+      // AJTBD bento's «Кто я» cell carries the same answer, so this retargets
+      // onto it rather than dropping the guard. The figure check is gone with
+      // the strip — `METRICS` still binds the numbers through
+      // `tests/lib/metrics.test.ts`, and the bento reads them from the same
+      // single source.
       const d = doc();
-      const lede = d.indexOf('class="nt-lede"');
-      expect(lede, `${lang}: the proposition strip is gone`).toBeGreaterThan(-1);
+      const bento = d.indexOf('class="home-bento"');
+      expect(bento, `${lang}: the proposition bento is gone`).toBeGreaterThan(-1);
 
       const navAt = d.indexOf('data-rpg-map');
-      expect(lede > navAt && lede < d.indexOf('</nav>', navAt), `${lang}: strip inside nav`).toBe(
-        false,
-      );
+      expect(
+        bento > navAt && bento < d.indexOf('</nav>', navAt),
+        `${lang}: proposition inside nav`,
+      ).toBe(false);
       const mainAt = d.indexOf('id="main"');
-      expect(lede > mainAt && lede < d.indexOf('</main>', mainAt), `${lang}: strip outside main`).toBe(
-        true,
-      );
+      expect(
+        bento > mainAt && bento < d.indexOf('</main>', mainAt),
+        `${lang}: proposition outside main`,
+      ).toBe(true);
 
-      const block = d.slice(lede, d.indexOf('</p>', lede));
-      // Written with the locale's separator from `METRICS.abKyc.deltaPp`: pinned
-      // literally so a formatter regression that flips the comma lands here.
-      expect(block, `${lang}: strip lost its figure`).toContain(
-        lang === 'en' ? '+5.72 pp' : '+5,72 п.п.',
+      const block = d.slice(bento, d.indexOf('</section>', bento));
+      expect(block, `${lang}: proposition lost the identity`).toContain(
+        lang === 'en' ? 'Nikita Boyarkin — product analyst' : 'Никита Бояркин — продуктовый аналитик',
       );
-      expect(block, `${lang}: strip has no receipt`).toContain(
-        `href="${lang === 'en' ? '/en/projects/volta/' : '/projects/volta/'}"`,
+      expect(block, `${lang}: proposition has no receipt`).toContain(
+        `href="${lang === 'en' ? '/en/about/' : '/about/'}"`,
       );
     });
 

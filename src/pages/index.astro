@@ -54,6 +54,10 @@ const jsonLd = {
  * text with no statement a JS-less crawler could read. It is bound by
  * `tests/built/homepage-gate.test.ts`, which also pins it outside the nav
  * landmark. The «Сейчас» cell stays out.
+ *
+ * 2026-12-01: the `.nt-lede` strip is gone on the owner's call — the AJTBD bento
+ * (`HomeBento.astro`, «Кто я» cell) carries the same propositional text, and
+ * `homepage-gate.test.ts` now pins that cell instead. The «Сейчас» cell stays out.
  */
 ---
 
