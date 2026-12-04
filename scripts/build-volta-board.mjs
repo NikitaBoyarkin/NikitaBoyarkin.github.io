@@ -114,6 +114,9 @@ const PAGE_CSS = `
     </style>
     <script>document.documentElement.classList.add('dbt-tabs-js');</script>`;
 
+/** The bar's script tag — byte-identical to the one the other boards carry. */
+const DEMO_NAV = '<script type="module" src="/demos/demo-nav.js"></script>';
+
 const SWITCHER = `
     <script>(function () {
         var panes = Array.prototype.slice.call(document.querySelectorAll('[data-dbt-tab-pane]'));
@@ -227,7 +230,11 @@ export function mergeTabs(pages) {
 
   let page = docs[0].html;
   page = page.replace(BOARD_CONTAINER, (_all, open) => `${open}\n${panes}\n        </div>`);
-  page = page.replace(/<\/head>/i, `${PAGE_CSS}\n</head>`);
+  // The board-to-board bar (`public/demos/demo-nav.js`). Injected here, not
+  // merely committed: CI re-renders this page from `dct` on every deploy, and
+  // `reapply-demo-head.mjs` restores only meta/link tags — a `<script>` sitting
+  // in the committed head would not survive. Same tag the other 24 boards carry.
+  page = page.replace(/<\/head>/i, `${PAGE_CSS}\n${DEMO_NAV}\n</head>`);
   page = page.replace(/<\/body>/i, `${SWITCHER}\n</body>`);
   return page;
 }

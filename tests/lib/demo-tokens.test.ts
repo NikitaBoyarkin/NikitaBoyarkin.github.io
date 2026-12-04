@@ -62,6 +62,27 @@ function blockVars(source: string, selector: string): Record<string, string> {
   return vars;
 }
 
+/** Every declaration block for `selector`, in source order. */
+function blocks(css: string, selector: string): string[] {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`${escaped}\\s*\\{([\\s\\S]*?)\\}`, 'g');
+  return [...stripComments(css).matchAll(re)].map((match) => match[1]);
+}
+
+/**
+ * Value of `prop` in the LAST block of `selector` that declares it.
+ * `.graph-board` is two rules — layout in one, the dot wallpaper in the other —
+ * so looking only at the first block would compare the wrong thing.
+ */
+function declaration(css: string, selector: string, prop: string): string | null {
+  const re = new RegExp(`(?:^|[;{])\\s*${prop}\\s*:\\s*([^;]+)`, 'i');
+  const values = blocks(css, selector)
+    .map((body) => re.exec(body)?.[1])
+    .filter((value): value is string => value !== undefined);
+  const last = values.at(-1);
+  return last ? last.replace(/\s+/g, ' ').trim() : null;
+}
+
 function themes(source: string): Record<ThemeSelector, Record<string, string>> {
   return Object.fromEntries(
     THEME_SELECTORS.map((s) => [s, blockVars(source, s)]),
@@ -95,7 +116,6 @@ const REQUIRED: Record<ThemeSelector, string[]> = {
     // dataviz + texture
     'text-accent-dataviz',
     'wallpaper-line',
-    'wallpaper-tile',
     // scales
     'font-sans',
     'font-mono',
@@ -263,8 +283,12 @@ describe('demo token parity (public/demos/demo.css ↔ src/styles/global.css)', 
     expect(drift(DEMO)).toEqual([]);
   });
 
-  it('carries the wallpaper tile byte-for-byte', () => {
-    expect(dv(':root', 'wallpaper-tile')).toBe(blockVars(GLOBAL, ':root')['wallpaper-tile']);
+  it('bites when the dot wallpaper drifts', () => {
+    const mutated = DEMO.replace('background-size: 32px 32px;', 'background-size: 24px 24px;');
+    expect(mutated).not.toBe(DEMO);
+    expect(declaration(mutated, 'body::before', 'background-size')).not.toBe(
+      declaration(GLOBAL, '.graph-board', 'background-size'),
+    );
   });
 
   it('bites when a value is changed', () => {
@@ -284,10 +308,16 @@ describe('demo token parity (public/demos/demo.css ↔ src/styles/global.css)', 
     expect(drift(mutated)).toContain(':root --radius-lg: missing from demo.css');
   });
 
-  it('bites when the wallpaper tile drifts', () => {
-    const mutated = DEMO.replace("M35 12 28 24 14 24 7 12 14 0 28 0Z", 'M35 12 28 24 14 24 7 12 14 0 30 0Z');
-    expect(mutated).not.toBe(DEMO);
-    expect(drift(mutated).some((p) => p.includes('--wallpaper-tile'))).toBe(true);
+  it('paints the dot wallpaper the site paints', () => {
+    // The honeycomb tile is gone from the boards (2026-12-04): the site retired
+    // its lattice on 2026-11-20 and kept the dot grid, so demo.css copies the
+    // RECIPE now, not a rasterised tile. Both declarations are compared — a
+    // drift in the gradient or in the cell size is the same failure.
+    for (const prop of ['background-image', 'background-size']) {
+      const site = declaration(GLOBAL, '.graph-board', prop);
+      expect(site).not.toBeNull();
+      expect(declaration(DEMO, 'body::before', prop)).toBe(site);
+    }
   });
 
   it('declares no --dv-* through var() or color-mix()', () => {

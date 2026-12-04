@@ -144,3 +144,33 @@ describe.each(PAGES)('demos hub tabs (%s)', (path) => {
     }
   });
 });
+
+describe('board navigation manifest (/demos/nav.json)', () => {
+  // `public/demos/demo-nav.js` pages by this file. It is generated from the
+  // same scan the hub renders, so the failure that matters is a manifest that
+  // exists but disagrees: a board missing from it has no way in, and one that
+  // is listed but does not serve 404s on every click.
+  const manifestFile = resolve(DIST, 'demos', 'nav.json');
+
+  it('ships the manifest the bar fetches', () => {
+    expect(existsSync(manifestFile)).toBe(true);
+  });
+
+  it('lists every board exactly once, in hub order, with a served href', () => {
+    const manifest = JSON.parse(readFileSync(manifestFile, 'utf8'));
+    expect(manifest.hub).toBe('/demos/');
+
+    const demos = manifest.groups.flatMap((group: { demos: unknown[] }) => group.demos);
+    expect(demos.length).toBe(BOARD_COUNT);
+
+    const slugs = demos.map((demo: { slug: string }) => demo.slug);
+    expect(new Set(slugs).size).toBe(BOARD_COUNT);
+    for (const slug of slugs) {
+      expect(existsSync(resolve(DIST, 'demos', slug, 'index.html'))).toBe(true);
+    }
+    for (const demo of demos as { slug: string; title: string; href: string }[]) {
+      expect(demo.href).toBe(`/demos/${demo.slug}/`);
+      expect(demo.title.length).toBeGreaterThan(0);
+    }
+  });
+});

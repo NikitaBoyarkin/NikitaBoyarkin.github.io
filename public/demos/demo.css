@@ -202,8 +202,12 @@
      accent so a bar chart reads as information, not as a call to action. */
   --text-accent-dataviz: #4ecdc4;
 
+  /* Dot-grid ink. The honeycomb tile is NOT copied here: the boards paint the
+     same dot grid the site's `.graph-board` paints, and the recipe (not a
+     rasterised tile) is what `tests/lib/demo-tokens.test.ts` holds in step with
+     global.css. `--wallpaper-tile` stays a global.css-only token — its one
+     remaining consumer is the OG banner in scripts/lib/og-render.mjs. */
   --wallpaper-line: rgba(78, 205, 196, 0.07);
-  --wallpaper-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='24' viewBox='0 0 42 24'%3E%3Cpath d='M35 12 28 24 14 24 7 12 14 0 28 0Z' fill='none' stroke='%23fff'/%3E%3Cpath d='M0 12h7M35 12h7' fill='none' stroke='%23fff'/%3E%3C/svg%3E");
 
   /* Spacing scale */
   --space-1: 0.25rem;
@@ -393,27 +397,24 @@ p {
   text-wrap: pretty;
 }
 
-/* Wallpaper: the honeycomb lattice behind every page (DESIGN.md). Same recipe
-   as global.css — a fixed, pointer-transparent layer, not `background-
-   attachment: fixed` on body, because the latter repaints the pattern on every
-   scroll frame. `mask-position: center` keeps the lattice symmetric about the
-   content column instead of phasing the left and right gutters differently. */
+/* Wallpaper: the dot grid (DESIGN.md). The site retired its honeycomb on
+   2026-11-20 and kept the dots — `.graph-board` in global.css paints exactly
+   this recipe, and `tests/lib/demo-tokens.test.ts` compares the two
+   declarations, so the boards and the site cannot drift apart.
+   A fixed, pointer-transparent layer, not `background-attachment: fixed` on
+   body, because the latter repaints the pattern on every scroll frame. */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: var(--z-decor);
   pointer-events: none;
-  background-color: var(--wallpaper-line);
-  mask-image: var(--wallpaper-tile);
-  mask-size: 42px 24px;
-  mask-repeat: repeat;
-  mask-position: center;
+  background-image: radial-gradient(circle at 1px 1px, var(--wallpaper-line) 1px, transparent 0);
+  background-size: 32px 32px;
 }
 
-/* Forced-colours drops background images but not masks — a tinted lattice over
-   a user-chosen high-contrast palette is noise. Same reasoning for a user who
-   asked the OS for stronger contrast directly. */
+/* Forced-colours and stronger-contrast requests drop the texture: a tinted dot
+   grid over a user-chosen palette is noise. */
 @media (forced-colors: active) {
   body::before {
     display: none;
@@ -430,6 +431,7 @@ body::before {
   body::before {
     display: none;
   }
+}
 }
 
 /* Reduced motion, globally: this was one demo's private `@media` block

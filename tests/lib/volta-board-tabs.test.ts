@@ -106,6 +106,16 @@ describe('mergeTabs', () => {
     expect(merged.split('window.boardRuntime = true').length - 1).toBe(1);
   });
 
+  it('carries the board-navigation script CI would otherwise drop', () => {
+    // The merge starts from a fresh `dct render`, so a `<script>` merely
+    // committed into the board's head is gone on the next deploy — the tag has
+    // to come from here. `tests/lib/demo-nav.test.ts` is what keeps the other
+    // 24 boards in step.
+    const merged = mergeTabs(pages());
+
+    expect(merged.split('<script type="module" src="/demos/demo-nav.js"></script>').length - 1).toBe(1);
+  });
+
   it('refuses a render whose bar does not advertise a sibling tab', () => {
     const broken = pages();
     broken[2] = { key: 'retention', html: render('retention', ['onboarding'], {}) };

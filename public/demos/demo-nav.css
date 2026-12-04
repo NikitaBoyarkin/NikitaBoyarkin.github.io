@@ -1,0 +1,116 @@
+/* demo-nav.css — the board-to-board bar (`demo-nav.js`).
+ *
+ * A separate sheet, not a block in demo.css, because three of the 25 boards
+ * (`volta-board`, `trino-federation`, `promo`) ship their own palette and load
+ * no demo.css at all — a bar styled only there rendered as raw blue links over
+ * a `dct` export. `demo-nav.js` links this file itself, so every board gets the
+ * same bar whatever its own stylesheet looks like.
+ *
+ * Every token therefore carries a fallback: the two dbt-charts exports are
+ * white and near-black respectively and define neither the site's tokens nor
+ * `data-theme`, so `Canvas`/`CanvasText` — which always contrast each other —
+ * stand in for the surface and the ink when ours are absent.
+ */
+
+body.has-demo-nav {
+  /* The bar is fixed; without this the last row of content sits under it. */
+  padding-bottom: calc(var(--space-16, 4rem) + env(safe-area-inset-bottom, 0px));
+}
+
+.demo-nav {
+  --nav-surface: var(--background-secondary, color-mix(in srgb, CanvasText 8%, Canvas));
+  --nav-ink: var(--text-normal, CanvasText);
+  --nav-hairline: var(--border-color, color-mix(in srgb, CanvasText 25%, transparent));
+  --nav-muted: var(--text-muted, color-mix(in srgb, CanvasText 72%, Canvas));
+  --nav-card: var(--background-primary, Canvas);
+  --nav-hover: var(--interactive-hover, color-mix(in srgb, CanvasText 10%, Canvas));
+  --nav-accent: var(--text-accent, LinkText);
+
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: var(--z-sticky, 100);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 20rem) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2, 0.5rem);
+  padding: var(--space-2, 0.5rem) var(--page-pad, 1.25rem)
+    calc(var(--space-2, 0.5rem) + env(safe-area-inset-bottom, 0px));
+  background: var(--nav-surface);
+  border-top: 1px solid var(--nav-hairline);
+  color: var(--nav-ink);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.demo-nav-step {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1, 0.25rem);
+  min-width: 0;
+  padding: var(--space-1, 0.25rem) var(--space-2, 0.5rem);
+  border-radius: var(--radius-sm, 6px);
+  color: var(--nav-ink);
+  text-decoration: none;
+}
+
+.demo-nav-step:hover {
+  background: var(--nav-hover);
+}
+
+.demo-nav-next {
+  justify-self: end;
+  text-align: right;
+}
+
+.demo-nav-dir {
+  color: var(--nav-muted);
+  white-space: nowrap;
+}
+
+.demo-nav-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.demo-nav-off {
+  opacity: 0.45;
+}
+
+.demo-nav-select {
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-1, 0.25rem) var(--space-2, 0.5rem);
+  background: var(--nav-card);
+  border: 1px solid var(--nav-hairline);
+  border-radius: var(--radius-md, 8px);
+  color: var(--nav-ink);
+  font: inherit;
+}
+
+.demo-nav :focus-visible {
+  outline: 2px solid var(--nav-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .demo-nav {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .demo-nav-title {
+    display: none;
+  }
+}
+
+@media print {
+  .demo-nav {
+    display: none;
+  }
+
+  body.has-demo-nav {
+    padding-bottom: 0;
+  }
+}
