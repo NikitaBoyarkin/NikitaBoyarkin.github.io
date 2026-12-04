@@ -16,6 +16,11 @@
         gap:var(--space-4); align-items:start}
   .stack{display:grid; gap:var(--space-4)}
   svg{display:block; width:100%; height:auto}
+  /* Tooltip targets: transparent hit marks (a keyword, not a colour literal)
+     take hover and tab focus over 3px points. Focus is a stroke — SVG ignores
+     `outline` in some engines — in the action accent, not the dataviz one. */
+  .hit{fill:transparent}
+  svg [tabindex]:focus-visible{outline:none;stroke:var(--text-accent);stroke-width:2}
   .slider{display:flex; align-items:center; gap:var(--space-2); margin-top:var(--space-3)}
   .slider input{flex:1; accent-color:var(--text-accent)}
   /* The shelf grid is demo.css's (`.kpis`); only the space above it is local. */
@@ -27,16 +32,13 @@
   .sw-naive{background:var(--text-muted)}
   .sw-em{background:var(--dv-current)}
   .sw-eta{background:var(--text-accent-dataviz)}
-  /* Committed reference levels. Neither is a data series, so neither borrows the
-     dataviz teal: the naive level is recessive, the EM level reads at text
-     weight (a class, not a stroke attribute, so both follow the theme). */
+  /* Reference levels are not data series, so neither borrows the dataviz teal. */
   .em-line{stroke:var(--dv-current)}
   .ref-line{stroke:var(--dv-threshold)}
   table{width:100%; border-collapse:collapse; font-size:12px;
         font-variant-numeric:tabular-nums}
   th,td{text-align:right; padding:5px 6px; border-bottom:1px solid var(--border-color)}
-  /* Числа не переносятся по середине: «1 196,6» в узкой колонке иначе рвётся
-     на две строки. Первая колонка — названия, она переносится. */
+  /* Числа не рвутся посередине: «1 196,6» иначе уходит на две строки. */
   th:not(:first-child),td:not(:first-child){white-space:nowrap}
   th:first-child,td:first-child{text-align:left}
   th{color:var(--dv-label); font-weight:600}
@@ -66,7 +68,7 @@
   <div class="grid">
     <section class="demo-card">
       <h2 class="demo-axis-label">Клик-рейт по позиции выдачи</h2>
-      <svg id="chart" viewBox="0 0 660 300" role="img"
+      <svg id="chart" viewBox="0 0 660 300" role="group"
            aria-label="Клик-рейт по позициям 1-15: наивный и восстановленный методом IPW по EM-кривой осмотра"></svg>
       <p class="note">Позиция 1: 0,685 против 0,685 — там осмотр по определению полный. Позиция 15: 0,029 против 0,598, то есть наивный CTR занижен в 20 раз именно из-за осмотра.</p>
     </section>
@@ -74,14 +76,14 @@
     <div class="stack">
       <section class="demo-card">
         <h2 class="demo-axis-label">Свип η: поправка против уровня EM</h2>
-        <svg id="sweep" viewBox="0 0 660 260" role="img"
+        <svg id="sweep" viewBox="0 0 660 260" role="group"
              aria-label="Восстановленный IPW CTR как функция η от 0,6 до 1,6, с опорными уровнями наивного CTR и EM-оценки"></svg>
         <div class="slider">
           <label for="eta">η</label>
           <input type="range" id="eta" min="0" max="5" step="1" value="3">
           <b id="etaVal">1,2</b>
         </div>
-        <div class="kpis">
+        <div class="kpis" aria-live="polite">
           <div><b class="demo-kpi-value" id="kEta">—</b><span class="demo-kpi-label">IPW CTR при текущем η</span></div>
           <div><b class="demo-kpi-value" id="kRatio">—</b><span class="demo-kpi-label">во сколько раз выше наивного</span></div>
           <div><b class="demo-kpi-value" id="kGap">—</b><span class="demo-kpi-label">отклонение от уровня EM</span></div>
@@ -108,6 +110,47 @@
     </div>
   </div>
 
+<noscript>
+  <section class="demo-card">
+    <h2 class="demo-axis-label">Значения без JavaScript</h2>
+    <p class="note">Графики строит скрипт; ниже — те же числа. CTR по позициям 1–15:</p>
+    <table>
+      <thead><tr><th scope="col">Позиция</th><th scope="col">Наивный CTR</th><th scope="col">IPW CTR</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>0,685</td><td>0,685</td></tr>
+        <tr><td>2</td><td>0,294</td><td>0,670</td></tr>
+        <tr><td>3</td><td>0,173</td><td>0,650</td></tr>
+        <tr><td>4</td><td>0,125</td><td>0,633</td></tr>
+        <tr><td>5</td><td>0,098</td><td>0,619</td></tr>
+        <tr><td>6</td><td>0,077</td><td>0,611</td></tr>
+        <tr><td>7</td><td>0,061</td><td>0,606</td></tr>
+        <tr><td>8</td><td>0,054</td><td>0,605</td></tr>
+        <tr><td>9</td><td>0,044</td><td>0,604</td></tr>
+        <tr><td>10</td><td>0,042</td><td>0,605</td></tr>
+        <tr><td>11</td><td>0,038</td><td>0,608</td></tr>
+        <tr><td>12</td><td>0,031</td><td>0,608</td></tr>
+        <tr><td>13</td><td>0,036</td><td>0,606</td></tr>
+        <tr><td>14</td><td>0,025</td><td>0,600</td></tr>
+        <tr><td>15</td><td>0,029</td><td>0,598</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Свип η: восстановленный CTR и его отклонение от EM-уровня 0,629:</p>
+    <table>
+      <thead><tr><th scope="col">η</th><th scope="col">IPW CTR</th><th scope="col">× наивного</th><th scope="col">Δ от EM</th></tr></thead>
+      <tbody>
+        <tr><td>0,6</td><td>0,291</td><td>1,79</td><td>−0,337</td></tr>
+        <tr><td>0,8</td><td>0,373</td><td>2,29</td><td>−0,256</td></tr>
+        <tr><td>1,0</td><td>0,491</td><td>3,01</td><td>−0,138</td></tr>
+        <tr><td>1,2</td><td>0,662</td><td>4,06</td><td>+0,033</td></tr>
+        <tr><td>1,4</td><td>0,913</td><td>5,60</td><td>+0,284</td></tr>
+        <tr><td>1,6</td><td>1,285</td><td>7,88</td><td>+0,656</td></tr>
+      </tbody>
+    </table>
+  </section>
+</noscript>
+
+<div class="demo-tooltip" id="tip" aria-hidden="true"></div>
+
 <script>
 // Реальные числа проекта. Показы и клики — data/processed/funnel_by_position.parquet
 // (агрегат по позиции выдачи, 12 000 поисков). EM-кривая осмотра, сетка η и метрики
@@ -133,13 +176,11 @@ const EM_ALL = POS.reduce((s, p, i) => s + CLK[i] / EM[i], 0) / NIMP;   // 0,629
 const etaOverall = e => POS.reduce((s, p, i) => s + CLK[i] * Math.pow(p, e), 0) / NIMP;
 
 const fmt = (v, d) => v.toFixed(d).replace(".", ",");
-// b = 46: подписи тиков и заголовок оси идут двумя разными строками, иначе
-// «позиция →» садится на тик 15, а «η →» — на 1,6.
+// b = 46: два ряда подписей — тики и заголовок оси — иначе наезжают.
 const PAD = { l: 46, r: 14, t: 14, b: 46 };
 const W = 660;
 
-// Общий каркас: горизонтальная сетка со значениями, подписи x и заголовок оси.
-// xTicks приходит уже с готовой координатой — у каждого графика свой x.
+// Общий каркас: сетка со значениями и подписями; xTicks приходит готовым.
 function frame(h, ymax, xTicks, xLabel) {
   const yAt = v => PAD.t + (1 - v / ymax) * (h - PAD.t - PAD.b);
   let g = "";
@@ -173,6 +214,18 @@ function poly(vals, yAt, cls) {
   let g = fr.svg;
   g += poly(NAIVE, fr.yAt, "dv-muted-line");
   g += poly(EM_CURVE, fr.yAt, "em-line");
+  // Столбец-цель на позицию: у точки две серии, поэтому одна цель показывает
+  // обе — 15 таб-стопов вместо 30. Клип по краям, чтобы не выйти за plot area.
+  const slot = (W - PAD.l - PAD.r) / 14;
+  POS.forEach((p, i) => {
+    const left = Math.max(PAD.l, xAt(p) - slot / 2);
+    const right = Math.min(W - PAD.r, xAt(p) + slot / 2);
+    const label = "позиция " + p + ": наивный CTR " + fmt(NAIVE[i], 3) +
+      ", IPW " + fmt(EM_CURVE[i], 3);
+    g += '<rect class="hit" x="' + left + '" y="' + PAD.t + '" width="' + (right - left) +
+      '" height="' + (h - PAD.t - PAD.b) + '" tabindex="0" role="img" aria-label="' + label +
+      '" data-tip="' + label + '"></rect>';
+  });
   document.getElementById("chart").innerHTML = g;
 })();
 
@@ -216,6 +269,15 @@ function drawSweep(i) {
   const last = i === ETA.length - 1;
   g += '<text class="dv-ink" x="' + (xEta(i) + (last ? -8 : 8)) + '" y="' + (ySweep(vals[i]) - 11) +
        '" text-anchor="' + (last ? "end" : "start") + '">' + fmt(vals[i], 3) + "</text>";
+  // Прозрачные цели r=10 — последним слоем, поверх маркеров: иначе маркер
+  // текущей точки перехватывал бы наведение ровно в центре.
+  vals.forEach((v, k) => {
+    const label = "η " + fmt(ETA[k], 1) + ": IPW CTR " + fmt(v, 3) +
+      ", в " + fmt(v / NAIVE_ALL, 2) + " раза выше наивного, отклонение от EM " +
+      (v >= EM_ALL ? "+" : "−") + fmt(Math.abs(v - EM_ALL), 3);
+    g += '<circle class="hit" cx="' + xEta(k) + '" cy="' + ySweep(v) + '" r="10" ' +
+      'tabindex="0" role="img" aria-label="' + label + '" data-tip="' + label + '"></circle>';
+  });
   sweepSvg.innerHTML = g;
 
   out.eta.textContent = fmt(ETA[i], 1);
@@ -223,10 +285,40 @@ function drawSweep(i) {
   out.ratio.textContent = fmt(vals[i] / NAIVE_ALL, 2) + "×";
   out.gap.textContent = (vals[i] >= EM_ALL ? "+" : "−") + fmt(Math.abs(vals[i] - EM_ALL), 3);
   out.dr.textContent = fmt(SENS[i][1], 1);
+  // Ползунок объявляет не номер шага, а η и полученный CTR.
+  document.getElementById("eta").setAttribute("aria-valuetext",
+    "η " + fmt(ETA[i], 1) + ", IPW CTR " + fmt(vals[i], 3));
 }
 
 document.getElementById("eta").addEventListener("input", e => drawSweep(+e.target.value));
 drawSweep(3);
+
+// ── Тултип: одна подсказка на доску; hover и focus читают один data-tip.
+// aria-hidden, потому что тот же текст уже в aria-label у каждой цели.
+const tip = document.getElementById("tip");
+const tipShow = (el, x, y) => {
+  const text = el.getAttribute("data-tip");
+  if(!text) return;
+  tip.textContent = text;
+  tip.classList.add("is-visible");
+  const w = tip.offsetWidth || 220, h = tip.offsetHeight || 0;
+  tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 12)) + "px";
+  tip.style.top = Math.max(8, Math.min(innerHeight - h - 8, y + 14)) + "px";
+};
+["chart", "sweep"].forEach(id => {
+  const host = document.getElementById(id);
+  host.addEventListener("pointerover", e => {
+    const t = e.target.closest("[data-tip]"); if(t) tipShow(t, e.clientX, e.clientY);
+  });
+  host.addEventListener("pointerout", e => {
+    if(e.target.closest("[data-tip]")) tip.classList.remove("is-visible");
+  });
+  host.addEventListener("focusin", e => {
+    const t = e.target.closest("[data-tip]");
+    if(t){ const r = t.getBoundingClientRect(); tipShow(t, r.left + r.width / 2, r.bottom); }
+  });
+  host.addEventListener("focusout", () => tip.classList.remove("is-visible"));
+});
 </script>
 </body>
 </html>

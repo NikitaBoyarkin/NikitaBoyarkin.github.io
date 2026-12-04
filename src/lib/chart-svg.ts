@@ -63,3 +63,43 @@ export function linearScale(domainMin: number, domainMax: number, pxMin: number,
   const span = domainMax - domainMin || 1;
   return (v: number) => pxMin + ((v - domainMin) / span) * (pxMax - pxMin);
 }
+
+// Series palette — dataviz teal first (the site's dedicated chart accent), then
+// the coral action accent and neutrals. CSS variables resolve per theme.
+// Lives here, not in charts.ts, so the client bundle never pulls node:fs in.
+export const CHART_PALETTE = [
+  'var(--text-accent-dataviz)',
+  'var(--text-accent)',
+  'var(--text-muted)',
+  'var(--text-normal)',
+];
+
+export const palette = (j: number): string => CHART_PALETTE[j % CHART_PALETTE.length] as string;
+
+// --- markup helpers shared by the build-time and client-side chart renderer ---
+
+const esc = (s: string): string =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+export type AttrVal = string | number | undefined | null | false;
+export type Attrs = Record<string, AttrVal>;
+
+function attrs(a: Attrs): string {
+  let out = '';
+  for (const [k, v] of Object.entries(a)) {
+    if (v === undefined || v === null || v === false) continue;
+    out += ` ${k}="${typeof v === 'number' ? String(v) : esc(String(v))}"`;
+  }
+  return out;
+}
+
+/** Explicit close tag, matching Astro's SVG serialisation so a built-page diff
+ *  stays readable. */
+export function el(tag: string, a: Attrs, children?: string): string {
+  return children === undefined || children === ''
+    ? `<${tag}${attrs(a)}></${tag}>`
+    : `<${tag}${attrs(a)}>${children}</${tag}>`;
+}
+
+export const text = (a: Attrs, s: string): string => el('text', a, esc(s));
+export const escText = esc;

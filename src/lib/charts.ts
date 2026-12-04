@@ -132,11 +132,6 @@ export function loadAllChartFiles(): ChartPayload[] {
     .filter((p): p is ChartPayload => p !== null);
 }
 
-// Series palette — dataviz teal first (the site's dedicated chart accent), then
-// the coral action accent and neutrals. CSS variables resolve per theme.
-export const CHART_PALETTE = [
-  'var(--text-accent-dataviz)',
-  'var(--text-accent)',
-  'var(--text-muted)',
-  'var(--text-normal)',
-];
+// Series palette — re-exported so existing importers keep working; defined in
+// chart-svg.ts, which has no node imports and is safe in the client bundle.
+export { CHART_PALETTE } from './chart-svg';

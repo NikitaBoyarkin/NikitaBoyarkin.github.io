@@ -33,6 +33,20 @@
         border-radius:10px; padding:12px; box-sizing:border-box; }
  footer { margin-top:40px; color:#71717a; font-size:12px; }
  code { color:#d4d4d8; }
+ /* Interactive layer. No new colours: .tip reuses .card's surface and border,
+    the focus ring is currentColor, and the data table reuses the rules above. */
+ .tip{position:fixed; z-index:10; pointer-events:none; max-width:260px;
+      font-size:12px; line-height:1.45; opacity:0; transition:opacity .12s ease}
+ .tip.on{opacity:1}
+ .tip b{font-size:13px}
+ .tip .label{display:block; margin-top:4px}
+ .wk{cursor:default}
+ .wk:focus-visible{outline:2px solid currentColor; outline-offset:1px;
+                   stroke:currentColor; stroke-width:1.5}
+ .data{margin-top:12px; font-size:12px}
+ .data summary{cursor:pointer; text-decoration:underline}
+ .data table{margin-top:8px}
+ .data th, .data td{padding:5px 10px}
  /* Below 760px the tables' min-content width exceeds the viewport, so the
     page itself must never be the scroll container — .table-wrap does that. */
  @media (max-width: 760px) {
@@ -59,8 +73,93 @@
 <h2>Промо P&L по категориям</h2>
 <div class="table-wrap"><table><thead><tr><th>Категория</th><th>Волн</th><th>Net, юниты</th><th>Выручка, ₽</th><th>Скидка, ₽</th><th>Прибыль, ₽</th><th>Доля убыточных</th></tr></thead><tbody><tr><td>nonfood</td><td>1439</td><td>100,106.3</td><td>21,440,685.0</td><td>20,575,872.4</td><td class="neg">-4,888,644.9</td><td>0.9819</td></tr><tr><td>grocery</td><td>1432</td><td>107,131.9</td><td>11,173,407.6</td><td>7,977,678.7</td><td class="neg">-3,439,253.2</td><td>0.9951</td></tr><tr><td>dairy</td><td>1647</td><td>82,764.1</td><td>8,667,900.0</td><td>4,987,228.0</td><td class="neg">-3,071,656.7</td><td>0.9891</td></tr><tr><td>drinks</td><td>1435</td><td>188,939.1</td><td>9,324,643.0</td><td>9,394,942.2</td><td class="neg">-2,706,490.9</td><td>0.9777</td></tr><tr><td>bakery</td><td>1677</td><td>443,362.5</td><td>11,163,732.5</td><td>10,182,180.0</td><td class="neg">-1,754,596.8</td><td>0.9123</td></tr><tr><td>frozen</td><td>1423</td><td>74,118.6</td><td>8,732,404.3</td><td>6,859,025.7</td><td class="neg">-1,723,403.6</td><td>0.8637</td></tr></tbody></table></div>
 
-<h2>Прибыль по неделям</h2>
-<svg viewBox="0 0 720 160" role="img" aria-label="weekly profit"><line x1="8" y1="80.0" x2="712" y2="80.0" stroke="#3f3f46"/><rect x="8.0" y="80.0" width="17.5" height="40.1" fill="#f87171" opacity="0.85"/><rect x="26.5" y="80.0" width="17.5" height="35.9" fill="#f87171" opacity="0.85"/><rect x="45.1" y="80.0" width="17.5" height="52.7" fill="#f87171" opacity="0.85"/><rect x="63.6" y="80.0" width="17.5" height="48.4" fill="#f87171" opacity="0.85"/><rect x="82.1" y="80.0" width="17.5" height="58.0" fill="#f87171" opacity="0.85"/><rect x="100.6" y="80.0" width="17.5" height="54.1" fill="#f87171" opacity="0.85"/><rect x="119.2" y="80.0" width="17.5" height="38.9" fill="#f87171" opacity="0.85"/><rect x="137.7" y="80.0" width="17.5" height="37.3" fill="#f87171" opacity="0.85"/><rect x="156.2" y="80.0" width="17.5" height="64.5" fill="#f87171" opacity="0.85"/><rect x="174.7" y="80.0" width="17.5" height="59.3" fill="#f87171" opacity="0.85"/><rect x="193.3" y="80.0" width="17.5" height="70.5" fill="#f87171" opacity="0.85"/><rect x="211.8" y="80.0" width="17.5" height="64.5" fill="#f87171" opacity="0.85"/><rect x="230.3" y="80.0" width="17.5" height="39.2" fill="#f87171" opacity="0.85"/><rect x="248.8" y="80.0" width="17.5" height="37.4" fill="#f87171" opacity="0.85"/><rect x="267.4" y="80.0" width="17.5" height="57.9" fill="#f87171" opacity="0.85"/><rect x="285.9" y="80.0" width="17.5" height="54.1" fill="#f87171" opacity="0.85"/><rect x="304.4" y="80.0" width="17.5" height="59.9" fill="#f87171" opacity="0.85"/><rect x="322.9" y="80.0" width="17.5" height="52.0" fill="#f87171" opacity="0.85"/><rect x="341.5" y="80.0" width="17.5" height="33.3" fill="#f87171" opacity="0.85"/><rect x="360.0" y="80.0" width="17.5" height="32.4" fill="#f87171" opacity="0.85"/><rect x="378.5" y="80.0" width="17.5" height="51.3" fill="#f87171" opacity="0.85"/><rect x="397.1" y="80.0" width="17.5" height="45.4" fill="#f87171" opacity="0.85"/><rect x="415.6" y="80.0" width="17.5" height="56.7" fill="#f87171" opacity="0.85"/><rect x="434.1" y="80.0" width="17.5" height="47.4" fill="#f87171" opacity="0.85"/><rect x="452.6" y="80.0" width="17.5" height="36.4" fill="#f87171" opacity="0.85"/><rect x="471.2" y="80.0" width="17.5" height="31.4" fill="#f87171" opacity="0.85"/><rect x="489.7" y="80.0" width="17.5" height="58.2" fill="#f87171" opacity="0.85"/><rect x="508.2" y="80.0" width="17.5" height="54.9" fill="#f87171" opacity="0.85"/><rect x="526.7" y="80.0" width="17.5" height="59.5" fill="#f87171" opacity="0.85"/><rect x="545.3" y="80.0" width="17.5" height="58.4" fill="#f87171" opacity="0.85"/><rect x="563.8" y="80.0" width="17.5" height="37.6" fill="#f87171" opacity="0.85"/><rect x="582.3" y="80.0" width="17.5" height="41.3" fill="#f87171" opacity="0.85"/><rect x="600.8" y="80.0" width="17.5" height="62.9" fill="#f87171" opacity="0.85"/><rect x="619.4" y="80.0" width="17.5" height="59.5" fill="#f87171" opacity="0.85"/><rect x="637.9" y="80.0" width="17.5" height="72.0" fill="#f87171" opacity="0.85"/><rect x="656.4" y="80.0" width="17.5" height="66.6" fill="#f87171" opacity="0.85"/><rect x="674.9" y="80.0" width="17.5" height="42.6" fill="#f87171" opacity="0.85"/><rect x="693.5" y="80.0" width="17.5" height="41.4" fill="#f87171" opacity="0.85"/></svg>
+<h2>Прибыль по неделям — доля от максимума</h2>
+<p class="label">Рублёвые значения недель в статическом рендере не сохранились: столбцы нормированы на самую прибыльную неделю, форма кривой верна, абсолютный уровень — нет.</p>
+<svg id="wkchart" viewBox="0 0 720 160" role="group" aria-label="Прибыль по неделям, доля от максимальной недели — 38 недель">
+<line x1="8" y1="80.0" x2="712" y2="80.0" stroke="#3f3f46" aria-hidden="true"/>
+<rect class="wk" tabindex="0" role="img" data-v="40.1" aria-label="Неделя 1 из 38 · 56% от максимума" x="8.0" y="80.0" width="17.5" height="40.1" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="35.9" aria-label="Неделя 2 из 38 · 50% от максимума" x="26.5" y="80.0" width="17.5" height="35.9" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="52.7" aria-label="Неделя 3 из 38 · 73% от максимума" x="45.1" y="80.0" width="17.5" height="52.7" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="48.4" aria-label="Неделя 4 из 38 · 67% от максимума" x="63.6" y="80.0" width="17.5" height="48.4" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="58.0" aria-label="Неделя 5 из 38 · 81% от максимума" x="82.1" y="80.0" width="17.5" height="58.0" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="54.1" aria-label="Неделя 6 из 38 · 75% от максимума" x="100.6" y="80.0" width="17.5" height="54.1" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="38.9" aria-label="Неделя 7 из 38 · 54% от максимума" x="119.2" y="80.0" width="17.5" height="38.9" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="37.3" aria-label="Неделя 8 из 38 · 52% от максимума" x="137.7" y="80.0" width="17.5" height="37.3" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="64.5" aria-label="Неделя 9 из 38 · 90% от максимума" x="156.2" y="80.0" width="17.5" height="64.5" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="59.3" aria-label="Неделя 10 из 38 · 82% от максимума" x="174.7" y="80.0" width="17.5" height="59.3" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="70.5" aria-label="Неделя 11 из 38 · 98% от максимума" x="193.3" y="80.0" width="17.5" height="70.5" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="64.5" aria-label="Неделя 12 из 38 · 90% от максимума" x="211.8" y="80.0" width="17.5" height="64.5" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="39.2" aria-label="Неделя 13 из 38 · 54% от максимума" x="230.3" y="80.0" width="17.5" height="39.2" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="37.4" aria-label="Неделя 14 из 38 · 52% от максимума" x="248.8" y="80.0" width="17.5" height="37.4" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="57.9" aria-label="Неделя 15 из 38 · 80% от максимума" x="267.4" y="80.0" width="17.5" height="57.9" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="54.1" aria-label="Неделя 16 из 38 · 75% от максимума" x="285.9" y="80.0" width="17.5" height="54.1" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="59.9" aria-label="Неделя 17 из 38 · 83% от максимума" x="304.4" y="80.0" width="17.5" height="59.9" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="52.0" aria-label="Неделя 18 из 38 · 72% от максимума" x="322.9" y="80.0" width="17.5" height="52.0" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="33.3" aria-label="Неделя 19 из 38 · 46% от максимума" x="341.5" y="80.0" width="17.5" height="33.3" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="32.4" aria-label="Неделя 20 из 38 · 45% от максимума" x="360.0" y="80.0" width="17.5" height="32.4" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="51.3" aria-label="Неделя 21 из 38 · 71% от максимума" x="378.5" y="80.0" width="17.5" height="51.3" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="45.4" aria-label="Неделя 22 из 38 · 63% от максимума" x="397.1" y="80.0" width="17.5" height="45.4" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="56.7" aria-label="Неделя 23 из 38 · 79% от максимума" x="415.6" y="80.0" width="17.5" height="56.7" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="47.4" aria-label="Неделя 24 из 38 · 66% от максимума" x="434.1" y="80.0" width="17.5" height="47.4" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="36.4" aria-label="Неделя 25 из 38 · 51% от максимума" x="452.6" y="80.0" width="17.5" height="36.4" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="31.4" aria-label="Неделя 26 из 38 · 44% от максимума" x="471.2" y="80.0" width="17.5" height="31.4" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="58.2" aria-label="Неделя 27 из 38 · 81% от максимума" x="489.7" y="80.0" width="17.5" height="58.2" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="54.9" aria-label="Неделя 28 из 38 · 76% от максимума" x="508.2" y="80.0" width="17.5" height="54.9" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="59.5" aria-label="Неделя 29 из 38 · 83% от максимума" x="526.7" y="80.0" width="17.5" height="59.5" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="58.4" aria-label="Неделя 30 из 38 · 81% от максимума" x="545.3" y="80.0" width="17.5" height="58.4" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="37.6" aria-label="Неделя 31 из 38 · 52% от максимума" x="563.8" y="80.0" width="17.5" height="37.6" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="41.3" aria-label="Неделя 32 из 38 · 57% от максимума" x="582.3" y="80.0" width="17.5" height="41.3" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="62.9" aria-label="Неделя 33 из 38 · 87% от максимума" x="600.8" y="80.0" width="17.5" height="62.9" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="59.5" aria-label="Неделя 34 из 38 · 83% от максимума" x="619.4" y="80.0" width="17.5" height="59.5" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="72.0" aria-label="Неделя 35 из 38 · 100% от максимума" x="637.9" y="80.0" width="17.5" height="72.0" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="66.6" aria-label="Неделя 36 из 38 · 92% от максимума" x="656.4" y="80.0" width="17.5" height="66.6" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="42.6" aria-label="Неделя 37 из 38 · 59% от максимума" x="674.9" y="80.0" width="17.5" height="42.6" fill="#f87171" opacity="0.85"/>
+<rect class="wk" tabindex="-1" role="img" data-v="41.4" aria-label="Неделя 38 из 38 · 57% от максимума" x="693.5" y="80.0" width="17.5" height="41.4" fill="#f87171" opacity="0.85"/>
+</svg>
+<details class="data">
+  <summary>Данные графика</summary>
+  <p class="label">Ось прибыли в статическом рендере не подписана. Значения — измеренная по SVG доля столбца от максимального, а не восстановленный из данных рублёвый ряд.</p>
+  <div class="table-wrap"><table><thead><tr><th>Неделя</th><th>Доля от максимума</th></tr></thead><tbody>
+<tr><td>Неделя 1</td><td>56%</td></tr>
+<tr><td>Неделя 2</td><td>50%</td></tr>
+<tr><td>Неделя 3</td><td>73%</td></tr>
+<tr><td>Неделя 4</td><td>67%</td></tr>
+<tr><td>Неделя 5</td><td>81%</td></tr>
+<tr><td>Неделя 6</td><td>75%</td></tr>
+<tr><td>Неделя 7</td><td>54%</td></tr>
+<tr><td>Неделя 8</td><td>52%</td></tr>
+<tr><td>Неделя 9</td><td>90%</td></tr>
+<tr><td>Неделя 10</td><td>82%</td></tr>
+<tr><td>Неделя 11</td><td>98%</td></tr>
+<tr><td>Неделя 12</td><td>90%</td></tr>
+<tr><td>Неделя 13</td><td>54%</td></tr>
+<tr><td>Неделя 14</td><td>52%</td></tr>
+<tr><td>Неделя 15</td><td>80%</td></tr>
+<tr><td>Неделя 16</td><td>75%</td></tr>
+<tr><td>Неделя 17</td><td>83%</td></tr>
+<tr><td>Неделя 18</td><td>72%</td></tr>
+<tr><td>Неделя 19</td><td>46%</td></tr>
+<tr><td>Неделя 20</td><td>45%</td></tr>
+<tr><td>Неделя 21</td><td>71%</td></tr>
+<tr><td>Неделя 22</td><td>63%</td></tr>
+<tr><td>Неделя 23</td><td>79%</td></tr>
+<tr><td>Неделя 24</td><td>66%</td></tr>
+<tr><td>Неделя 25</td><td>51%</td></tr>
+<tr><td>Неделя 26</td><td>44%</td></tr>
+<tr><td>Неделя 27</td><td>81%</td></tr>
+<tr><td>Неделя 28</td><td>76%</td></tr>
+<tr><td>Неделя 29</td><td>83%</td></tr>
+<tr><td>Неделя 30</td><td>81%</td></tr>
+<tr><td>Неделя 31</td><td>52%</td></tr>
+<tr><td>Неделя 32</td><td>57%</td></tr>
+<tr><td>Неделя 33</td><td>87%</td></tr>
+<tr><td>Неделя 34</td><td>83%</td></tr>
+<tr><td>Неделя 35</td><td>100%</td></tr>
+<tr><td>Неделя 36</td><td>92%</td></tr>
+<tr><td>Неделя 37</td><td>59%</td></tr>
+<tr><td>Неделя 38</td><td>57%</td></tr>
+</tbody></table></div>
+</details>
 
 <h2>Качество контрфактуала</h2>
 <div class="table-wrap"><table><thead><tr><th>Оценщик</th><th>WAPE базы</th><th>Смещение лифта</th><th>Placebo p05</th><th>p50</th><th>p95</th></tr></thead><tbody><tr><td>forecast</td><td>0.0773</td><td class="neg">-0.0088</td><td>-0.1643</td><td>0.002</td><td>0.218</td></tr><tr><td>naive_mean</td><td>0.1211</td><td class="neg">-0.1561</td><td>-0.2547</td><td>-0.0176</td><td>0.2559</td></tr><tr><td>matched_control</td><td>0.1033</td><td class="neg">-0.1963</td><td>-0.1813</td><td>0.0153</td><td>0.2736</td></tr></tbody></table></div>
@@ -71,4 +170,7 @@
 <footer>seed 42 · panel ae38964b1eb003e9 · собрано из
 <code>reports/ledger.json</code>, <code>reports/margin.json</code>,
 <code>reports/baseline.json</code> через SQL-марты. Данные синтетические.</footer>
+
+<div class="tip card" id="tip"></div>
+<script src="/demos/promo/app.js"></script>
 </main></body></html>

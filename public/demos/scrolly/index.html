@@ -134,6 +134,16 @@
   .navrow button:focus-visible{outline:2px solid var(--text-accent);outline-offset:2px}
   .navrow .pos{font-family:var(--font-mono);font-size:12px;color:var(--dv-label)}
 
+  /* Focus targets on the figures: a bar track or a level dot takes a visible
+     ring, so the tooltip is reachable without a mouse. */
+  .track:focus-visible,.dot:focus-visible{outline:2px solid var(--text-accent);outline-offset:2px}
+
+  /* The rail's fill is the only motion this board adds; demo.css already
+     shortens every transition, and this keeps the intent local to the mark. */
+  @media (prefers-reduced-motion: reduce){
+    .rail-fill{transition:none}
+  }
+
   /* demo.css's shared `.dv-s1` is a `fill` utility for SVG. The HTML bars and
      dots here re-apply the same series token to `background` in one
      declaration, instead of an inline colour per mark. */
@@ -180,7 +190,8 @@
       </div>
       <div class="rail">
         <div class="rail-track"><div class="rail-fill" id="railfill"></div></div>
-        <div class="stops" id="stops" role="tablist" aria-label="Главы истории"></div>
+        <div class="stops" id="stops" role="tablist" aria-label="Главы истории"
+             aria-orientation="horizontal"></div>
       </div>
       <div class="chainmap">
         <span><b>10</b> секций <code>.scroll-section</code></span>
@@ -227,6 +238,29 @@
     </section>
 
   </div>
+
+<noscript>
+  <section class="demo-card">
+    <h2 class="demo-axis-label">Главы и их величины без JavaScript</h2>
+    <p class="demo-axis-label note">Переключатель глав и фигуры строит скрипт: он же
+    воспроизводит IntersectionObserver-триггер статьи. Ниже — порядок глав и ключевые
+    значения из конфига <code>src/scrolly/data/english-speaking.ts</code>.</p>
+    <ol class="inv">
+      <li><b>1</b><span>Суть</span><em>ежедневный цикл: 30–45 мин/день (Speaking 15–20, Vocabulary 10, Input 10–15)</em></li>
+      <li><b>2</b><span>AI-speaking</span><em>7 инструментов, 0–22 $/мес, бизнес-оценка 4–9 из 10</em></li>
+      <li><b>3</b><span>Словарь</span><em>12,5 новых карточек/день, review cap 150, retention 91 %</em></li>
+      <li><b>4</b><span>Input</span><em>13 ресурсов, 4 типа, уровень 1,5–2,5 из 3</em></li>
+      <li><b>5</b><span>Уверенность</span><em>6 метрик, старт 0 → цель 5 раз/день и др.</em></li>
+      <li><b>6</b><span>Результаты</span><em>6 рабочих сценариев × 4 навыка</em></li>
+      <li><b>7</b><span>Прогресс</span><em>CEFR: 0 → 30 → 75 → 150 недель при 35 мин/день</em></li>
+      <li><b>8</b><span>Диагностика</span><em>4 вопроса, score 0–12, 4 полосы уровня</em></li>
+      <li><b>9</b><span>Интеграция</span><em>speaking 5–6/нед против цели 7; карточки 35–50 против 60</em></li>
+      <li><b>10</b><span>Действие</span><em>7 шагов первого дня</em></li>
+    </ol>
+  </section>
+</noscript>
+
+<div class="demo-tooltip" id="tip" aria-hidden="true"></div>
 
 <script>
 /* ── Данные ─────────────────────────────────────────────────────────────────
@@ -349,6 +383,12 @@ function barRow(name, value, max, valueText, cls, targetAt){
   var row = el('div','row');
   append(row, el('span','flab',name));
   var track = el('div','track');
+  /* The track is the tooltip target: the bar is a 20px strip with no text of
+     its own, and making the track focusable gives the value a keyboard stop. */
+  track.tabIndex = 0;
+  track.setAttribute('role','img');
+  track.setAttribute('aria-label', name + ': ' + valueText);
+  track.dataset.tip = name + ' — ' + valueText;
   var bar = el('div','bar ' + cls);
   bar.style.width = Math.max(1, Math.min(100, value / max * 100)) + '%';
   track.appendChild(bar);
@@ -428,6 +468,11 @@ var FIGS = {
       var strip = el('div','strip');
       items.forEach(function(it){
         var d = el('div','dot ' + TYPE[type]);
+        var tiptext = it[0] + ' · ' + type + ' · уровень ' + num(it[2]) + ' из 3';
+        d.tabIndex = 0;
+        d.setAttribute('role','img');
+        d.setAttribute('aria-label', tiptext);
+        d.dataset.tip = tiptext;
         d.style.left = ((it[2] - min) / (max - min) * 100) + '%';
         strip.appendChild(d);
       });
@@ -486,11 +531,15 @@ var FIGS = {
       var row = el('div','row');
       append(row, el('span','flab',l[0] + ' · ' + l[2]));
       var track = el('div','track');
+      var vtext = (l[1] === 0 ? '0 недель — старт' : num(l[1]) + ' недель до уровня') + ' · ' + l[3];
+      track.tabIndex = 0;
+      track.setAttribute('role','img');
+      track.setAttribute('aria-label', l[0] + ' · ' + l[2] + ': ' + vtext);
+      track.dataset.tip = l[0] + ' · ' + l[2] + ' — ' + vtext;
       var bar = el('div','bar seq-' + (p.levels.indexOf(l) + 3));
       bar.style.width = Math.max(1, l[1] / maxWeeks * 100) + '%';
       track.appendChild(bar);
-      append(row, track, el('div','sub', (l[1] === 0 ? '0 недель — старт' :
-        num(l[1]) + ' недель до уровня') + ' · ' + l[3]));
+      append(row, track, el('div','sub', vtext));
       f.appendChild(row);
     });
     var mid = el('div','fmid');
@@ -589,6 +638,7 @@ function select(i){
   figKind.textContent = '§' + (current + 1) + '/' + CH.length + ' · ' + c.tag +
     ' · viz: ' + c.viz + ' (' + c.kind + ')';
   fig.textContent = '';
+  if (tip) tip.classList.remove('is-visible');
   fig.appendChild(FIGS[c.viz](c.p));
   figCaption.textContent = c.caption;
 
@@ -604,7 +654,9 @@ document.getElementById('prev').addEventListener('click', function(){ select(cur
 document.getElementById('next').addEventListener('click', function(){ select(current + 1); });
 stops.addEventListener('keydown', function(e){
   if (e.key === 'ArrowRight' || e.key === 'ArrowDown'){ e.preventDefault(); select(current + 1); stops.children[current].focus(); }
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp'){ e.preventDefault(); select(current - 1); stops.children[current].focus(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp'){ e.preventDefault(); select(current - 1); stops.children[current].focus(); }
+  else if (e.key === 'Home'){ e.preventDefault(); select(0); stops.children[0].focus(); }
+  else if (e.key === 'End'){ e.preventDefault(); select(CH.length - 1); stops.children[CH.length - 1].focus(); }
 });
 
 var inv = document.getElementById('inv');
@@ -613,6 +665,33 @@ INVENTORY.forEach(function(r){
   append(li, el('b', null, r[0]), el('span', null, r[1]), el('em', null, r[2]));
   inv.appendChild(li);
 });
+
+/* ── Tooltip ───────────────────────────────────────────────────────────────
+   One delegated listener on #fig: figures are rebuilt on every chapter
+   change, and a listener on the container survives that. Scroll is never
+   captured — only pointerover/out and focusin/out, no wheel or touch, and
+   the tooltip itself is pointer-events:none. */
+var tip = document.getElementById('tip');
+function tipShow(el, x, y){
+  var text = el.getAttribute('data-tip');
+  if (!text) return;
+  tip.textContent = text;
+  tip.classList.add('is-visible');
+  var w = tip.offsetWidth || 220, h = tip.offsetHeight || 0;
+  tip.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, x + 12)) + 'px';
+  tip.style.top = Math.max(8, Math.min(window.innerHeight - h - 8, y + 14)) + 'px';
+}
+fig.addEventListener('pointerover', function(e){
+  var t = e.target.closest('[data-tip]'); if (t) tipShow(t, e.clientX, e.clientY);
+});
+fig.addEventListener('pointerout', function(e){
+  if (e.target.closest('[data-tip]')) tip.classList.remove('is-visible');
+});
+fig.addEventListener('focusin', function(e){
+  var t = e.target.closest('[data-tip]');
+  if (t){ var r = t.getBoundingClientRect(); tipShow(t, r.left + r.width / 2, r.bottom); }
+});
+fig.addEventListener('focusout', function(){ tip.classList.remove('is-visible'); });
 
 select(0);
 </script>

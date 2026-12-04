@@ -290,6 +290,10 @@ Auth: `GITHUB_TOKEN`/`GH_TOKEN` env (higher rate limit, sees private repos). Una
 - Auth: `GITHUB_TOKEN` / `GH_TOKEN` / `STREAK_PAT`. `.github/workflows/github-activity.yml` runs it daily and commits only when the payload changed.
 - Long series use the optional `labelEvery` chart field to print a subset of x-axis labels (30-day and weekly lines would otherwise overlap).
 
+### Interactive charts (one geometry, one controller)
+
+`src/lib/chart-svg-build.ts` is the only place chart geometry is computed: the server (`ChartCard.astro`) and the client (`chart-interaction.ts`, when the range filter re-windows) both call `buildChartSvg()`, so a windowed chart cannot disagree with the full one. `src/lib/chart-interaction.ts` is progressive enhancement over that server SVG — hover, series chips, keyboard, range — and `src/styles/charts.css` holds the styles it needs, because `set:html` strips Astro's scope hash from the SVG, so `data-astro-cid-*` never reaches the marks. The accessible copy is the `<details>` data table; the tooltip is `aria-hidden` decoration, so keyboard travel writes the same value into the `[data-chart-live]` polite region instead. Bound by `tests/lib/chart-svg-build.test.ts`, `tests/lib/chart-interaction.test.ts` (happy-dom, mutation-checked) and `tests/built/charts-interactive.test.ts` against the real `dist/`.
+
 ### Add a blog post
 
 1. Create `src/content/posts/<slug>.md` with the required frontmatter; `category` must be one of `decision-log`, `framework`, `guide`, `note`.

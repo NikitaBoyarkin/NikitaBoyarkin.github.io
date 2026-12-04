@@ -7,6 +7,20 @@ notes: >
 
 source: lhci
 
+# Hover + legend policy, schema-backed by `dct docs reference` (TooltipStyle,
+# LegendStyle). The two trend charts draw one line per route, so the legend is
+# the only place their series are named; keep it under the plot and wrap it.
+style:
+  charts:
+    tooltip:
+      format: number
+      max_width: 320
+      active_marker: triangle
+    legend:
+      position: bottom
+      direction: horizontal
+      columns: 5
+
 variables:
   locale:
     input: select
@@ -114,6 +128,8 @@ charts:
     y_label: LCP (ms)
     x_label: Run
     height: 420
+    style:
+      number_format: integer
 
   failures:
     query: failures

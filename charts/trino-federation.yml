@@ -7,6 +7,18 @@ notes: >
 
 source: trino
 
+# Hover + legend policy, schema-backed by `dct docs reference` (TooltipStyle,
+# LegendStyle). The three charts are single-series, so a legend would only
+# restate the title; the tooltip carries the exact row count / profit.
+style:
+  charts:
+    tooltip:
+      format: integer
+      max_width: 280
+      active_marker: triangle
+    legend:
+      visible: false
+
 queries:
   # Proof of federation: one statement, two catalogs, six tables.
   # Long form on purpose — a wide row would print promo counts under the

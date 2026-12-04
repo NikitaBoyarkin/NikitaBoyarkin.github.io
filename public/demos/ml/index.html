@@ -45,6 +45,8 @@
            whole ramp lives in the light half of the luminance range. */
         color:var(--dv-cell-ink)}
   .cell span{font-size:10px; font-weight:600; letter-spacing:.02em}
+  /* Every matrix cell is a tab stop; the ring is the only thing this adds. */
+  .cell:focus-visible{outline:2px solid var(--text-accent); outline-offset:2px}
   .demo-kpi-value{font-size:1.05rem; display:block}
   .caps{font-size:11px; color:var(--dv-label); font-weight:600; margin-bottom:var(--space-2)}
   .note{margin:var(--space-3) 0 0; font-size:12px; color:var(--text-muted)}
@@ -84,7 +86,14 @@
             <th scope="col">Модель</th><th scope="col">Acc</th><th scope="col">Prec</th>
             <th scope="col">Rec</th><th scope="col">F1</th><th scope="col">AUC</th>
           </tr></thead>
-          <tbody id="tbl"></tbody>
+          <tbody id="tbl">
+            <tr class="on"><td>Логистическая<span class="demo-flag demo-flag--ok">лучший AUC</span></td><td>0,875</td><td>0,500</td><td>0,200</td><td>0,2857</td><td>0,805</td></tr>
+            <tr><td>Случайный лес</td><td>0,869</td><td>0,462</td><td>0,300</td><td>0,3636</td><td>0,765</td></tr>
+            <tr><td>Градиентный бустинг</td><td>0,875</td><td>0,500</td><td>0,250</td><td>0,3333</td><td>0,793</td></tr>
+            <tr><td>k-NN (k = 5)</td><td>0,869</td><td>0,462</td><td>0,300</td><td>0,3636</td><td>0,744</td></tr>
+            <tr><td>Дерево решений</td><td>0,844</td><td>0,273</td><td>0,150</td><td>0,1935</td><td>0,680</td></tr>
+            <tr><td>SVM (RBF)</td><td>0,875</td><td>0,000</td><td>0,000</td><td>0,0000</td><td>0,738</td></tr>
+          </tbody>
         </table>
         <p class="note">Победитель помечен по ROC-AUC: на 5-фолдовом CV логистическая регрессия тоже первая — 0,862 ± 0,039. Метрики проекта не были закоммичены, поэтому пересчитаны здесь scikit-learn на фиксированном сиде; это не опубликованные числа.</p>
       </section>
@@ -94,14 +103,20 @@
         <table>
           <thead><tr><th scope="col">Кластер</th><th scope="col">n</th>
             <th scope="col">Доход, k$</th><th scope="col">Spending</th></tr></thead>
-          <tbody id="cl"></tbody>
+          <tbody id="cl">
+            <tr><td><i class="demo-swatch cat-1"></i> Кластер 1</td><td>22</td><td>25,7</td><td>79,4</td></tr>
+            <tr><td><i class="demo-swatch cat-2"></i> Кластер 2</td><td>23</td><td>26,3</td><td>20,9</td></tr>
+            <tr><td><i class="demo-swatch cat-3"></i> Кластер 3</td><td>81</td><td>55,3</td><td>49,5</td></tr>
+            <tr><td><i class="demo-swatch cat-4"></i> Кластер 4</td><td>39</td><td>86,5</td><td>82,1</td></tr>
+            <tr><td><i class="demo-swatch cat-5"></i> Кластер 5</td><td>35</td><td>88,2</td><td>17,1</td></tr>
+          </tbody>
         </table>
         <p class="note">k-means с k = 5 по паре «годовой доход / spending score»: силуэт 0,555 против 0,494 при k = 4 и 0,540 при k = 6. Ось дохода делит клиентов на низкий, средний и высокий сегмент.</p>
       </section>
     </div>
 
     <section class="demo-card">
-      <h2 class="demo-axis-label">Матрица ошибок — <span id="cmName">—</span></h2>
+      <h2 class="demo-axis-label">Матрица ошибок — <span id="cmName">Логистическая</span></h2>
       <div class="pick" id="pick" role="group" aria-label="Выбор модели"></div>
       <p class="caps">Столбцы — прогноз, строки — факт. В ячейке — число тестовых наблюдений.</p>
       <div class="cm">
@@ -109,21 +124,23 @@
         <div class="cmh">прогноз: нет</div>
         <div class="cmh">прогноз: отток</div>
         <div class="cmh row">факт: нет</div>
-        <div class="cell" id="m0"><b>—</b><span>TN</span></div>
-        <div class="cell" id="m1"><b>—</b><span>FP</span></div>
+        <div class="cell seq-7" id="m0" tabindex="0" role="img" data-k="0" aria-label="TN: 136 наблюдений, модель Логистическая, прогноз «нет», факт «нет»"><b>136</b><span>TN</span></div>
+        <div class="cell seq-1" id="m1" tabindex="0" role="img" data-k="1" aria-label="FP: 4 наблюдения, модель Логистическая, прогноз «отток», факт «нет»"><b>4</b><span>FP</span></div>
         <div class="cmh row">факт: отток</div>
-        <div class="cell" id="m2"><b>—</b><span>FN</span></div>
-        <div class="cell" id="m3"><b>—</b><span>TP</span></div>
+        <div class="cell seq-2" id="m2" tabindex="0" role="img" data-k="2" aria-label="FN: 16 наблюдений, модель Логистическая, прогноз «нет», факт «отток»"><b>16</b><span>FN</span></div>
+        <div class="cell seq-1" id="m3" tabindex="0" role="img" data-k="3" aria-label="TP: 4 наблюдения, модель Логистическая, прогноз «отток», факт «отток»"><b>4</b><span>TP</span></div>
       </div>
       <div class="kpis">
-        <div><b class="demo-kpi-value" id="vAcc">—</b><span class="demo-kpi-label">accuracy</span></div>
-        <div><b class="demo-kpi-value" id="vPr">—</b><span class="demo-kpi-label">precision</span></div>
-        <div><b class="demo-kpi-value" id="vRe">—</b><span class="demo-kpi-label">recall</span></div>
-        <div><b class="demo-kpi-value" id="vF1">—</b><span class="demo-kpi-label">F1</span></div>
-        <div><b class="demo-kpi-value" id="vAu">—</b><span class="demo-kpi-label">ROC-AUC</span></div>
+        <div><b class="demo-kpi-value" id="vAcc">87,5%</b><span class="demo-kpi-label">accuracy</span></div>
+        <div><b class="demo-kpi-value" id="vPr">0,500</b><span class="demo-kpi-label">precision</span></div>
+        <div><b class="demo-kpi-value" id="vRe">0,200</b><span class="demo-kpi-label">recall</span></div>
+        <div><b class="demo-kpi-value" id="vF1">0,2857</b><span class="demo-kpi-label">F1</span></div>
+        <div><b class="demo-kpi-value" id="vAu">0,805</b><span class="demo-kpi-label">ROC-AUC</span></div>
       </div>
     </section>
   </div>
+
+<div class="demo-tooltip" id="tip"></div>
 
 <script>
 // Customer_Churn.csv, 800 строк. Метрик моделей в репозитории нет (README прямо
@@ -177,12 +194,21 @@ const el = {
   k: ["vAcc", "vPr", "vRe", "vF1", "vAu"].map(id => document.getElementById(id))
 };
 
+// Подписи ячеек: их читают aria-label и тултип. Значения — те же, что в DOM.
+const CELL_NAME = ["TN", "FP", "FN", "TP"];
+const CELL_WHAT = ["прогноз «нет», факт «нет»", "прогноз «отток», факт «нет»",
+                   "прогноз «нет», факт «отток»", "прогноз «отток», факт «отток»"];
+let current = 0;
+
 function select(i) {
   const m = MODELS[i];
   const max = Math.max.apply(null, m.cm);
+  current = i;
   m.cm.forEach((v, k) => {
     el.cm[k].className = "cell " + seq(v, max);
     el.cm[k].firstChild.textContent = v;
+    el.cm[k].setAttribute("aria-label",
+      CELL_NAME[k] + ": " + v + " наблюдений, модель " + m.n + ", " + CELL_WHAT[k]);
   });
   const vals = [pct(m.acc), f(m.pr, 3), f(m.re, 3), f(m.f1, 4), f(m.auc, 3)];
   vals.forEach((v, k) => { el.k[k].textContent = v; });
@@ -195,6 +221,65 @@ pick.addEventListener("click", e => {
   const b = e.target.closest("button");
   if (b) select(+b.dataset.i);
 });
+
+// ── Тултип по ячейкам матрицы ───────────────────────────────────────────────
+const tip = document.getElementById("tip");
+function cellHtml(k){
+  const m = MODELS[current];
+  return "<b>" + CELL_NAME[k] + " — " + m.cm[k] + "</b>" +
+    '<span class="sub">' + m.n + " · " + CELL_WHAT[k] + " · тест n = 160</span>";
+}
+function placeTip(x, y){
+  tip.style.left = Math.max(8, Math.min(x, window.innerWidth - 288)) + "px";
+  tip.style.top = Math.max(8, Math.min(y, window.innerHeight - 96)) + "px";
+}
+function showTip(k, x, y){
+  tip.innerHTML = cellHtml(k);
+  placeTip(x, y);
+  tip.classList.add("is-visible");
+}
+function hideTip(){ tip.classList.remove("is-visible"); }
+
+el.cm.forEach((cell, k) => {
+  cell.addEventListener("mouseenter", () => {
+    const r = cell.getBoundingClientRect();
+    showTip(k, r.left + 8, r.bottom + 8);
+  });
+  cell.addEventListener("mousemove", e => showTip(k, e.clientX + 14, e.clientY + 14));
+  cell.addEventListener("mouseleave", hideTip);
+  cell.addEventListener("focus", () => {
+    const r = cell.getBoundingClientRect();
+    showTip(k, r.left, r.bottom + 8);
+  });
+  cell.addEventListener("blur", hideTip);
+  // 2×2: стрелки ходят по сетке, а не по линейному порядку DOM.
+  cell.addEventListener("keydown", e => {
+    let j = null;
+    if (e.key === "ArrowRight") j = k % 2 === 0 ? k + 1 : null;
+    else if (e.key === "ArrowLeft") j = k % 2 === 1 ? k - 1 : null;
+    else if (e.key === "ArrowDown") j = k < 2 ? k + 2 : null;
+    else if (e.key === "ArrowUp") j = k >= 2 ? k - 2 : null;
+    else if (e.key === "Home") j = 0;
+    else if (e.key === "End") j = 3;
+    else if (e.key === "Escape"){ hideTip(); return; }
+    if (j === null) return;
+    e.preventDefault();
+    el.cm[j].focus();
+  });
+});
+
+// Стрелки на чипах моделей: тот же выбор, без похода мышью.
+pick.addEventListener("keydown", e => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  const bs = Array.from(el.btns);
+  const i = bs.indexOf(document.activeElement);
+  if (i < 0) return;
+  e.preventDefault();
+  const j = (i + (e.key === "ArrowRight" ? 1 : -1) + bs.length) % bs.length;
+  bs[j].focus();
+  select(j);
+});
+
 select(0);
 </script>
 </body>

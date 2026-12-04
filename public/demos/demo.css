@@ -724,6 +724,52 @@ body::before {
   box-shadow: inset 0 0 0 1px var(--border-color);
 }
 
+/* Chip group that switches which series a chart draws (aria-pressed), as
+   opposed to `.demo-tab`, which navigates between panels. The selected state
+   is not hue alone: the pressed chip also goes semibold and its border sits
+   on --border-active, so a reader who cannot separate teal from a hairline
+   still sees the choice. Buttons are native, so Tab and Enter/Space work
+   before any script; the boards add ArrowLeft/ArrowRight on top. */
+.demo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+
+.demo-chips button {
+  appearance: none;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.3;
+  padding: 3px var(--space-3);
+  color: var(--text-muted);
+  background: var(--background-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.demo-chips button:hover {
+  color: var(--text-accent);
+  border-color: var(--border-active);
+}
+
+.demo-chips button[aria-pressed='true'] {
+  color: var(--text-accent);
+  border-color: var(--border-active);
+  font-weight: 600;
+}
+
+.demo-chips button:focus-visible {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 2px;
+}
+
 /* ─────────────────────────────────────────────────────────────────────────
    KPI shelf — the bento strip of metric tiles at the top of a board.
 

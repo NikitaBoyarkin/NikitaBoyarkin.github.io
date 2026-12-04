@@ -1,13 +1,21 @@
 ---
 // One chart card on a project page. Structure is fixed:
-//   title → description (ABOVE the chart) → SVG chart → conclusions (BELOW).
+//   title → description (ABOVE the chart) → chart → data table → conclusions (BELOW).
+//
+// The SVG is built by `lib/chart-svg-build` (the same function the client calls
+// when the range filter re-windows it) and injected with `set:html`, so it
+// carries no Astro scope hash — chart internals are styled by `styles/charts.css`.
+//
+// Everything interactive is server-rendered first: the series chips and the
+// range slider exist in the HTML (space reserved, no layout shift), and
+// `<noscript>` hides the controls row, because an inert slider is worse than no
+// slider. With JS off the reader still gets the full chart, its `<title>`
+// tooltips and the complete data table.
 import type { ChartObject } from '../../lib/charts';
+import { buildChartSvg, rangeWindowMax } from '../../lib/chart-svg-build';
+import { fmt } from '../../lib/chart-svg';
 import FigureText from '../FigureText.astro';
-import ChartBar from './ChartBar.astro';
-import ChartLine from './ChartLine.astro';
-import ChartCohort from './ChartCohort.astro';
-import ChartFunnel from './ChartFunnel.astro';
-import ChartScatter from './ChartScatter.astro';
+import '../../styles/charts.css';
 
 interface Props {
   chart: ChartObject;
@@ -22,19 +30,136 @@ interface Props {
 const { chart, lang, variant = 'full' } = Astro.props;
 const isEn = lang === 'en';
 const isViz = variant === 'viz';
+
+const svg = buildChartSvg(chart, lang);
+const windowMax = isViz ? 0 : rangeWindowMax(chart);
+
+// `ChartObject` is an intersection of the card fields and a discriminated union
+// body, so `switch (chart.type)` narrows `.type` but not `.data`. One loose view
+// of the body keeps the table builder readable instead of five casts.
+interface AnyData {
+  categories?: string[];
+  series?: { name: string; values: number[] }[];
+  cohorts?: string[];
+  periods?: string[];
+  values?: number[][];
+  unit?: 'percent' | 'count';
+  stages?: { label: string; value: number }[];
+  points?: { x: number; y: number; label?: string }[];
+}
+const d = chart.data as unknown as AnyData;
+const series = d.series ?? [];
+
+const meta = JSON.stringify({
+  type: chart.type,
+  lang,
+  title: chart.title[lang],
+  description: chart.description[lang],
+  xLabel: chart.xLabel?.[lang],
+  yLabel: chart.yLabel?.[lang],
+  labelEvery: chart.labelEvery,
+});
+
+// The data table. `<details>` keeps it out of the way visually while giving
+// screen readers, Ctrl+F and copy-paste the numbers as text — the SVG is a
+// single `role="img"`, so nothing inside it is reachable.
+type Table = { head: string[]; rows: string[][] };
+function dataTable(): Table {
+  switch (chart.type) {
+    case 'bar':
+    case 'histogram':
+    case 'line':
+      return {
+        head: [chart.xLabel?.[lang] ?? (isEn ? 'Category' : 'Категория'), ...(d.series ?? []).map((s) => s.name)],
+        rows: (d.categories ?? []).map((c, i) => [c, ...(d.series ?? []).map((s) => fmt(s.values[i]))]),
+      };
+    case 'cohort-heatmap': {
+      const suffix = d.unit === 'percent' ? '%' : '';
+      return {
+        head: [isEn ? 'Cohort' : 'Когорта', ...(d.periods ?? [])],
+        rows: (d.cohorts ?? []).map((c, r) => [c, ...(d.values?.[r] ?? []).map((v) => `${fmt(v)}${suffix}`)]),
+      };
+    }
+    case 'funnel':
+      return { head: [isEn ? 'Stage' : 'Этап', isEn ? 'Value' : 'Значение'], rows: (d.stages ?? []).map((s) => [s.label, fmt(s.value)]) };
+    case 'scatter':
+      return {
+        head: ['x', 'y', isEn ? 'Group' : 'Группа'],
+        rows: (d.points ?? []).map((p) => [fmt(p.x), fmt(p.y), p.label ?? '']),
+      };
+  }
+}
+const table = isViz ? null : dataTable();
+const total = windowMax > 0 ? (d.categories?.length ?? 0) : 0;
 ---
 
-<section class:list={['chart-card', { 'is-viz': isViz }]} id={`chart-${chart.id}`}>
+<section class:list={['chart-card', { 'is-viz': isViz }]} id={`chart-${chart.id}`} data-chart-host data-chart-meta={meta}>
   <h3 class="chart-title">{chart.title[lang]}</h3>
   {!isViz && <p class="chart-description">{chart.description[lang]}</p>}
 
-  {
-    (chart.type === 'bar' || chart.type === 'histogram') && <ChartBar chart={chart} lang={lang} />
-  }
-  {chart.type === 'line' && <ChartLine chart={chart} lang={lang} />}
-  {chart.type === 'cohort-heatmap' && <ChartCohort chart={chart} lang={lang} />}
-  {chart.type === 'funnel' && <ChartFunnel chart={chart} lang={lang} />}
-  {chart.type === 'scatter' && <ChartScatter chart={chart} lang={lang} />}
+  {!isViz && (
+    <div class="chart-controls">
+      {series.length > 1 && (
+        <div class="chart-chips" role="group" aria-label={isEn ? 'Series' : 'Серии'}>
+          {series.map((s, j) => (
+            <button type="button" class="chart-chip" data-toggle-series={j} aria-pressed="true">
+              <span class:list={['chart-swatch', `chart-swatch-${j}`]} aria-hidden="true">{j + 1}</span>
+              {s.name}
+            </button>
+          ))}
+        </div>
+      )}
+      {windowMax > 0 && (
+        <div class="chart-window">
+          <label>
+            <span>{isEn ? 'Last points' : 'Последних точек'}</span>
+            <input type="range" min="3" max={total} value={total} step="1" data-chart-window />
+          </label>
+          <button
+            type="button"
+            class="chart-chip"
+            data-chart-window-reset
+            aria-label={isEn ? 'Show all points' : 'Показать все точки'}
+            >{isEn ? 'All' : 'Все'}</button
+          >
+        </div>
+      )}
+    </div>
+  )}
+
+  <div class="chart-frame" set:html={svg} />
+
+  {/* Screen readers get the value the mouse user reads in the tooltip: the
+      controller writes here on keyboard travel only, so hover never spams it. */}
+  <p class="visually-hidden" data-chart-live aria-live="polite" aria-atomic="true"></p>
+  <p class="visually-hidden" id={`chart-kbd-${chart.id}`}>
+    {isEn
+      ? 'Arrow keys move between points, Home and End jump to the first and last, Escape hides the tooltip.'
+      : 'Стрелки — перемещение между точками, Home и End — к первой и последней, Escape скрывает подсказку.'}
+  </p>
+
+  {!isViz && table && (
+    <details class="chart-table">
+      <summary>{isEn ? 'Data table' : 'Таблица данных'}</summary>
+      <div
+        class="chart-table-scroll"
+        role="region"
+        tabindex="0"
+        aria-label={isEn ? 'Data table, scrollable' : 'Таблица данных, прокручиваемая'}
+      >
+        <table>
+          <thead>
+            <tr>{table.head.map((h) => <th scope="col">{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {table.rows.map((r) => (
+              <tr>{r.map((cell, i) => (i === 0 ? <th scope="row">{cell}</th> : <td>{cell}</td>))}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  )}
 
   {
     !isViz && (
@@ -48,6 +173,11 @@ const isViz = variant === 'viz';
       </div>
     )
   }
+
+  <noscript><style>.chart-controls{display:none}</style></noscript>
+  <script>
+    import '../../lib/chart-interaction';
+  </script>
 </section>
 
 <style>
@@ -56,6 +186,7 @@ const isViz = variant === 'viz';
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
     padding: var(--space-5) var(--space-5) var(--space-4);
+    position: relative;
   }
   .chart-title {
     color: var(--text-accent);
@@ -76,18 +207,91 @@ const isViz = variant === 'viz';
     font-size: 0.95rem;
     margin-bottom: var(--space-3);
   }
-  /* :global() is required: the <svg> is emitted by the child chart components
-     (ChartBar/ChartLine/…), so it carries their scope hash, not ChartCard's.
-     A plain `.chart-card > svg` never matched and the charts kept their
-     intrinsic 640px width, overflowing mobile viewports. */
-  .chart-card > :global(svg) {
-    width: 100%;
-    height: auto;
-    display: block;
+  .chart-controls:empty {
+    display: none;
+  }
+  .chart-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+  }
+  .chart-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.55rem;
     border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background: var(--background-primary);
-    padding: var(--space-2);
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--text-normal);
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+  /* Colour, not opacity: at 0.5 the label fell to 3.58:1 (dark) and the focus
+     ring to 2.08:1 — both below WCAG. A pressed-off chip is still a control. */
+  .chart-chip[aria-pressed='false'] {
+    color: var(--text-muted);
+    border-style: dashed;
+    text-decoration: line-through;
+  }
+  .chart-window {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+    color: var(--text-muted);
+    font-size: 0.82rem;
+  }
+  .chart-window label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .chart-window input[type='range'] {
+    accent-color: var(--text-accent-dataviz);
+    width: 160px;
+  }
+  .chart-table {
+    margin-top: var(--space-3);
+    font-size: 0.82rem;
+  }
+  .chart-table summary {
+    cursor: pointer;
+    color: var(--text-accent);
+    width: fit-content;
+  }
+  .chart-table-scroll {
+    overflow-x: auto;
+    max-height: 320px;
+    margin-top: var(--space-2);
+  }
+  /* A scroll container that can overflow must be reachable by keyboard, and
+     must show where the focus went when it is. */
+  .chart-table-scroll:focus-visible {
+    outline: 2px solid var(--text-accent-dataviz);
+    outline-offset: 2px;
+  }
+  .chart-table table {
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .chart-table th,
+  .chart-table td {
+    padding: 0.25rem 0.6rem;
+    border-bottom: 1px solid var(--border-color);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .chart-table th:first-child,
+  .chart-table thead th {
+    text-align: left;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .chart-table tbody th {
+    color: var(--text-normal);
+    font-weight: 500;
   }
   .chart-conclusions {
     margin-top: var(--space-4);

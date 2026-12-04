@@ -34,6 +34,20 @@
   .flag{display:none; padding:var(--space-2) var(--space-3);
     border-radius:var(--radius-md); font-size:13px; max-width:640px}
   .flag.show{display:block}
+
+  /* Canvas is a tab stop: the ring is the only thing this adds. */
+  canvas:focus-visible{outline:2px solid var(--text-accent); outline-offset:2px}
+  /* Numbers the canvas cannot carry as text. Collapsed by default so the
+     board keeps its shape; the table is in the DOM for a no-JS reader and for
+     anyone who wants the exact values behind a point. */
+  .data{margin-top:var(--space-4); font-size:12px}
+  .data summary{cursor:pointer; color:var(--text-accent)}
+  .data table{width:100%; max-width:520px; border-collapse:collapse;
+    margin-top:var(--space-2); font-variant-numeric:tabular-nums}
+  .data th,.data td{padding:3px var(--space-2); text-align:right;
+    border-bottom:1px solid var(--border-color)}
+  .data th:first-child,.data td:first-child{text-align:left}
+  .data th{color:var(--dv-label); font-weight:600}
 </style>
 <meta name="description" content="Пикинг в A/B-тесте: p-value ловит ложную значимость на каждом взгляде, а байесовский posterior PoD сходится плавно.">
 <link rel="canonical" href="https://nikitaboyarkin.github.io/demos/bayesian/">
@@ -52,7 +66,14 @@
     <span><i class="sw-t"></i>порог 0,05</span>
   </div>
 
-  <div class="chart-wrap"><canvas id="cv" width="1280" height="600"></canvas></div>
+  <div class="demo-chips" id="pick" role="group" aria-label="Серии графика">
+    <button type="button" data-s="both" aria-pressed="true">Обе серии</button>
+    <button type="button" data-s="p" aria-pressed="false">p-value</button>
+    <button type="button" data-s="pod" aria-pressed="false">PoD</button>
+  </div>
+
+  <div class="chart-wrap"><canvas id="cv" width="1280" height="600" tabindex="0" role="img"
+    aria-label="p-value и PoD по размеру выборки от 100 до 3000: стрелки меняют n"></canvas></div>
 
   <div class="controls">
     <div class="slider">
@@ -66,6 +87,48 @@
     </div>
   </div>
   <div class="demo-flag flag" id="flag"></div>
+
+<div class="demo-tooltip" id="tip"></div>
+
+<details class="data">
+  <summary>Таблица данных: n, p-value, PoD</summary>
+  <table>
+    <thead><tr><th scope="col">n</th><th scope="col">p-value</th><th scope="col">PoD</th></tr></thead>
+    <tbody>
+      <tr><td>100</td><td>0,41</td><td>0,58</td></tr>
+      <tr><td>200</td><td>0,18</td><td>0,62</td></tr>
+      <tr><td>300</td><td>0,04</td><td>0,66</td></tr>
+      <tr><td>400</td><td>0,12</td><td>0,63</td></tr>
+      <tr><td>500</td><td>0,06</td><td>0,67</td></tr>
+      <tr><td>600</td><td>0,21</td><td>0,68</td></tr>
+      <tr><td>700</td><td>0,03</td><td>0,72</td></tr>
+      <tr><td>800</td><td>0,15</td><td>0,69</td></tr>
+      <tr><td>900</td><td>0,08</td><td>0,73</td></tr>
+      <tr><td>1000</td><td>0,02</td><td>0,76</td></tr>
+      <tr><td>1100</td><td>0,11</td><td>0,74</td></tr>
+      <tr><td>1200</td><td>0,05</td><td>0,78</td></tr>
+      <tr><td>1300</td><td>0,09</td><td>0,80</td></tr>
+      <tr><td>1400</td><td>0,04</td><td>0,82</td></tr>
+      <tr><td>1500</td><td>0,07</td><td>0,81</td></tr>
+      <tr><td>1600</td><td>0,03</td><td>0,84</td></tr>
+      <tr><td>1700</td><td>0,05</td><td>0,86</td></tr>
+      <tr><td>1800</td><td>0,02</td><td>0,87</td></tr>
+      <tr><td>1900</td><td>0,04</td><td>0,88</td></tr>
+      <tr><td>2000</td><td>0,01</td><td>0,89</td></tr>
+      <tr><td>2100</td><td>0,03</td><td>0,90</td></tr>
+      <tr><td>2200</td><td>0,02</td><td>0,91</td></tr>
+      <tr><td>2300</td><td>0,01</td><td>0,92</td></tr>
+      <tr><td>2400</td><td>0,02</td><td>0,93</td></tr>
+      <tr><td>2500</td><td>0,01</td><td>0,93</td></tr>
+      <tr><td>2600</td><td>0,01</td><td>0,94</td></tr>
+      <tr><td>2700</td><td>0,005</td><td>0,95</td></tr>
+      <tr><td>2800</td><td>0,01</td><td>0,95</td></tr>
+      <tr><td>2900</td><td>0,005</td><td>0,96</td></tr>
+      <tr><td>3000</td><td>0,003</td><td>0,97</td></tr>
+    </tbody>
+  </table>
+</details>
+
 
 <script>
 // 30 точек: n = 100..3000 шаг 100
@@ -97,11 +160,17 @@ const TOKEN_NAMES = ['--dv-axis','--dv-label','--dv-threshold','--dv-current',
 let C = {};
 function readColors(){ C = window.demoTokens(TOKEN_NAMES); }
 
+// Какие серии рисовать. Чипы меняют это; «Обе» — исходное состояние.
+let series = "both"; // both | p | pod
+// Одна и та же рамка нужна и рисованию, и обратному пересчёту координаты
+// курсора в индекс точки, поэтому она вынесена из draw().
+const PAD = {l:60, r:30, t:20, b:50};
+
 function idxAt(n){ return Math.min(N.length-1, Math.max(0, (n/100)-1)); }
 
 function draw(n){
   const W = cv.width, H = cv.height;
-  const padL = 60, padR = 30, padT = 20, padB = 50;
+  const padL = PAD.l, padR = PAD.r, padT = PAD.t, padB = PAD.b;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   ctx.clearRect(0,0,W,H);
 
@@ -131,6 +200,7 @@ function draw(n){
 
   const cut = idxAt(n);
 
+  if (series !== "pod"){
   // p-value
   ctx.strokeStyle = C['--dv-bad']; ctx.lineWidth = 4;
   ctx.beginPath();
@@ -146,7 +216,9 @@ function draw(n){
       ctx.beginPath(); ctx.arc(xAt(N[i]), yAt(PVAL[i]), 7, 0, 2*Math.PI); ctx.fill();
     }
   }
+  }
 
+  if (series !== "p"){
   // PoD
   ctx.strokeStyle = C['--dv-good']; ctx.lineWidth = 4;
   ctx.beginPath();
@@ -155,6 +227,7 @@ function draw(n){
     if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
   }
   ctx.stroke();
+  }
 
   // вертикаль на текущем n
   ctx.strokeStyle = C['--dv-current']; ctx.lineWidth = 2;
@@ -185,7 +258,90 @@ function update(){
   } else {
     flag.className = "demo-flag flag";
   }
+  cv.setAttribute("aria-label",
+    "n = " + n + ": p-value " + pv.toFixed(3) + ", PoD " + pd.toFixed(2) +
+    ". Стрелки влево и вправо меняют размер выборки.");
 }
+
+// ── Тултип: точка под курсором (или текущее n при фокусе) ────────────────────
+const tip = document.getElementById("tip");
+function pointHtml(i){
+  const pv = PVAL[i], pd = POD[i];
+  const sub = pv < 0.05 && pd < 0.85 ? "ловушка peeking: значимо, но уверенности нет"
+    : pv < 0.05 && pd >= 0.9 ? "оба метода согласны"
+    : "методы расходятся или данных мало";
+  return "<b>n = " + N[i] + "</b> · p-value " + pv.toFixed(3) + " · PoD " + pd.toFixed(2) +
+    '<span class="sub">' + sub + "</span>";
+}
+function placeTip(x, y){
+  tip.style.left = Math.max(8, Math.min(x, window.innerWidth - 288)) + "px";
+  tip.style.top = Math.max(8, Math.min(y, window.innerHeight - 96)) + "px";
+}
+function showTip(i, x, y){
+  tip.innerHTML = pointHtml(i);
+  placeTip(x, y);
+  tip.classList.add("is-visible");
+}
+function hideTip(){ tip.classList.remove("is-visible"); }
+
+// Обратный пересчёт X курсора в индекс: та же шкала 100…3000 и та же рамка,
+// что в draw(). За пределами поля точка прижимается к краю.
+function indexAtX(clientX){
+  const r = cv.getBoundingClientRect();
+  const x = (clientX - r.left) * (cv.width / r.width);
+  const plotW = cv.width - PAD.l - PAD.r;
+  const v = 100 + (x - PAD.l) / plotW * (3000 - 100);
+  return Math.max(0, Math.min(N.length - 1, Math.round((v - 100) / 100)));
+}
+
+cv.addEventListener("mousemove", e => showTip(indexAtX(e.clientX), e.clientX + 14, e.clientY + 14));
+cv.addEventListener("mouseleave", hideTip);
+cv.addEventListener("focus", () => {
+  const r = cv.getBoundingClientRect();
+  showTip(idxAt(+nInput.value), r.left + 12, r.top + 12);
+});
+cv.addEventListener("blur", hideTip);
+
+// Стрелки — это тот же ползунок: одна «ступень» = 100 наблюдений.
+cv.addEventListener("keydown", e => {
+  const cur = +nInput.value;
+  let next = null;
+  if (e.key === "ArrowRight" || e.key === "ArrowUp") next = Math.min(3000, cur + 100);
+  else if (e.key === "ArrowLeft" || e.key === "ArrowDown") next = Math.max(100, cur - 100);
+  else if (e.key === "Home") next = 100;
+  else if (e.key === "End") next = 3000;
+  else if (e.key === "Escape"){ hideTip(); return; }
+  if (next === null) return;
+  e.preventDefault();
+  nInput.value = next;
+  update();
+  const r = cv.getBoundingClientRect();
+  showTip(idxAt(next), r.left + 12, r.top + 12);
+});
+
+// ── Чипы серий ──────────────────────────────────────────────────────────────
+const pick = document.getElementById("pick");
+function setSeries(k){
+  series = k;
+  Array.from(pick.querySelectorAll("button")).forEach(b => {
+    b.setAttribute("aria-pressed", String(b.dataset.s === k));
+  });
+  update();
+}
+pick.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b) setSeries(b.dataset.s);
+});
+pick.addEventListener("keydown", e => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  const bs = Array.from(pick.querySelectorAll("button"));
+  const i = bs.indexOf(document.activeElement);
+  if (i < 0) return;
+  e.preventDefault();
+  const j = (i + (e.key === "ArrowRight" ? 1 : -1) + bs.length) % bs.length;
+  bs[j].focus();
+  setSeries(bs[j].dataset.s);
+});
 
 readColors();
 // Первый кадр — после загрузки Inter: иначе оси и подписи нарисовались бы

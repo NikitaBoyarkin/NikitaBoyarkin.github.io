@@ -1,0 +1,181 @@
+/* Chart internals. Global, not scoped: the SVG is returned as a string by
+ * lib/chart-svg-build and injected with `set:html`, so it carries no
+ * `data-astro-cid-*` hash for a scoped rule to match.
+ *
+ * Colours come from the `--dv-*` / text tokens only. A mark is data; it never
+ * styles an affordance. */
+
+.chart-frame {
+  position: relative;
+}
+.chart-frame > svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--background-primary);
+  padding: var(--space-2);
+}
+
+.chart-svg {
+  font-family: var(--font-sans);
+  touch-action: pan-y;
+}
+.chart-svg:focus-visible {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 2px;
+}
+
+.chart-svg .gridline {
+  stroke: var(--border-color);
+  stroke-opacity: 0.45;
+  stroke-width: 1;
+}
+.chart-svg .zero-line {
+  stroke: var(--text-normal);
+  stroke-opacity: 0.5;
+  stroke-width: 1;
+}
+.chart-svg .axis-label,
+.chart-svg .axis-caption {
+  fill: var(--text-muted);
+  font-size: 11px;
+}
+.chart-svg .value-label {
+  fill: var(--text-normal);
+  font-size: 10px;
+  font-weight: 600;
+}
+.chart-svg .legend-label {
+  fill: var(--text-normal);
+  font-size: 12px;
+}
+.chart-svg .row-label {
+  fill: var(--text-normal);
+  font-size: 11px;
+  font-weight: 600;
+}
+.chart-svg .col-label {
+  fill: var(--text-muted);
+  font-size: 11px;
+}
+.chart-svg .cell-value {
+  fill: var(--text-normal);
+  font-size: 11px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--background-secondary);
+  stroke-width: 3px;
+  stroke-opacity: 0.9;
+  stroke-linejoin: round;
+}
+.chart-svg .stage-label {
+  fill: var(--background-primary);
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.chart-svg .stage-value {
+  fill: var(--text-normal);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.chart-svg .bar,
+.chart-svg .dot,
+.chart-svg .cell {
+  transition: opacity 120ms ease;
+}
+/* Hover state comes from the controller (one mark per category active at a
+ * time), so the dimming is a class, not :hover — a keyboard reader sees it too. */
+.chart-svg .bar,
+.chart-svg .dot,
+.chart-svg .cell {
+  opacity: 1;
+}
+.chart-svg:has([data-i].is-active) .bar:not(.is-active),
+.chart-svg:has([data-i].is-active) .dot:not(.is-active),
+.chart-svg:has([data-i].is-active) .cell:not(.is-active) {
+  opacity: 0.45;
+}
+.chart-svg [data-series].is-off {
+  opacity: 0.15;
+}
+
+/* Tooltip: absolutely positioned against the card, so showing it never reflows
+ * the page. */
+.chart-tip {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 88px;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--background-primary);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+/* `display: flex` above outranks the UA `[hidden] { display: none }`, so without
+ * this the tooltip would never hide — Escape and pointerleave both just toggled
+ * an attribute the cascade ignored. */
+.chart-tip[hidden],
+.chart-crosshair[hidden] {
+  display: none;
+}
+.chart-tip-cat {
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.chart-tip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.chart-tip-name {
+  color: var(--text-muted);
+}
+.chart-tip-val {
+  color: var(--text-normal);
+  font-weight: 700;
+}
+
+.chart-crosshair {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  pointer-events: none;
+  background: var(--text-accent-dataviz);
+  opacity: 0.45;
+  z-index: 2;
+}
+
+/* Series chips mirror the palette so the control and the mark read as one. */
+.chart-swatch {
+  display: inline-grid;
+  place-items: center;
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: var(--radius-sm, 4px);
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--background-primary);
+  background: var(--text-accent-dataviz);
+}
+.chart-swatch-1 { background: var(--text-accent); }
+.chart-swatch-2 { background: var(--text-muted); }
+.chart-swatch-3 { background: var(--text-normal); }
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-svg .bar,
+  .chart-svg .dot,
+  .chart-svg .cell {
+    transition: none;
+  }
+}
