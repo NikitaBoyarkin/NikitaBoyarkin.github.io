@@ -403,6 +403,23 @@ const activeView = DEFAULT_PROJECT_VIEW;
     background: var(--text-accent);
   }
 
+  /* Phone: the four lenses wrap to two rows, and the underline above is drawn
+     13px *below* the tab — into the gap, underneath the next row's buttons,
+     which painted over it (the line was visible only in the strip between
+     chips). Draw the non-color cue inside the padding box instead, the same
+     rule `SectionTabs` uses on a phone: the accent bar belongs to the chip that
+     owns it and nothing can cover it whatever the wrap. The row gap opens up a
+     step so the two lines of chips read as two rows. */
+  @media (max-width: 640px) {
+    .pview-tablist {
+      row-gap: var(--space-3);
+    }
+
+    .pview-tab[aria-selected='true']::after {
+      bottom: 0;
+    }
+  }
+
   .pview-tab:focus-visible {
     outline: 2px solid var(--text-accent);
     outline-offset: 2px;

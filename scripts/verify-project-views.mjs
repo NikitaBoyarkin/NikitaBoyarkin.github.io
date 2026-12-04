@@ -217,6 +217,47 @@ try {
       });
       check('[375px] the table scrolls inside its own region', scrolls);
     }
+    // The tab strip wraps to two rows at this width. The selected lens keeps a
+    // 2px accent bar as its non-color cue, and it must live inside the chip:
+    // the desktop rule hangs it 13px below the tab, where the second row's
+    // buttons painted over it (the line survived only in the strip between
+    // chips). Geometry, not a class name — a `bottom: 0` that later moves back
+    // out has to fail here.
+    const underline = await page.evaluate(() => {
+      const tab = document.querySelector('.pview-tab[aria-selected="true"]');
+      if (!tab) return null;
+      const after = getComputedStyle(tab, '::after');
+      const box = tab.getBoundingClientRect();
+      const height = parseFloat(after.height);
+      const bottom = parseFloat(after.bottom);
+      const leftInset = parseFloat(after.left);
+      const rightInset = parseFloat(after.right);
+      const top = box.bottom - bottom - height;
+      const x1 = box.left + leftInset;
+      const x2 = box.right - rightInset;
+      const others = [...document.querySelectorAll('.pview-tab')]
+        .filter((t) => t !== tab)
+        .map((t) => t.getBoundingClientRect());
+      // Overlap is 2D: the row above shares the same y band as nothing, but two
+      // chips on one row share y — so a shape that sits inside its own chip can
+      // still collide with a neighbour's *border* box. Require both axes.
+      const overlaps = others.some(
+        (r) =>
+          box.bottom - bottom > r.top + 0.5 &&
+          top < r.bottom - 0.5 &&
+          x2 > r.left + 0.5 &&
+          x1 < r.right - 0.5,
+      );
+      return {
+        inside: top >= box.top - 0.5 && box.bottom - bottom <= box.bottom + 0.5,
+        overlaps,
+      };
+    });
+    check(
+      `[375px] ${lens} keeps the active tab's underline inside its chip`,
+      Boolean(underline?.inside) && !underline?.overlaps,
+      JSON.stringify(underline),
+    );
     await page.screenshot({ path: `${SHOTS}/phone-${lens}.png` });
     await page.close();
   }

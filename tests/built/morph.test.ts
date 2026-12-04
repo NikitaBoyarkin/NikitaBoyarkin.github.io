@@ -296,3 +296,35 @@ describe("chrome icons are CSS-driven (no morph parser)", () => {
     });
   });
 });
+
+// ---------------------------------------------------------------------------
+// The drawer's close control. The bar's ☰→✕ lives in the top bar, which the
+// drawer paints over at the same z-index — and below ~372px the panel edge cut
+// 14–19px off that button, leaving a half-circle in the gap (owner's phone
+// screenshot, 2026-12-04). The fix is one ✕ inside the panel, with the bar's
+// copy hidden while the drawer is open. A markup change that drops either half
+// reinstates the clipped duplicate, and nothing else would notice.
+// ---------------------------------------------------------------------------
+describe("drawer close control", () => {
+  const html = page("/index.html");
+  const css = pageCss(html);
+
+  it("ships a labelled close button inside the drawer", () => {
+    const region = /<nav id="site-nav"[\s\S]*?<\/nav>/.exec(html)?.[0] ?? "";
+    expect(region).toContain('id="nav-close"');
+    expect(region).toMatch(/id="nav-close"[^>]*aria-label="[^"]+"/);
+    expect(region).toContain('class="nav-drawer-head"');
+  });
+
+  it("hides the bar's own ✕ while the drawer is open", () => {
+    expect(css.replace(/\s+/g, "")).toContain(
+      ".nav-open.nav-toggle{visibility:hidden}",
+    );
+  });
+
+  it("keeps one close target per open state", () => {
+    // Two visible ✕ in the same state is the bug, in either direction.
+    expect(html.match(/id="nav-close"/g)?.length).toBe(1);
+    expect(html.match(/id="nav-toggle"/g)?.length).toBe(1);
+  });
+});

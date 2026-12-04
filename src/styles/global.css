@@ -706,8 +706,60 @@ body.nav-open #site-nav {
   transform: translateX(0);
 }
 
-/* Scrim sits between the page and the drawer; the mobile bar stays above it so
-   the ☰ → ✕ control is still hittable while the drawer is open. */
+/* The ✕ lives inside the drawer (`.nav-close`, in `.nav-drawer-head`), so the
+   bar's ☰→✕ must not float in the gap beside it: at 320–372px the panel edge
+   covered 14–19px of that button, leaving a clipped half-circle. One control,
+   always fully visible, on the surface it closes. */
+body.nav-open .nav-toggle {
+  visibility: hidden;
+}
+
+/* Brand pill + close control share the drawer's first row. The pill keeps its
+   own shape (`flex: 1 1 auto` and `min-width: 0` so a 320px screen shrinks it
+   instead of pushing the ✕ out), and the ✕ keeps a 44px coarse-pointer target. */
+.nav-drawer-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.nav-drawer-head > .nav-brand {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.nav-close {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border-active);
+  border-radius: 50%;
+  background: var(--background-secondary);
+  color: var(--text-accent);
+  cursor: pointer;
+  line-height: 1;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.nav-close:hover {
+  background: var(--interactive-hover);
+  border-color: var(--text-accent);
+}
+
+.nav-close:active {
+  transform: scale(0.95);
+}
+
+/* Scrim sits between the page and the drawer. The drawer carries its own ✕
+   (`.nav-close`), and the bar's toggle above it is hidden while the drawer is
+   open — see `body.nav-open .nav-toggle`. */
 .nav-scrim {
   position: fixed;
   inset: 0;
@@ -2537,6 +2589,12 @@ footer p {
 /* Smooth scroll behavior */
 html {
   scroll-behavior: smooth;
+  /* A tap on a phone drew the UA's rectangular highlight *behind* a rounded
+     chip — a square in a design that never draws one. The site's own hover and
+     `:active` states carry the touch feedback (`:active` colour/border changes,
+     the 0.95 press on the round controls, the button's own shadow travel), so
+     the OS rectangle is off everywhere and each control keeps its own shape. */
+  -webkit-tap-highlight-color: transparent;
   /* The page ground lives on the root so `body` can stay transparent: the flat
      --background-primary as the colour (what print/forced-colors fall back to
      once --gradient-page collapses to `none`) plus the ramp as the image. */

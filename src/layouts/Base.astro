@@ -688,13 +688,25 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
     <SiteTabs lang={lang} />
 
     <nav id="site-nav" aria-label={isEn ? 'Main navigation' : 'Основная навигация'}>
-      <a href={aboutHref} class="nav-brand">
-        <svg class="icon-tile nav-brand-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={ICON.about} />
-        <span class="nav-brand-text">
-          <b>Nikita Boyarkin</b>
-          <span class="nav-brand-role">{t.roleTitle}</span>
-        </span>
-      </a>
+      <div class="nav-drawer-head">
+        <a href={aboutHref} class="nav-brand">
+          <svg class="icon-tile nav-brand-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={ICON.about} />
+          <span class="nav-brand-text">
+            <b>Nikita Boyarkin</b>
+            <span class="nav-brand-role">{t.roleTitle}</span>
+          </span>
+        </a>
+        {/* The drawer's own close control. It must live INSIDE the panel: the
+            bar's ☰→✕ sits in the gap beside the panel, and on a 320–372px
+            screen the panel edge covered half of it (measured: 14–19px under
+            the panel at 360/320). `body.nav-open .nav-toggle` is therefore
+            hidden while the drawer is open — one ✕, always fully visible,
+            inside the surface it closes. The same contract AskMe's dialog
+            close follows. */}
+        <button id="nav-close" class="nav-close" type="button" aria-label={t.navClose} title={t.navClose}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={NAV_CLOSE} /></svg>
+        </button>
+      </div>
       {/* Utilities sit above the primary links: the search dropdown opens
           downward from its toggle, and at the rail's bottom edge there was no
           room for it. Search + language share one row; the theme toggle now
@@ -1007,6 +1019,9 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
         }
 
         toggle.addEventListener('click', () => setOpen(!isOpen()));
+        // The drawer's in-panel ✕. Same `setOpen(false)` contract as the scrim
+        // and Escape, so focus still returns to the bar trigger.
+        document.getElementById('nav-close')?.addEventListener('click', () => setOpen(false));
         links.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
         scrim?.addEventListener('click', () => setOpen(false));
         document.addEventListener('keydown', (e) => {
@@ -1449,9 +1464,12 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
 
       /* Wide bar: name and role share one baseline instead of stacking, so the
          two-line identity does not make the bar taller than the 65px token every
-         sticky offset below it reads. */
+         sticky offset below it reads. Scoped to the bar: the drawer is 320px at
+         every width, so the same horizontal split there squeezed the name to
+         "N…" (role 131px + name) on a desktop viewport. The rail keeps the
+         stacked pair. */
       @media (min-width: 768px) {
-        .nav-brand-text {
+        .nav-mobile .nav-brand-text {
           flex-direction: row;
           align-items: baseline;
           gap: var(--space-2);
