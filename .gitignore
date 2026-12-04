@@ -121,9 +121,9 @@ src/graphify-out/cache/
 vendor/
 
 
-# graphify cache — generated, never tracked
-# (the src/ variant was already covered; the root copy was not)
-graphify-out/cache/
+# graphify output — generated, never tracked
+# (unqualified pattern matches any depth, so it also covers src/graphify-out/)
+graphify-out/
 renders/
 *.duckdb
 
