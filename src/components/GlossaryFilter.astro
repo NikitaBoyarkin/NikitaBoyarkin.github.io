@@ -100,6 +100,7 @@ const hiddenTags = tags.filter((t) => t.count < 2);
 
 <script>
   import { track } from '../lib/analytics';
+  import { ALL_CATEGORY, decodeFacets, facetHref, isDefaultFacets } from '../lib/facet-url';
 
   type Term = {
     slug: string;
@@ -205,6 +206,35 @@ const hiddenTags = tags.filter((t) => t.count < 2);
     let activeTag: string | null = null;
     let activeLetter: string | null = null;
     let activeQuery = '';
+
+    /** The toolbar's state in the shape the URL module reads and writes, so the
+        hash and `?q=` can never describe two different pages. */
+    function currentFacets() {
+      return {
+        category: activeCategory,
+        tag: activeTag,
+        letter: activeLetter,
+        query: activeQuery,
+      };
+    }
+
+    /** Mirror the state into the URL. `replaceState`, not `pushState`: a facet
+        switch refines the page the reader is already on, and a history entry
+        per chip would make Back walk the toolbar instead of leaving the page. */
+    function syncUrl(): void {
+      const next = facetHref(location.pathname, location.search, currentFacets());
+      const now = `${location.pathname}${location.search}${location.hash}`;
+      if (next !== now) history.replaceState(null, '', next);
+    }
+
+    // A hash that names nothing on this page (an in-page anchor, a letter from
+    // the other script) must not be read as a facet.
+    const categoryExists = (key: string): boolean =>
+      key === ALL_CATEGORY || Array.from(filterTags).some((t) => t.dataset.filter === key);
+    const tagExists = (tag: string): boolean =>
+      Array.from(tagChips).some((t) => t.dataset.tag === tag);
+    const letterExists = (letter: string): boolean =>
+      letterBtns.some((b) => b.dataset.letter === letter);
 
     function escapeHtml(s: string): string {
       return s
@@ -338,10 +368,7 @@ const hiddenTags = tags.filter((t) => t.count < 2);
         // as an empty page more often than as a refinement.
         activeLetter = null;
         applyFilter();
-        const hash = activeCategory === 'all' ? '' : `#${activeCategory}`;
-        if (location.hash !== hash) {
-          history.replaceState(null, '', `${location.pathname}${location.search}${hash}`);
-        }
+        syncUrl();
       });
     });
 
@@ -351,10 +378,7 @@ const hiddenTags = tags.filter((t) => t.count < 2);
         activeCategory = 'all';
         activeLetter = null;
         applyFilter();
-        const hash = activeTag ? `#tag-${activeTag}` : '';
-        if (location.hash !== hash) {
-          history.replaceState(null, '', `${location.pathname}${location.search}${hash}`);
-        }
+        syncUrl();
       });
     });
 
@@ -367,6 +391,7 @@ const hiddenTags = tags.filter((t) => t.count < 2);
         activeCategory = 'all';
         activeTag = null;
         applyFilter();
+        syncUrl();
       });
     });
 
@@ -374,6 +399,9 @@ const hiddenTags = tags.filter((t) => t.count < 2);
       searchInput.addEventListener('input', () => {
         activeQuery = searchInput.value;
         applyFilter();
+        // A typed term is part of the page's state, not a transient: writing it
+        // into `?q=` is what makes the search survive a reload and a share.
+        syncUrl();
       });
     }
 
@@ -400,9 +428,7 @@ const hiddenTags = tags.filter((t) => t.count < 2);
     // the reader was typing; otherwise it lands back on the "All" chip.
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      const anyActive =
-        activeCategory !== 'all' || activeTag !== null || activeLetter !== null || activeQuery !== '';
-      if (!anyActive) return;
+      if (isDefaultFacets(currentFacets())) return;
       e.preventDefault();
       const fromSearch = document.activeElement === searchInput;
       activeCategory = 'all';
@@ -411,25 +437,49 @@ const hiddenTags = tags.filter((t) => t.count < 2);
       activeQuery = '';
       if (searchInput) searchInput.value = '';
       applyFilter();
+      syncUrl();
       if (fromSearch) searchInput?.focus();
       else document.querySelector<HTMLElement>('.filter-tag[data-filter="all"]')?.focus();
     });
 
-    // Restore filter from URL hash on load (#category or #tag-<tag>).
-    const initial = location.hash.replace(/^#/, '');
-    if (initial.startsWith('tag-')) {
-      const tag = initial.slice(4);
-      if (Array.from(tagChips).some((t) => t.dataset.tag === tag)) {
-        activeTag = tag;
-        activeCategory = 'all';
-        applyFilter();
-      }
-    } else if (initial) {
-      if (Array.from(filterTags).some((t) => t.dataset.filter === initial)) {
-        activeCategory = initial;
-        applyFilter();
-      }
+    // Restore from the URL — on load, and again when the hash changes without
+    // this script writing it (a pasted link, Back between two facet hashes).
+    // `replaceState` fires no `hashchange`, so `syncUrl` cannot feed this.
+    function restoreFromUrl(): void {
+      const url = decodeFacets(location.search, location.hash);
+      const next = {
+        category: categoryExists(url.category) ? url.category : ALL_CATEGORY,
+        tag: url.tag !== null && tagExists(url.tag) ? url.tag : null,
+        letter: url.letter !== null && letterExists(url.letter) ? url.letter : null,
+        query: url.query,
+      };
+      const changed =
+        next.category !== activeCategory ||
+        next.tag !== activeTag ||
+        next.letter !== activeLetter ||
+        next.query !== activeQuery;
+      activeCategory = next.category;
+      activeTag = next.tag;
+      activeLetter = next.letter;
+      activeQuery = next.query;
+      if (searchInput) searchInput.value = activeQuery;
+      if (changed) applyFilter();
     }
+
+    restoreFromUrl();
+
+    window.addEventListener('hashchange', () => {
+      // An in-page heading anchor is not a facet: honouring one here would
+      // clear the reader's filter because they jumped to a section.
+      const url = decodeFacets('', location.hash);
+      const isFacet =
+        location.hash === '' ||
+        location.hash === '#' ||
+        (url.tag !== null && tagExists(url.tag)) ||
+        (url.letter !== null && letterExists(url.letter)) ||
+        (url.category !== ALL_CATEGORY && categoryExists(url.category));
+      if (isFacet) restoreFromUrl();
+    });
   }
 
   init();

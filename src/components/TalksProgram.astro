@@ -114,6 +114,41 @@ const total = dayGroups.reduce((n, d) => n + d.talks.length, 0) + unassigned.len
 
     var day = '';
 
+    // URL state: `?q=` for the typed terms, `#day-<id>` for the day chip — the
+    // same two channels the glossary and writing toolbars use. Spelled out here
+    // instead of importing `src/lib/facet-url.ts` because this controller is an
+    // `is:inline` IIFE that must run without the module graph; the format is
+    // three lines, and that duplication is the price of the inline boundary.
+    // ponytail: inline copy of the facet format | when: a third axis is needed
+    // here, convert this script to a bundled module that imports facet-url.
+    function syncUrl() {
+      var params = new URLSearchParams(location.search);
+      var q = input.value.trim();
+      if (q) params.set('q', q);
+      else params.delete('q');
+      var qs = params.toString();
+      var next = location.pathname + (qs ? '?' + qs : '') + (day ? '#day-' + day : '');
+      var now = location.pathname + location.search + location.hash;
+      if (next !== now) history.replaceState(null, '', next);
+    }
+
+    // Read both channels back. A `#t<id>` talk anchor is not this controller's
+    // state, so only a `day-` hash sets the chip.
+    function restoreFromUrl() {
+      input.value = new URLSearchParams(location.search).get('q') || '';
+      var hash = location.hash.replace(/^#/, '');
+      var next = '';
+      if (hash.indexOf('day-') === 0) {
+        var id = hash.slice(4);
+        var known = chips.some(function (chip) {
+          return chip.getAttribute('data-day-filter') === id;
+        });
+        if (known) next = id;
+      }
+      day = next;
+      setDay(next);
+    }
+
     function setDay(next) {
       chips.forEach(function (chip) {
         chip.setAttribute('aria-pressed', chip.getAttribute('data-day-filter') === next ? 'true' : 'false');
@@ -142,13 +177,17 @@ const total = dayGroups.reduce((n, d) => n + d.talks.length, 0) + unassigned.len
       if (empty) empty.hidden = shown > 0;
     }
 
-    input.addEventListener('input', apply);
+    input.addEventListener('input', function () {
+      apply();
+      syncUrl();
+    });
     input.addEventListener('keydown', function (event) {
       if (event.key !== 'Escape') return;
       input.value = '';
       day = '';
       setDay('');
       apply();
+      syncUrl();
     });
 
     chips.forEach(function (chip) {
@@ -156,6 +195,7 @@ const total = dayGroups.reduce((n, d) => n + d.talks.length, 0) + unassigned.len
         day = chip.getAttribute('data-day-filter') || '';
         setDay(day);
         apply();
+        syncUrl();
       });
     });
 
@@ -165,10 +205,21 @@ const total = dayGroups.reduce((n, d) => n + d.talks.length, 0) + unassigned.len
         day = '';
         setDay('');
         apply();
+        syncUrl();
         input.focus();
       });
     }
 
+    // Back/forward between two shared programme links. A heading or a talk
+    // anchor (`#t12`) is not this controller's state, so it is left alone.
+    window.addEventListener('hashchange', function () {
+      var hash = location.hash.replace(/^#/, '');
+      if (hash && hash.indexOf('day-') !== 0) return;
+      restoreFromUrl();
+      apply();
+    });
+
+    restoreFromUrl();
     apply();
   })();
 </script>

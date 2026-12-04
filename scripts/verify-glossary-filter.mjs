@@ -119,6 +119,25 @@ try {
       `"${probe}" → ${searchCards} of ${staticCards}`,
     );
 
+    // URL state, channel 2: free text lives in `?q=`, so the URL the reader is
+    // looking at must rebuild the same view after a reload. Before `facet-url`
+    // the query never reached the address bar at all.
+    const queryUrl = await page.evaluate(() => location.search);
+    check(
+      `[${lang}] typing writes the query into ?q=`,
+      new URLSearchParams(queryUrl).get('q') === probe,
+      JSON.stringify(queryUrl),
+    );
+    await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForTimeout(400);
+    const reloadedInput = await page.locator('#glossary-search').inputValue();
+    const reloadedCards = await count('#glossary-results .term-card');
+    check(
+      `[${lang}] reload restores the query from ?q=`,
+      reloadedInput === probe && !(await visible('#glossary-static')) && reloadedCards === searchCards,
+      `input=${JSON.stringify(reloadedInput)}, ${reloadedCards} of ${searchCards} cards`,
+    );
+
     // Letter axis on its own: clears the query, narrows, and toggles back off.
     await page.locator('#glossary-search').fill('');
     await page.waitForTimeout(200);
@@ -136,6 +155,37 @@ try {
       `[${lang}] clicking the active letter restores the static view`,
       await visible('#glossary-static'),
     );
+
+    // URL state, channel 1, Cyrillic. The browser percent-encodes a non-ASCII
+    // hash (`#letter-А` → `#letter-%D0%90`), which is exactly what the old
+    // `initial.slice(4)` compared raw against the decoded chip value. Only the
+    // RU page has a Cyrillic alphabet, so the check is RU-only by construction.
+    const cyrLetter = await page.evaluate(() =>
+      [...document.querySelectorAll('#glossary-alpha .alpha-btn')]
+        .map((b) => b.getAttribute('data-letter') || '')
+        .find((ch) => /[Ѐ-ӿ]/.test(ch)) || null,
+    );
+    if (lang === 'ru') {
+      check(`[ru] the A–Z strip offers a Cyrillic letter`, Boolean(cyrLetter), String(cyrLetter));
+    }
+    if (cyrLetter) {
+      const cyrHref = `${baseUrl}${path}#${encodeURIComponent(`letter-${cyrLetter}`)}`;
+      await page.goto('about:blank');
+      await page.goto(cyrHref, { waitUntil: 'networkidle', timeout: 30000 });
+      await page.waitForTimeout(400);
+      const pressed = await page.evaluate(
+        (ch) =>
+          document
+            .querySelector(`#glossary-alpha .alpha-btn[data-letter="${ch}"]`)
+            ?.getAttribute('aria-pressed') === 'true',
+        cyrLetter,
+      );
+      check(
+        `[${lang}] a percent-encoded Cyrillic #letter-${cyrLetter} restores the letter facet`,
+        pressed && (await visible('#glossary-results')),
+        cyrHref,
+      );
+    }
 
     // Esc must clear the search field, not just the chip facets.
     await page.locator('#glossary-search').fill(probe);

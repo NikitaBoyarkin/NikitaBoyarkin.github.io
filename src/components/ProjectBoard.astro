@@ -275,6 +275,9 @@ const sphereChips = sphereFilter ? projectSphereFilters(projects.map(({ id }) =>
     matchesTool,
     sortSlugsByNewest,
   } from '../lib/projects';
+  // A client `<script>` is its own module: the component's frontmatter imports
+  // are not in scope here, so this import belongs on this side of the fence.
+  import { initBoardNav } from '../lib/project-board-nav';
 
   // One controller for the whole board: category tabs, sphere chips and tool
   // chips share the same state, so they filter, sync the URL and toggle
@@ -294,6 +297,9 @@ const sphereChips = sphereFilter ? projectSphereFilters(projects.map(({ id }) =>
   // a document-wide one would hand the board the first list's chips.
   for (const board of Array.from(document.querySelectorAll<HTMLElement>('[data-project-board]'))) {
     const root: HTMLElement = board;
+    // Arrow-key movement over this board's visible grid. Bound per board so
+    // `/hire/`'s three boards never hand focus to each other's cards.
+    initBoardNav(root);
     const lang: 'ru' | 'en' = document.documentElement.lang === 'en' ? 'en' : 'ru';
     const noToolInTrack =
       lang === 'en'

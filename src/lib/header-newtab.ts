@@ -278,7 +278,9 @@
         // `e.code` is the physical key: with a ЙЦУКЕН layout `e.key` reports the
         // produced character (`ё`/`.`), so `e.key === '/'` alone never fired.
         // Same rule as SearchBox's handler.
-        const slash = (e.code === 'Slash' || e.key === '/') && !typing;
+        // `?` is Shift+Slash on the same physical key and belongs to the shortcut
+        // sheet; without the `shiftKey` exclusion this handler swallowed it.
+        const slash = (e.code === 'Slash' || e.key === '/') && !typing && !e.shiftKey;
         const cmdK = (e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey);
         if (!slash && !cmdK) return;
         e.preventDefault();

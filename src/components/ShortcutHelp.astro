@@ -1,0 +1,123 @@
+---
+// The `?` dialog: a list of the shortcuts the site actually binds.
+//
+// A native `<dialog>` rather than a hand-rolled panel: `showModal()` brings the
+// focus trap, the Esc key, the backdrop and the inert page behind it, none of
+// which is worth re-implementing. With JS off the element never opens and the
+// page is unchanged — the shortcuts are an addition, not an affordance.
+import { shortcutRows } from '../lib/shortcuts';
+
+interface Props {
+  lang?: 'ru' | 'en';
+}
+const { lang = 'ru' } = Astro.props;
+const rows = shortcutRows(lang);
+const title = lang === 'en' ? 'Keyboard shortcuts' : 'Горячие клавиши';
+const closeLabel = lang === 'en' ? 'Close' : 'Закрыть';
+const hint = lang === 'en' ? 'Press ? at any time to reopen this list.' : 'Нажмите ?, чтобы открыть этот список снова.';
+---
+
+<dialog id="shortcut-help" class="shortcut-help" aria-labelledby="shortcut-help-title">
+  <div class="shortcut-help-head">
+    <h2 id="shortcut-help-title">{title}</h2>
+    <button class="shortcut-help-close" type="button" data-shortcut-close aria-label={closeLabel}>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
+  </div>
+  <dl class="shortcut-help-list">
+    {
+      rows.map((row) => (
+        <div class="shortcut-help-row">
+          <dt><kbd>{row.keys}</kbd></dt>
+          <dd>{row.label}</dd>
+        </div>
+      ))
+    }
+  </dl>
+  <p class="shortcut-help-hint">{hint}</p>
+</dialog>
+
+<script>
+  import { initShortcuts } from '../lib/shortcuts';
+  initShortcuts();
+</script>
+
+<style>
+  .shortcut-help {
+    max-width: 26rem;
+    width: calc(100% - 2rem);
+    /* The site's `* { margin: 0 }` reset also hits <dialog>, which cancels the
+       UA's `margin: auto` centring and pins the sheet to the top-left corner. */
+    margin: auto;
+    padding: var(--space-4);
+    color: var(--text-normal);
+    background: var(--background-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+  }
+  .shortcut-help::backdrop {
+    background: rgb(0 0 0 / 55%);
+  }
+  .shortcut-help-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+  .shortcut-help-head h2 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+  .shortcut-help-close {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    color: var(--text-muted);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+  .shortcut-help-close:hover,
+  .shortcut-help-close:focus-visible {
+    color: var(--text-normal);
+  }
+  .shortcut-help-list {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+  }
+  .shortcut-help-row {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+  .shortcut-help-row dd {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+  .shortcut-help-row kbd {
+    padding: 0.1rem 0.45rem;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.8rem;
+    white-space: nowrap;
+    background: var(--background-primary);
+    /* `--border-color` is only 1.80:1 against the cyberpunk surface, where the
+       chip's fill is also 1.14:1 against the dialog — the border is the chip's
+       whole affordance there, so it takes the accent border, which clears 3:1
+       in all three themes. */
+    border: 1px solid var(--border-active);
+    border-radius: var(--radius-sm);
+  }
+  .shortcut-help-hint {
+    margin: var(--space-3) 0 0;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+</style>

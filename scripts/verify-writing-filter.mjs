@@ -79,6 +79,20 @@ try {
   const badgeStatus = (await page.locator('#blog-filter-status').textContent())?.trim() ?? '';
   check('badge status reflects the category', category ? badgeStatus.includes(category) : true, JSON.stringify(badgeStatus));
 
+  // URL state: the blog has no text search (`BlogFilter.astro` `currentFacets`
+  // keeps `query` empty), so its only URL channel is the hash. A reload of the
+  // URL the reader is on must rebuild the filtered view, not the full list.
+  const hashNow = await page.evaluate(() => location.hash);
+  await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+  await page.waitForTimeout(300);
+  const reloadedCards = await page.locator('#blog-filter-results .blog-card').count();
+  const reloadedStaticHidden = (await page.locator('#blog-list').getAttribute('hidden')) !== null;
+  check(
+    'reload of the category hash restores the filtered view',
+    hashNow.length > 1 && reloadedCards > 0 && reloadedStaticHidden,
+    `hash ${JSON.stringify(hashNow)}, ${reloadedCards} cards`,
+  );
+
   check('no page errors', errors.length === 0, errors.join(' | '));
 } finally {
   await browser.close();

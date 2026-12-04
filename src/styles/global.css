@@ -2488,6 +2488,15 @@ footer p {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
+  /* Cross-document view transitions live in their own pseudo-element tree,
+     which the `*` duration override above never reaches. Snap them instead. */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
   .reveal {
     opacity: 1;
     transform: none;
@@ -4319,4 +4328,17 @@ html[data-theme="cyberpunk"] .theme-toggle .glyph-cyber,
   color: #ff4e02 !important;
   border-radius: 24%;
   flex: none;
+}
+
+/* --- View transitions ------------------------------------------------------
+   Cross-document cross-fade with no router and no JS: same-origin navigations
+   animate by browser default. Guarded so an engine that lacks the at-rule
+   keeps the plain, instant navigation. No per-element `view-transition-name`
+   is assigned — the root snapshot is the whole effect, so there is nothing to
+   collide across pages. The reduced-motion block above snaps the pseudo tree.
+   ------------------------------------------------------------------------- */
+@supports (view-transition-name: none) {
+  @view-transition {
+    navigation: auto;
+  }
 }

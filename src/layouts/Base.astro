@@ -17,6 +17,7 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import LangSwitch from '../components/LangSwitch.astro';
 import HeaderNewTab from '../components/HeaderNewTab.astro';
 import SearchBox from '../components/SearchBox.astro';
+import ShortcutHelp from '../components/ShortcutHelp.astro';
 import SiteTabs from '../components/SiteTabs.astro';
 import BeaconMetrics from '../components/BeaconMetrics.astro';
 import Ingest from '../components/Ingest.astro';
@@ -1503,5 +1504,6 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
         padding: var(--space-2) var(--space-4);
       }
     </style>
+  <ShortcutHelp lang={lang} />
   </body>
 </html>

@@ -171,6 +171,33 @@ try {
     `href ${JSON.stringify(targetHref)} → hash ${JSON.stringify(spaceHash)}`,
   );
 
+  // --- (vi) the query channel survives a reload ----------------------------
+  // `?q=` is the same channel the site search uses; without it a shared link to
+  // a filtered programme opened unfiltered.
+  await page.locator(`${rootSel} [role="tab"][data-tab]`).nth(1).click();
+  await page.waitForTimeout(250);
+  await page.fill('#talks-query', 'ai');
+  await page.waitForTimeout(300);
+  const queryUrl = await page.evaluate(() => location.search);
+  const hiddenBefore = await page.evaluate(
+    () => document.querySelectorAll('.talks-row[hidden]').length,
+  );
+  await page.reload({ waitUntil: 'load', timeout: 45000 });
+  await page.waitForSelector('#talks-query', { state: 'attached', timeout: 15000 });
+  await page.waitForTimeout(300);
+  const restoredQuery = await page.inputValue('#talks-query');
+  const hiddenAfter = await page.evaluate(
+    () => document.querySelectorAll('.talks-row[hidden]').length,
+  );
+  check(
+    '(vi) typing writes ?q= and a reload rebuilds the same filtered programme',
+    new URLSearchParams(queryUrl).get('q') === 'ai' &&
+      restoredQuery === 'ai' &&
+      hiddenBefore > 0 &&
+      hiddenAfter === hiddenBefore,
+    `search ${JSON.stringify(queryUrl)}, input ${JSON.stringify(restoredQuery)}, hidden ${hiddenBefore} → ${hiddenAfter}`,
+  );
+
   // --- observability of track() --------------------------------------------
   const ph = await page.evaluate(() => ({
     posthogGlobal: typeof window.posthog,

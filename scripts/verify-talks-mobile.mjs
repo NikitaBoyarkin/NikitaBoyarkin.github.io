@@ -408,6 +408,35 @@ try {
     await page.close();
   }
 
+  // --- (b2) `?q=` is restored on load at phone width ------------------------
+  // The programme panel is closed by default on a phone, so this drives the URL
+  // directly instead of typing: the claim under test is "a shared filtered link
+  // opens filtered", not the keystroke (covered by verify:talks-analytics).
+  {
+    const page = await openPhone(PHONE);
+    const load = async (q) => {
+      await page.goto(`${baseUrl}talks/${q ? `?q=${encodeURIComponent(q)}` : ''}`, {
+        waitUntil: 'load',
+        timeout: 45000,
+      });
+      await page.waitForSelector('#talks-query', { state: 'attached', timeout: 15000 });
+      await page.waitForTimeout(300);
+      return {
+        input: await page.inputValue('#talks-query'),
+        hidden: await page.evaluate(() => document.querySelectorAll('.talks-row[hidden]').length),
+        total: await page.locator('.talks-row').count(),
+      };
+    };
+    const narrow = await load('ai');
+    const none = await load('zzzzzz');
+    check(
+      `[${PHONE.width}px] ?q= is restored on load and filters the programme`,
+      narrow.input === 'ai' && narrow.hidden > 0 && none.hidden > narrow.hidden,
+      `"ai": ${narrow.hidden}/${narrow.total} hidden; "zzzzzz": ${none.hidden}/${none.total} hidden`,
+    );
+    await page.close();
+  }
+
   // --- (c) nothing widens the document -------------------------------------
   for (const viewport of [NARROW, PHONE]) {
     const page = await openPhone(viewport);

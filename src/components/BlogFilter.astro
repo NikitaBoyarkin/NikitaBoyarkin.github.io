@@ -91,6 +91,7 @@ const hiddenTags = tags.filter((t) => t.count < 2);
 
 <script>
   import { track, whenAnalyticsReady } from "../lib/analytics";
+  import { ALL_CATEGORY, decodeFacets, facetHref, isDefaultFacets } from '../lib/facet-url';
 
   type Post = {
     slug: string;
@@ -126,6 +127,25 @@ const hiddenTags = tags.filter((t) => t.count < 2);
 
     let activeCategory = 'all';
     let activeTag: string | null = null;
+
+    /** The list's state in the shape the URL module reads and writes. The blog
+        has no text search and no A–Z strip, so those two axes stay empty. */
+    function currentFacets() {
+      return { category: activeCategory, tag: activeTag, letter: null, query: '' };
+    }
+
+    /** Mirror the state into the URL with `replaceState`: a chip refines the
+        page the reader is on, and Back should still leave the page. */
+    function syncUrl(): void {
+      const next = facetHref(location.pathname, location.search, currentFacets());
+      const now = `${location.pathname}${location.search}${location.hash}`;
+      if (next !== now) history.replaceState(null, '', next);
+    }
+
+    const categoryExists = (key: string): boolean =>
+      key === ALL_CATEGORY || Array.from(filterTags).some((t) => t.dataset.filter === key);
+    const tagExists = (tag: string): boolean =>
+      Array.from(tagChips).some((t) => t.dataset.tag === tag);
 
     function escapeHtml(s: string): string {
       return s
@@ -219,10 +239,7 @@ const hiddenTags = tags.filter((t) => t.count < 2);
         activeCategory = btn.dataset.filter || 'all';
         activeTag = null;
         applyFilter();
-        const hash = activeCategory === 'all' ? '' : `#${activeCategory}`;
-        if (location.hash !== hash) {
-          history.replaceState(null, '', `${location.pathname}${location.search}${hash}`);
-        }
+        syncUrl();
       });
     });
 
@@ -231,10 +248,7 @@ const hiddenTags = tags.filter((t) => t.count < 2);
         activeTag = btn.dataset.tag || null;
         activeCategory = 'all';
         applyFilter();
-        const hash = activeTag ? `#tag-${activeTag}` : '';
-        if (location.hash !== hash) {
-          history.replaceState(null, '', `${location.pathname}${location.search}${hash}`);
-        }
+        syncUrl();
       });
     });
 
@@ -255,10 +269,7 @@ const hiddenTags = tags.filter((t) => t.count < 2);
       document
         .querySelector<HTMLElement>(`.filter-tag[data-filter="${category}"]`)
         ?.focus();
-      const hash = `#${category}`;
-      if (location.hash !== hash) {
-        history.replaceState(null, '', `${location.pathname}${location.search}${hash}`);
-      }
+      syncUrl();
     });
 
     // Tag-chip visibility is ONE rule, because two would drift: the build-time
@@ -343,31 +354,46 @@ const hiddenTags = tags.filter((t) => t.count < 2);
         e.preventDefault();
         cards[(idx - 1 + cards.length) % cards.length]?.focus();
       } else if (e.key === 'Escape') {
-        if (activeCategory !== 'all' || activeTag !== null) {
+        if (!isDefaultFacets(currentFacets())) {
           e.preventDefault();
           activeCategory = 'all';
           activeTag = null;
           applyFilter();
+          syncUrl();
           document.querySelector<HTMLElement>('.filter-tag[data-filter="all"]')?.focus();
         }
       }
     });
 
-    // Restore filter from URL hash on load (#category or #tag-<tag>).
-    const initial = location.hash.replace(/^#/, '');
-    if (initial.startsWith('tag-')) {
-      const tag = initial.slice(4);
-      if (Array.from(tagChips).some((t) => t.dataset.tag === tag)) {
-        activeTag = tag;
-        activeCategory = 'all';
-        applyFilter();
-      }
-    } else if (initial) {
-      if (Array.from(filterTags).some((t) => t.dataset.filter === initial)) {
-        activeCategory = initial;
-        applyFilter();
-      }
+    // Restore from the URL — on load, and again when the hash changes without
+    // this script writing it. The decoder is what makes a Cyrillic tag work:
+    // `location.hash` arrives percent-encoded and the chip's `dataset.tag` does
+    // not, so the old `slice()` compared two different strings.
+    function restoreFromUrl(): void {
+      const url = decodeFacets(location.search, location.hash);
+      const next = {
+        category: categoryExists(url.category) ? url.category : 'all',
+        tag: url.tag !== null && tagExists(url.tag) ? url.tag : null,
+      };
+      const changed = next.category !== activeCategory || next.tag !== activeTag;
+      activeCategory = next.category;
+      activeTag = next.tag;
+      if (changed) applyFilter();
     }
+
+    restoreFromUrl();
+
+    window.addEventListener('hashchange', () => {
+      // An in-page heading anchor is not a facet: honouring one here would
+      // clear the reader's filter because they jumped to a section.
+      const url = decodeFacets('', location.hash);
+      const isFacet =
+        location.hash === '' ||
+        location.hash === '#' ||
+        (url.tag !== null && tagExists(url.tag)) ||
+        (url.category !== 'all' && categoryExists(url.category));
+      if (isFacet) restoreFromUrl();
+    });
   }
 
   init();

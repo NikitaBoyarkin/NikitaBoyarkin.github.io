@@ -667,7 +667,9 @@ const X_D = "M6 6l12 12M6 18L18 6";
       // active, `e.key` reports the produced character (`.` where `/` sits on
       // US), so `e.key === "/"` alone never fired. `e.key` stays as the fallback
       // for layouts/environments that omit `code`.
-      if ((e.code === "Slash" || e.key === "/") && !typing) {
+      // `?` is Shift+Slash — the same physical key — and belongs to the shortcut
+      // sheet, so `shiftKey` is excluded here or the help dialog could never open.
+      if ((e.code === "Slash" || e.key === "/") && !typing && !e.shiftKey) {
         e.preventDefault();
         // This panel lives inside the off-canvas drawer, which Base.astro keeps
         // `inert` and translated off-screen while closed. Focusing an input
