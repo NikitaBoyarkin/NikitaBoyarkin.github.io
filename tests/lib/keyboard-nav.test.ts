@@ -127,6 +127,20 @@ describe('? dialog', () => {
     expect(component).toMatch(/<dialog id="shortcut-help"/);
   });
 
+  it('gives the sheet a visible trigger in the header, wired to it', () => {
+    // Key-only would leave the list unreachable by touch or a screen reader.
+    const base = read('src/layouts/Base.astro');
+    expect(base).toMatch(/data-shortcut-open/);
+    const shortcuts = read('src/lib/shortcuts.ts');
+    expect(shortcuts).toMatch(/querySelectorAll\('\[data-shortcut-open\]'\)/);
+    expect(shortcuts).toMatch(/dialog\.showModal\(\);/);
+  });
+
+  it('lets an open modal own Escape instead of closing the drawer under it', () => {
+    const base = read('src/layouts/Base.astro');
+    expect(base).toMatch(/!document\.querySelector\('dialog\[open\]'\)\) setOpen\(false\);/);
+  });
+
   it('does not steal a keystroke typed into a field', () => {
     const shortcuts = read('src/lib/shortcuts.ts');
     expect(shortcuts).toMatch(/isTyping\(event\.target\)/);

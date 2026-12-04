@@ -349,7 +349,7 @@ Four client modules hold the behaviour that spans pages. Each is mounted by a co
 |---|---|---|
 | `src/lib/facet-url.ts` | Pure encode/decode of the catalogue filter state. Facets go in the hash (`#category`, `#tag-<tag>`, `#letter-<letter>`, percent-encoded so Cyrillic round-trips); free text goes in `?q=`. `decodeFacets` / `facetHref` / `isDefaultFacets`, no DOM. | `GlossaryFilter.astro` (category, tag, letter and `?q=`) and `BlogFilter.astro` (category and tag) |
 | `src/lib/project-board-nav.ts` | `moveInGrid` (pure, row-major), `rowsFromLayout` (rows rebuilt from `offsetTop`, so a reflowing grid stays correct), `visibleCards`, `initBoardNav` (arrow keys on one board root). No roving `tabindex` — Tab still reaches every card. | `ProjectBoard.astro`, once per `[data-project-board]`: `/projects/`, `/en/projects/`, and the `hr` + `manager` panels of `/hire/` and `/en/hire/` (rendered by `RoleLanding.astro`; the colleague lane is a section grid, not a board) |
-| `src/lib/shortcuts.ts` | `shortcutRows('ru' \| 'en')` — the key list the dialog prints — and `initShortcuts`, which binds `?` (outside form fields and without modifiers) and wires the dialog's close paths. | `ShortcutHelp.astro` |
+| `src/lib/shortcuts.ts` | `shortcutRows('ru' \| 'en')` — the key list the dialog prints — and `initShortcuts`, which binds `?` (outside form fields and without modifiers), its visible `[data-shortcut-open]` trigger in the header, and the dialog's close paths. | `ShortcutHelp.astro` |
 | `src/components/ShortcutHelp.astro` | Native `<dialog id="shortcut-help">` help sheet, RU/EN from `lang`; `showModal()` supplies the focus trap, Esc and the backdrop, so none of it is re-implemented. | `Base.astro`, once per page |
 
 ## Analytics

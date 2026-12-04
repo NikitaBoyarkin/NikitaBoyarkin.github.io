@@ -703,6 +703,18 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
         <div class="nav-tools">
           {counterpartHref && <LangSwitch locale={lang} counterpartHref={counterpartHref} />}
           <SearchBox lang={lang} />
+          {/* Without a visible trigger the sheet is reachable only by guessing
+              the key: touch, screen-reader and switch users never could. Same
+              icon-row shape as language and search. */}
+          <button
+            class="nav-help"
+            type="button"
+            data-shortcut-open
+            aria-keyshortcuts="?"
+            aria-label={isEn ? 'Keyboard shortcuts' : 'Горячие клавиши'}
+            title={isEn ? 'Keyboard shortcuts (?)' : 'Горячие клавиши (?)'}
+            >?</button
+          >
         </div>
         <a
           class="button nav-cta"
@@ -1002,7 +1014,10 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
           // preventDefault. Closing the drawer underneath it left that panel
           // open behind a scrim, announcing aria-expanded="true" on a widget
           // nobody could reach.
-          if (e.key === 'Escape' && !e.defaultPrevented && isOpen()) setOpen(false);
+          // An open modal (`?` sheet, a talk card) owns Escape: it sits above
+          // the drawer and is about to close, so closing the drawer underneath
+          // it would cost the reader the menu they had — one key, one action.
+          if (e.key === 'Escape' && !e.defaultPrevented && isOpen() && !document.querySelector('dialog[open]')) setOpen(false);
         });
         syncInert();
       })();
@@ -1059,6 +1074,28 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
         display: flex;
         align-items: center;
         gap: var(--space-3);
+      }
+
+      .nav-help {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        font: inherit;
+        font-weight: 600;
+        color: var(--text-normal);
+        background: var(--background-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        cursor: pointer;
+      }
+      .nav-help:hover {
+        border-color: var(--border-active);
+      }
+      .nav-help:focus-visible {
+        outline: 2px solid var(--text-accent);
+        outline-offset: 2px;
       }
 
       /* Inline site navigation. Hidden by default: the drawer is the nav below

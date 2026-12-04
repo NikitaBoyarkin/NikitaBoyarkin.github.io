@@ -93,4 +93,13 @@ export function initShortcuts(doc: Document = document): void {
     }
   });
   dialog.querySelector('[data-shortcut-close]')?.addEventListener('click', () => dialog.close());
+
+  // The header's visible `?` trigger. Without it the sheet is reachable only by
+  // guessing a key, which rules out touch, switch and screen-reader users. No
+  // separate "already bound" guard: the `dataset.bound` return above runs first.
+  doc.querySelectorAll('[data-shortcut-open]').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      if (!dialog.open && !doc.querySelector('dialog[open]')) dialog.showModal();
+    });
+  });
 }
