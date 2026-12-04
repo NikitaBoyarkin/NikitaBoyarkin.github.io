@@ -1,10 +1,19 @@
-// Regression check for the writing ("Статьи") filter.
+// Regression check for the writing ("Статьи") index: its shape and its filter.
 //
-// Guards the CSS-cascade bug fixed in `src/styles/blog.css`: `.blog-list` and
-// `.pagination` set an author `display`, which beats the UA `[hidden] {
-// display: none }` rule. Without the explicit `[hidden]` guard the static list
-// stayed visible after a filter click and the filtered results were appended
-// below the fold — so the click looked like it did nothing.
+// Two things this guards.
+//
+// 1. The shape. `/writing/` is an archive list (`blog-list--rows`): one row per
+//    post, stacked top-down. It used to be a horizontal snap track, and the
+//    regression is silent — the markup still renders, the arrows are just gone
+//    or the cards win back their 340px basis and the archive reads sideways. So
+//    the list is measured in a real browser: no horizontal scrollport, every row
+//    at the same left edge, every row as wide as the list.
+//
+// 2. The CSS-cascade bug fixed in `src/styles/blog.css`: `.blog-list` and
+//    `.pagination` set an author `display`, which beats the UA `[hidden] {
+//    display: none }` rule. Without the explicit `[hidden]` guard the static list
+//    stayed visible after a filter click and the filtered results were appended
+//    below the fold — so the click looked like it did nothing.
 //
 // Run against a served build (dist), e.g.:
 //   bun run serve-dist &            # http://localhost:4321
@@ -31,9 +40,68 @@ page.on('pageerror', (e) => errors.push(e.message));
 try {
   await page.goto(`${baseUrl}${path}`, { waitUntil: 'networkidle', timeout: 30000 });
 
-  const chip = page.locator(`.filter-tag[data-tag="${tag}"]`).first();
-  check(`tag chip "${tag}" present`, (await chip.count()) > 0);
-  await chip.click();
+  // ---- Shape: a vertical archive list, not a sideways track --------------
+  const list = await page.$eval('#blog-list', (el) => {
+    const rows = Array.from(el.children).map((c) => c.getBoundingClientRect());
+    return {
+      display: getComputedStyle(el).display,
+      scrollWidth: el.scrollWidth,
+      clientWidth: el.clientWidth,
+      width: Math.round(el.getBoundingClientRect().width),
+      tops: rows.map((r) => Math.round(r.top)),
+      lefts: rows.map((r) => Math.round(r.left)),
+      widths: rows.map((r) => Math.round(r.width)),
+    };
+  });
+  check(
+    'the index has no horizontal scrollport',
+    list.scrollWidth <= list.clientWidth + 1,
+    `${list.scrollWidth}px in ${list.clientWidth}px`,
+  );
+  check('the index renders rows', list.tops.length > 0, `${list.tops.length} rows`);
+  check(
+    'rows stack downward',
+    list.tops.every((top, i) => i === 0 || top > list.tops[i - 1]),
+    list.tops.join(', '),
+  );
+  check('rows share one left edge', new Set(list.lefts).size === 1, list.lefts.join(', '));
+  check(
+    'every row spans the list width',
+    list.widths.every((w) => Math.abs(w - list.width) <= 1),
+    `${[...new Set(list.widths)].join(', ')}px in ${list.width}px`,
+  );
+  check(
+    'no carousel controls on the index',
+    (await page.locator('[data-carousel="articles"]').count()) === 0,
+  );
+
+  // ---- Tags: one control, not a wall of chips ------------------------------
+  // The row used to be a chip per tag, split into "always on" and a disclosure
+  // tail with a phone cap — three rules that drifted. The contract now: the
+  // select is the only tag control, and it lists every tag plus the "all" entry.
+  const tagSelect = page.locator('[data-tag-select]');
+  check('one tag control on the page', (await tagSelect.count()) === 1);
+  check(
+    'no tag chips left beside it',
+    (await page.locator('.tag-chip').count()) === 0,
+  );
+  const optionValues = await tagSelect.evaluate((el) =>
+    Array.from(el.options).map((o) => o.value),
+  );
+  const tagTotal = await page
+    .locator('#writing-posts-data')
+    .evaluate((el) => {
+      const posts = JSON.parse(el.textContent || '[]');
+      return new Set(posts.flatMap((p) => p.tags)).size;
+    });
+  check(
+    'the select lists every tag plus "all topics"',
+    optionValues.length === tagTotal + 1 && optionValues[0] === '',
+    `${optionValues.length} options for ${tagTotal} tags`,
+  );
+  check(`tag "${tag}" is selectable`, optionValues.includes(tag));
+
+  await tagSelect.selectOption(tag);
   await page.waitForTimeout(300);
 
   const staticList = page.locator('#blog-list');

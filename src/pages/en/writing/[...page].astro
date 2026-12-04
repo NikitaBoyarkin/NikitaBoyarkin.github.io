@@ -1,10 +1,10 @@
 ---
-// EN writing index — same paginated structure as the RU one (REQ-033). With
-// only 2 EN posts and PER_PAGE=10 this resolves to a single page at /en/writing/.
+// EN writing index — same paginated structure as the RU one (REQ-033), and the
+// same vertical archive list (`blog-list--rows`). With only 2 EN posts and
+// PER_PAGE=10 this resolves to a single page at /en/writing/.
 import Base from '../../../layouts/Base.astro';
 import BlogCard from '../../../components/BlogCard.astro';
 import BlogFilter from '../../../components/BlogFilter.astro';
-import CarouselNav from '../../../components/CarouselNav.astro';
 import NextStep from '../../../components/NextStep.astro';
 import { estimateReadTime, formatDate } from '../../../lib/date';
 import { categoryLabel } from '../../../lib/categories';
@@ -75,9 +75,7 @@ const nextUrl = page < totalPages ? `${siteUrl}${withBase(pageHref(page + 1))}` 
 
   <BlogFilter lang="en" tags={tags} />
 
-  <CarouselNav track="articles" label="Articles" lang="en" />
-
-  <div class="blog-list reveal reveal-delay-2" id="blog-list" data-carousel-track="articles">
+  <div class="blog-list blog-list--rows reveal reveal-delay-2" id="blog-list">
     {
       pagePosts.length === 0 ? (
         <p style="color: var(--text-muted);">No English posts yet.</p>

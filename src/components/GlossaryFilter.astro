@@ -1,15 +1,22 @@
 ---
 // Glossary ("Словарь") toolbar — the same filter UX as BlogFilter.astro on
-// /writing/: category chips + tag chips with counts + a long-tail tag toggle.
+// /writing/: category chips + one tag select + the A–Z strip.
 //
 // Filtering is client-side over the full term list embedded by the page as
-// <script type="application/json" id="glossary-terms-data">, so a tag click
+// <script type="application/json" id="glossary-terms-data">, so a tag pick
 // shows every matching term. With no filter active the static per-category
 // sections stay as-is, so the default view stays grouped and zero-JS.
 //
 // Unlike BlogFilter the results are re-grouped by category rather than dropped
 // into one flat list: the client reuses the `.level-group` markup, so grouping
 // survives filtering instead of only existing in the unfiltered view.
+//
+// `blog.css` is imported here, not only in BlogFilter: this toolbar's chips,
+// `.tag-row`, `.glossary-search` and the `.glossary-alpha` strip all live in
+// that sheet, and the page shell stopped loading it when the stylesheets became
+// page-scoped. Without the import the whole toolbar rendered as UA buttons.
+import '../styles/blog.css';
+import '../styles/filter-bar.css';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -21,14 +28,10 @@ const { lang = 'ru', categories, tags } = Astro.props;
 const isEn = lang === 'en';
 const allLabel = isEn ? 'All' : 'Все';
 const tagsLabel = isEn ? 'Topics' : 'Темы';
-const moreTagsLabel = isEn ? 'All tags' : 'Все теги';
+const allTopicsLabel = isEn ? 'All topics' : 'Все темы';
 const searchLabel = isEn ? 'Search the glossary' : 'Поиск по словарю';
 const searchPlaceholder = isEn ? 'Search terms…' : 'Поиск по терминам…';
 const alphaLabel = isEn ? 'Jump to letter' : 'Перейти к букве';
-// Tags used once stay behind a toggle so the row doesn't dominate the page;
-// the recurring topics are the ones worth filtering by.
-const visibleTags = tags.filter((t) => t.count >= 2);
-const hiddenTags = tags.filter((t) => t.count < 2);
 ---
 
 <div class="glossary-search reveal reveal-delay-1">
@@ -69,30 +72,20 @@ const hiddenTags = tags.filter((t) => t.count < 2);
 {
   tags.length > 0 && (
     <div class="tag-row reveal reveal-delay-1">
-      <span class="tag-row-label">{tagsLabel}:</span>
-      {visibleTags.map((t) => (
-        <button class="filter-tag tag-chip" data-tag={t.tag} aria-pressed="false" type="button">
-          <Icon name="tag" size={14} class="pill-icon" />
-          {t.tag} <span class="tag-count">{t.count}</span>
-        </button>
-      ))}
-      {hiddenTags.length > 0 && (
-        <button class="filter-tag tag-more" data-tag-more type="button" aria-expanded="false">
-          {moreTagsLabel} ({hiddenTags.length})
-        </button>
-      )}
-      {hiddenTags.map((t) => (
-        <button
-          class="filter-tag tag-chip tag-hidden"
-          data-tag={t.tag}
-          aria-pressed="false"
-          type="button"
-          hidden
-        >
-          <Icon name="tag" size={14} class="pill-icon" />
-          {t.tag} <span class="tag-count">{t.count}</span>
-        </button>
-      ))}
+      <label class="tag-row-label" for="glossary-tag-filter">
+        {tagsLabel}
+      </label>
+      <span class="tag-select">
+        <Icon name="tag" size={14} class="pill-icon" />
+        <select id="glossary-tag-filter" class="tag-select-input" data-tag-select>
+          <option value="">{allTopicsLabel} ({tags.length})</option>
+          {tags.map((t) => (
+            <option value={t.tag}>
+              {t.tag} ({t.count})
+            </option>
+          ))}
+        </select>
+      </span>
     </div>
   )
 }
@@ -132,12 +125,11 @@ const hiddenTags = tags.filter((t) => t.count < 2);
 
   function init() {
     const filterTags = document.querySelectorAll<HTMLButtonElement>('.filter-tag[data-filter]');
-    const tagChips = document.querySelectorAll<HTMLButtonElement>('.filter-tag[data-tag]');
+    const tagSelect = document.querySelector<HTMLSelectElement>('[data-tag-select]');
     const statusEl = document.getElementById('glossary-filter-status');
     const dataEl = document.getElementById('glossary-terms-data');
     const staticEl = document.getElementById('glossary-static');
     const resultsEl = document.getElementById('glossary-results');
-    const moreBtn = document.querySelector<HTMLButtonElement>('.tag-more');
     const searchInput = document.getElementById('glossary-search') as HTMLInputElement | null;
     const alphaEl = document.getElementById('glossary-alpha');
     const isEn = document.documentElement.lang === 'en';
@@ -232,7 +224,7 @@ const hiddenTags = tags.filter((t) => t.count < 2);
     const categoryExists = (key: string): boolean =>
       key === ALL_CATEGORY || Array.from(filterTags).some((t) => t.dataset.filter === key);
     const tagExists = (tag: string): boolean =>
-      Array.from(tagChips).some((t) => t.dataset.tag === tag);
+      tagSelect !== null && Array.from(tagSelect.options).some((o) => o.value === tag);
     const letterExists = (letter: string): boolean =>
       letterBtns.some((b) => b.dataset.letter === letter);
 
@@ -323,11 +315,12 @@ const hiddenTags = tags.filter((t) => t.count < 2);
         t.classList.toggle('active', isActive);
         t.setAttribute('aria-pressed', String(isActive));
       });
-      tagChips.forEach((t) => {
-        const isActive = t.dataset.tag === activeTag;
-        t.classList.toggle('active', isActive);
-        t.setAttribute('aria-pressed', String(isActive));
-      });
+      // The select shows the state instead of carrying it: every other axis
+      // clears the tag, so the control has to fall back to "all topics".
+      if (tagSelect && tagSelect.value !== (activeTag ?? '')) {
+        tagSelect.value = activeTag ?? '';
+      }
+      tagSelect?.closest('.tag-select')?.classList.toggle('is-active', activeTag !== null);
       letterBtns.forEach((t) => {
         const isActive = t.dataset.letter === activeLetter;
         t.classList.toggle('active', isActive);
@@ -372,14 +365,12 @@ const hiddenTags = tags.filter((t) => t.count < 2);
       });
     });
 
-    tagChips.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        activeTag = btn.dataset.tag || null;
-        activeCategory = 'all';
-        activeLetter = null;
-        applyFilter();
-        syncUrl();
-      });
+    tagSelect?.addEventListener('change', () => {
+      activeTag = tagSelect.value || null;
+      activeCategory = 'all';
+      activeLetter = null;
+      applyFilter();
+      syncUrl();
     });
 
     // A–Z strip: clicking the active letter clears it, so the strip needs no
@@ -402,25 +393,6 @@ const hiddenTags = tags.filter((t) => t.count < 2);
         // A typed term is part of the page's state, not a transient: writing it
         // into `?q=` is what makes the search survive a reload and a share.
         syncUrl();
-      });
-    }
-
-    // Long-tail tags toggle: reveal/hide the single-use chips.
-    if (moreBtn) {
-      moreBtn.addEventListener('click', () => {
-        const hidden = document.querySelectorAll<HTMLElement>('.tag-chip.tag-hidden');
-        const show = moreBtn.getAttribute('aria-expanded') !== 'true';
-        hidden.forEach((c) => {
-          c.hidden = !show;
-        });
-        moreBtn.setAttribute('aria-expanded', String(show));
-        moreBtn.textContent = show
-          ? isEn
-            ? 'Fewer tags'
-            : 'Меньше тегов'
-          : isEn
-            ? `All tags (${hidden.length})`
-            : `Все теги (${hidden.length})`;
       });
     }
 

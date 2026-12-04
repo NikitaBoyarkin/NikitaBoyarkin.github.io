@@ -55,7 +55,7 @@ const ROLES: Array<[file: string, selector: string]> = [
   ['src/styles/global.css', '.search-result-desc'],
   ['src/styles/global.css', '.graph-legend-item dd'],
   ['src/styles/blog.css', '.blog-card-excerpt'],
-  ['src/styles/blog.css', '.contact-note'],
+  ['src/styles/contact.css', '.contact-note'],
   ['src/components/CareerSnapshot.astro', '.career-sub'],
   ['src/components/CareerSnapshot.astro', '.career-list li'],
   ['src/components/charts/ChartCard.astro', '.chart-description'],

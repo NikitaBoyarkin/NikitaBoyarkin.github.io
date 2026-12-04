@@ -67,7 +67,12 @@ try {
     check(`[${lang}] status region announces a count`, /\d/.test(status || ''), status?.trim());
 
     // Tag axis: grouping must survive — the per-group counts sum to the cards.
-    await page.locator(`.filter-tag[data-tag="${tag}"]`).click();
+    // The tags are one `<select>` (2026-12-05), not a chip row: the whole
+    // taxonomy lives in it, including the single-use tail that used to hide
+    // behind a disclosure button.
+    check(`[${lang}] one tag control`, (await count('[data-tag-select]')) === 1);
+    check(`[${lang}] no tag chips beside it`, (await count('.tag-chip')) === 0);
+    await page.selectOption('[data-tag-select]', tag);
     await page.waitForTimeout(250);
     const tagCards = await count('#glossary-results .term-card');
     const blurbSum = await page
@@ -90,12 +95,16 @@ try {
     await page.waitForTimeout(400);
     check(`[${lang}] URL hash restores the tag filter`, await visible('#glossary-results'));
 
-    // Long-tail toggle.
-    await page.locator('.tag-more').click();
-    await page.waitForTimeout(200);
+    // Long tail is in the select now — the option list is the assertion.
+    const tagOptions = await page.locator('[data-tag-select] option').count();
+    const tagTotal = await page.locator('#glossary-terms-data').evaluate((el) => {
+      const terms = JSON.parse(el.textContent || '[]');
+      return new Set(terms.flatMap((t) => t.tags)).size;
+    });
     check(
-      `[${lang}] "all tags" toggle reveals the long tail`,
-      (await count('.tag-chip.tag-hidden:not([hidden])')) > 0,
+      `[${lang}] the select lists every tag plus "all topics"`,
+      tagOptions === tagTotal + 1,
+      `${tagOptions} options for ${tagTotal} tags`,
     );
 
     // --- Search + A–Z ------------------------------------------------------

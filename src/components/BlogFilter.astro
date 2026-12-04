@@ -8,6 +8,7 @@
 // When no filter is active the static (paginated) list is shown as-is, keeping
 // zero-JS-by-default intact.
 import '../styles/blog.css';
+import '../styles/filter-bar.css';
 import { categoryLabel } from '../lib/categories';
 import Icon from './Icon.astro';
 
@@ -23,13 +24,13 @@ const categories = categoryKeys.map((key) => ({
   key,
   label: key === 'all' ? allLabel : categoryLabel(key, lang),
 }));
+// One tag control, not a wall of chips (2026-12-05): the recurring tags alone
+// filled two rows of pills, and the phone cap showed a different subset than
+// desktop. A single native <select> holds the whole taxonomy — the OS picker on
+// a phone, a real list on desktop, no focus trap to build.
 const tagsLabel = isEn ? 'Topics' : 'Темы';
-const moreTagsLabel = isEn ? 'All tags' : 'Все теги';
+const allTopicsLabel = isEn ? 'All topics' : 'Все темы';
 const randomLabel = isEn ? 'Random post' : 'Случайный пост';
-// Long-tail tags (used once) stay behind a toggle so the row doesn't dominate
-// the page; the recurring topics are the ones worth filtering by.
-const visibleTags = tags.filter((t) => t.count >= 2);
-const hiddenTags = tags.filter((t) => t.count < 2);
 ---
 
 <div class="filter-row reveal reveal-delay-1">
@@ -54,36 +55,20 @@ const hiddenTags = tags.filter((t) => t.count < 2);
 {
   tags.length > 0 && (
     <div class="tag-row reveal reveal-delay-1">
-      <span class="tag-row-label">{tagsLabel}:</span>
-      {
-        visibleTags.map((t) => (
-          <button class="filter-tag tag-chip" data-tag={t.tag} aria-pressed="false" type="button">
-            <Icon name="tag" size={14} class="pill-icon" />
-            {t.tag} <span class="tag-count">{t.count}</span>
-          </button>
-        ))
-      }
-      {
-        hiddenTags.length > 0 && (
-          <button class="filter-tag tag-more" data-tag-more type="button" aria-expanded="false">
-            {moreTagsLabel} ({hiddenTags.length})
-          </button>
-        )
-      }
-      {
-        hiddenTags.map((t) => (
-          <button
-            class="filter-tag tag-chip tag-hidden"
-            data-tag={t.tag}
-            aria-pressed="false"
-            type="button"
-            hidden
-          >
-            <Icon name="tag" size={14} class="pill-icon" />
-            {t.tag} <span class="tag-count">{t.count}</span>
-          </button>
-        ))
-      }
+      <label class="tag-row-label" for="tag-filter">
+        {tagsLabel}
+      </label>
+      <span class="tag-select">
+        <Icon name="tag" size={14} class="pill-icon" />
+        <select id="tag-filter" class="tag-select-input" data-tag-select>
+          <option value="">{allTopicsLabel} ({tags.length})</option>
+          {tags.map((t) => (
+            <option value={t.tag}>
+              {t.tag} ({t.count})
+            </option>
+          ))}
+        </select>
+      </span>
     </div>
   )
 }
@@ -107,13 +92,12 @@ const hiddenTags = tags.filter((t) => t.count < 2);
 
   function init() {
     const filterTags = document.querySelectorAll<HTMLButtonElement>('.filter-tag[data-filter]');
-    const tagChips = document.querySelectorAll<HTMLButtonElement>('.filter-tag[data-tag]');
+    const tagSelect = document.querySelector<HTMLSelectElement>('[data-tag-select]');
     const statusEl = document.getElementById('blog-filter-status');
     const dataEl = document.getElementById('writing-posts-data');
     const listEl = document.getElementById('blog-list');
     const paginationEl = document.querySelector<HTMLElement>('.pagination');
     const randomBtn = document.getElementById('random-post');
-    const moreBtn = document.querySelector<HTMLButtonElement>('.tag-more');
     const isEn = document.documentElement.lang === 'en';
 
     let allPosts: Post[] = [];
@@ -144,8 +128,10 @@ const hiddenTags = tags.filter((t) => t.count < 2);
 
     const categoryExists = (key: string): boolean =>
       key === ALL_CATEGORY || Array.from(filterTags).some((t) => t.dataset.filter === key);
+    // The select owns the taxonomy, so "does this tag exist" is a question about
+    // its options — the same list the reader can pick from.
     const tagExists = (tag: string): boolean =>
-      Array.from(tagChips).some((t) => t.dataset.tag === tag);
+      tagSelect !== null && Array.from(tagSelect.options).some((o) => o.value === tag);
 
     function escapeHtml(s: string): string {
       return s
@@ -187,43 +173,37 @@ const hiddenTags = tags.filter((t) => t.count < 2);
         t.classList.toggle('active', isActive);
         t.setAttribute('aria-pressed', String(isActive));
       });
-      tagChips.forEach((t) => {
-        const isActive = t.dataset.tag === activeTag;
-        t.classList.toggle('active', isActive);
-        t.setAttribute('aria-pressed', String(isActive));
-      });
+      // The select shows the state instead of carrying it: a category click
+      // clears the tag, so the control must fall back to "all topics". The
+      // wrapper also takes the accent border while a tag is live, the same cue
+      // the category row uses.
+      if (tagSelect && tagSelect.value !== (activeTag ?? '')) {
+        tagSelect.value = activeTag ?? '';
+      }
+      tagSelect?.closest('.tag-select')?.classList.toggle('is-active', activeTag !== null);
 
       const isFiltered = activeCategory !== 'all' || activeTag !== null;
       if (listEl) listEl.hidden = isFiltered;
       if (paginationEl) paginationEl.hidden = isFiltered;
 
       let results = document.getElementById('blog-filter-results');
-      let listChanged = false;
       if (isFiltered) {
         if (!results) {
           results = document.createElement('div');
           results.id = 'blog-filter-results';
-          results.className = 'blog-list';
-          // The carousel controller resolves its track by attribute, because
-          // this element replaces `#blog-list` on the first filter click.
-          results.dataset.carouselTrack = 'articles';
+          // The same two classes the static list carries: the writing index is
+          // an archive list, so a filtered view must not fall back to the card
+          // track. No `data-carousel-track` — the index has no carousel.
+          results.className = 'blog-list blog-list--rows';
           listEl?.insertAdjacentElement('afterend', results);
         }
         results.innerHTML = filtered.map(cardHtml).join('');
         if (statusEl) statusEl.textContent = statusText(filtered.length, activeTag ?? activeCategory);
-        listChanged = true;
       } else {
-        if (results) {
-          results.remove();
-          listChanged = true;
-        }
+        if (results) results.remove();
         const n = listEl ? listEl.querySelectorAll('.blog-card').length : 0;
         if (statusEl) statusEl.textContent = statusText(n, 'all');
       }
-
-      // The track the arrows were bound to is now a different element — or gone
-      // — so re-resolve it after the new cards exist. Fired once per real swap.
-      if (listChanged) document.dispatchEvent(new CustomEvent('carousel:refresh'));
 
       if (isFiltered) {
         track('filter_applied', {
@@ -243,13 +223,11 @@ const hiddenTags = tags.filter((t) => t.count < 2);
       });
     });
 
-    tagChips.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        activeTag = btn.dataset.tag || null;
-        activeCategory = 'all';
-        applyFilter();
-        syncUrl();
-      });
+    tagSelect?.addEventListener('change', () => {
+      activeTag = tagSelect.value || null;
+      activeCategory = 'all';
+      applyFilter();
+      syncUrl();
     });
 
     // A card's category badge (BlogCard `filterableTag`) is a real button, so
@@ -271,51 +249,6 @@ const hiddenTags = tags.filter((t) => t.count < 2);
         ?.focus();
       syncUrl();
     });
-
-    // Tag-chip visibility is ONE rule, because two would drift: the build-time
-    // split (a tag with count >= 2 is always on, the single-use tail sits behind
-    // `tag-hidden`) and, on phones, a cap.
-    //
-    // Why the cap: at 390px the 16 always-on chips wrap into ~8 lines / 270px and
-    // the first card lands at 672px — past the fold on a 667px-tall phone.
-    // Capping to five moves it back to ~500px. Desktop is untouched: there the cap
-    // is the whole row, so the set is exactly the build-time one.
-    //
-    // The base set ignores the expanded state, so the button's count always
-    // describes what is actually behind it.
-    const NARROW_QUERY = '(max-width: 599px)';
-    const PHONE_CAP = 5;
-    const allChips = Array.from(document.querySelectorAll<HTMLButtonElement>('.tag-chip'));
-
-    function applyTagCap(): void {
-      const cap = window.matchMedia(NARROW_QUERY).matches ? PHONE_CAP : Number.POSITIVE_INFINITY;
-      const open = moreBtn?.getAttribute('aria-expanded') === 'true';
-      let behind = 0;
-      allChips.forEach((chip, i) => {
-        const inBase = !chip.classList.contains('tag-hidden') && i < cap;
-        if (!inBase) behind++;
-        chip.hidden = !(open || inBase);
-      });
-      if (moreBtn) {
-        moreBtn.hidden = behind === 0;
-        moreBtn.textContent = open
-          ? isEn
-            ? 'Fewer tags'
-            : 'Меньше тегов'
-          : `${isEn ? 'All tags' : 'Все теги'} (${behind})`;
-      }
-    }
-
-    if (moreBtn) {
-      moreBtn.addEventListener('click', () => {
-        moreBtn.setAttribute('aria-expanded', String(moreBtn.getAttribute('aria-expanded') !== 'true'));
-        applyTagCap();
-      });
-    }
-    applyTagCap();
-    // Crossing the 599px line must re-run the cap, or a rotated phone keeps the
-    // desktop set. Cheap: 47 elements, no layout read beyond `hidden`.
-    window.addEventListener('resize', applyTagCap);
 
     // 🎲 Random post (REQ-035). Hidden until JS runs — a no-JS visitor sees a
     // clean static list, not a dead button (progressive enhancement).

@@ -6,16 +6,17 @@
  *  focusable. This module only adds the two things CSS cannot — buttons that
  *  move the row, and an indicator of where in the row you are.
  *
- *  A track is found by attribute, not by id, because `BlogFilter` replaces
- *  `#blog-list` with a fresh `#blog-filter-results` on the first filter click.
- *  The controller therefore re-resolves its track whenever `carousel:refresh`
- *  fires and whenever the window resizes across a layout breakpoint.
+ *  A track is found by attribute, not by id, because a tab panel can swap the
+ *  board it contains (`RoleTabs`, the mobile project board) and a catalogue
+ *  lens re-renders it (`ProjectBoard`). The controller therefore re-resolves
+ *  its track whenever `carousel:refresh` fires and whenever the window resizes
+ *  across a layout breakpoint.
  */
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 /** A dot per screenful stops being an indicator and becomes a ladder. Twelve
- *  is the point where `/writing/` on a 390px phone (9 pages of 10 cards) still
- *  gets its dots while a 27-card board does not; there the arrows carry it. */
+ *  is the point where a 13-card `/navigation/` row on a 390px phone still gets
+ *  its dots while a 27-card board does not; there the arrows carry it. */
 const MAX_DOTS = 12;
 
 interface Controller {

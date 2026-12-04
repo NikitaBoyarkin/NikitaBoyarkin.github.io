@@ -1,0 +1,188 @@
+/* Catalogue filter bar — shared by the writing index (`BlogFilter`) and the
+ * glossary (`GlossaryFilter`).
+ *
+ * One tag control per surface (2026-12-05): a native `<select>` inside a pill,
+ * holding the whole taxonomy with counts. It replaced a wall of `.tag-chip`
+ * pills that needed a desktop/mobile split and a long-tail disclosure. The
+ * `.random-post` and `.pagination` controls sit in the same band, so they move
+ * with it.
+ *
+ * Extracted from `blog.css` to keep that sheet inside the repo's file budget
+ * (`~/.git-hooks/large-file-guard.py`); the blog sheet still owns the cards,
+ * the archive list and the post page.
+ */
+
+/* Tag filter row (REQ-034) — chips with counts, below the category row */
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-8);
+}
+
+.tag-row-label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* The whole taxonomy in one control (2026-12-05). It used to be a wall of
+   `.tag-chip` pills: 16 always-on chips wrapped to two rows at 1440px and, on a
+   phone, a cap showed five of them and counted the rest — a different visible
+   set per viewport. A native `<select>` holds every tag, opens the OS picker on
+   touch, keeps its own keyboard model and needs no focus trap. The wrapper
+   draws the pill and the caret; the `<select>` itself is transparent. The chips
+   are still styled below for the glossary toolbar, which has not been merged. */
+.tag-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  background: var(--background-tertiary);
+  color: var(--text-normal);
+  transition: border-color 0.2s ease;
+}
+
+.tag-select:hover,
+.tag-select:focus-within {
+  border-color: color-mix(in srgb, var(--text-accent) 40%, transparent);
+}
+
+/* A chosen tag is a live filter, so the pill says so the way the category row
+   does — with the accent, as a border. The text stays `--text-normal`: accent
+   ink on `--background-tertiary` does not clear AA at this size. */
+.tag-select.is-active {
+  border-color: var(--text-accent);
+}
+
+/* Decoration, not a second control: a click anywhere on the pill lands on the
+   select underneath. */
+.tag-select .pill-icon,
+.tag-select::after {
+  pointer-events: none;
+}
+
+/* The native caret is hidden by `appearance: none`; this one is the affordance
+   that says "there is a list behind this". */
+.tag-select::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: var(--space-3);
+  top: 50%;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-top: -0.3rem;
+  border-inline-end: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  opacity: 0.75;
+}
+
+.tag-select-input {
+  appearance: none;
+  -webkit-appearance: none;
+  max-width: 100%;
+  padding: 0 1.15rem 0 0;
+  border: 0;
+  background: transparent;
+  /* Interactive UI, so body ink rather than `--text-muted` on the tertiary
+     ground (the 4.34:1 failure documented on `.tag-chip` below). */
+  color: var(--text-normal);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+/* iOS zooms the viewport on focus of any control under 16px. The chips were
+   buttons and never triggered it; a select does. */
+@media (max-width: 599px) {
+  .tag-select-input {
+    font-size: 1rem;
+  }
+}
+
+/* Glossary search + A–Z strip. Both are progressive enhancement: the input is
+   inert without JS (the static grouped list is still complete) and the strip
+   ships `hidden`, filled in by GlossaryFilter from the letters actually
+   present, so it never offers a letter that filters the page down to nothing. */
+.glossary-search {
+  max-width: 420px;
+  margin-bottom: var(--space-5);
+}
+
+.glossary-alpha {
+  gap: var(--space-1);
+  margin-bottom: var(--space-6);
+  /* `global.css`'s ≤768px `nav { flex-direction: column }` was written for the
+     site rail and also catches this in-content <nav>: every letter landed on
+     its own full-width line, a 30-row ladder down the page. The strip is a
+     wrapping row at every width, so the class out-specifies the element rule. */
+  flex-direction: row;
+}
+
+/* `.filter-row` is `display: flex`, which beats the UA `[hidden] { display:
+   none }` rule — the same cascade trap as `.blog-list[hidden]` above. Without
+   this the empty strip renders as a blank row before the script fills it. */
+.glossary-alpha[hidden] {
+  display: none;
+}
+
+.glossary-alpha .filter-tag {
+  min-width: 1.6rem;
+  text-align: center;
+}
+
+/* 🎲 Random post (REQ-035) — sits at the right end of the category row */
+.random-post {
+  margin-left: auto;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  background: var(--background-tertiary);
+  /* Same --text-muted on --background-tertiary failure the retired tag chips
+     documented (4.34:1). */
+  color: var(--text-normal);
+  font-size: 0.85rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.random-post:hover {
+  color: var(--text-accent);
+  border-color: color-mix(in srgb, var(--text-accent) 30%, transparent);
+}
+
+/* Pagination (REQ-033) — «← новее / старее →» */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-10);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border-color);
+}
+
+.pagination a {
+  color: var(--text-accent);
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: color 0.2s ease;
+}
+
+.pagination a:hover {
+  color: var(--text-accent-hover);
+}
+
+.pagination-info {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}

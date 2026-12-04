@@ -3010,8 +3010,9 @@ textarea::placeholder {
   border: 1px solid var(--border-color);
   background: var(--background-tertiary);
   /* Filter pill = interactive UI, not metadata. --text-muted on
-     --background-tertiary is 4.34:1 in the dark theme (the same failure that
-     axe reports for .tag-chip on /writing/); --text-normal is 8.76:1. */
+     --background-tertiary is 4.34:1 in the dark theme (the same failure axe
+     reported for the retired `.tag-chip` row on /writing/); --text-normal is
+     8.76:1. */
   color: var(--text-normal);
   cursor: pointer;
   font-family: inherit;
@@ -3024,8 +3025,8 @@ textarea::placeholder {
 .search-facet.is-active {
   /* 18% tint dropped --text-accent to 4.17:1 over --background-secondary in
      dark (the panel surface). 10% matches the house accent-pill recipe
-     (.blog-card-tag, .tag-count) and clears AA on every theme: 4.70 dark /
-     4.91 light / 5.55 cyberpunk at worst. */
+     (`.blog-card-tag`) and clears AA on every theme: 4.70 dark / 4.91 light /
+     5.55 cyberpunk at worst. */
   background: color-mix(in srgb, var(--text-accent) 10%, transparent);
   color: var(--text-accent);
   border-color: var(--text-accent);
@@ -3884,7 +3885,7 @@ html.bleed .breadcrumbs {
    .claude/hooks/contrast-gate.js resolves the text/surface pairs. Axis B
    consumes the names verbatim and may add component-scoped layout only.
    Do not redefine the re-used .container / .page-title / .button /
-   .search-input / .tag-chip / .search-topic-chip classes here.
+   .search-input / .search-topic-chip classes here.
    ============================================================ */
 
 /* Page shell — one column, panel first. At >=1000px the panel takes its own

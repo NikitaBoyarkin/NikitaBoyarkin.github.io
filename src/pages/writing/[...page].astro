@@ -1,13 +1,15 @@
 ---
 // Writing index with static pagination (REQ-033): page 1 at /writing/, pages
 // 2..N at /writing/N/. Zero-JS by default — each page is a static slice of
-// BlogCards. The full post list is embedded as JSON for the client-side tag
-// filter (REQ-034) and 🎲 random post (REQ-035); keyboard nav (REQ-036) lives
-// in BlogFilter's bundled script.
+// BlogCards laid out as a vertical archive list (`blog-list--rows`), not the
+// sideways snap track the notes and topic surfaces use: 40 posts are scanned
+// top-down, and a list shows the date and category without a scroll gesture.
+// The full post list is embedded as JSON for the client-side tag filter
+// (REQ-034) and 🎲 random post (REQ-035); keyboard nav (REQ-036) lives in
+// BlogFilter's bundled script.
 import Base from '../../layouts/Base.astro';
 import BlogCard from '../../components/BlogCard.astro';
 import BlogFilter from '../../components/BlogFilter.astro';
-import CarouselNav from '../../components/CarouselNav.astro';
 import NextStep from '../../components/NextStep.astro';
 import { estimateReadTime, formatDate } from '../../lib/date';
 import { categoryLabel } from '../../lib/categories';
@@ -91,9 +93,7 @@ const counterpartHref = page === 1 ? withBase('en/writing/') : undefined;
 
   <BlogFilter lang="ru" tags={tags} />
 
-  <CarouselNav track="articles" label="Статьи" />
-
-  <div class="blog-list reveal reveal-delay-2" id="blog-list" data-carousel-track="articles">
+  <div class="blog-list blog-list--rows reveal reveal-delay-2" id="blog-list">
     {
       pagePosts.map((post) => (
         <BlogCard
