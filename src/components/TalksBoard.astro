@@ -18,9 +18,9 @@
 //
 // The themes panel was extracted to TalksThemes.astro so this file stays under
 // the repo's large-file budget (the board was 23.8 KB, 3.8 KB over the 20 KB
-// pre-commit limit) — one seam, the block that repeats per theme. The
-// `themeGroups`/`widestTheme` computation stays here: the stats row and the
-// method note read it, so the panel receives the built groups.
+// pre-commit limit) — one seam, the block that repeats per theme. The derived
+// aggregates (`trackGroups`, `themeGroups`, `widestTheme`, …) now come from
+// lib/talks-stats.ts, so the stats row and the method note read one number.
 import ProjectGraph from './ProjectGraph.astro';
 import SectionTabs from './SectionTabs.astro';
 import SectionPanel from './SectionPanel.astro';
@@ -39,16 +39,14 @@ import {
   buildTalksGraph,
   overviewGraph,
   talkTitle,
-  talksOfTrack,
   trackGraph,
   trackName,
   UNTRACKED,
-  TRACK_LABEL,
   EVENT_ID,
   type TalksData,
   type TalksOverlay,
-  type TalksTalk,
 } from '../lib/talks-graph';
+import { makeSearchBlob, talksStats, themeLabeler } from '../lib/talks-stats';
 
 interface Props {
   lang?: 'ru' | 'en';
@@ -76,57 +74,29 @@ const href = (hash: string) => withBase(`${prefix}talks/${hash}`);
 
 // Every talk's anchor is `#t<id>` in both locales, so a link written once works
 // on either page and the graph nodes point at the same scroll targets.
-const trackGroups = [
-  ...data.tracks.map((t) => ({ slug: t.slug, name: t.name })),
-  { slug: UNTRACKED, name: TRACK_LABEL[lang] },
-]
-  .map((t) => ({ ...t, talks: talksOfTrack(data, t.slug) }))
-  .filter((t) => t.talks.length > 0)
-  .sort((a, b) =>
-    a.slug === UNTRACKED ? 1 : b.slug === UNTRACKED ? -1 : b.talks.length - a.talks.length,
-  );
-
-const themeGroups = data.themes
-  .map((th) => ({ ...th, talks: ordered.filter((t) => (t.themes ?? []).includes(th.id)) }))
-  .filter((th) => th.talks.length > 0)
-  .sort((a, b) => b.talks.length - a.talks.length);
-
-// Speaker multiplicity, computed once: the stats card and the method note both
-// read it, so the page cannot print "0" from one while the prose asserts
-// something else. `data.talks[].lectors` is the only source.
-const lectorTalks = new Map<string, number>();
-for (const t of data.talks) {
-  for (const l of t.lectors) lectorTalks.set(l.name, (lectorTalks.get(l.name) ?? 0) + 1);
-}
-const lectorCount = lectorTalks.size;
-const repeatLectors = [...lectorTalks.values()].filter((n) => n >= 2).length;
-// Talks that actually name a speaker. Ten of the 91 do not, so prose must not
-// imply every talk has a lector.
-const talksWithLector = data.talks.filter((t) => t.lectors.length > 0).length;
-const talksWithoutLector = data.talks.length - talksWithLector;
-// Breadth of the widest theme — the reason the theme layer sits below the
-// track layer instead of inside the full graph. Computed, never hardcoded.
-const widestTheme = themeGroups[0]?.talks.length ?? 0;
-const hallCounts = data.halls
-  .map((h) => ({ ...h, n: data.talks.filter((t) => t.hallSlug === h.slug).length }))
-  .filter((h) => h.n > 0);
-const dayCounts = data.days.map((d) => ({
-  ...d,
-  n: data.talks.filter((t) => t.dayId === d.id).length,
-}));
-// The source leaves ~30% of the programme without a track, so the bucket is a
-// real part of the conference rather than noise: it gets a stat of its own and
-// must not be counted as one of `data.tracks`.
-const untrackedCount = talksOfTrack(data, UNTRACKED).length;
+// Counting lives in lib/talks-stats.ts: the stats row, the theme tables and the
+// method note must all read the same numbers, and none of that is view logic.
+const related = relatedTalks(data);
+const {
+  trackGroups,
+  themeGroups,
+  widestTheme,
+  lectorCount,
+  repeatLectors,
+  talksWithLector,
+  talksWithoutLector,
+  hallCounts,
+  dayCounts,
+  untrackedCount,
+  relatedPairs,
+  dayGroups,
+  unassignedTalks,
+} = talksStats(data, ordered, related, lang);
 
 const label = (name: string) => trackName(name, lang, overlay);
 const title = (talk: { id: number; title: string }) => talkTitle(talk, lang, overlay);
 const timeOf = (t: { start: string; end: string }) => `${t.start}–${t.end}`;
-const themeById = new Map(data.themes.map((th) => [th.id, th]));
-const themeLabel = (id: string) => {
-  const th = themeById.get(id);
-  return th ? (isEn ? th.labelEn : th.label) : id;
-};
+const themeLabel = themeLabeler(data, lang);
 
 const copy = talksCopy(lang, {
   event: data.event,
@@ -139,26 +109,10 @@ const copy = talksCopy(lang, {
   talksWithoutLector,
 });
 
-// Programme panel: days in the source's own order (1 день → 2 день →
-// Онлайн-день — chronological by date would put the online day first), talks
-// inside a day already ordered by `programmeOrder`.
-const dayIndex = new Map(data.days.map((d) => [d.id, true]));
-const dayGroups = data.days.map((d) => ({
-  ...d,
-  talks: ordered.filter((t) => t.dayId === d.id),
-}));
-const unassignedTalks = ordered.filter((t) => !dayIndex.has(t.dayId));
-const searchBlob = (talk: TalksTalk) =>
-  [
-    title(talk),
-    talk.hall,
-    talk.trackName ? label(talk.trackName) : '',
-    ...talk.lectors.map((l) => l.name),
-    ...(talk.themes ?? []).map(themeLabel),
-  ]
-    .join(' ')
-    .toLowerCase()
-    .replace(/ё/g, 'е');
+// Programme panel: `dayGroups`/`unassignedTalks` come from talksStats (days in
+// the source's own order, talks already by `programmeOrder`); the search
+// haystack is shared so the tracker and the filter match the same text.
+const searchBlob = makeSearchBlob(data, lang, overlay);
 
 const tabs = [
   { id: 'overview', label: copy.tabOverview },
@@ -175,11 +129,8 @@ const trackTabs = trackGroups.map((t) => ({
   label: `${t.slug === UNTRACKED ? t.name : label(t.name)} ${t.talks.length}`,
 }));
 
-// Zettelkasten neighbours: computed once here, printed in the track lists and
-// carried into the talk card. `relatedTalks` is symmetric, so the count is half
-// the printed links.
-const related = relatedTalks(data);
-const relatedPairs = [...related.values()].reduce((n, list) => n + list.length, 0) / 2;
+// Zettelkasten neighbours: `related` is computed above (talksStats reads its
+// size); the map below turns those ids into the printed list and the talk card.
 const talkById = new Map(data.talks.map((t) => [t.id, t]));
 
 const cards = buildTalkCards(data, lang, overlay, {
