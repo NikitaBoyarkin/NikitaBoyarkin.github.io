@@ -570,7 +570,7 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
           focusable="false"
           set:html={ICON.briefcase}
         />
-        {isEn ? 'Hiring' : 'Найм'}
+        <span class="nav-hire-label">{isEn ? 'Hiring' : 'Найм'}</span>
       </a>
       {/* Inline site navigation, from the measured cutover (see the <style>
           block). Below that the bar has no room for links *and* the outbound
@@ -1223,6 +1223,28 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
         }
       }
 
+      /* The smallest phones (320–360px): five 44px controls plus the brand pill
+         no longer fit on one row with the pill's label. The briefcase stays and
+         the word is clipped rather than removed, so the anchor keeps its
+         accessible name while the bar holds `--nav-mobile-h`. */
+      @media (max-width: 360px) {
+        .nav-hire {
+          padding: var(--space-1);
+        }
+
+        .nav-hire-label {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          margin: -1px;
+          padding: 0;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+          border: 0;
+        }
+      }
+
       /* The row of outbound and download links. A flex group with a real gap, so
          no ` · ` separators in the markup. Compact on purpose, NOT `.button`:
          five full-padding buttons would wrap the drawer several rows deep. */
@@ -1449,16 +1471,30 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
         object-fit: cover;
       }
 
-      /* Phones: the search needs the row, so the wordmark drops and the brand
-         link becomes the portrait alone — named by the `aria-label` in the
-         markup, since `alt=""` leaves it nameless otherwise. */
+      /* Phones: five controls (brand, Найм, Telegram, theme, menu) cannot sit on
+         one 390px row beside a two-line wordmark — `flex-wrap` pushed the theme
+         toggle and the trigger onto a second row with a gap between them, and
+         `--nav-mobile-h` (measured from this bar) grew to 129px on every page
+         except `/`. The wordmark therefore leaves the row on all pages below
+         520px, exactly as it already did on `/`: the bar stays one line and the
+         brand pill keeps only its glyph/portrait. Clipped, not `display: none`,
+         so the link keeps its accessible name from the text; the page's own
+         `<h1>` carries the identity on screen. */
       @media (max-width: 520px) {
-        .is-home .nav-mobile .nav-brand {
+        .nav-mobile .nav-brand {
           padding: var(--space-1);
         }
 
-        .is-home .nav-mobile .nav-brand-text {
-          display: none;
+        .nav-mobile .nav-brand-text {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          margin: -1px;
+          padding: 0;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+          border: 0;
         }
       }
 
