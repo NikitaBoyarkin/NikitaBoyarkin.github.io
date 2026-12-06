@@ -9,6 +9,7 @@
 //   `Esc`    — SearchBox panel, glossary and writing filters
 //   arrows   — ProjectBoard's grid (`project-board-nav.ts`), and the writing
 //              list's ↑↓ between cards
+//   ⌥⌘W      — SiteTabs: close every tab of the strip but the current page
 //
 // `g h` / `g p` / `g w` sequences were considered and left out: the header rail
 // and the search field already reach every section in one action, so a second
@@ -26,6 +27,7 @@ const ROWS: Record<'ru' | 'en', ShortcutRow[]> = {
     { keys: '← → ↑ ↓', label: 'Перемещение по карточкам проектов' },
     { keys: 'Enter', label: 'Открыть карточку в фокусе' },
     { keys: 'Esc', label: 'Закрыть панель или сбросить фильтр' },
+    { keys: '⌥⌘W', label: 'Закрыть остальные вкладки полоски' },
   ],
   en: [
     { keys: '?', label: 'This list' },
@@ -33,6 +35,7 @@ const ROWS: Record<'ru' | 'en', ShortcutRow[]> = {
     { keys: '← → ↑ ↓', label: 'Move across project cards' },
     { keys: 'Enter', label: 'Open the focused card' },
     { keys: 'Esc', label: 'Close a panel or clear a filter' },
+    { keys: '⌥⌘W', label: 'Close every tab but this one' },
   ],
 };
 

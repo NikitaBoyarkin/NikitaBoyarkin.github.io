@@ -119,6 +119,16 @@ describe('? dialog', () => {
     expect(ru.some((keys) => keys.startsWith('g'))).toBe(false);
   });
 
+  it('binds ⌥⌘W in the tab strip and lists it in the sheet', () => {
+    const tabs = read('src/components/SiteTabs.astro');
+    // The chord, and the guard that keeps it silent when there is nothing to
+    // close — without it `preventDefault` would swallow an ordinary ⌘W.
+    expect(tabs).toMatch(/event\.metaKey \|\| event\.ctrlKey\) \|\| !event\.altKey/);
+    expect(tabs).toMatch(/if \(tabs\.length < 2\) return;/);
+    expect(shortcutRows('ru').map((row) => row.keys)).toContain('⌥⌘W');
+    expect(shortcutRows('en').map((row) => row.keys)).toContain('⌥⌘W');
+  });
+
   it('mounts once in the layout, from the shared module', () => {
     const base = read('src/layouts/Base.astro');
     expect(base).toMatch(/<ShortcutHelp lang=\{lang\} \/>/);
