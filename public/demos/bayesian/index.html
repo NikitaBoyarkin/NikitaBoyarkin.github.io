@@ -9,13 +9,25 @@
 <script src="/demos/demo-theme.js"></script>
 <link rel="stylesheet" href="/demos/demo.css">
 <script type="module" src="/demos/demo-nav.js"></script>
+<script src="/vendor/d3/d3.min.js"></script>
+<script src="/demos/demo-charts.js"></script>
 <style>
   /* Layout only. Colour, type family, radii, shadows and the wallpaper come
      from /demos/demo.css, which is also what makes this page follow the site's
-     three themes. This is the one demo canvas paints into, so its colours are
-     read back from the same tokens by demo-theme.js's demoTokens(). */
+     three themes. The chart is SVG on the shared engine, so the series colours
+     are CSS classes over --dv-* tokens and a theme switch needs no repaint. */
   .chart-wrap{position:relative; max-width:640px}
-  canvas{width:100%; height:300px; display:block; border-radius:var(--radius-md)}
+  .chart{width:100%; height:300px; display:block; border-radius:var(--radius-md)}
+  /* One line per engine call; the PoD series is an aligned overlay. */
+  .chart-over{position:absolute; inset:0; height:100%; pointer-events:none}
+  .series-p .dv-s1-line{stroke:var(--dv-bad)}
+  .series-p .dv-s1{fill:var(--dv-bad)}
+  .series-pod .dv-s1-line{stroke:var(--dv-good)}
+  .series-pod .dv-s1{fill:var(--dv-good)}
+  .chart-marker{pointer-events:none}
+  .dv-marker{stroke:var(--dv-current); stroke-width:2}
+  .hide-p #pChart .dv-s1-line,.hide-p #pChart circle{display:none}
+  .hide-pod #podChart{display:none}
   .controls{margin-top:14px; display:flex; flex-wrap:wrap; gap:var(--space-4); align-items:center}
   .slider{display:flex; align-items:center; gap:10px; flex:1; min-width:220px}
   input[type=range]{flex:1; accent-color:var(--text-accent)}
@@ -36,9 +48,9 @@
     border-radius:var(--radius-md); font-size:13px; max-width:640px}
   .flag.show{display:block}
 
-  /* Canvas is a tab stop: the ring is the only thing this adds. */
-  canvas:focus-visible{outline:2px solid var(--text-accent); outline-offset:2px}
-  /* Numbers the canvas cannot carry as text. Collapsed by default so the
+  /* The chart is a tab stop: the ring is the only thing this adds. */
+  .chart:focus-visible{outline:2px solid var(--text-accent); outline-offset:2px}
+  /* Numbers the SVG marks cannot carry as text. Collapsed by default so the
      board keeps its shape; the table is in the DOM for a no-JS reader and for
      anyone who wants the exact values behind a point. */
   .data{margin-top:var(--space-4); font-size:12px}
@@ -73,8 +85,12 @@
     <button type="button" data-s="pod" aria-pressed="false">PoD</button>
   </div>
 
-  <div class="chart-wrap"><canvas id="cv" width="1280" height="600" tabindex="0" role="img"
-    aria-label="p-value и PoD по размеру выборки от 100 до 3000: стрелки меняют n"></canvas></div>
+  <div class="chart-wrap" id="chartWrap">
+    <svg class="chart series-p" id="pChart" tabindex="0" role="img"
+      aria-label="p-value и PoD по размеру выборки от 100 до 3000: стрелки меняют n"></svg>
+    <svg class="chart chart-over series-pod" id="podChart" aria-hidden="true"></svg>
+    <svg class="chart chart-over chart-marker" id="markChart" aria-hidden="true"></svg>
+  </div>
 
   <div class="controls">
     <div class="slider">
@@ -143,97 +159,75 @@ const POD = [0.58,0.62,0.66,0.63,0.67,0.68,0.72,0.69,0.73,0.76,
              0.74,0.78,0.80,0.82,0.81,0.84,0.86,0.87,0.88,0.89,
              0.90,0.91,0.92,0.93,0.93,0.94,0.95,0.95,0.96,0.97];
 
-const cv = document.getElementById("cv");
-const ctx = cv.getContext("2d");
+const points = N.map((n, i) => ({ n: n, p: PVAL[i], pod: POD[i] }));
+const hostP = document.getElementById("pChart");
+const hostPod = document.getElementById("podChart");
+const hostMark = document.getElementById("markChart");
+const wrap = document.getElementById("chartWrap");
 const nInput = document.getElementById("n");
 const nVal = document.getElementById("nval");
 const pvEl = document.getElementById("pv");
 const pdEl = document.getElementById("pd");
 const flag = document.getElementById("flag");
+const tip = document.getElementById("tip");
 
-// Canvas cannot be recoloured by CSS, so the dataviz tokens are read back as
-// literal strings. demo-theme.js returns the SPECIFIED TEXT of each custom
-// property, which for these is a hex colour — usable as a strokeStyle with no
-// parsing. Re-read on demo:themechange rather than on every frame: a slider
-// drag would otherwise force a style recalc 30 times a second.
-const TOKEN_NAMES = ['--dv-axis','--dv-label','--dv-threshold','--dv-current',
-                     '--dv-bad','--dv-good','--font-sans'];
-let C = {};
-function readColors(){ C = window.demoTokens(TOKEN_NAMES); }
+// Рамка движка, повторённая для маркера и обратного пересчёта курсора:
+// те же отступы и тот же домен 100…3000, что у type:"line".
+const H = 300, PAD_L = 6, PAD_R = 6, PAD_T = 26, PAD_B = 34;
+const idxAt = n => Math.min(N.length - 1, Math.max(0, (n / 100) - 1));
 
 // Какие серии рисовать. Чипы меняют это; «Обе» — исходное состояние.
 let series = "both"; // both | p | pod
-// Одна и та же рамка нужна и рисованию, и обратному пересчёту координаты
-// курсора в индекс точки, поэтому она вынесена из draw().
-const PAD = {l:60, r:30, t:20, b:50};
 
-function idxAt(n){ return Math.min(N.length-1, Math.max(0, (n/100)-1)); }
-
-function draw(n){
-  const W = cv.width, H = cv.height;
-  const padL = PAD.l, padR = PAD.r, padT = PAD.t, padB = PAD.b;
-  const plotW = W - padL - padR, plotH = H - padT - padB;
-  ctx.clearRect(0,0,W,H);
-
-  const xAt = v => padL + (v - 100)/(3000-100) * plotW;
-  const yAt = v => padT + (1 - v) * plotH; // 0..1
-
-  // Сетка + оси. --dv-axis, не --border-color: сетка здесь — единственная
-  // привязка шкалы, то есть графический объект без текстового дубля (WCAG 1.4.11).
-  ctx.strokeStyle = C['--dv-axis']; ctx.fillStyle = C['--dv-label'];
-  ctx.lineWidth = 1; ctx.font = "20px " + C['--font-sans'];
-  [0, 0.25, 0.5, 0.75, 1].forEach(t=>{
-    const y = padT + (1-t)*plotH;
-    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(W-padR,y); ctx.stroke();
-    ctx.fillText(t.toFixed(2), 14, y+7);
-  });
-  // подписи n
-  [100,1000,2000,3000].forEach(v=>{
-    const x = xAt(v);
-    ctx.fillText(String(v), x-22, H-padB+28);
-  });
-  // порог 0.05
-  ctx.strokeStyle = C['--dv-threshold']; ctx.setLineDash([8,8]);
-  ctx.beginPath(); ctx.moveTo(padL, yAt(0.05)); ctx.lineTo(W-padR, yAt(0.05)); ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle = C['--dv-label'];
-  ctx.fillText("α = 0,05", W-padR-90, yAt(0.05)-6);
-
+// Линии обрываются на текущем n через .defined(): шкала остаётся 100…3000,
+// поэтому подписи и маркер не прыгают, а ползунок действительно перерисовывает.
+function render(n){
   const cut = idxAt(n);
+  const defined = (d, i) => i <= cut;
+  demoChart(hostP, {
+    type: "line",
+    data: points,
+    x: d => d.n,
+    value: d => d.p,
+    defined: defined,
+    points: true,
+    min: 0,
+    max: 1,
+    height: H,
+    threshold: {value: 0.05, label: "α = 0,05"},
+    label: d => String(d.n),
+    tip: d => "n = " + d.n + " · p-value " + d.p.toFixed(3) + " · PoD " + d.pod.toFixed(2),
+    aria: "p-value по размеру выборки: от " + PVAL[0].toFixed(2) + " при n = 100 до " +
+      PVAL[29].toFixed(3) + " при n = 3000"
+  });
+  demoChart(hostPod, {
+    type: "line",
+    data: points,
+    x: d => d.n,
+    value: d => d.pod,
+    defined: defined,
+    min: 0,
+    max: 1,
+    height: H,
+    tip: d => "n = " + d.n + " · PoD " + d.pod.toFixed(2),
+    aria: "PoD по размеру выборки: от " + POD[0].toFixed(2) + " при n = 100 до " +
+      POD[29].toFixed(2) + " при n = 3000"
+  });
+  drawMarker(n);
+}
 
-  if (series !== "pod"){
-  // p-value
-  ctx.strokeStyle = C['--dv-bad']; ctx.lineWidth = 4;
-  ctx.beginPath();
-  for (let i=0; i<=cut; i++){
-    const x = xAt(N[i]), y = yAt(PVAL[i]);
-    if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-  }
-  ctx.stroke();
-  // точки-маркеры ложной значимости (p<0.05 при PoD<0.85)
-  for (let i=0; i<=cut; i++){
-    if (PVAL[i] < 0.05 && POD[i] < 0.85){
-      ctx.fillStyle = C['--dv-bad'];
-      ctx.beginPath(); ctx.arc(xAt(N[i]), yAt(PVAL[i]), 7, 0, 2*Math.PI); ctx.fill();
-    }
-  }
-  }
-
-  if (series !== "p"){
-  // PoD
-  ctx.strokeStyle = C['--dv-good']; ctx.lineWidth = 4;
-  ctx.beginPath();
-  for (let i=0; i<=cut; i++){
-    const x = xAt(N[i]), y = yAt(POD[i]);
-    if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-  }
-  ctx.stroke();
-  }
-
-  // вертикаль на текущем n
-  ctx.strokeStyle = C['--dv-current']; ctx.lineWidth = 2;
-  const xn = xAt(n);
-  ctx.beginPath(); ctx.moveTo(xn, padT); ctx.lineTo(xn, padT+plotH); ctx.stroke();
+// Маркер текущего n — отдельный слой: движок перерисовывает хост целиком,
+// а координата считается по его же рамке (PAD и домен 100…3000).
+function drawMarker(n){
+  const W = Math.max(276, hostP.clientWidth || 320);
+  hostMark.setAttribute("viewBox", "0 0 " + W + " " + H);
+  while (hostMark.firstChild) hostMark.removeChild(hostMark.firstChild);
+  const x = PAD_L + (n - 100) / (3000 - 100) * (W - PAD_L - PAD_R);
+  const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  line.setAttribute("x1", x); line.setAttribute("x2", x);
+  line.setAttribute("y1", PAD_T); line.setAttribute("y2", H - PAD_B);
+  line.setAttribute("class", "dv-marker");
+  hostMark.appendChild(line);
 }
 
 function update(){
@@ -243,7 +237,7 @@ function update(){
   const pv = PVAL[i], pd = POD[i];
   pvEl.textContent = pv.toFixed(3);
   pdEl.textContent = pd.toFixed(2);
-  draw(n);
+  render(n);
   // Ловушка peeking: p<0.05, но PoD ещё низкая
   if (pv < 0.05 && pd < 0.85){
     flag.className = "demo-flag flag show";
@@ -259,13 +253,12 @@ function update(){
   } else {
     flag.className = "demo-flag flag";
   }
-  cv.setAttribute("aria-label",
+  hostP.setAttribute("aria-label",
     "n = " + n + ": p-value " + pv.toFixed(3) + ", PoD " + pd.toFixed(2) +
     ". Стрелки влево и вправо меняют размер выборки.");
 }
 
 // ── Тултип: точка под курсором (или текущее n при фокусе) ────────────────────
-const tip = document.getElementById("tip");
 function pointHtml(i){
   const pv = PVAL[i], pd = POD[i];
   const sub = pv < 0.05 && pd < 0.85 ? "ловушка peeking: значимо, но уверенности нет"
@@ -286,25 +279,25 @@ function showTip(i, x, y){
 function hideTip(){ tip.classList.remove("is-visible"); }
 
 // Обратный пересчёт X курсора в индекс: та же шкала 100…3000 и та же рамка,
-// что в draw(). За пределами поля точка прижимается к краю.
+// что в render(). За пределами поля точка прижимается к краю.
 function indexAtX(clientX){
-  const r = cv.getBoundingClientRect();
-  const x = (clientX - r.left) * (cv.width / r.width);
-  const plotW = cv.width - PAD.l - PAD.r;
-  const v = 100 + (x - PAD.l) / plotW * (3000 - 100);
+  const r = hostP.getBoundingClientRect();
+  const W = (hostP.viewBox && hostP.viewBox.baseVal && hostP.viewBox.baseVal.width) || r.width;
+  const x = (clientX - r.left) * (W / r.width);
+  const v = 100 + (x - PAD_L) / (W - PAD_L - PAD_R) * (3000 - 100);
   return Math.max(0, Math.min(N.length - 1, Math.round((v - 100) / 100)));
 }
 
-cv.addEventListener("mousemove", e => showTip(indexAtX(e.clientX), e.clientX + 14, e.clientY + 14));
-cv.addEventListener("mouseleave", hideTip);
-cv.addEventListener("focus", () => {
-  const r = cv.getBoundingClientRect();
+wrap.addEventListener("mousemove", e => showTip(indexAtX(e.clientX), e.clientX + 14, e.clientY + 14));
+wrap.addEventListener("mouseleave", hideTip);
+hostP.addEventListener("focus", () => {
+  const r = hostP.getBoundingClientRect();
   showTip(idxAt(+nInput.value), r.left + 12, r.top + 12);
 });
-cv.addEventListener("blur", hideTip);
+hostP.addEventListener("blur", hideTip);
 
 // Стрелки — это тот же ползунок: одна «ступень» = 100 наблюдений.
-cv.addEventListener("keydown", e => {
+hostP.addEventListener("keydown", e => {
   const cur = +nInput.value;
   let next = null;
   if (e.key === "ArrowRight" || e.key === "ArrowUp") next = Math.min(3000, cur + 100);
@@ -316,7 +309,7 @@ cv.addEventListener("keydown", e => {
   e.preventDefault();
   nInput.value = next;
   update();
-  const r = cv.getBoundingClientRect();
+  const r = hostP.getBoundingClientRect();
   showTip(idxAt(next), r.left + 12, r.top + 12);
 });
 
@@ -324,6 +317,8 @@ cv.addEventListener("keydown", e => {
 const pick = document.getElementById("pick");
 function setSeries(k){
   series = k;
+  wrap.classList.toggle("hide-p", k === "pod");
+  wrap.classList.toggle("hide-pod", k === "p");
   Array.from(pick.querySelectorAll("button")).forEach(b => {
     b.setAttribute("aria-pressed", String(b.dataset.s === k));
   });
@@ -344,12 +339,15 @@ pick.addEventListener("keydown", e => {
   setSeries(bs[j].dataset.s);
 });
 
-readColors();
-// Первый кадр — после загрузки Inter: иначе оси и подписи нарисовались бы
-// метриками фолбэк-шрифта и прыгнули, когда шрифт доедет.
+update();
+// Первый кадр — после загрузки Inter: иначе подписи нарисовались бы метриками
+// фолбэк-шрифта и прыгнули, когда шрифт доедет.
 document.fonts.ready.then(update);
 nInput.addEventListener("input", update);
-document.addEventListener("demo:themechange", ()=>{ readColors(); update(); });
+// Маркер держится на месте, когда движок пересчитывает ширину хоста.
+if (typeof ResizeObserver === "function") {
+  new ResizeObserver(() => drawMarker(+nInput.value)).observe(wrap);
+}
 </script>
 </body>
 </html>

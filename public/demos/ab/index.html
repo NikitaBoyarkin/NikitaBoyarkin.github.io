@@ -10,41 +10,40 @@
 <link rel="stylesheet" href="/demos/demo.css">
 <script type="module" src="/demos/demo-nav.js"></script>
 <script type="module" src="/demos/demo-tabs.js"></script>
+<script src="/vendor/d3/d3.min.js"></script>
+<script src="/demos/demo-charts.js"></script>
 <style>
   /* Layout only. Colour, type family, radii, shadows and the wallpaper come
      from /demos/demo.css, which is also what makes this page follow the site's
      three themes. No palette, no reset, no font stack, no heading sizes here. */
   section{margin-bottom:var(--space-4)}
-  .qrow{
-    display:grid; grid-template-columns:minmax(70px,92px) 1fr auto;
-    gap:var(--space-2) var(--space-3); align-items:center; margin-bottom:var(--space-2);
-  }
-  .qrow b{font-variant-numeric:tabular-nums; font-weight:600; white-space:nowrap}
-  /* Track = the rail a bar sits in. --background-tertiary reads as a recess
+  /* One meter row. The engine draws the label, the value and the bar; the
+     wrapper only positions the plan / goal rules over the bar. 30px = the
+     engine's 20px label line + its 8px bar + 2px of breathing room. */
+  .chartrow{position:relative; margin-bottom:var(--space-2)}
+  .barchart{display:block; width:100%; height:30px}
+  /* Track = the recess a bar sits in. --background-tertiary reads as a recess
      against the card's --background-secondary in all three themes. */
-  .track{
-    position:relative; height:20px; border-radius:var(--radius-sm);
-    background:var(--background-tertiary); overflow:hidden;
-  }
-  .bar{height:100%; border-radius:var(--radius-sm); transition:width .15s ease}
-  .plan{position:absolute; top:0; bottom:0; width:1px; background:var(--dv-axis)}
+  .barchart .dv-muted{fill:var(--background-tertiary)}
+  /* Control A is the recessive arm: the same mark in --text-muted, matching
+     the legend swatch. B keeps the one dataviz accent. */
+  .is-muted .dv-s1{fill:var(--text-muted)}
+  /* Plan / goal rules sit at the bar's own 8px band (y = 20…28 in the viewBox).
+     --dv-axis is the 3:1 graphical token, so the rule clears the floor. */
+  .plan,.meter-goal{position:absolute; top:20px; height:8px; width:1px;
+    background:var(--dv-axis); pointer-events:none}
+  .zlab{position:absolute; top:0; transform:translateX(-50%);
+    white-space:nowrap; pointer-events:none}
+  /* Interval rail: the engine draws the interval, the point and the zero rule;
+     this only reserves the label band above it. */
+  .ci-chart{display:block; width:100%; height:64px}
   .ticks{position:relative; height:18px; margin-top:var(--space-1)}
+  /* The rail's plot is inset by the engine's 6px padding; the tick strip
+     mirrors that inset, so a tick sits exactly under its value. */
+  .ci-ticks{margin-left:6px; margin-right:6px}
   .tick{position:absolute; top:0; transform:translateX(-50%); white-space:nowrap}
   .tick--start{transform:translateX(0)}
   .tick--end{transform:translateX(-100%)}
-  /* Interval rail: one shared scale, a zero line, the interval, the point.
-     margin-top leaves room for the "0 pp" label that sits above the rail. */
-  .ci{position:relative; height:26px; margin-top:var(--space-6);
-      border-radius:var(--radius-sm); background:var(--background-tertiary)}
-  .ci-bar{position:absolute; top:5px; bottom:5px; border-radius:var(--radius-full);
-          transition:left .15s ease, width .15s ease}
-  .ci-pt{position:absolute; top:3px; bottom:3px; width:2px; background:var(--dv-cell-ink)}
-  .zero{position:absolute; top:-5px; bottom:-5px; width:1px; background:var(--dv-axis)}
-  .zlab{position:absolute; top:-21px; transform:translateX(-50%); white-space:nowrap}
-  .meter{position:relative; height:14px; margin-top:var(--space-5);
-         border-radius:var(--radius-sm); background:var(--background-tertiary)}
-  .meter-fill{height:100%; border-radius:var(--radius-sm); transition:width .15s ease}
-  .meter-goal{position:absolute; top:-4px; bottom:-4px; width:1px; background:var(--dv-axis)}
   .ctl{display:flex; flex-wrap:wrap; gap:var(--space-3) var(--space-5);
        align-items:center; margin-top:var(--space-3)}
   .slider{display:flex; align-items:center; gap:var(--space-3); flex:1; min-width:190px}
@@ -55,18 +54,15 @@
   .num{font-variant-numeric:tabular-nums}
   /* Сноски берут вид у общего .demo-lede; локально остаётся только отступ. */
   .note{margin:var(--space-3) 0 0}
-  /* Bars are coloured by class, never by inline style, so a theme change
-     re-resolves them with no JavaScript. Data is the site's single dataviz
-     accent; control is the recessive mark. Colour stays redundant: every mark
-     carries its number. */
-  .m-data{background:var(--text-accent-dataviz)}
-  .m-muted{background:var(--text-muted)}
+  /* Legend swatches. Colour stays redundant: every mark carries its number. */
   .sw-data{background:var(--text-accent-dataviz)}
   .sw-muted{background:var(--text-muted)}
   /* Every chart mark is a tab stop; the ring is the only thing this adds. */
-  .track:focus-visible, .ci:focus-visible, .meter:focus-visible{
+  .barchart:focus-visible, .ci-chart:focus-visible{
     outline:2px solid var(--text-accent); outline-offset:2px;
   }
+  /* Second tooltip line as a block; demo.css colours .sub but leaves it inline. */
+  #tip .sub{display:block; margin-top:4px}
 </style>
 <meta name="description" content="Интерактивный разбор A/B-теста: SRM против плана 50/50, эффект с доверительным интервалом и мощность при разных α.">
 <link rel="canonical" href="https://nikitaboyarkin.github.io/demos/ab/">
@@ -90,21 +86,13 @@
 
   <section class="demo-card">
     <h2 class="demo-title">Проверка сплита (SRM)</h2>
-    <div class="qrow">
-      <span class="demo-kpi-label">Контроль A</span>
-      <div class="track" tabindex="0" role="img" data-chart="srmA" aria-label="SRM: доля контроля A — 292 из 600">
-        <div class="bar m-muted" id="srmA"></div>
-        <div class="plan" style="left:50%" title="План: 50% на руку"></div>
-      </div>
-      <b class="demo-kpi-label" id="srmAv"></b>
+    <div class="chartrow">
+      <svg class="barchart is-muted" id="srmAChart" data-chart="srmA" tabindex="0" role="img" aria-label="SRM: доля контроля A — 292 из 600"></svg>
+      <span class="plan" style="left:50%" title="План: 50% на руку"></span>
     </div>
-    <div class="qrow">
-      <span class="demo-kpi-label">Вариант B</span>
-      <div class="track" tabindex="0" role="img" data-chart="srmB" aria-label="SRM: доля варианта B — 308 из 600">
-        <div class="bar m-data" id="srmB"></div>
-        <div class="plan" style="left:50%"></div>
-      </div>
-      <b class="demo-kpi-label" id="srmBv"></b>
+    <div class="chartrow">
+      <svg class="barchart" id="srmBChart" data-chart="srmB" tabindex="0" role="img" aria-label="SRM: доля варианта B — 308 из 600"></svg>
+      <span class="plan" style="left:50%"></span>
     </div>
     <p class="demo-lede note">
       <span class="demo-flag demo-flag--ok" id="srmFlag"></span>
@@ -114,15 +102,11 @@
 
   <section class="demo-card">
     <h2 class="demo-title">Конверсия по рукавам</h2>
-    <div class="qrow">
-      <span class="demo-kpi-label">Контроль A</span>
-      <div class="track" tabindex="0" role="img" data-chart="cvA" aria-label="Конверсия контроля A — 46 из 292"><div class="bar m-muted" id="cvA"></div></div>
-      <b class="demo-kpi-label" id="cvAv"></b>
+    <div class="chartrow">
+      <svg class="barchart is-muted" id="cvAChart" data-chart="cvA" tabindex="0" role="img" aria-label="Конверсия контроля A — 46 из 292"></svg>
     </div>
-    <div class="qrow">
-      <span class="demo-kpi-label">Вариант B</span>
-      <div class="track" tabindex="0" role="img" data-chart="cvB" aria-label="Конверсия варианта B — 57 из 308"><div class="bar m-data" id="cvB"></div></div>
-      <b class="demo-kpi-label" id="cvBv"></b>
+    <div class="chartrow">
+      <svg class="barchart" id="cvBChart" data-chart="cvB" tabindex="0" role="img" aria-label="Конверсия варианта B — 57 из 308"></svg>
     </div>
     <div class="ticks">
       <span class="tick demo-axis-label tick--start" style="left:0">0%</span>
@@ -148,13 +132,11 @@
       <button type="button" data-k="conv" aria-pressed="true">Конверсия</button>
       <button type="button" data-k="ctr" aria-pressed="false">CTR (ratio)</button>
     </div>
-    <div class="ci" tabindex="0" role="img" data-chart="ci" aria-label="Доверительный интервал разницы конверсий при α = 0,05">
-      <span class="zlab demo-axis-label" id="ciZeroLab"></span>
-      <div class="ci-bar m-data" id="ciBar"></div>
-      <div class="ci-pt" id="ciPt"></div>
-      <div class="zero" id="ciZero"></div>
+    <div class="chartrow">
+      <span class="zlab demo-axis-label" id="ciZeroLab">0 pp</span>
+      <svg class="ci-chart" id="ciChart" data-chart="ci" tabindex="0" role="img" aria-label="Доверительный интервал разницы конверсий при α = 0,05"></svg>
     </div>
-    <div class="ticks">
+    <div class="ticks ci-ticks">
       <span class="tick demo-axis-label tick--start" id="ciT0"></span>
       <span class="tick demo-axis-label" id="ciT1"></span>
       <span class="tick demo-axis-label" id="ciT2"></span>
@@ -182,10 +164,10 @@
         <div class="num" id="pwM"></div>
       </div>
     </div>
-    <div class="meter" tabindex="0" role="img" data-chart="power" aria-label="Достигнутая мощность при эффекте 2,75 pp; цель 80%">
-      <span class="zlab demo-axis-label" style="left:80%">цель 80%</span>
-      <div class="meter-fill m-data" id="pwFill"></div>
-      <div class="meter-goal" style="left:80%"></div>
+    <div class="chartrow">
+      <span class="zlab demo-axis-label" style="left:calc(6px + (100% - 12px) * 0.8)">цель 80%</span>
+      <svg class="barchart" id="pwChart" data-chart="power" tabindex="0" role="img" aria-label="Достигнутая мощность при эффекте 2,75 pp; цель 80%"></svg>
+      <span class="meter-goal" style="left:calc(6px + (100% - 12px) * 0.8)"></span>
     </div>
     <div class="ticks">
       <span class="tick demo-axis-label tick--start" style="left:0">0%</span>

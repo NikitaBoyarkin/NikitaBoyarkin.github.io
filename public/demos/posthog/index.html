@@ -9,6 +9,8 @@
 <script src="/demos/demo-theme.js"></script>
 <link rel="stylesheet" href="/demos/demo.css">
 <script type="module" src="/demos/demo-nav.js"></script>
+<script src="/vendor/d3/d3.min.js"></script>
+<script src="/demos/demo-charts.js"></script>
 <script type="module" src="/demos/demo-tabs.js"></script>
 <style>
   /* Layout only. Colour, type family, radii, shadows and the wallpaper come
@@ -36,32 +38,34 @@
      to `background` in one declaration instead of an inline colour per bar. */
   .dv-s1{background:var(--text-accent-dataviz)}
 
-  /* Funnel: label + track per stage, numbers on the second grid row. */
-  .fstage{display:grid;grid-template-columns:126px 1fr;gap:2px var(--space-2);
-    align-items:center;margin-bottom:var(--space-2)}
-  .flab{font-size:12px;font-weight:600;color:var(--text-normal);overflow-wrap:anywhere}
-  .ftrack{position:relative;height:24px;background:var(--background-primary);
-    border-radius:var(--radius-sm)}
-  .fbar{position:absolute;left:0;top:0;bottom:0;border-radius:var(--radius-sm)}
-  .fbar.is-worst{outline:1px dashed var(--dv-threshold);outline-offset:2px}
-  .fnum{grid-column:2;font-size:10px;font-weight:600;color:var(--dv-label)}
-  .fhead{display:grid;grid-template-columns:126px 1fr;gap:var(--space-2)}
+  /* Funnel: step labels stay in HTML — the engine's 96px label column clips
+     the long snake_case step names. The bars come from /demos/demo-charts.js
+     (`barsH`: PAD.t 26, 26px rows), so the label grid mirrors those numbers. */
+  .fgrid{display:grid;grid-template-columns:152px 1fr;column-gap:var(--space-2);
+    margin-bottom:var(--space-2)}
+  .flabels{display:grid;grid-template-rows:repeat(5,26px);padding-top:26px;
+    font-size:12px;font-weight:600;color:var(--text-normal)}
+  .flabels span{display:flex;align-items:center;overflow-wrap:anywhere}
+  .flabels span.is-worst{text-decoration:underline dashed var(--dv-threshold);
+    text-underline-offset:3px}
+  .fchart{width:100%;height:168px;display:block}
+  .fhead{display:grid;grid-template-columns:152px 1fr;gap:var(--space-2)}
 
-  /* Retention triangle: 14 cohort rows × D0..D6. */
-  .mx{display:grid;grid-template-columns:96px repeat(7,1fr);gap:4px;max-width:680px}
-  .mxh{display:flex;align-items:center;justify-content:center;font-size:11px;
-    font-weight:600;color:var(--dv-label);padding:4px 0}
-  .mxr{display:flex;flex-direction:column;justify-content:center;font-size:11px;
-    font-weight:600;color:var(--dv-label);padding-left:2px;line-height:1.15}
-  .mxr span{font-size:9px;font-weight:400}
-  .mxc{position:relative;display:flex;align-items:center;justify-content:center;
-    min-height:30px;border-radius:var(--radius-sm);font-size:11px;font-weight:700;
-    color:var(--dv-cell-ink);cursor:default;
-    transition:transform .12s ease, box-shadow .12s ease}
-  .mxc:hover{transform:translateY(-2px);box-shadow:0 6px 16px var(--shadow-color);
-    z-index:var(--z-float)}
-  .mxc.empty{background:var(--background-primary);color:var(--dv-label);
-    font-weight:400}
+  /* Retention heatmap: the cells are the engine's `heat` type (null = no
+     observation → empty dashed cell, 0 → lightest filled step). The type has no
+     axis labels, so day headers and cohort rows are an HTML frame whose 8px/4px
+     insets and 24px rows match the engine's cell geometry. */
+  .mx2{display:grid;grid-template-columns:96px 1fr;grid-template-rows:auto 1fr;
+    column-gap:var(--space-2);max-width:680px}
+  .mx2-corner{grid-column:1;grid-row:1}
+  .mx2-days{grid-column:2;grid-row:1;display:grid;grid-template-columns:repeat(7,1fr);
+    padding:0 4px var(--space-1) 8px;font-size:11px;font-weight:600;
+    color:var(--dv-label);text-align:center}
+  .mx2-rows{grid-column:1;grid-row:2;display:grid;grid-template-rows:repeat(14,1fr);
+    padding:8px 0;font-size:9px;font-weight:600;color:var(--dv-label);line-height:1.15}
+  .mx2-rows span{display:flex;flex-direction:column;justify-content:center}
+  .mx2-rows b{font-weight:400;font-size:9px}
+  .mxchart{grid-column:2;grid-row:2;width:100%;height:352px;display:block}
   .scale{display:flex;height:12px;width:150px;border-radius:3px;overflow:hidden}
 
   /* A/B: arm rows, then the effect + interval on one pp axis. */
@@ -73,13 +77,11 @@
     border-radius:var(--radius-sm)}
   .abbar{position:absolute;left:0;top:0;bottom:0;border-radius:var(--radius-sm)}
   .abval{font-size:11px;font-weight:600;color:var(--dv-label);text-align:right}
-  .abaxis{width:100%;height:108px;display:block;margin-top:var(--space-2)}
-  /* Decision boundary, not an affordance: dashed so it reads as a reference
-     line, and stroke-only so no fill can flood an open path. The legend's
-     swatch needs the same colour as a fill, so it is a separate class — a
-     stroke-only utility leaves an HTML swatch invisible. */
-  .zero{stroke:var(--dv-threshold);stroke-dasharray:4 4}
-  .zero-key{background:var(--dv-threshold)}
+  .abaxis{width:100%;height:96px;display:block;margin-top:var(--space-2)}
+  /* The zero rule is drawn by the engine's `rail` type as a .dv-axis line, so
+     the legend swatch takes the same token as a background — a stroke-only
+     utility would leave an HTML swatch invisible. */
+  .zero-key{background:var(--dv-axis)}
 
   /* Footnote lines under a plot: .demo-axis-label carries the type and colour,
      only the spacing differs from an axis caption. */
@@ -87,20 +89,21 @@
   .note--tight{margin-top:var(--space-2)}
 
   @media (max-width:520px){
-    .fstage,.fhead{grid-template-columns:104px 1fr}
-    .flab{font-size:11px}
-    .mx{grid-template-columns:74px repeat(7,1fr)}
-    .mxc{min-height:26px;font-size:9px}
-    .mxr{font-size:9px}
+    .fhead,.fgrid{grid-template-columns:118px 1fr}
+    .flabels{font-size:10px}
+    .mx2{grid-template-columns:74px 1fr}
+    .mx2-rows{font-size:8px}
+    .mx2-rows b{font-size:8px}
     .abrow{grid-template-columns:92px 1fr 104px}
   }
 
   /* 360px: the matrix has to keep eight columns legible, so the label column
-     and the cell type shrink further rather than the matrix scrolling. */
+     shrinks further rather than the matrix scrolling. */
   @media (max-width:420px){
-    .mx{grid-template-columns:62px repeat(7,1fr);gap:2px}
-    .mxc{min-height:26px;font-size:8px}
-    .mxr{font-size:8px}
+    .mx2{grid-template-columns:62px 1fr;column-gap:4px}
+    .mx2-days{font-size:9px}
+    .mx2-rows{font-size:8px}
+    .mx2-rows b{font-size:8px}
     .abrow{grid-template-columns:80px 1fr 92px}
   }
 
@@ -142,7 +145,10 @@
         <span class="demo-axis-label">Шаг</span>
         <span class="demo-axis-label">Дошедшие пользователи, % от входа в воронку</span>
       </div>
-      <div id="funnel"></div>
+      <div class="fgrid">
+        <div class="flabels" id="f-labels" aria-hidden="true"></div>
+        <svg class="fchart" id="funnel" role="img" aria-label="Воронка активации: пользователи на каждом шаге"></svg>
+      </div>
       <p class="demo-axis-label note" id="f-note"></p>
     </section>
 
@@ -151,12 +157,17 @@
         <h2 class="demo-axis-label">Удержание: 14 дневных когорт × окно D0–D6</h2>
         <span class="demo-axis-label">когорта — день регистрации; удержан = выполнил core_action_performed в день N</span>
       </div>
-      <div class="mx" id="mx"></div>
+      <div class="mx2">
+        <div class="mx2-corner" aria-hidden="true"></div>
+        <div class="mx2-days" id="mx-days" aria-hidden="true"></div>
+        <div class="mx2-rows" id="mx-rows" aria-hidden="true"></div>
+        <svg class="mxchart" id="mx-chart" role="img" aria-label="Удержание: 14 дневных когорт, окно D0–D6"></svg>
+      </div>
       <div class="demo-legend note">
         <span>оттенок — относительная величина внутри матрицы:</span>
         <span>0 %<i class="scale" id="mx-scale"></i>41,8 %</span>
       </div>
-      <p class="demo-axis-label note note--tight">Процент напечатан в каждой ячейке, поэтому оттенок — дублирующий канал. Ячейка за незакрытым окном наблюдения (когорта + день &gt; 2026-09-15) пустая, а не 0 %: в снапшоте такие значения записаны как 0,0, и смешивать их с настоящим нулём нельзя. Ноль внутри окна — это наблюдение: «в этот день не вернулся никто».</p>
+      <p class="demo-axis-label note note--tight">Точный процент — в подсказке к ячейке; оттенок дублирует его и служит обзорным каналом. Ячейка за незакрытым окном наблюдения (когорта + день &gt; 2026-09-15) пустая, а не 0 %: в снапшоте такие значения записаны как 0,0, и смешивать их с настоящим нулём нельзя. Ноль внутри окна — это наблюдение: «в этот день не вернулся никто».</p>
     </section>
 
     <section class="demo-card">
@@ -238,10 +249,10 @@ const nf = (v,d) => v.toLocaleString("ru-RU",{minimumFractionDigits:d,maximumFra
 const int = v => nf(v,0);
 const pc  = (v,d) => nf(v, d == null ? 1 : d) + " %";
 
-/* Отображение значения на шаг последовательной шкалы. */
+/* Шаг последовательной шкалы — то же квантование, что у движка `heat`:
+   domain [0, RT_MAX] делится на 7 равных интервалов (легенда под полосой). */
 function seqClass(v){
-  const t = v / RT_MAX;
-  return "seq-" + (Math.max(0, Math.min(6, Math.round(t * 6))) + 1);
+  return "seq-" + (Math.max(0, Math.min(6, Math.floor(v / RT_MAX * 7))) + 1);
 }
 
 let seg = "all";
@@ -255,32 +266,32 @@ function renderFunnel(){
     if (n[i-1] - n[i] > n[wl-1] - n[wl]) wl = i;
   }
 
-  const host = document.getElementById("funnel");
-  host.textContent = "";
-  STEPS.forEach((s,i) => {
-    const stage = document.createElement("div");
-    stage.className = "fstage";
-    const lab = document.createElement("div");
-    lab.className = "flab";
-    lab.textContent = s;
-    const track = document.createElement("div");
-    track.className = "ftrack";
-    const bar = document.createElement("div");
-    bar.className = "fbar dv-s1" + (i === wi ? " is-worst" : "");
-    bar.style.width = (n[i] / first * 100) + "%";
-    bar.dataset.tip = s + " · " + int(n[i]) + " чел. · " + pc(n[i] / first * 100) +
-      " от входа в воронку" + (i === 0 ? "" : " · шаг " + pc(conv[i]));
-    track.appendChild(bar);
-    const num = document.createElement("div");
-    num.className = "fnum";
-    const loss = i === 0 ? null : n[i-1] - n[i];
-    num.textContent = int(n[i]) + " чел. · " + pc(n[i] / first * 100) + " от старта" +
-      (loss === null ? " · вход в воронку"
-        : " · шаг " + pc(conv[i]) + ", потеря " + int(loss) + " чел." +
-          (i === wi ? " — минимум конверсии" : "") +
-          (i === wl ? " — максимум потерь" : ""));
-    stage.appendChild(lab); stage.appendChild(track); stage.appendChild(num);
-    host.appendChild(stage);
+  // Подписи шагов — HTML-колонка рядом с графиком: движок barsH держит
+  // фиксированные 96px под подпись и обрезал бы core_action_performed.
+  const labels = document.getElementById("f-labels");
+  if (!labels.children.length){
+    STEPS.forEach(s => {
+      const sp = document.createElement("span");
+      sp.textContent = s;
+      labels.appendChild(sp);
+    });
+  }
+  Array.from(labels.children).forEach((sp, i) =>
+    sp.classList.toggle("is-worst", i === wi));
+
+  demoChart(document.getElementById("funnel"), {
+    type: "barsH",
+    data: STEPS.map((s, i) => ({s: s, n: n[i], i: i})),
+    value: d => d.n,
+    top: d => int(d.n),
+    max: first,
+    tip: d => d.s + " · " + int(d.n) + " чел. · " + pc(d.n / first * 100) +
+      " от входа в воронку" +
+      (d.i === 0 ? "" : " · шаг " + pc(conv[d.i]) + ", потеря " +
+        int(n[d.i-1] - d.n) + " чел."),
+    height: 168,
+    aria: "Воронка активации, сегмент " + (seg === "all" ? "все" : seg) + ": " +
+      STEPS.map((s, i) => s + " " + int(n[i])).join(", ")
   });
 
   document.getElementById("f-kpi").innerHTML =
@@ -305,45 +316,59 @@ function renderFunnel(){
 }
 
 function renderMx(){
-  const host = document.getElementById("mx");
-  host.textContent = "";
-  const corner = document.createElement("div");
-  corner.className = "mxh";
-  host.appendChild(corner);
-  DAYS.forEach(d => {
-    const h = document.createElement("div");
-    h.className = "mxh";
-    h.textContent = d;
-    host.appendChild(h);
-  });
   const last = new Date(RT.last + "T00:00:00Z").getTime();
   const DAYMS = 86400000;
-  RT.rows.forEach(row => {
-    const rh = document.createElement("div");
-    rh.className = "mxr";
-    rh.textContent = row.c.slice(5).replace("-", ".");
-    const rn = document.createElement("span");
-    rn.textContent = "n " + int(row.n);
-    rh.appendChild(rn);
-    host.appendChild(rh);
-    const c0 = new Date(row.c + "T00:00:00Z").getTime();
-    row.v.forEach((v,k) => {
-      const cell = document.createElement("div");
-      if (c0 + k * DAYMS > last){
-        cell.className = "mxc empty";
-        cell.textContent = "—";
-        cell.dataset.note = "Когорта " + row.c + " не дожила до окна " + DAYS[k] +
-          ": окно закрывается позже 2026-09-15 — наблюдения ещё нет.";
-      } else {
-        cell.className = "mxc " + seqClass(v);
-        cell.textContent = nf(v,1) + "%";
-        cell.dataset.note = "Когорта " + row.c + " (" + int(row.n) + " чел.), окно " + DAYS[k] +
-          ": вернулось " + nf(v,1) + " % когорты. Оттенок — шаг рампы относительно матрицы, число абсолютное.";
-      }
-      host.appendChild(cell);
+
+  // Подписи дней и когорт — HTML-рамка: у типа `heat` нет осей, а его
+  // внутренние отступы (8 сверху/слева, 8 снизу, 4 справа) и 24px строки
+  // повторены в CSS, поэтому подписи встают ровно по клеткам.
+  const days = document.getElementById("mx-days");
+  if (!days.children.length){
+    DAYS.forEach(d => {
+      const s = document.createElement("span");
+      s.textContent = d;
+      days.appendChild(s);
     });
+  }
+  const rowsEl = document.getElementById("mx-rows");
+  if (!rowsEl.children.length){
+    RT.rows.forEach(row => {
+      const s = document.createElement("span");
+      s.textContent = row.c.slice(5).replace("-", ".");
+      const n = document.createElement("b");
+      n.textContent = "n " + int(row.n);
+      s.appendChild(n);
+      rowsEl.appendChild(s);
+    });
+  }
+
+  // null = окно наблюдения ещё не закрылось. Настоящий 0 остаётся нулём и
+  // рисуется светлым, но заполненным шагом рампы — «—» и «0 %» не сливаются.
+  const data = RT.rows.map(row => {
+    const c0 = new Date(row.c + "T00:00:00Z").getTime();
+    return row.v.map((v, k) => (c0 + k * DAYMS > last ? null : v));
   });
+
+  demoChart(document.getElementById("mx-chart"), {
+    type: "heat",
+    data: data,
+    cols: DAYS.length,
+    min: 0,
+    max: RT_MAX,
+    height: 352,
+    tip: d => {
+      const row = RT.rows[d.r];
+      if (d.v == null) return "Когорта " + row.c + " · окно " + DAYS[d.c] +
+        " ещё не закрылось (позже " + RT.last + ") — наблюдения нет";
+      return "Когорта " + row.c + " (" + int(row.n) + " чел.), окно " + DAYS[d.c] +
+        ": вернулось " + nf(d.v, 1) + " % когорты";
+    },
+    aria: "Удержание по 14 дневным когортам: процент вернувшихся в день D0–D6, " +
+      "пустая клетка — окно наблюдения ещё не закрылось"
+  });
+
   const scale = document.getElementById("mx-scale");
+  scale.textContent = "";
   for (let i = 0; i <= 20; i++){
     const s = document.createElement("div");
     s.style.flex = "1";
@@ -391,55 +416,23 @@ function renderAb(){
     nf(AB.srmP,4) + " — назначение 857/852 согласуется с 50/50, поэтому эффект не артефакт неровной выборки. " +
     "Эффект задан генератором снапшота (это демонстрация метода, а не наблюдение продакшена).";
 
-  // Ось эффекта: общий pp-масштаб, ноль нарисован, поэтому интервал, накрывающий
-  // ноль, выглядел бы накрывающим ноль.
-  const svg = document.getElementById("ab-axis");
-  const W = Math.max(300, svg.clientWidth || 640), H = 108;
-  const padL = 8, padR = 8, dmin = -2, dmax = 24;
-  const plotW = W - padL - padR;
-  const x = v => padL + (v - dmin) / (dmax - dmin) * plotW;
-  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
-  svg.textContent = "";
-  const el = (t, a) => { const n = document.createElementNS("http://www.w3.org/2000/svg", t);
-    for (const k in a) n.setAttribute(k, a[k]); return n; };
-
-  const yBase = 56;
-  svg.appendChild(el("line", {x1: padL, x2: W - padR, y1: yBase, y2: yBase, class: "dv-axis"}));
-  [0, 5, 10, 15, 20].forEach(t => {
-    svg.appendChild(el("line", {x1: x(t), x2: x(t), y1: yBase, y2: yBase + 5, class: "dv-axis"}));
-    const lab = el("text", {x: x(t), y: yBase + 17, class: "dv-label", "text-anchor": "middle",
-      "font-size": 10});
-    lab.textContent = nf(t,0);
-    svg.appendChild(lab);
+  // CI-рейл: интервал, точка и нулевая линия на одном pp-масштабе. Числа
+  // (эффект, границы ДИ, chi2, p) остаются в ab-note под графиком.
+  demoChart(document.getElementById("ab-axis"), {
+    type: "rail",
+    data: [{value: diff, lo: AB.ci[0], hi: AB.ci[1]}],
+    value: d => d.value,
+    lo: d => d.lo,
+    hi: d => d.hi,
+    label: () => "new \u2212 control",
+    tip: d => "Разница " + nf(d.value, 1) + " п.п., 95 % ДИ " + nf(d.lo, 1) +
+      "–" + nf(d.hi, 1) + " п.п.",
+    zero: true,
+    height: 96,
+    aria: "Разница завершения онбординга new_onboarding минус control: " + nf(diff, 1) +
+      " п.п., 95 % ДИ от " + nf(AB.ci[0], 1) + " до " + nf(AB.ci[1], 1) +
+      " п.п., ноль вне интервала"
   });
-
-  // Ноль: пунктирная вертикаль через весь блок, подписан сверху.
-  svg.appendChild(el("line", {x1: x(0), x2: x(0), y1: 14, y2: yBase + 26, class: "zero"}));
-  const zl = el("text", {x: x(0), y: 10, class: "dv-label", "text-anchor": "middle",
-    "font-size": 10});
-  zl.textContent = "0";
-  svg.appendChild(zl);
-
-  const yEff = 40;
-  svg.appendChild(el("line", {x1: x(AB.ci[0]), x2: x(AB.ci[1]), y1: yEff, y2: yEff,
-    class: "dv-s1-line", "stroke-width": 3, "stroke-linecap": "round"}));
-  [AB.ci[0], AB.ci[1]].forEach(v => {
-    svg.appendChild(el("line", {x1: x(v), x2: x(v), y1: yEff - 7, y2: yEff + 7,
-      class: "dv-s1-line", "stroke-width": 3, "stroke-linecap": "round"}));
-    const t = el("text", {x: x(v), y: yEff + 24, class: "dv-label", "text-anchor": "middle",
-      "font-size": 10});
-    t.textContent = nf(v,1);
-    svg.appendChild(t);
-  });
-  svg.appendChild(el("circle", {cx: x(diff), cy: yEff, r: 5, class: "dv-s1"}));
-  const dl = el("text", {x: x(diff), y: yEff - 14, class: "dv-ink", "text-anchor": "middle",
-    "font-size": 11, "font-weight": 700});
-  dl.textContent = "+" + nf(diff,1) + " п.п.";
-  svg.appendChild(dl);
-  const cap = el("text", {x: W - padR, y: yBase + 31, class: "dv-label", "text-anchor": "end",
-    "font-size": 10});
-  cap.textContent = "разница new_onboarding \u2212 control, п.п.";
-  svg.appendChild(cap);
 }
 
 document.querySelectorAll("[data-seg]").forEach(b => {
@@ -476,7 +469,8 @@ document.addEventListener("mouseout", e => {
   if (!e.target.closest("[data-tip],[data-note]")) return;
   tip.classList.remove("is-visible");
 });
-window.addEventListener("resize", renderAb);
+// Resize — забота движка (ResizeObserver на каждом хосте): он же перерисовывает
+// график, когда demo-tabs.js показывает панель, скрытую при первом рендере.
 </script>
 </body>
 </html>

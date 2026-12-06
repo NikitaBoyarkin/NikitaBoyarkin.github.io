@@ -9,12 +9,15 @@
 <script src="/demos/demo-theme.js"></script>
 <link rel="stylesheet" href="/demos/demo.css">
 <script type="module" src="/demos/demo-nav.js"></script>
+<script src="/vendor/d3/d3.min.js"></script>
+<script src="/demos/demo-charts.js"></script>
 <style>
   /* Layout only: colour, type, radii, shadows and the wallpaper come from
      /demos/demo.css, which is what makes this page follow the site's three
-     themes. Local classes that map marks onto tokens: .s2/.s3 and .sw1-.sw3 —
-     demo.css ships one series class (.dv-s1) and the categorical set exists for
-     the rest; .mean is the average marker, which has no utility either. */
+     themes. The bars and the grouped series are drawn by /demos/demo-charts.js,
+     which takes its colours from --dv-cat-*; the swatches below re-use the same
+     three steps. The mean marker is the one annotation the engine has no type
+     for, so it is a token-styled overlay line over the chart box. */
   .tabs{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0 0 var(--space-4)}
   .tab{padding:var(--space-1) var(--space-3);font:inherit;font-size:12px;font-weight:600;
     line-height:1.5;color:var(--text-muted);background:var(--background-secondary);
@@ -23,6 +26,11 @@
   .tab[aria-pressed="true"]{color:var(--text-accent);border-color:var(--border-active)}
   .tab:focus-visible{outline:2px solid var(--text-accent);outline-offset:2px}
   .chart{width:100%;height:214px;display:block}
+  .chartwrap{position:relative}
+  .meanx{position:absolute;top:26px;bottom:34px;border-left:1px dashed var(--dv-threshold);
+    pointer-events:none}
+  .meanx-lab{position:absolute;top:8px;transform:translateX(-100%);padding-right:6px;
+    font-size:10px;color:var(--dv-label);white-space:nowrap;pointer-events:none}
   .demo-legend{margin-bottom:var(--space-3)}
   .cap{margin-top:var(--space-2);font-size:11px;font-weight:600;color:var(--dv-label)}
   /* The shelf grid is demo.css's (`.kpis`); only the space above it is local. */
@@ -38,10 +46,8 @@
   .tbl .num{font-family:var(--font-mono);white-space:nowrap}
   .tbl .ans{max-width:330px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   @media (max-width:520px){.tbl .ans{display:none}}
-  .s2{fill:var(--dv-cat-2)}          .s3{fill:var(--dv-cat-6)}
-  .sw1{background:var(--text-accent-dataviz)}
-  .sw2{background:var(--dv-cat-2)}   .sw3{background:var(--dv-cat-6)}
-  .mean{stroke:var(--dv-threshold);stroke-dasharray:4 4}
+  .sw1{background:var(--dv-cat-1)}
+  .sw2{background:var(--dv-cat-2)}   .sw3{background:var(--dv-cat-3)}
 </style>
 <meta name="description" content="Оценка RAG в два слоя: recall@k поиска и верность ответов на 20 размеченных вопросах по корпусу из 12 документов.">
 <link rel="canonical" href="https://nikitaboyarkin.github.io/demos/rag/">
@@ -77,7 +83,11 @@
   </section>
 
   <section id="viewGen" aria-label="Качество ответов" hidden>
-    <svg class="chart" id="genChart"></svg>
+    <div class="chartwrap">
+      <svg class="chart" id="genChart"></svg>
+      <span class="meanx" id="genMean" aria-hidden="true"></span>
+      <span class="meanx-lab" id="genMeanLab" aria-hidden="true"></span>
+    </div>
     <p class="cap">correctness по вопросам, бакеты по 0,2 · штриховая линия — среднее 0,37</p>
     <div class="kpis">
       <div class="kpi"><span class="demo-kpi-value" id="gFaith">—</span><span class="demo-kpi-label">faithfulness (20 из 20)</span></div>
@@ -125,72 +135,23 @@ const WORST = [
 ];
 
 const v2 = x => x.toFixed(2).replace(".", ",");
-const NS = "http://www.w3.org/2000/svg";
-const el = (t, a) => { const n = document.createElementNS(NS, t);
-  for (const k in a) n.setAttribute(k, a[k]); return n; };
-const txt = (x, y, cls, s, anchor) => { const t = el("text", {x: x, y: y, class: cls,
-  "text-anchor": anchor || "middle", "font-size": 10}); t.textContent = s; return t; };
-
-// Столбцы: одна группа на k, по столбику на метрику. Ширина контейнера идёт и
-// в viewBox, поэтому единица SVG = 1 CSS px и подписи не масштабируются.
-function drawGroups(host, groups, o) {
-  const W = Math.max(276, host.clientWidth || 320), H = 214;
-  const padT = 30, padB = 34, padL = 6, padR = 6;
-  const plotW = W - padL - padR, plotH = H - padT - padB, baseY = padT + plotH;
-  const slot = plotW / groups.length, n = groups[0].v.length;
-  const bw = Math.min(30, slot * 0.2), gap = Math.min(6, slot * 0.04);
-  const groupW = n * bw + (n - 1) * gap;
-  host.setAttribute("viewBox", "0 0 " + W + " " + H);
-  host.setAttribute("role", "img");
-  host.setAttribute("aria-label", o.label);
-  host.textContent = "";
-  host.appendChild(el("line", {x1: padL, x2: W - padR, y1: baseY, y2: baseY, class: "dv-axis"}));
-  groups.forEach((g, i) => {
-    const x0 = padL + slot * i + (slot - groupW) / 2;
-    g.v.forEach((v, j) => {
-      const h = Math.max(3, plotH * v), x = x0 + j * (bw + gap), y = baseY - h;
-      const r = el("rect", {x: x, y: y, width: bw, height: h, rx: 3, class: o.series[j].cls});
-      r.dataset.tip = g.label + " · " + o.series[j].name + " " + v2(v);
-      host.appendChild(r);
-      host.appendChild(txt(x + bw / 2, y - 5, "dv-ink", v2(v)));
-    });
-    host.appendChild(txt(padL + slot * i + slot / 2, baseY + 15, "dv-label", g.label));
-  });
-}
-
-// Гистограмма (одна серия) + штриховая линия среднего.
-function drawHist(host, bins, mean, o) {
-  const W = Math.max(276, host.clientWidth || 320), H = 214;
-  const padT = 26, padB = 34, padL = 6, padR = 6;
-  const plotW = W - padL - padR, plotH = H - padT - padB, baseY = padT + plotH;
-  const max = Math.max.apply(null, bins.map(b => b[1]));
-  const slot = plotW / bins.length, bw = Math.min(54, slot * 0.66);
-  host.setAttribute("viewBox", "0 0 " + W + " " + H);
-  host.setAttribute("role", "img");
-  host.setAttribute("aria-label", o.label);
-  host.textContent = "";
-  host.appendChild(el("line", {x1: padL, x2: W - padR, y1: baseY, y2: baseY, class: "dv-axis"}));
-  const mx = padL + (W - padL - padR) * mean;
-  host.appendChild(el("line", {x1: mx, x2: mx, y1: padT - 10, y2: baseY, class: "mean"}));
-  host.appendChild(txt(Math.min(mx, W - padR - 26), padT - 14, "dv-label", "среднее 0,37", "end"));
-  bins.forEach(([lab, cnt], i) => {
-    const h = Math.max(3, plotH * (cnt / max));
-    const x = padL + slot * i + (slot - bw) / 2, y = baseY - h;
-    const r = el("rect", {x: x, y: y, width: bw, height: h, rx: 3, class: "dv-s1"});
-    r.dataset.tip = "correctness " + lab + " · вопросов " + cnt + " из " + GEN.n;
-    host.appendChild(r);
-    host.appendChild(txt(x + bw / 2, y - 5, "dv-ink", String(cnt)));
-    host.appendChild(txt(padL + slot * i + slot / 2, baseY + 15, "dv-label", lab));
-    host.appendChild(txt(padL + slot * i + slot / 2, baseY + 27, "dv-label", "n " + cnt));
-  });
-}
 
 // ── Вид 1: качество поиска ─────────────────────────────────────────────
+// Одна группа на k, три серии внутри группы (--dv-cat-1..3 у движка).
 function renderRet() {
-  drawGroups(document.getElementById("retChart"), KS.map((k, i) => ({label: "k=" + k,
-    v: [RET.recall[i], RET.mrr[i], RET.prec[i]]})),
-    {series: [{cls: "dv-s1", name: "recall@k"}, {cls: "s2", name: "MRR@k"}, {cls: "s3", name: "precision@k"}],
-     label: "Поиск по k: recall@k и MRR@k равны 1,00 при k = 1, 3, 5; precision@k 1,00, 0,33, 0,20"});
+  demoChart(document.getElementById("retChart"), {
+    type: "grouped",
+    groups: KS.map(k => "k=" + k),
+    series: [
+      { key: "recall", label: "recall@k", values: RET.recall },
+      { key: "mrr", label: "MRR@k", values: RET.mrr },
+      { key: "prec", label: "precision@k", values: RET.prec }
+    ],
+    max: 1,
+    top: d => v2(d.value),
+    tip: d => "k=" + KS[d.gi] + " · " + d.series.label + " " + v2(d.value),
+    aria: "Поиск по k: recall@k и MRR@k равны 1,00 при k = 1, 3, 5; precision@k 1,00, 0,33, 0,20"
+  });
   document.getElementById("rCorpus").textContent = GEN.corpus;
   document.getElementById("rQ").textContent = GEN.n;
   document.getElementById("rRec").textContent = v2(RET.recall[2]);
@@ -198,10 +159,25 @@ function renderRet() {
 }
 
 // ── Вид 2: качество ответов ────────────────────────────────────────────
+// Гистограмма correctness (движок: bars) + среднее маркером поверх графика:
+// движок рисует только категориальную ось, а среднее здесь — точка на шкале 0–1.
 function renderGen() {
-  drawHist(document.getElementById("genChart"), HIST, GEN.mean,
-    {label: "Распределение correctness по 20 вопросам: " +
-      HIST.map(b => b[0] + " — " + b[1]).join(", ") + " вопросов"});
+  demoChart(document.getElementById("genChart"), {
+    type: "bars",
+    data: HIST.map(([lab, cnt]) => ({ lab: lab, cnt: cnt })),
+    value: d => d.cnt,
+    label: d => d.lab,
+    sub: d => "n " + d.cnt,
+    top: d => String(d.cnt),
+    tip: d => "correctness " + d.lab + " · вопросов " + d.cnt + " из " + GEN.n,
+    aria: "Распределение correctness по 20 вопросам: " +
+      HIST.map(b => b[0] + " — " + b[1]).join(", ") + " вопросов"
+  });
+  const at = "calc(6px + (100% - 12px) * " + GEN.mean + ")";
+  document.getElementById("genMean").style.left = at;
+  const lab = document.getElementById("genMeanLab");
+  lab.style.left = at;
+  lab.textContent = "среднее " + v2(GEN.mean);
   document.getElementById("gFaith").textContent = v2(GEN.faith);
   document.getElementById("gMean").textContent = v2(GEN.mean);
   document.getElementById("gMed").textContent = v2(GEN.med);
@@ -233,7 +209,8 @@ function show(which) {
 }
 tabs.ret.addEventListener("click", () => show("ret"));
 tabs.gen.addEventListener("click", () => show("gen"));
-window.addEventListener("resize", () => render(views.ret.hidden ? "gen" : "ret"));
+// Перерисовка при resize — забота движка: у каждого хоста свой ResizeObserver,
+// который также добирает панель, скрытую в момент первого вызова.
 
 // Тултип: деталь к каждому столбику (значения подписаны и в самой диаграмме).
 function onMove(e) {
@@ -252,6 +229,11 @@ for (const id of ["viewRet", "viewGen"]) {
 }
 
 renderRet();
+// Оба вида рисуются на старте: скрытая панель измеряется в 0, а движок берёт
+// минимальную ширину, поэтому пустого <svg> в DOM не остаётся — гейт читает
+// пустой svg как сломанную страницу. На показе панели ResizeObserver
+// перерисовывает график в полную ширину.
+renderGen();
 </script>
 </body>
 </html>

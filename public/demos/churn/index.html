@@ -9,6 +9,8 @@
 <script src="/demos/demo-theme.js"></script>
 <link rel="stylesheet" href="/demos/demo.css">
 <script type="module" src="/demos/demo-nav.js"></script>
+<script src="/vendor/d3/d3.min.js"></script>
+<script src="/demos/demo-charts.js"></script>
 <style>
   /* Layout only: colour, type, radii, shadows and the wallpaper come from
      /demos/demo.css, which is what makes this page follow the site's three
@@ -34,6 +36,9 @@
   .flag{display:block;margin-top:var(--space-4);padding:var(--space-2) var(--space-3);
     border-radius:var(--radius-md);font-size:12px;max-width:760px}
   .mean{stroke:var(--dv-threshold);stroke-dasharray:4 4}
+  /* Deciles the campaign does not contact. Opacity, not a colour: the mark
+     stays --text-accent-dataviz, it just recedes behind the chosen top-N. */
+  .is-out{opacity:.35}
 </style>
 <meta name="description" content="Churn-скоринг LightGBM: ползунок порога контакта показывает охват кампании, пойманную долю отточников и цену ошибки.">
 <link rel="canonical" href="https://nikitaboyarkin.github.io/demos/churn/">
@@ -106,48 +111,6 @@ const pct = (x, d) => (x * 100).toFixed(d == null ? 1 : d).replace(".", ",") + "
 const pp = (x, d) => (x * 100).toFixed(d == null ? 1 : d).replace(".", ",");   // п.п., без «%»
 const num = (x, d) => x.toFixed(d == null ? 3 : d).replace(".", ",");
 const cnt = x => x.toLocaleString("ru-RU");
-const NS = "http://www.w3.org/2000/svg";
-const el = (t, a) => { const n = document.createElementNS(NS, t);
-  for (const k in a) n.setAttribute(k, a[k]); return n; };
-
-// Столбцы. Ширина контейнера подставляется и в viewBox, поэтому единица SVG =
-// 1 CSS px: подписи не масштабируются с графиком и читаются на 360px.
-function draw(host, bars, o) {
-  const W = Math.max(276, host.clientWidth || 320), H = 214;
-  const padT = 26, padB = 34, padL = 6, padR = 6;
-  const plotW = W - padL - padR, plotH = H - padT - padB;
-  const slot = plotW / bars.length, bw = Math.min(46, slot * 0.62), baseY = padT + plotH;
-  host.setAttribute("viewBox", "0 0 " + W + " " + H);
-  host.setAttribute("role", "img");
-  host.setAttribute("aria-label", o.label);
-  host.textContent = "";
-  host.appendChild(el("line", {x1: padL, x2: W - padR, y1: baseY, y2: baseY, class: "dv-axis"}));
-  if (o.base) {
-    const y = padT + plotH * (1 - o.base);
-    host.appendChild(el("line", {x1: padL, x2: W - padR, y1: y, y2: y, class: "mean"}));
-    const t = el("text", {x: W - padR, y: y - 4, class: "dv-label", "text-anchor": "end",
-      "font-size": 10});
-    t.textContent = "база 17,4%";
-    host.appendChild(t);
-  }
-  bars.forEach((b, i) => {
-    const h = Math.max(3, plotH * b.v), x = padL + slot * i + (slot - bw) / 2, y = baseY - h;
-    const r = el("rect", {x: x, y: y, width: bw, height: h, rx: 3, class: "dv-s1" + (b.out ? " is-out" : "")});
-    r.dataset.tip = b.tip;   // в data, а не в <title>: иначе браузерная подсказка поверх .demo-tooltip
-    host.appendChild(r);
-    const v = el("text", {x: x + bw / 2, y: y - 5, class: "dv-ink", "text-anchor": "middle",
-      "font-size": 10, "font-weight": 600});
-    v.textContent = b.top;
-    host.appendChild(v);
-    [[b.label, 15], [b.sub, 27]].forEach(([txt, dy]) => {
-      if (!txt) return;
-      const t = el("text", {x: padL + slot * i + slot / 2, y: baseY + dy, class: "dv-label",
-        "text-anchor": "middle", "font-size": 10});
-      t.textContent = txt;
-      host.appendChild(t);
-    });
-  });
-}
 
 // ── Вид 1: децили риска + порог контакта ────────────────────────────────
 const cut = document.getElementById("cut"), tip = document.getElementById("tip");
@@ -158,12 +121,23 @@ function renderRisk() {
   let contacted = 0, caught = 0;
   for (let i = 0; i < k; i++) { contacted += DEC[i].n; caught += DEC[i].c; }
   const prec = caught / contacted;
-  draw(riskHost, DEC.map((d, i) => ({v: d.c / d.n, out: i >= k, label: "D" + (i + 1),
-    top: Math.round(d.c / d.n * 100) + "%", sub: cnt(d.n),
-    tip: "D" + (i + 1) + " · скор " + num(d.lo, 2) + "–" + num(d.hi, 2) + " · отточников " +
-      d.c + " из " + d.n + " (" + pct(d.c / d.n) + ")" })),
-    {base: BASE, label: "Доля оттока по децилям риска: от " + pct(DEC[0].c / DEC[0].n) +
-      " в D1 до " + pct(DEC[9].c / DEC[9].n) + " в D10"});
+  demoChart(riskHost, {
+    type: "bars",
+    data: DEC,
+    value: d => d.c / d.n,
+    label: (d, i) => "D" + (i + 1),
+    sub: d => cnt(d.n),
+    top: d => Math.round(d.c / d.n * 100) + "%",
+    tip: (d, i) => "D" + (i + 1) + " · скор " + num(d.lo, 2) + "–" + num(d.hi, 2) + " · отточников " +
+      d.c + " из " + d.n + " (" + pct(d.c / d.n) + ")",
+    mark: (d, i) => (i >= k ? "is-out" : ""),
+    base: { value: BASE, label: "база 17,4%" },
+    // The lede promises "% от 100", so the plot is anchored at 1, not at the
+    // tallest decile — otherwise D1 at 94,6% would read as a full bar.
+    max: 1,
+    aria: "Доля оттока по децилям риска: от " + pct(DEC[0].c / DEC[0].n) + " в D1 до " +
+      pct(DEC[9].c / DEC[9].n) + " в D10",
+  });
   document.getElementById("cutVal").textContent = k;
   document.getElementById("cutTxt").textContent = "контактируем D1" + (k > 1 ? "–D" + k : "");
   document.getElementById("kContacted").textContent = cnt(contacted);
@@ -175,11 +149,18 @@ function renderRisk() {
 
 // ── Вид 2: отток по числу активных дней ─────────────────────────────────
 function renderAct() {
-  draw(document.getElementById("actChart"), ACT.map(a => ({v: a.c / a.n, label: a.b + " дн.",
-    top: Math.round(a.c / a.n * 100) + "%", sub: "n " + cnt(a.n),
-    tip: a.b + " активных дней · отточников " + a.c + " из " + a.n + " (" + pct(a.c / a.n) + ")" })),
-    {label: "Доля оттока по активным дням за 30 дней: " +
-      ACT.map(a => a.b + " — " + pct(a.c / a.n)).join(", ")});
+  demoChart(document.getElementById("actChart"), {
+    type: "bars",
+    data: ACT,
+    value: a => a.c / a.n,
+    label: a => a.b + " дн.",
+    sub: a => "n " + cnt(a.n),
+    top: a => Math.round(a.c / a.n * 100) + "%",
+    tip: a => a.b + " активных дней · отточников " + a.c + " из " + a.n + " (" + pct(a.c / a.n) + ")",
+    max: 1,
+    aria: "Доля оттока по активным дням за 30 дней: " +
+      ACT.map(a => a.b + " — " + pct(a.c / a.n)).join(", "),
+  });
   const top = ACT[0], bot = ACT[4];
   document.getElementById("aTop").textContent = pct(top.c / top.n);
   document.getElementById("aBot").textContent = pct(bot.c / bot.n);
@@ -199,7 +180,8 @@ const render = which => (which === "risk" ? renderRisk : renderAct)();
 tabs.risk.addEventListener("click", () => show("risk"));
 tabs.act.addEventListener("click", () => show("act"));
 cut.addEventListener("input", renderRisk);
-window.addEventListener("resize", () => render(views.risk.hidden ? "act" : "risk"));
+// Redraw on resize is the engine's job now (ResizeObserver on each host), which
+// also covers the panel that was hidden when the switch revealed it.
 
 // Тултип: подробность к каждому столбцу (значения подписаны и в самой диаграмме).
 function onMove(e) {
@@ -217,6 +199,10 @@ for (const id of ["viewRisk", "viewAct"]) {
 }
 
 renderRisk();
+// Both views draw at boot, not lazily on first tab switch: a hidden chart that
+// was never drawn is an empty <svg> in the DOM, which the render gate reads as
+// a broken page. The second view is two hundred pixels of static bars.
+renderAct();
 </script>
 </body>
 </html>

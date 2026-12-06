@@ -9,6 +9,8 @@
 <script src="/demos/demo-theme.js"></script>
 <link rel="stylesheet" href="/demos/demo.css">
 <script type="module" src="/demos/demo-nav.js"></script>
+<script src="/vendor/d3/d3.min.js"></script>
+<script src="/demos/demo-charts.js"></script>
 <script type="module" src="/demos/demo-tabs.js"></script>
 <style>
   /* Layout only. Colour, type family, radii, shadows and the wallpaper come
@@ -30,12 +32,15 @@
   .ctrl:focus-visible{outline:2px solid var(--text-accent);outline-offset:2px}
 
   /* demo.css's shared `.dv-s1` is a `fill` utility — the SVG series class. The
-     funnel bars here are HTML boxes, so the series token is re-applied to
-     `background` in one declaration instead of an inline colour per bar. */
+     legend swatch is an HTML box, so the series token is re-applied to
+     `background` in one declaration instead of an inline colour. */
   .dv-s1{background:var(--text-accent-dataviz)}
 
+  /* Both charts are drawn by /demos/demo-charts.js: the MRR area keeps the
+     page's 238px box, the funnel's horizontal bars size themselves from the
+     row count (PAD.t 26 + 5 rows × 26 + 12). */
   .chart{width:100%;height:238px;display:block}
-  .gridline{stroke:var(--dv-axis);stroke-dasharray:2 4}
+  .chart--funnel{height:168px}
 
   /* Multipage structure: sidebar nav next to the page body it selects. */
   .flow{display:grid;grid-template-columns:196px 1fr;gap:var(--space-3);
@@ -56,15 +61,6 @@
   .bullets{display:flex;flex-direction:column;gap:3px}
   .bullets span{font-size:11px;color:var(--text-muted)}
 
-  /* Funnel: label + track per step, numbers on the second grid row. */
-  .stage{display:grid;grid-template-columns:112px 1fr;gap:2px var(--space-2);
-    align-items:center;margin-bottom:var(--space-2)}
-  .lab{font-size:12px;font-weight:600;color:var(--text-normal);overflow-wrap:anywhere}
-  .track{position:relative;height:22px;background:var(--background-primary);
-    border-radius:var(--radius-sm)}
-  .bar{position:absolute;left:0;top:0;bottom:0;border-radius:var(--radius-sm)}
-  .num{grid-column:2;font-size:10px;font-weight:600;color:var(--dv-label)}
-
   /* Two short columns for the "live vs static" note. */
   .cols{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
   .col{display:flex;flex-direction:column;gap:var(--space-2)}
@@ -77,8 +73,6 @@
   @media (max-width:560px){
     .flow{grid-template-columns:1fr}
     .cols{grid-template-columns:1fr}
-    .stage{grid-template-columns:92px 1fr}
-    .lab{font-size:11px}
   }
 </style>
 <meta name="description" content="Снимок Streamlit-приложения: KPI-борд продуктовой аналитики на 8 000 пользователей — MRR, рост, удержание, конверсия.">
@@ -158,7 +152,9 @@
         <h2 class="demo-axis-label">Воронка AARRR — вид страницы Funnel</h2>
         <span class="demo-flag" id="fn-flag"></span>
       </div>
-      <div id="funnel"></div>
+      <div id="funnel">
+        <svg class="chart chart--funnel" id="funnel-chart" role="img" aria-label="Воронка AARRR: уникальные пользователи на каждом шаге"></svg>
+      </div>
       <p class="demo-axis-label note">Уникальные пользователи на каждом шаге (<code>funnel_counts</code>), а не последовательная воронка. Шаги app_open и signup совпадают по построению датасета — оба пишутся на дату регистрации, поэтому 100 % на втором шаге это определение, а не конверсия. Настоящий отвал начинается с activate.</p>
     </section>
 
@@ -234,8 +230,6 @@ const int = v => nf(v,0);
 const endless = v => v.toLocaleString("ru-RU",{maximumFractionDigits:0}) + " $";
 const pc = (v,d) => nf(v, d == null ? 1 : d) + " %";
 const monLab = m => RU_MON[parseInt(m.slice(5),10) - 1] + " " + m.slice(2,4);
-const el = (t,a) => { const n = document.createElementNS("http://www.w3.org/2000/svg", t);
-  for (const k in a) n.setAttribute(k, a[k]); return n; };
 
 let metric = "total";
 
@@ -292,88 +286,44 @@ function renderMrr(){
       "сравнима внутри одного плана, но не с кривой другого плана.";
   }
 
-  const svg = document.getElementById("mrr-chart");
-  const W = Math.max(300, svg.clientWidth || 640), H = 238;
-  const padT = 16, padB = 34, padL = 52, padR = 12;
-  const plotW = W - padL - padR, plotH = H - padT - padB;
-  const x = i => padL + (MONTHS.length === 1 ? plotW/2 : i / (MONTHS.length - 1) * plotW);
-  const y = v => padT + plotH * (1 - v / max);
-  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
-  svg.textContent = "";
-
-  const ticks = [0, .25, .5, .75, 1].map(t => Math.round(max * t));
-  ticks.forEach(tv => {
-    const yy = y(tv);
-    svg.appendChild(el("line", {x1: padL, x2: W - padR, y1: yy, y2: yy, class: "gridline"}));
-    const lab = el("text", {x: padL - 6, y: yy + 3, class: "dv-label",
-      "text-anchor": "end", "font-size": 10});
-    lab.textContent = int(tv);
-    svg.appendChild(lab);
+  // Area + line по месяцам. Ось Y растянута под выбранную серию (max × 1,08 —
+  // запас над верхней точкой), поэтому форма кривой сравнима внутри одного
+  // плана, но не между планами; это же оговорено в mrr-note.
+  demoChart(document.getElementById("mrr-chart"), {
+    type: "area",
+    data: series.map((v, i) => ({m: MONTHS[i], v: v})),
+    value: d => d.v,
+    label: d => monLab(d.m),
+    tip: d => monLab(d.m) + " · " + METRIC_LABEL[metric] + " " + endless(d.v),
+    points: true,
+    max: max,
+    height: 238,
+    aria: "Рост MRR по месяцам, январь 2024 — июнь 2025"
   });
-  svg.appendChild(el("line", {x1: padL, x2: W - padR, y1: y(0), y2: y(0), class: "dv-axis"}));
-
-  const step = W > 520 ? 3 : 5;
-  MONTHS.forEach((m,i) => {
-    if (i % step !== 0 && i !== MONTHS.length - 1) return;
-    const t = el("text", {x: x(i), y: H - 14, class: "dv-label",
-      "text-anchor": "middle", "font-size": 10});
-    t.textContent = monLab(m);
-    svg.appendChild(t);
-  });
-
-  const area = "M " + x(0) + " " + y(0) + " " +
-    series.map((v,i) => "L " + x(i) + " " + y(v)).join(" ") +
-    " L " + x(series.length-1) + " " + y(0) + " Z";
-  svg.appendChild(el("path", {d: area, class: "dv-s1", "fill-opacity": 0.16}));
-  svg.appendChild(el("polyline", {
-    points: series.map((v,i) => x(i) + "," + y(v)).join(" "),
-    class: "dv-s1-line", fill: "none", "stroke-width": 2.5,
-    "stroke-linejoin": "round", "stroke-linecap": "round"}));
-
-  series.forEach((v,i) => {
-    const c = el("circle", {cx: x(i), cy: y(v), r: i === series.length - 1 ? 4 : 2.2,
-      class: "dv-s1"});
-    c.dataset.tip = monLab(MONTHS[i]) + " · " + METRIC_LABEL[metric] + " " + endless(v);
-    svg.appendChild(c);
-  });
-  const lastLab = el("text", {x: x(series.length-1), y: y(last) - 10, class: "dv-ink",
-    "text-anchor": "end", "font-size": 10, "font-weight": 700});
-  lastLab.textContent = endless(last);
-  svg.appendChild(lastLab);
-  const ylab = el("text", {x: padL - 6, y: padT - 4, class: "dv-label",
-    "text-anchor": "end", "font-size": 10});
-  ylab.textContent = "MRR, $";
-  svg.appendChild(ylab);
 }
 
 function renderFunnel(){
-  const host = document.getElementById("funnel");
-  host.textContent = "";
   const first = FUNNEL[0][1];
   let wi = 1;
   for (let i = 2; i < FUNNEL.length; i++)
     if (FUNNEL[i][1] / FUNNEL[i-1][1] < FUNNEL[wi][1] / FUNNEL[wi-1][1]) wi = i;
-  FUNNEL.forEach(([name,n], i) => {
-    const stage = document.createElement("div");
-    stage.className = "stage";
-    const lab = document.createElement("div");
-    lab.className = "lab";
-    lab.textContent = name;
-    const track = document.createElement("div");
-    track.className = "track";
-    const bar = document.createElement("div");
-    bar.className = "bar dv-s1";
-    bar.style.width = (n / first * 100) + "%";
-    track.appendChild(bar);
-    const num = document.createElement("div");
-    num.className = "num";
-    const step = i === 0 ? null : n / FUNNEL[i-1][1] * 100;
-    num.textContent = int(n) + " чел. · " + pc(n / first * 100) + " от app_open" +
-      (step === null ? " · вход в воронку"
-        : " · шаг " + pc(step) + ", потеря " + int(FUNNEL[i-1][1] - n) + " чел." +
-          (i === wi ? " — максимум" : ""));
-    stage.appendChild(lab); stage.appendChild(track); stage.appendChild(num);
-    host.appendChild(stage);
+  // Horizontal bars: длина — доля от входа в воронку, подпись справа — люди.
+  // Подробность шага (конверсия и потеря) уходит в подсказку: на полосе от
+  // 100 % места под неё нет, а числа те же.
+  demoChart(document.getElementById("funnel-chart"), {
+    type: "barsH",
+    data: FUNNEL.map(([name, n], i) => ({name: name, n: n, i: i})),
+    value: d => d.n,
+    label: d => d.name,
+    top: d => int(d.n),
+    max: first,
+    tip: d => d.name + " · " + int(d.n) + " чел. · " + pc(d.n / first * 100) + " от app_open" +
+      (d.i === 0 ? " · вход в воронку"
+        : " · шаг " + pc(d.n / FUNNEL[d.i-1][1] * 100) + ", потеря " +
+          int(FUNNEL[d.i-1][1] - d.n) + " чел." + (d.i === wi ? " — максимум" : "")),
+    height: 168,
+    aria: "Воронка AARRR: уникальные пользователи на каждом шаге — " +
+      FUNNEL.map(([name, n]) => name + " " + int(n)).join(", ")
   });
   document.getElementById("fn-flag").textContent =
     "макс. отвал: " + FUNNEL[wi-1][0] + " → " + FUNNEL[wi][0] + " (−" +
@@ -412,7 +362,8 @@ document.addEventListener("mouseout", e => {
   if (!e.target.closest("[data-tip]")) return;
   tip.classList.remove("is-visible");
 });
-window.addEventListener("resize", renderMrr);
+// Resize — забота движка (ResizeObserver на каждом хосте), он же перерисовывает
+// график, когда demo-tabs.js показывает панель, скрытую при первом рендере.
 </script>
 </body>
 </html>

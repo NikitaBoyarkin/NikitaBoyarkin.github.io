@@ -11,7 +11,7 @@ const D = {
 const $ = id => document.getElementById(id);
 const n1 = v => v.toFixed(1).replace(".", ",");
 const n2 = v => v.toFixed(2).replace(".", ",");
-const sg = v => (v > 0 ? "+" : "\u2212") + Math.abs(v).toFixed(2).replace(".", ",");
+const sg = v => (v > 0 ? "+" : "−") + Math.abs(v).toFixed(2).replace(".", ",");
 
 // Нормальный CDF (Zelen & Severo 26.2.17) и обратный к нему бисекцией по тому же
 // CDF — одна функция на мощность и на границы интервала, чтобы они не разъехались.
@@ -28,26 +28,18 @@ function zcrit(a){
   return (lo + hi) / 2;
 }
 
-// ── SRM и доли по рукавам: детерминировано, рисуется один раз ───────────────
+// ── SRM: детерминировано, рисуется один раз ─────────────────────────────────
 const s = D.srm, shareA = s.nA / (s.nA + s.nB) * 100, shareB = 100 - shareA;
-$("srmA").style.width = shareA + "%";
-$("srmB").style.width = shareB + "%";
-$("srmAv").textContent = s.nA + " · " + n1(shareA) + "%";
-$("srmBv").textContent = s.nB + " · " + n1(shareB) + "%";
 const ok = s.p > s.flagAt;
 $("srmFlag").className = "demo-flag" + (ok ? " demo-flag--ok" : "");
 $("srmFlag").textContent = (ok ? "SRM не обнаружен" : "SRM обнаружен") +
-  " — \u03c7\u00b2 = " + n2(s.chi2) + ", p = " + n2(s.p) + " (порог 0,001)";
+  " — χ² = " + n2(s.chi2) + ", p = " + n2(s.p) + " (порог 0,001)";
 
 const cvScale = 20; // ось графика конверсии: 0…20%
-$("cvA").style.width = D.conv.rA / cvScale * 100 + "%";
-$("cvB").style.width = D.conv.rB / cvScale * 100 + "%";
-$("cvAv").textContent = n2(D.conv.rA) + "%";
-$("cvBv").textContent = n2(D.conv.rB) + "%";
 $("cvAbs").textContent = sg(D.conv.abs) + " pp";
 $("cvRel").textContent = sg(D.conv.rel) + "%";
-$("cvRaw").textContent = "Сырьё: A \u2014 " + D.conv.kA + " конверсий из " + D.conv.nA +
-  ", B \u2014 " + D.conv.kB + " из " + D.conv.nB + ". CTR: A " + D.ctr.kA + "/" + D.ctr.xA +
+$("cvRaw").textContent = "Сырьё: A — " + D.conv.kA + " конверсий из " + D.conv.nA +
+  ", B — " + D.conv.kB + " из " + D.conv.nB + ". CTR: A " + D.ctr.kA + "/" + D.ctr.xA +
   ", B " + D.ctr.kB + "/" + D.ctr.xB + ".";
 
 // ── Шкала интервала: у каждой метрики своя ──────────────────────────────────
@@ -60,7 +52,6 @@ const CI = {
   ctr:  {label:"CTR (ratio)", lo:-0.5, hi:1.5, ticks:[-0.5, 0, 0.5, 1]}
 };
 let ciMetric = "conv";
-const pos = v => (v - CI[ciMetric].lo) / (CI[ciMetric].hi - CI[ciMetric].lo) * 100;
 const ciVal = () => (ciMetric === "conv" ? D.conv : D.ctr);
 $("pwN").textContent = D.conv.nA + " / " + D.conv.nB;
 
@@ -70,26 +61,80 @@ const marks = Array.from(document.querySelectorAll("[data-chart]"));
 const chartEl = {};
 marks.forEach(el => { chartEl[el.dataset.chart] = el; });
 
-function update(){
-  const a = +al.value, z = zcrit(a);
-  const power = phi(+ef.value / D.conv.se - z);
+// The engine draws the four arm bars as meters: a track and a fill, exactly the
+// `.track`/`.bar` pair they replace. The label and the value ride in the same
+// viewBox, so a row is one <svg> and the plan rule is the only overlay.
+function renderMeters(){
+  demoChart(chartEl.srmA, {
+    type: "meter", value: shareA, min: 0, max: 100, height: 30,
+    label: "Контроль A", display: s.nA + " · " + n1(shareA) + "%",
+    aria: "SRM: доля контроля A — " + s.nA + " из " + (s.nA + s.nB),
+  });
+  demoChart(chartEl.srmB, {
+    type: "meter", value: shareB, min: 0, max: 100, height: 30,
+    label: "Вариант B", display: s.nB + " · " + n1(shareB) + "%",
+    aria: "SRM: доля варианта B — " + s.nB + " из " + (s.nA + s.nB),
+  });
+  demoChart(chartEl.cvA, {
+    type: "meter", value: D.conv.rA, min: 0, max: cvScale, height: 30,
+    label: "Контроль A", display: n2(D.conv.rA) + "%",
+    aria: "Конверсия контроля A — " + D.conv.kA + " из " + D.conv.nA,
+  });
+  demoChart(chartEl.cvB, {
+    type: "meter", value: D.conv.rB, min: 0, max: cvScale, height: 30,
+    label: "Вариант B", display: n2(D.conv.rB) + "%",
+    aria: "Конверсия варианта B — " + D.conv.kB + " из " + D.conv.nB,
+  });
+}
+
+// The rail's x domain comes from its own rows, and a CI must sit on the FIXED
+// axis the ticks promise (CI[metric].lo…hi), not on its own bounds — otherwise
+// every α would stretch the interval to the full width and the slider would
+// move nothing. Two domain-only rows pin the ends of that axis; they are drawn
+// at y = 71 and 101 in a 64-unit viewBox, so the viewport clips them and the
+// visible rail carries just the one estimate.
+function drawRail(){
   const m = ciVal(), M = CI[ciMetric];
+  const a = +al.value, z = zcrit(a);
+  const lo = m.abs - z * m.se, hi = m.abs + z * m.se;
+  const rows = [
+    {real: 1, value: m.abs, lo: lo, hi: hi},
+    {value: M.lo, lo: M.lo, hi: M.lo},
+    {value: M.hi, lo: M.hi, hi: M.hi}
+  ];
+  demoChart(chartEl.ci, {
+    type: "rail", data: rows, lo: d => d.lo, hi: d => d.hi, value: d => d.value,
+    zero: true, height: 64,
+    tip: d => (d.real ? M.label + " · " + sg(m.abs) + " pp · ДИ при α = " +
+      n2(a) + ": [" + sg(lo) + "; " + sg(hi) + "]" : null),
+    aria: M.label + ": " + sg(m.abs) + " pp, ДИ при α = " + n2(a) +
+      " [" + sg(lo) + "; " + sg(hi) + "]",
+  });
+  return {m: m, M: M, a: a, z: z, lo: lo, hi: hi};
+}
+
+function update(){
+  const {m, M, a, z, lo, hi} = drawRail();
+  const power = phi(+ef.value / D.conv.se - z);
+
+  renderMeters();
+  demoChart(chartEl.power, {
+    type: "meter", value: power * 100, min: 0, max: 100, height: 30,
+    aria: "Мощность " + n1(power * 100) + "% при эффекте " + n1(+ef.value) + " pp; цель 80%",
+  });
 
   const cvLo = D.conv.abs - z * D.conv.se, cvHi = D.conv.abs + z * D.conv.se;
   const ctLo = D.ctr.abs - z * D.ctr.se, ctHi = D.ctr.abs + z * D.ctr.se;
-  const lo = m.abs - z * m.se, hi = m.abs + z * m.se;
 
-  $("ciZero").style.left = pos(0) + "%";
-  $("ciZeroLab").style.left = pos(0) + "%";
-  $("ciZeroLab").textContent = "0 pp";
+  // The rail plots from 6px to W-6 (the engine's PAD); the tick strip and the
+  // "0 pp" caption mirror that inset, so a label sits under its own value.
+  const span = M.hi - M.lo;
+  $("ciZeroLab").style.left = "calc(6px + (100% - 12px) * " + (0 - M.lo) / span + ")";
   M.ticks.forEach((t, i) => {
     const el = $("ciT" + i);
-    el.style.left = pos(t) + "%";
+    el.style.left = (t - M.lo) / span * 100 + "%";
     el.textContent = (t > 0 ? "+" : "") + String(t).replace(".", ",") + " pp";
   });
-  $("ciBar").style.left = pos(lo) + "%";
-  $("ciBar").style.width = (pos(hi) - pos(lo)) + "%";
-  $("ciPt").style.left = pos(m.abs) + "%";
   $("ciConv").textContent = sg(D.conv.abs) + " pp, ДИ [" + sg(cvLo) + "; " + sg(cvHi) + "]";
   $("ciCtr").textContent = sg(D.ctr.abs) + " pp, ДИ [" + sg(ctLo) + "; " + sg(ctHi) + "]";
 
@@ -106,7 +151,6 @@ function update(){
     " мощность";
   $("pwP").textContent = n1(power * 100) + "%";
   $("pwM").textContent = sg(mde) + " pp (+" + n1(mde / D.conv.rA * 100) + "%)";
-  $("pwFill").style.width = Math.min(100, power * 100) + "%";
   $("alv").textContent = n2(a);
   $("efv").textContent = n1(+ef.value) + " pp";
 
@@ -182,18 +226,21 @@ marks.forEach(el => {
 });
 
 // Tab попадает в каждую метку; стрелки ходят по тому же порядку, что в DOM.
-marks.forEach((el, i) => {
+// Скрытые вкладки (demo-tabs.js) фокус не принимают, поэтому стрелки ходят
+// только по видимым меткам — иначе фокус уходил бы в невидимую панель.
+marks.forEach(el => {
   el.addEventListener("keydown", e => {
-    const n = marks.length;
+    const visible = marks.filter(m => m.getClientRects().length);
+    const n = visible.length, i = visible.indexOf(el);
     let j = null;
     if (e.key === "ArrowRight" || e.key === "ArrowDown") j = (i + 1) % n;
     else if (e.key === "ArrowLeft" || e.key === "ArrowUp") j = (i - 1 + n) % n;
     else if (e.key === "Home") j = 0;
     else if (e.key === "End") j = n - 1;
     else if (e.key === "Escape"){ hideTip(); return; }
-    if (j === null) return;
+    if (j === null || i < 0) return;
     e.preventDefault();
-    marks[j].focus();
+    visible[j].focus();
   });
 });
 

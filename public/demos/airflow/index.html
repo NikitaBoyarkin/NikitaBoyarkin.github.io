@@ -9,6 +9,8 @@
 <script src="/demos/demo-theme.js"></script>
 <link rel="stylesheet" href="/demos/demo.css">
 <script type="module" src="/demos/demo-nav.js"></script>
+<script src="/vendor/d3/d3.min.js"></script>
+<script src="/demos/demo-charts.js"></script>
 <style>
   /* Layout only. Every colour comes from the tokens in /demos/demo.css — the
      same pattern the telegram and cohort boards use. */
@@ -19,7 +21,7 @@
   .gap-top{margin-top:var(--space-4)}
   .note{margin-top:var(--space-2);font-size:11px;color:var(--text-muted)}
   .dag{display:block;width:100%;max-width:360px;height:auto;margin:var(--space-3) auto 0}
-  .trend{display:block;width:100%;max-width:380px;height:auto;margin-top:var(--space-3)}
+  .trend{display:block;width:100%;max-width:380px;height:150px;margin-top:var(--space-3)}
   .readout p{margin-top:var(--space-1)}
 
   /* DAG. A node outline is a surface divider (--border-color); an edge is a
@@ -75,10 +77,10 @@
   .week .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-2)}
   .week em{font-style:normal;font-size:11px;color:var(--text-muted)}
 
-  /* SVG text sizes (coordinates live in the markup, font sizes here). */
-  .bar-val{font-size:10px}
-  .x-date{font-size:10px}
-  .x-meta{font-size:9px}
+  /* The run strip's trend is the engine's bars; a date with no run and the
+     partial day excluded by the filter stay in the chart as recessive stubs,
+     so the row count and the date axis never shift. */
+  .is-miss,.is-out{opacity:.35}
 </style>
 <meta name="description" content="DAG платформы отчётности на Airflow 3: прогон daily_sales_report по шагам fetch → validate → write → record_metrics и DQ-гейт.">
 <link rel="canonical" href="https://nikitaboyarkin.github.io/demos/airflow/">
@@ -136,8 +138,7 @@
         <h2 class="demo-kpi-label">Выход пайплайна · data/out/sales_report_*.csv</h2>
         <div class="kpis" id="kpis"></div>
         <div class="demo-axis-label gap-top">выручка за сутки, млн ₽ · под датой — строк записано</div>
-        <svg class="trend" viewBox="0 0 320 150" role="img"
-          aria-label="Выручка по дням 31.08–05.09.2026 и число записанных строк"><g id="trend"></g></svg>
+        <svg class="trend" id="trend"></svg>
         <p class="note" id="trendnote"></p>
         <h2 class="demo-kpi-label gap-top">weekly_sales_summary · @weekly · 3 success</h2>
         <div class="week" id="week"></div>
@@ -362,37 +363,43 @@
   }
 
   function buildTrend(){
-    while (trend.firstChild) trend.removeChild(trend.firstChild);
-    var W = 320, LEFT = 8, RIGHT = 8, BASE = 118, MAXH = 92;
-    var slot = (W - LEFT - RIGHT) / DAILY.length, bw = 30;
-    var visible = DAILY.filter(function(d){
-      return d.rev !== null && (mode === "all" || d.status !== "partial");
+    var full = mode === "full";
+    demoChart(trend, {
+      type: "bars",
+      data: DAILY,
+      // A missing run and the partial day that "full" excludes stay in the
+      // chart as zero-height stubs, so the six date slots never renumber.
+      value: function(d){
+        if (d.rev === null || (full && d.status === "partial")) return 0;
+        return d.rev / 1e6;
+      },
+      label: function(d){ return ddmm(d.date); },
+      sub: function(d){
+        if (d.rev === null) return "нет рана";
+        if (full && d.status === "partial") return "исключён";
+        return d.rows + " стр.";
+      },
+      top: function(d){
+        if (d.rev === null) return "нет рана";
+        if (full && d.status === "partial") return "исключён";
+        return mln(d.rev);
+      },
+      mark: function(d){
+        if (d.rev === null) return "is-miss";
+        return full && d.status === "partial" ? "is-out" : "";
+      },
+      tip: function(d){
+        if (d.rev === null) return d.date + " · нет рана · catchup=False, день сам не догоняется";
+        var note = full && d.status === "partial" ? "исключён фильтром" :
+          d.status === "partial" ? "неполный день — сутки не закрыты" : "полный день";
+        return d.date + " · " + int(Math.round(d.rev)) + " ₽ · " + int(d.orders) +
+          " заказов · " + d.rows + " строк · " + note;
+      },
+      height: 150,
+      aria: "Выручка по дням 31.08–05.09.2026 и число записанных строк: " +
+        DAILY.map(function(d){ return ddmm(d.date) + " — " +
+          (d.rev === null ? "нет рана" : mln(d.rev) + " млн ₽"); }).join(", ")
     });
-    var max = visible.reduce(function(a, b){ return Math.max(a, b.rev); }, 0);
-
-    DAILY.forEach(function(d, i){
-      var cx = LEFT + slot * i + slot / 2;
-      if (d.rev === null){
-        trend.appendChild(svgEl("line", {x1:cx - bw / 2, y1:BASE, x2:cx + bw / 2, y2:BASE,
-          class:"edge dv-axis", "stroke-dasharray":"4 4"}));
-      } else if (mode === "full" && d.status === "partial"){
-        trend.appendChild(svgEl("rect", {x:cx - bw / 2, y:BASE - MAXH, width:bw, height:MAXH,
-          rx:4, class:"edge dv-axis", "stroke-dasharray":"4 4"}));
-      } else {
-        var h = Math.max(3, MAXH * d.rev / max);
-        trend.appendChild(svgEl("rect", {x:cx - bw / 2, y:BASE - h, width:bw, height:h, rx:3,
-          class:"dv-s1", "data-i":i}));
-        trend.appendChild(svgEl("text", {x:cx, y:BASE - h - 5, "text-anchor":"middle",
-          class:"bar-val dv-ink"}, mln(d.rev)));
-      }
-      var excluded = mode === "full" && d.status === "partial";
-      trend.appendChild(svgEl("text", {x:cx, y:132, "text-anchor":"middle", class:"x-date dv-label"},
-        ddmm(d.date)));
-      trend.appendChild(svgEl("text", {x:cx, y:144, "text-anchor":"middle", class:"x-meta dv-label"},
-        d.rev === null ? "нет рана" : excluded ? "исключён" : d.rows + " стр."));
-    });
-
-    trend.appendChild(svgEl("line", {x1:LEFT, y1:BASE, x2:W - RIGHT, y2:BASE, class:"edge dv-axis"}));
   }
 
   function buildWeek(){
@@ -452,19 +459,18 @@
   /* Тултип — на столбик тренда и на ячейку прогона. */
   function hover(host){
     host.addEventListener("mousemove", function(e){
-      var t = e.target.closest ? e.target.closest("[data-i], .run[data-rev]") : null;
+      var t = e.target.closest ? e.target.closest("[data-tip], .run[data-rev]") : null;
       if (!t){ tip.classList.remove("is-visible"); return; }
-      var date, rev, orders, rows, sub;
-      if (t.dataset.i !== undefined){
-        var d = DAILY[+t.dataset.i];
-        date = d.date; rev = d.rev; orders = d.orders; rows = d.rows;
-        sub = d.status === "partial" ? "неполный день — сутки не закрыты" : "полный день";
-      } else {
-        date = t.dataset.iso; rev = +t.dataset.rev; orders = +t.dataset.orders; rows = 20;
-        sub = "выход data/out/sales_report_" + date + ".csv";
+      var s = t.dataset.tip;
+      if (s === undefined){
+        var date = t.dataset.iso;
+        s = date + " · " + int(Math.round(+t.dataset.rev)) + " ₽ · " +
+          int(+t.dataset.orders) + " заказов · 20 строк · выход data/out/sales_report_" +
+          date + ".csv";
       }
-      tip.innerHTML = "<b>" + date + "</b> · " + int(Math.round(rev)) + " ₽ · " +
-        int(orders) + " заказов · " + rows + " строк" + '<span class="sub">' + sub + "</span>";
+      var parts = String(s).split(" · ");
+      tip.innerHTML = "<b>" + parts.shift() + "</b>" +
+        (parts.length ? '<span class="sub">' + parts.join(" · ") + "</span>" : "");
       tip.style.left = (e.clientX + 14) + "px";
       tip.style.top = (e.clientY + 14) + "px";
       tip.classList.add("is-visible");

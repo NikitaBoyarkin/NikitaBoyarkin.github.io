@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="/demos/demo.css">
 <script type="module" src="/demos/demo-nav.js"></script>
 <script type="module" src="/demos/demo-tabs.js"></script>
+<script src="/vendor/d3/d3.min.js"></script>
+<script src="/demos/demo-charts.js"></script>
 <style>
   /* Layout only. Colour, type, radii, shadows and the wallpaper come from
      /demos/demo.css — that is also what makes this page follow the site's
@@ -24,17 +26,15 @@
   /* The shelf grid is demo.css's (`.kpis`); only the space below it is local. */
   .kpis{margin-bottom:var(--space-4)}
 
-  /* Bars: name | track | value text. Width and marker position are set in JS;
-     colour is always a class, never an inline style. */
-  .row{display:grid;grid-template-columns:minmax(104px,190px) 1fr;gap:2px var(--space-2);
-    align-items:center;font-size:12px;margin-bottom:var(--space-2)}
-  .row:last-child{margin-bottom:0}
-  .flab{font-weight:600;overflow-wrap:anywhere}
-  .track{position:relative;height:20px;border-radius:var(--radius-sm);
-    background:var(--background-primary)}
-  .bar{position:absolute;left:0;top:0;bottom:0;border-radius:var(--radius-sm);min-width:2px}
-  .mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--dv-threshold)}
-  .val{grid-column:2;font-size:10px;color:var(--dv-label);margin-top:-3px}
+  /* The three bar strips are barsH and the trend is a line. Heights are pinned
+     per chart: the engine's ResizeObserver redraws on size change, and a
+     height:auto SVG changes its own layout height with the viewBox, which
+     re-triggers the observer (the "loop completed" error). A fixed height
+     keeps the redraw idempotent, the same way churn and rag do it. */
+  .chart{display:block;width:100%}
+  .h-assets{height:246px}
+  .h-biggest{height:298px}
+  .h-perurl{height:454px}
 
   /* Category switch: an affordance, so it lives on the coral action accent and
      --border-active, never on a --dv-* token. */
@@ -51,12 +51,7 @@
   .readout{display:flex;flex-wrap:wrap;gap:var(--space-4);margin-bottom:var(--space-3)}
   .readout .kpi{min-width:88px}
 
-  .trend{display:block;width:100%;height:auto;margin-top:var(--space-3)}
-  /* SVG text sizes (coordinates live in the markup, font sizes here). */
-  .tick{font-size:9px}
-  /* The 90-point Lighthouse "good" band, dashed to distinguish it from the
-     axis. stroke-only: the polyline above it carries fill="none". */
-  .thr-line{stroke:var(--dv-threshold)}
+  .trend{display:block;width:100%;height:214px;margin-top:var(--space-3)}
 
   .inv{list-style:none;display:grid;gap:var(--space-2);font-size:12px}
   .inv li{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:baseline}
@@ -66,26 +61,15 @@
   @media (min-width:760px){.cols{grid-template-columns:1fr 1fr}}
 
   @media (max-width:520px){
-    .row{grid-template-columns:minmax(80px,112px) 1fr}
     .ctrl{font-size:11px;padding:3px 8px}
   }
 
-  /* demo.css's shared `.dv-s1` is a `fill` utility for SVG. The HTML bars and
-     legend swatches here re-apply the same series token to `background` in one
+  /* demo.css's shared `.dv-s1` is a `fill` utility for SVG. The two legend
+     swatches here re-apply the same series token to `background` in one
      declaration, instead of an inline colour per mark. */
   .dv-s1{background:var(--text-accent-dataviz)}
-  /* Same value the threshold marker and its SVG twin read. */
+  /* Same value the engine's threshold rule reads. */
   .thr{background:var(--dv-threshold)}
-  /* The sequential steps and the categorical set, applied by class so they
-     re-resolve on a theme change with no JavaScript at all. */
-  .seq-1{background:var(--dv-seq-1)} .seq-2{background:var(--dv-seq-2)}
-  .seq-3{background:var(--dv-seq-3)} .seq-4{background:var(--dv-seq-4)}
-  .seq-5{background:var(--dv-seq-5)} .seq-6{background:var(--dv-seq-6)}
-  .seq-7{background:var(--dv-seq-7)}
-  .cat-1{background:var(--dv-cat-1)} .cat-2{background:var(--dv-cat-2)}
-  .cat-3{background:var(--dv-cat-3)} .cat-4{background:var(--dv-cat-4)}
-  .cat-5{background:var(--dv-cat-5)} .cat-6{background:var(--dv-cat-6)}
-  .cat-9{background:var(--dv-cat-9)} .cat-11{background:var(--dv-cat-11)}
 </style>
 <meta name="description" content="Инженерное здоровье этого сайта: страницы в dist, вес бандла, история Lighthouse и покрытие тестами — всё локально.">
 <link rel="canonical" href="https://nikitaboyarkin.github.io/demos/site/">
@@ -110,10 +94,10 @@
       </div>
       <div class="kpis" id="kpis"></div>
       <div class="demo-axis-label">Вес по типу файла, МБ (сырой размер на диске)</div>
-      <div id="assets"></div>
+      <svg class="chart h-assets" id="assets"></svg>
       <p class="demo-axis-label note note--tight" id="assets-rest"></p>
       <div class="demo-axis-label gap-top">Крупнейшие страницы: сырой HTML и он же в gzip</div>
-      <div id="biggest"></div>
+      <svg class="chart h-biggest" id="biggest"></svg>
       <p class="demo-axis-label note note--tight">Медиана HTML — 58,6 КБ сырых и 14,4 КБ в gzip:
       разрыв в 4,1 раза создают инлайн-SVG и повторяющаяся разметка, которая в gzip почти бесплатна.
       Верхний ряд — <code>demos/volta-board/</code>: 692,3 КБ сырых, 478,6 КБ в gzip — это
@@ -133,11 +117,10 @@
       <div class="readout" id="lh-kpi"></div>
 
       <div class="demo-axis-label">Последний отчёт по каждому из <span id="url-n"></span> URL — балл выбранной категории</div>
-      <div id="perurl"></div>
+      <svg class="chart h-perurl" id="perurl"></svg>
 
       <div class="demo-axis-label gap-top">Тренд главной страницы: <span id="trend-n"></span> прогонов, 4 дня</div>
-      <svg class="trend" id="trend" viewBox="0 0 640 176" role="img"
-        aria-label="Балл выбранной категории Lighthouse по прогонам главной страницы"></svg>
+      <svg class="trend" id="trend"></svg>
       <div class="demo-legend note">
         <span><i class="demo-swatch dv-s1"></i>балл выбранной категории, по прогонам</span>
         <span><i class="demo-swatch thr"></i>граница 90 — порог «good» в Lighthouse</span>
@@ -182,7 +165,6 @@
 <script>
 (function(){
   "use strict";
-  var NS = "http://www.w3.org/2000/svg";
 
   /* ── Данные ───────────────────────────────────────────────────────────────
      ASSETS / BIGGEST / SECTIONS / COLLECTIONS — из `dist/` (os.walk + getsize;
@@ -259,28 +241,10 @@
     if (text !== undefined && text !== null) n.textContent = text;
     return n;
   }
-  function svgEl(tag, attrs, text){
-    var n = document.createElementNS(NS, tag), k;
-    for (k in attrs){ if (attrs[k] !== null && attrs[k] !== undefined) n.setAttribute(k, attrs[k]); }
-    if (text !== null && text !== undefined) n.textContent = text;
-    return n;
-  }
-  function barRow(host, name, value, max, valueText, cls, targetAt){
-    var row = el("div","row");
-    row.appendChild(el("span","flab",name));
-    var track = el("div","track");
-    var bar = el("div","bar " + cls);
-    bar.style.width = Math.max(1, Math.min(100, value / max * 100)) + "%";
-    track.appendChild(bar);
-    if (targetAt != null){
-      var m = el("div","mark");
-      m.style.left = Math.max(0, Math.min(100, targetAt / max * 100)) + "%";
-      track.appendChild(m);
-    }
-    row.appendChild(track);
-    row.appendChild(el("div","val",valueText));
-    host.appendChild(row);
-    return row;
+  /* barsH reserves 96px for its row label; the full URL/page path lives in the
+     tooltip and aria-label, so the visible label keeps the leading sections. */
+  function shorten(s, n){
+    return s.length <= n ? s : s.slice(0, n - 1) + "…";
   }
   function kpi(host, value, label){
     var d = el("div","kpi");
@@ -301,9 +265,17 @@
   var assets = document.getElementById("assets");
   var top = ASSETS.slice(0, 8), rest = ASSETS.slice(8);
   var maxAsset = top[0][2];
-  top.forEach(function(a){
-    barRow(assets, a[0] + " · " + txt(a[1]), a[2], maxAsset,
-      txt(a[2],3) + " МБ · " + txt(a[1]) + " файл(ов)", a[0] === "HTML" ? "dv-s1" : "seq-3");
+  demoChart(assets, {
+    type: "barsH",
+    data: top,
+    value: function(a){ return a[2]; },
+    label: function(a){ return a[0] + " · " + txt(a[1]); },
+    top: function(a){ return txt(a[2],1) + " МБ"; },
+    tip: function(a){ return a[0] + " · " + txt(a[1]) + " файл(ов) · " + txt(a[2],3) + " МБ сырых"; },
+    max: maxAsset,
+    height: 246,
+    aria: "Вес по типу файла, МБ: " +
+      top.map(function(a){ return a[0] + " — " + txt(a[2],1) + " МБ"; }).join(", ")
   });
   document.getElementById("assets-rest").textContent =
     "вне диаграммы (каждый ≤ 0,31 МБ): " +
@@ -311,10 +283,19 @@
 
   var biggest = document.getElementById("biggest");
   var maxBig = BIGGEST[0][1];
-  BIGGEST.forEach(function(b){
-    barRow(biggest, b[0], b[1], maxBig,
-      txt(b[1],1) + " КБ сырых · " + txt(b[2],1) + " КБ gzip (" + txt(b[2]/b[1]*100,0) + " %)",
-      "dv-s1");
+  demoChart(biggest, {
+    type: "barsH",
+    data: BIGGEST,
+    value: function(b){ return b[1]; },
+    label: function(b){ return shorten(b[0], 16); },
+    top: function(b){ return txt(b[1],1) + " КБ"; },
+    tip: function(b){ return b[0] + " · " + txt(b[1],1) + " КБ сырых · " +
+      txt(b[2],1) + " КБ gzip (" + txt(b[2]/b[1]*100,0) + " %)"; },
+    max: maxBig,
+    height: 298,
+    aria: "Крупнейшие страницы, КБ сырого HTML: " +
+      BIGGEST.map(function(b){ return b[0] + " — " + txt(b[1],1) + " КБ сырых, " +
+        txt(b[2],1) + " КБ gzip"; }).join(", ")
   });
 
   /* Разделы — строкой чисел, а не диаграммой: 10 секций и 17 одиночных
@@ -359,62 +340,46 @@
   }
 
   function renderPerUrl(){
-    perurl.textContent = "";
-    PAGES.slice().sort(function(a,b){ return b[CATS[cur].i] - a[CATS[cur].i] || (a[0] < b[0] ? -1 : 1); })
-      .forEach(function(p){
-        var v = p[CATS[cur].i];
-        var row = barRow(perurl, p[0], v, 100,
-          txt(v) + " · " + p[5] + " · прогонов: " + txt(p[6]),
-          v >= 90 ? "dv-s1" : (v >= 50 ? "cat-6" : "cat-9"));
-        row.setAttribute("title", p[0] + " — " + CATS[cur].key + ": " + v);
-        row.dataset.note = p[0] + " · " + CATS[cur].key + " = " + v +
-          " · последний отчёт " + p[5] + ", всего отчётов по URL: " + p[6];
-      });
+    var rows = PAGES.slice().sort(function(a,b){
+      return b[CATS[cur].i] - a[CATS[cur].i] || (a[0] < b[0] ? -1 : 1);
+    });
+    demoChart(perurl, {
+      type: "barsH",
+      data: rows,
+      value: function(p){ return p[CATS[cur].i]; },
+      label: function(p){ return shorten(p[0], 16); },
+      top: function(p){ return txt(p[CATS[cur].i]); },
+      tip: function(p){ return p[0] + " · " + CATS[cur].key + " = " + p[CATS[cur].i] +
+        " · последний отчёт " + p[5] + " · всего отчётов по URL: " + txt(p[6]); },
+      max: 100,
+      height: 454,
+      aria: "Балл " + CATS[cur].key + " по 16 URL, последний отчёт: " +
+        rows.map(function(p){ return p[0] + " — " + p[CATS[cur].i]; }).join(", ")
+    });
   }
 
   function renderTrend(){
-    while (trend.firstChild) trend.removeChild(trend.firstChild);
-    var W = 640, H = 176, L = 34, R = 10, T = 14, B = 34;
-    var iw = W - L - R, ih = H - T - B;
-    var y = function(v){ return T + ih - v / 100 * ih; };
-    var x = function(k){ return L + (TREND.length === 1 ? iw / 2 : k / (TREND.length - 1) * iw); };
-
-    [0,25,50,75,100].forEach(function(g){
-      trend.appendChild(svgEl("line", {x1:L, y1:y(g), x2:W - R, y2:y(g), class:"edge dv-axis",
-        "stroke-width":0.6}));
-      trend.appendChild(svgEl("text", {x:L - 5, y:y(g) + 3, "text-anchor":"end",
-        class:"tick dv-label"}, String(g)));
+    var i = CATS[cur].i;
+    var trendVals = TREND.map(function(r){ return r[i]; });
+    demoChart(trend, {
+      type: "line",
+      data: TREND,
+      value: function(r){ return r[i]; },
+      label: function(r){ return r[0].slice(5); },
+      points: true,
+      min: 0,
+      // The caption promises a 0–100 score, so the axis is anchored at 100
+      // rather than at the tallest run; 90 is Lighthouse's own "good" band.
+      max: 100,
+      // No label on the rule: the legend already names the 90 "good" band and
+      // the text would collide with the last run's own value label.
+      threshold: {value: 90},
+      // line/points call the accessor with the datum only, hence indexOf.
+      tip: function(r){ return "главная · " + r[0] + " · " + CATS[cur].key +
+        " = " + r[i] + " · прогон " + (TREND.indexOf(r) + 1) + " из " + TREND.length; },
+      aria: "Балл " + CATS[cur].key + " Lighthouse по 18 прогонам главной: от " +
+        txt(Math.min.apply(null, trendVals)) + " до " + txt(Math.max.apply(null, trendVals))
     });
-    // The 90 threshold is Lighthouse's own "good" band, not this site's choice.
-    trend.appendChild(svgEl("line", {x1:L, y1:y(90), x2:W - R, y2:y(90),
-      class:"thr-line", "stroke-width":1, "stroke-dasharray":"5 4"}));
-    trend.appendChild(svgEl("text", {x:W - R, y:y(90) - 4, "text-anchor":"end",
-      class:"tick dv-label"}, "90 · good"));
-
-    var pts = TREND.map(function(r, k){ return x(k) + "," + y(r[CATS[cur].i]); }).join(" ");
-    trend.appendChild(svgEl("polyline", {points:pts, fill:"none", class:"dv-s1-line",
-      "stroke-width":2, "stroke-linejoin":"round"}));
-    TREND.forEach(function(r, k){
-      trend.appendChild(svgEl("circle", {cx:x(k), cy:y(r[CATS[cur].i]), r:2.8,
-        class:"dv-s1", "data-i":k}));
-      trend.appendChild(svgEl("text", {x:x(k), y:y(r[CATS[cur].i]) - 7, "text-anchor":"middle",
-        class:"tick dv-ink"}, String(r[CATS[cur].i])));
-    });
-
-    // One label per day (the first run of that day) + how many runs it holds.
-    var days = {};
-    TREND.forEach(function(r){ days[r[0]] = (days[r[0]] || 0) + 1; });
-    var seen = {};
-    TREND.forEach(function(r, k){
-      if (seen[r[0]]) return;
-      seen[r[0]] = 1;
-      trend.appendChild(svgEl("line", {x1:x(k), y1:y(0), x2:x(k), y2:y(0) + 4, class:"edge dv-axis"}));
-      trend.appendChild(svgEl("text", {x:x(k), y:H - 18, "text-anchor":"middle",
-        class:"tick dv-label"}, r[0].slice(5)));
-      trend.appendChild(svgEl("text", {x:x(k), y:H - 7, "text-anchor":"middle",
-        class:"tick dv-label"}, "запусков: " + txt(days[r[0]])));
-    });
-    trend.appendChild(svgEl("line", {x1:L, y1:y(0), x2:W - R, y2:y(0), class:"edge dv-axis"}));
   }
 
   function renderLH(){
@@ -478,20 +443,14 @@
     ch.appendChild(li);
   });
 
-  /* Tooltip на рядах последних отчётов и на точках тренда. */
+  /* Tooltip на столбиках и на точках тренда: движок кладёт текст в data-tip. */
   var tip = document.getElementById("tip");
   document.addEventListener("mousemove", function(e){
-    var t = e.target.closest ? e.target.closest("[data-note], [data-i]") : null;
+    var t = e.target.closest ? e.target.closest("[data-tip]") : null;
     if (!t){ tip.classList.remove("is-visible"); return; }
-    var s;
-    if (t.dataset.note) s = t.dataset.note;
-    else {
-      var r = TREND[+t.dataset.i];
-      s = "главная · " + r[0] + " · " + CATS[cur].key + " = " + r[CATS[cur].i] +
-        " · прогон " + (+t.dataset.i + 1) + " из " + TREND.length;
-    }
-    tip.innerHTML = "<b>" + s.split(" · ").slice(0,2).join(" · ") + "</b>" +
-      '<span class="sub">' + s.split(" · ").slice(2).join(" · ") + "</span>";
+    var parts = String(t.dataset.tip).split(" · ");
+    tip.innerHTML = "<b>" + parts.shift() + "</b>" +
+      (parts.length ? '<span class="sub">' + parts.join(" · ") + "</span>" : "");
     tip.style.left = Math.min(e.clientX + 14, innerWidth - 274) + "px";
     tip.style.top = (e.clientY + 14) + "px";
     tip.classList.add("is-visible");

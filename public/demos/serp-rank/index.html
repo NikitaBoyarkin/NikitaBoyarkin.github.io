@@ -9,14 +9,32 @@
 <script src="/demos/demo-theme.js"></script>
 <link rel="stylesheet" href="/demos/demo.css">
 <script type="module" src="/demos/demo-nav.js"></script>
+<script src="/vendor/d3/d3.min.js"></script>
+<script src="/demos/demo-charts.js"></script>
 <style>
   /* Layout only. Colour, type family, radii, shadows and the wallpaper come
      from /demos/demo.css, which is also what makes this page follow the site's
-     three themes. */
+     three themes.
+     The two curves are drawn by /demos/demo-charts.js (one host per series,
+     stacked in a .plotwrap); the overlay <svg> layers the axes, the reference
+     levels, the current-η marker and the Tab targets on top, so an engine
+     redraw never strips them. */
   .grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
         gap:var(--space-4); align-items:start}
   .stack{display:grid; gap:var(--space-4)}
   svg{display:block; width:100%; height:auto}
+  /* The engine's plot box has a 6px gutter; hosts are inset by 46px so the
+     overlay can label the y axis to their left. */
+  .plotwrap{position:relative}
+  /* Fixed height, not auto: an auto height follows the viewBox aspect ratio,
+     so an engine redraw would resize the host and re-trigger its observer. */
+  .plotwrap .host{position:absolute; left:46px; right:14px; top:0; bottom:0;
+                  width:auto; height:100%}
+  .plotwrap .overlay{position:absolute; inset:0; width:100%; height:100%;
+                     pointer-events:none}
+  /* Only the overlay's targets take pointer events; everything else passes
+     through to the engine's marks. */
+  .plotwrap .overlay [data-tip]{pointer-events:all}
   /* Tooltip targets: transparent hit marks (a keyword, not a colour literal)
      take hover and tab focus over 3px points. Focus is a stroke — SVG ignores
      `outline` in some engines — in the action accent, not the dataviz one. */
@@ -36,6 +54,10 @@
   /* Reference levels are not data series, so neither borrows the dataviz teal. */
   .em-line{stroke:var(--dv-current)}
   .ref-line{stroke:var(--dv-threshold)}
+  /* The engine draws every line in the same .dv-s1 colour; the naive series is
+     the recessive one, so its own host re-points both marks at the muted token. */
+  #chartNaive .dv-s1-line{stroke:var(--text-muted)}
+  #chartNaive .dv-s1{fill:var(--text-muted)}
   table{width:100%; border-collapse:collapse; font-size:12px;
         font-variant-numeric:tabular-nums}
   th,td{text-align:right; padding:5px 6px; border-bottom:1px solid var(--border-color)}
@@ -69,16 +91,26 @@
   <div class="grid">
     <section class="demo-card">
       <h2 class="demo-axis-label">Клик-рейт по позиции выдачи</h2>
-      <svg id="chart" viewBox="0 0 660 300" role="group"
-           aria-label="Клик-рейт по позициям 1-15: наивный и восстановленный методом IPW по EM-кривой осмотра"></svg>
+      <div class="plotwrap" id="chartWrap" style="height:300px">
+        <svg class="host" id="chartNaive" role="img"
+             aria-label="Наивный CTR по позициям выдачи 1–15: смещён тем, что низ выдачи плохо осматривают"></svg>
+        <svg class="host" id="chartEm" role="img"
+             aria-label="Восстановленный IPW CTR по позициям 1–15 через EM-кривую осмотра"></svg>
+        <svg class="overlay" id="chartHits" role="group"
+             aria-label="Наведение и Tab показывают наивный и IPW CTR по каждой позиции"></svg>
+      </div>
       <p class="note">Позиция 1: 0,685 против 0,685 — там осмотр по определению полный. Позиция 15: 0,029 против 0,598, то есть наивный CTR занижен в 20 раз именно из-за осмотра.</p>
     </section>
 
     <div class="stack">
       <section class="demo-card">
         <h2 class="demo-axis-label">Свип η: поправка против уровня EM</h2>
-        <svg id="sweep" viewBox="0 0 660 260" role="group"
-             aria-label="Восстановленный IPW CTR как функция η от 0,6 до 1,6, с опорными уровнями наивного CTR и EM-оценки"></svg>
+        <div class="plotwrap" id="sweepWrap" style="height:260px">
+          <svg class="host" id="sweep" role="img"
+               aria-label="Восстановленный IPW CTR как функция η от 0,6 до 1,6, с опорными уровнями наивного CTR и EM-оценки"></svg>
+          <svg class="overlay" id="sweepHits" role="group"
+               aria-label="Точки свипа: наведение и Tab показывают значения"></svg>
+        </div>
         <div class="slider">
           <label for="eta">η</label>
           <input type="range" id="eta" min="0" max="5" step="1" value="3">
@@ -152,174 +184,7 @@
 
 <div class="demo-tooltip" id="tip" aria-hidden="true"></div>
 
-<script>
-// Реальные числа проекта. Показы и клики — data/processed/funnel_by_position.parquet
-// (агрегат по позиции выдачи, 12 000 поисков). EM-кривая осмотра, сетка η и метрики
-// оракулов — reports/ranking_eval.json (propensity_estimated, sensitivity.eta,
-// policies, divergence).
-const IMP = [12000,12000,12000,12000,12000,10918,9807,8762,7674,6580,5461,4382,3282,2164,1106];
-const CLK = [8219,3534,2072,1504,1178,840,600,474,338,278,210,135,119,54,32];
-const EM  = [1.0,0.4397,0.2658,0.1981,0.1585,0.126,0.1009,0.0894,0.0729,0.0698,0.0632,0.0507,0.0598,0.0416,0.0484];
-const ETA = [0.6,0.8,1.0,1.2,1.4,1.6];
-// ΔNDCG@10 и Δ₽ за поиск на сетке η (relevance минус revenue), из ranking_eval.json.
-const SENS = [[0.0688,-309.7],[0.0688,-327.5],[0.0688,-330.1],[0.0688,-324.9],[0.0688,-315.8],[0.0688,-305.3]];
+<script src="/demos/serp-rank/app.js"></script>
 
-const POS = IMP.map((_, i) => i + 1);
-const NIMP = IMP.reduce((a, b) => a + b, 0);
-const NCLK = CLK.reduce((a, b) => a + b, 0);
-const NAIVE = POS.map((_, i) => CLK[i] / IMP[i]);
-const EM_CURVE = POS.map((_, i) => CLK[i] / IMP[i] / EM[i]);
-const NAIVE_ALL = NCLK / NIMP;              // 0,163
-const EM_ALL = POS.reduce((s, p, i) => s + CLK[i] / EM[i], 0) / NIMP;   // 0,629
-
-// Наивный CTR позиции p = клики/показы. IPW домножает на 1/e(p), e(p) = (1/p)^η;
-// взвешенный по показам общий CTR — Σ(клики·p^η) / Σпоказы.
-const etaOverall = e => POS.reduce((s, p, i) => s + CLK[i] * Math.pow(p, e), 0) / NIMP;
-
-const fmt = (v, d) => v.toFixed(d).replace(".", ",");
-// b = 46: два ряда подписей — тики и заголовок оси — иначе наезжают.
-const PAD = { l: 46, r: 14, t: 14, b: 46 };
-const W = 660;
-
-// Общий каркас: сетка со значениями и подписями; xTicks приходит готовым.
-function frame(h, ymax, xTicks, xLabel) {
-  const yAt = v => PAD.t + (1 - v / ymax) * (h - PAD.t - PAD.b);
-  let g = "";
-  [0, ymax / 2, ymax].forEach(v => {
-    const y = yAt(v);
-    // Сетка — единственная привязка шкалы, то есть графический объект без
-    // текстового дубля (WCAG 1.4.11), поэтому --dv-axis, а не --border-color.
-    g += '<line class="dv-axis" x1="' + PAD.l + '" y1="' + y + '" x2="' + (W - PAD.r) +
-         '" y2="' + y + '" stroke-width="1"/>';
-    g += '<text class="dv-label" x="' + (PAD.l - 6) + '" y="' + (y + 3) + '" text-anchor="end">' +
-         fmt(v, 2) + "</text>";
-  });
-  xTicks.forEach(t => {
-    g += '<text class="dv-label" x="' + t.x + '" y="' + (h - 28) + '" text-anchor="middle">' + t.l + "</text>";
-  });
-  g += '<text class="dv-label" x="' + PAD.l + '" y="' + (h - 8) +
-       '" text-anchor="start">' + xLabel + "</text>";
-  return { yAt: yAt, svg: g };
-}
-function poly(vals, yAt, cls) {
-  return '<polyline class="' + cls + '" fill="none" points="' +
-    vals.map((v, i) => (PAD.l + i / (vals.length - 1) * (W - PAD.l - PAD.r)) + "," + yAt(v)).join(" ") +
-    '"/>';
-}
-
-// ── График 1: CTR по позиции, наивный против восстановленного ──
-(function positionChart() {
-  const h = 300;
-  const xAt = p => PAD.l + (p - 1) / 14 * (W - PAD.l - PAD.r);
-  const fr = frame(h, 0.7, [1, 5, 10, 15].map(p => ({ x: xAt(p), l: String(p) })), "позиция →");
-  let g = fr.svg;
-  g += poly(NAIVE, fr.yAt, "dv-muted-line");
-  g += poly(EM_CURVE, fr.yAt, "em-line");
-  // Столбец-цель на позицию: у точки две серии, поэтому одна цель показывает
-  // обе — 15 таб-стопов вместо 30. Клип по краям, чтобы не выйти за plot area.
-  const slot = (W - PAD.l - PAD.r) / 14;
-  POS.forEach((p, i) => {
-    const left = Math.max(PAD.l, xAt(p) - slot / 2);
-    const right = Math.min(W - PAD.r, xAt(p) + slot / 2);
-    const label = "позиция " + p + ": наивный CTR " + fmt(NAIVE[i], 3) +
-      ", IPW " + fmt(EM_CURVE[i], 3);
-    g += '<rect class="hit" x="' + left + '" y="' + PAD.t + '" width="' + (right - left) +
-      '" height="' + (h - PAD.t - PAD.b) + '" tabindex="0" role="img" aria-label="' + label +
-      '" data-tip="' + label + '"></rect>';
-  });
-  document.getElementById("chart").innerHTML = g;
-})();
-
-// ── График 2: свип η — восстановленный CTR как функция η ──
-const SH = 260, YMAX_SWEEP = 1.4;
-const xEta = i => PAD.l + i / (ETA.length - 1) * (W - PAD.l - PAD.r);
-const sweepSvg = document.getElementById("sweep");
-const out = {
-  eta: document.getElementById("etaVal"), ctr: document.getElementById("kEta"),
-  ratio: document.getElementById("kRatio"), gap: document.getElementById("kGap"),
-  dn: document.getElementById("kDn"), dr: document.getElementById("kDr")
-};
-
-function drawSweep(i) {
-  const fr = frame(SH, YMAX_SWEEP, ETA.map((e, k) => ({ x: xEta(k), l: fmt(e, 1) })), "η →");
-  const ySweep = fr.yAt;
-  let g = fr.svg;
-
-  // Опорные уровни: наивный (смещённый) и EM-оценка (восстановленный). Разный
-  // штрих у каждого, чтобы они различались и без цвета — цвет здесь дублирующий канал.
-  [[NAIVE_ALL, "ref-line", "наивный 0,163", "2 4"], [EM_ALL, "em-line", "EM 0,629", "9 4"]].forEach(r => {
-    const y = ySweep(r[0]);
-    g += '<line class="' + r[1] + '" x1="' + PAD.l + '" y1="' + y + '" x2="' + (W - PAD.r) +
-         '" y2="' + y + '" stroke-width="2" stroke-dasharray="' + r[3] + '"/>';
-    // Подпись под своей линией: над линией она садится на верхнюю линию сетки,
-    // у самой линии — задевает пунктир.
-    g += '<text class="dv-label" x="' + (PAD.l + 6) + '" y="' + (y + 17) + '">' + r[2] + "</text>";
-  });
-
-  const vals = ETA.map(e => etaOverall(e));
-  g += poly(vals, ySweep, "dv-s1-line");
-  vals.forEach((v, k) => {
-    g += '<circle class="dv-s1" cx="' + xEta(k) + '" cy="' + ySweep(v) + '" r="3"/>';
-  });
-  // Текущая точка: вертикаль + маркер, чтобы ползунок читался на графике.
-  g += '<line class="em-line" x1="' + xEta(i) + '" y1="' + PAD.t + '" x2="' + xEta(i) +
-       '" y2="' + (SH - PAD.b) + '" stroke-width="1"/>';
-  g += '<circle class="dv-s1" cx="' + xEta(i) + '" cy="' + ySweep(vals[i]) + '" r="6"/>';
-  // Число у маркера: якорь уводит подпись от правого края, иначе последняя
-  // точка сетки обрезается.
-  const last = i === ETA.length - 1;
-  g += '<text class="dv-ink" x="' + (xEta(i) + (last ? -8 : 8)) + '" y="' + (ySweep(vals[i]) - 11) +
-       '" text-anchor="' + (last ? "end" : "start") + '">' + fmt(vals[i], 3) + "</text>";
-  // Прозрачные цели r=10 — последним слоем, поверх маркеров: иначе маркер
-  // текущей точки перехватывал бы наведение ровно в центре.
-  vals.forEach((v, k) => {
-    const label = "η " + fmt(ETA[k], 1) + ": IPW CTR " + fmt(v, 3) +
-      ", в " + fmt(v / NAIVE_ALL, 2) + " раза выше наивного, отклонение от EM " +
-      (v >= EM_ALL ? "+" : "−") + fmt(Math.abs(v - EM_ALL), 3);
-    g += '<circle class="hit" cx="' + xEta(k) + '" cy="' + ySweep(v) + '" r="10" ' +
-      'tabindex="0" role="img" aria-label="' + label + '" data-tip="' + label + '"></circle>';
-  });
-  sweepSvg.innerHTML = g;
-
-  out.eta.textContent = fmt(ETA[i], 1);
-  out.ctr.textContent = fmt(vals[i], 3);
-  out.ratio.textContent = fmt(vals[i] / NAIVE_ALL, 2) + "×";
-  out.gap.textContent = (vals[i] >= EM_ALL ? "+" : "−") + fmt(Math.abs(vals[i] - EM_ALL), 3);
-  out.dr.textContent = fmt(SENS[i][1], 1);
-  // Ползунок объявляет не номер шага, а η и полученный CTR.
-  document.getElementById("eta").setAttribute("aria-valuetext",
-    "η " + fmt(ETA[i], 1) + ", IPW CTR " + fmt(vals[i], 3));
-}
-
-document.getElementById("eta").addEventListener("input", e => drawSweep(+e.target.value));
-drawSweep(3);
-
-// ── Тултип: одна подсказка на доску; hover и focus читают один data-tip.
-// aria-hidden, потому что тот же текст уже в aria-label у каждой цели.
-const tip = document.getElementById("tip");
-const tipShow = (el, x, y) => {
-  const text = el.getAttribute("data-tip");
-  if(!text) return;
-  tip.textContent = text;
-  tip.classList.add("is-visible");
-  const w = tip.offsetWidth || 220, h = tip.offsetHeight || 0;
-  tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 12)) + "px";
-  tip.style.top = Math.max(8, Math.min(innerHeight - h - 8, y + 14)) + "px";
-};
-["chart", "sweep"].forEach(id => {
-  const host = document.getElementById(id);
-  host.addEventListener("pointerover", e => {
-    const t = e.target.closest("[data-tip]"); if(t) tipShow(t, e.clientX, e.clientY);
-  });
-  host.addEventListener("pointerout", e => {
-    if(e.target.closest("[data-tip]")) tip.classList.remove("is-visible");
-  });
-  host.addEventListener("focusin", e => {
-    const t = e.target.closest("[data-tip]");
-    if(t){ const r = t.getBoundingClientRect(); tipShow(t, r.left + r.width / 2, r.bottom); }
-  });
-  host.addEventListener("focusout", () => tip.classList.remove("is-visible"));
-});
-</script>
 </body>
 </html>

@@ -10,32 +10,31 @@
 <link rel="stylesheet" href="/demos/demo.css">
 <script type="module" src="/demos/demo-nav.js"></script>
 <script type="module" src="/demos/demo-tabs.js"></script>
+<script src="/vendor/d3/d3.min.js"></script>
+<script src="/demos/demo-charts.js"></script>
 <style>
   /* Layout only. Colour, type family, radii, shadows and the wallpaper come
      from /demos/demo.css. Every SVG mark is coloured by the shared .dv-* class
      (dv-s1 for the data series, dv-muted for its recessive counterpart) and
      every HTML mark by a class below — no inline colour anywhere, so a theme
-     change re-resolves the whole board with zero JavaScript. */
+     change re-resolves the whole board with zero JavaScript.
+     The charts themselves are drawn by /demos/demo-charts.js; the overlay
+     <svg>s layer annotation (axis ticks, the threshold marker, Tab targets)
+     over the engine's marks, so a theme or data redraw never strips them. */
   section{margin-bottom:var(--space-4)}
-  .qrow{
-    display:grid; grid-template-columns:minmax(88px,116px) 1fr;
-    gap:var(--space-2) var(--space-3); align-items:center; margin-bottom:var(--space-2);
-  }
-  /* Метка со значением уходит на свою строку под полосой, а не в третью
-     колонку: при 320px третья колонка сжимает саму полосу до нечитаемой. */
   .qval{display:flex; flex-wrap:wrap; gap:var(--space-2) var(--space-4); margin:0 0 var(--space-3)}
-  .track{position:relative; height:22px; border-radius:var(--radius-sm);
-         background:var(--background-tertiary); overflow:hidden}
-  /* Интервал: полоса + точка оценки. Занулять нечего — 0 лежит левее шкалы. */
-  .ci{position:absolute; top:6px; bottom:6px; border-radius:var(--radius-full)}
-  .pt{position:absolute; top:4px; bottom:4px; width:2px; background:var(--dv-cell-ink)}
-  .ticks{position:relative; height:16px}
+  /* Ticks sit under the rail's plot area: the rail reserves 92px for its row
+     labels and 6px on the right, so the HTML ticks mirror those insets. */
+  .ticks{position:relative; height:16px; margin:0 6px 0 92px}
   .tick{position:absolute; top:0; transform:translateX(-50%); white-space:nowrap}
   .tick--start{transform:translateX(0)}
   .tick--end{transform:translateX(-100%)}
-  .m-data{background:var(--text-accent-dataviz)}
   .sw-data{background:var(--text-accent-dataviz)}
   .sw-muted{background:var(--text-muted)}
+  /* Outside the coverage threshold: the same series colour receding, never a
+     different hue — the mark's meaning lives in its tooltip, not in colour. */
+  .sw-out{background:var(--text-accent-dataviz); opacity:.35}
+  .is-out{opacity:.35}
   .est{display:grid; grid-template-columns:1fr auto; gap:2px var(--space-4);
        margin-top:var(--space-3)}
   .est b{font-variant-numeric:tabular-nums; text-align:right}
@@ -51,10 +50,20 @@
   .num{font-variant-numeric:tabular-nums}
   .note{margin:var(--space-3) 0 0}
   .plot{max-width:660px}
-  .plot svg{display:block; max-width:100%}
+  .plot svg{display:block; width:100%; height:auto}
+  .plotwrap{position:relative}
+  /* The engine's plot box has a 6px gutter, so the host is inset to make room
+     for the y tick labels the overlay draws in the 46px to its left. */
+  .plot svg.chart-line{margin-left:46px; margin-right:12px;
+                       width:calc(100% - 58px); height:214px}
+  .plotwrap .overlay{position:absolute; inset:0; width:100%; height:100%;
+                     pointer-events:none}
+  /* Overlay targets opt back into pointer events; the overlay itself must not
+     intercept hover on the engine's marks. */
+  .plotwrap .overlay .hit{pointer-events:all}
   /* Номера децилей — HTML-строка, выровненная по полям графика: настоящий
      текст остаётся 11px при любой ширине, чего viewBox не даёт. Отступы
-     совпадают с l=36 / r=10 внутри svgB(); вид даёт общий .demo-axis-label. */
+     совпадают с l=36 / r=10 внутри decilesSvg(); вид даёт общий .demo-axis-label. */
   .xticks{display:grid; grid-template-columns:repeat(10,1fr); text-align:center;
           padding-left:36px; padding-right:10px}
   /* Tooltip targets: the drawn mark is 3px, so a transparent hit circle (a
@@ -81,39 +90,19 @@
 
   <div class="demo-legend">
     <span><i class="demo-swatch sw-data"></i>внутри порога охвата</span>
-    <span><i class="demo-swatch sw-muted"></i>вне порога · случайное ранжирование</span>
+    <span><i class="demo-swatch sw-out"></i>вне порога охвата</span>
+    <span><i class="demo-swatch sw-muted"></i>случайное ранжирование</span>
   </div>
 
   <section class="demo-card">
     <h2 class="demo-title">Оценка эффекта и параметр, который она оценивает</h2>
-    <div class="qrow">
-      <span class="demo-kpi-label">ATE, наивная</span>
-      <div class="track">
-        <div class="ci m-data" id="ciN"></div>
-        <div class="pt" id="ptN"></div>
-      </div>
+    <div class="plot">
+      <svg id="railA" role="img" aria-label="95% доверительные интервалы ATE"></svg>
+      <div class="ticks" id="railTicks"></div>
     </div>
-    <div class="qval">
-      <b class="num" id="ateN"></b>
-      <span class="demo-kpi-label">θ = 0,761 · ρ = 0,667</span>
-    </div>
-    <div class="qrow">
-      <span class="demo-kpi-label">ATE, CUPED</span>
-      <div class="track">
-        <div class="ci m-data" id="ciC"></div>
-        <div class="pt" id="ptC"></div>
-      </div>
-    </div>
-    <div class="qval">
-      <b class="num" id="ateC"></b>
-      <span class="demo-kpi-label" id="varred"></span>
-    </div>
-    <div class="ticks">
-      <span class="tick demo-axis-label tick--start" style="left:0">0,22</span>
-      <span class="tick demo-axis-label" style="left:40%">0,26</span>
-      <span class="tick demo-axis-label tick--end" style="left:80%">0,30</span>
-    </div>
+    <p class="demo-kpi-label" style="margin:var(--space-3) 0 0">θ = 0,761 · ρ = 0,667</p>
     <div class="est" id="est"></div>
+    <p class="demo-lede note" id="varred"></p>
     <p class="demo-lede note" id="estNote"></p>
   </section>
 
@@ -148,8 +137,14 @@
 
   <section class="demo-card">
     <h2 class="demo-title">Кумулятивный uplift: топ-k против случайного отбора</h2>
-    <div class="plot" id="plotA"></div>
+    <div class="plot plotwrap" id="cumWrap">
+      <svg class="chart-line" id="cum" role="img"
+           aria-label="Кумулятивный uplift против случайного ранжирования"></svg>
+      <svg class="overlay" id="cumOverlay" role="group"
+           aria-label="Точки кривой: наведение и Tab показывают значения"></svg>
+    </div>
   </section>
+
   <section class="demo-card">
     <h2 class="demo-title">Uplift по децилям прогноза</h2>
     <div class="plot">

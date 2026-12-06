@@ -545,6 +545,7 @@ describe('demos carry no hardcoded colours', () => {
     'bayesian',
     'volta',
     'ab',
+    'promo',
     'causal',
     'churn',
     'rag',

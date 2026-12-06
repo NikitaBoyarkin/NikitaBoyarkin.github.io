@@ -119,6 +119,10 @@ src/graphify-out/cache/
 
 # CI-only sibling checkouts (drift-guard evidence) — never committed
 vendor/
+# Public-site vendor assets DO ship (d3 for demo boards); re-include the
+# directory itself first — git cannot re-include a file under an excluded dir.
+!public/vendor/
+!public/vendor/**
 
 
 # graphify output — generated, never tracked

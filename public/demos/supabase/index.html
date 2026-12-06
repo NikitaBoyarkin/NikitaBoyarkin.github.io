@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="/demos/demo.css">
 <script type="module" src="/demos/demo-nav.js"></script>
 <script type="module" src="/demos/demo-tabs.js"></script>
+<script src="/vendor/d3/d3.min.js"></script>
+<script src="/demos/demo-charts.js"></script>
 <style>
   /* Layout only. Colour, type family, radii, shadows and the wallpaper come
      from /demos/demo.css, which is also what makes this page follow the site's
@@ -54,52 +56,17 @@
   .meta{grid-column:1 / -1;font-size:10px;font-weight:400;color:var(--dv-label);
     overflow-wrap:anywhere}
 
-  /* ── Воронка: 5 шагов на одной дорожке + разрез по группам. ── */
-  .fstage{display:grid;grid-template-columns:78px 1fr;gap:2px var(--space-2);
-    align-items:center;margin-bottom:var(--space-2)}
-  .flab{font-size:12px;font-weight:600;color:var(--text-normal);overflow-wrap:anywhere}
-  .flab span{display:block;font-size:10px;font-weight:400;color:var(--dv-label)}
-  .ftrack{position:relative;height:22px;background:var(--background-primary);
-    border-radius:var(--radius-sm)}
-  .fbar{position:absolute;left:0;top:0;bottom:0;border-radius:var(--radius-sm)}
-  .fnum{grid-column:2;font-size:10px;font-weight:600;color:var(--dv-label)}
-  .fhead{display:grid;grid-template-columns:78px 1fr;gap:var(--space-2);
-    margin-bottom:var(--space-2)}
-
-  .grow{display:grid;grid-template-columns:74px 1fr 76px;gap:var(--space-2);
-    align-items:center;margin-bottom:var(--space-2)}
-  .gname{font-size:12px;font-weight:600;color:var(--text-normal);
-    overflow-wrap:anywhere;line-height:1.2}
-  .gtrack{position:relative;height:16px;background:var(--background-primary);
-    border-radius:var(--radius-sm)}
-  .gbar2{position:absolute;left:0;top:0;bottom:0;border-radius:var(--radius-sm)}
-  .gval{font-size:11px;font-weight:600;color:var(--dv-label);text-align:right}
-  /* demo.css's .dv-s1 is a `fill` utility (SVG). These bars are HTML boxes, so
-     the one data series is re-applied to `background` in one declaration here
-     instead of an inline colour per bar. The whole funnel is one series, and
-     every bar carries its step name and numbers, so colour is redundant.
-     Free-standing bars take the theme-dependent dataviz accent, not the pale
-     --dv-seq-* ramp: the ramp is built for cells that carry --dv-cell-ink
-     inside them, and on a cream page background no step of it reaches the 3:1
-     a graphical object needs (WCAG 1.4.11). */
-  .series-bar{background:var(--text-accent-dataviz)}
-  /* The two A/B variants are a categorical pair inside one chart; the row label
-     names each one, so colour is again redundant — and --dv-neutral carries the
-     comparison baseline in all three themes. */
-  .ab-t{background:var(--text-accent-dataviz)}
-  .ab-c{background:var(--dv-neutral)}
-
-  .abrow{display:grid;grid-template-columns:88px 1fr 78px;gap:var(--space-2);
-    align-items:center;margin-bottom:var(--space-2)}
-  .abval{font-size:11px;font-weight:600;color:var(--dv-label);text-align:right}
-
-  @media (max-width:520px){
-    .fstage,.fhead{grid-template-columns:70px 1fr}
-    .flab{font-size:11px}
-    .grow{grid-template-columns:66px 1fr 68px}
-    .gname{font-size:11px}
-    .abrow{grid-template-columns:78px 1fr 70px}
-  }
+  /* Three charts, all drawn by /demos/demo-charts.js: the 5-step funnel is
+     barsH (one horizontal bar per stage), the dimension cuts and A/B are one
+     vertical bar per group. Heights are pinned to the engine's viewBox height:
+     a height:auto SVG changes its own layout height with the viewBox, which
+     re-triggers the engine's ResizeObserver ("loop completed" error). A fixed
+     height also keeps the panel from jumping between dimensions with a
+     different group count. */
+  .chart{display:block;width:100%}
+  .h-funnel{height:168px}
+  .h-dimrows{height:246px}
+  .h-abchart{height:150px}
 </style>
 <meta name="description" content="Аналитика на Supabase Postgres: восемь вьюх схемы analytics считают воронку, retention, MRR и DAU — дашборд только решейпит.">
 <link rel="canonical" href="https://nikitaboyarkin.github.io/demos/supabase/">
@@ -193,11 +160,8 @@
         <h2 class="demo-axis-label">Воронка активации, 8 000 пользователей</h2>
         <span class="demo-flag" id="f-flag"></span>
       </div>
-      <div class="fhead">
-        <span class="demo-axis-label">Шаг</span>
-        <span class="demo-axis-label">Дошедшие пользователи, % от app_open</span>
-      </div>
-      <div id="funnel"></div>
+      <div class="demo-axis-label">Дошедшие пользователи, % от app_open</div>
+      <svg class="chart h-funnel" id="funnel"></svg>
 
       <div class="hd hd--sep">
         <h2 class="demo-axis-label" id="dimtitle">Тот же путь по разрезам</h2>
@@ -211,7 +175,7 @@
           <button type="button" class="ctrl" data-dim="device" aria-pressed="false">Устройство</button>
         </div>
       </div>
-      <div id="dimrows"></div>
+      <svg class="chart h-dimrows" id="dimrows"></svg>
       <p class="demo-axis-label note" id="dimnote"></p>
     </section>
 
@@ -221,18 +185,7 @@
         <span class="demo-axis-label">experiments.v_results</span>
       </div>
       <div class="kpis" id="abkpi"></div>
-      <div>
-        <div class="abrow">
-          <span class="gname">control</span>
-          <span class="gtrack"><i class="gbar2 ab-c" id="abbar-c"></i></span>
-          <span class="abval" id="abval-c"></span>
-        </div>
-        <div class="abrow">
-          <span class="gname">treatment</span>
-          <span class="gtrack"><i class="gbar2 ab-t" id="abbar-t"></i></span>
-          <span class="abval" id="abval-t"></span>
-        </div>
-      </div>
+      <svg class="chart h-abchart" id="abchart"></svg>
       <p class="demo-axis-label note" id="abnote"></p>
     </section>
 
@@ -337,20 +290,23 @@ function renderMet(){
 
 // ── Воронка целиком ─────────────────────────────────────────────────────────
 function renderFunnel(){
-  const host = document.getElementById("funnel");
-  FUNNEL.forEach(function(s,i){
-    const stage = el("div","fstage");
-    const lab = el("div","flab", s.step);
-    lab.appendChild(el("span","", "шаг " + (i+1) + " из 5"));
-    const track = el("div","ftrack");
-    const bar = el("i","fbar series-bar");
-    bar.style.width = s.pct + "%";
-    track.appendChild(bar);
-    const num = el("div","fnum",
-      int(s.n) + " пользователей · " + pct(s.pct) + " от старта" +
-      (s.stepPct === null ? " · вход в воронку" : " · " + pct(s.stepPct) + " от предыдущего шага"));
-    stage.appendChild(lab); stage.appendChild(track); stage.appendChild(num);
-    host.appendChild(stage);
+  demoChart(document.getElementById("funnel"), {
+    type: "barsH",
+    data: FUNNEL,
+    value: s => s.pct,
+    label: s => s.step,
+    // Counts and step-to-step conversion live in the tooltip/aria: the bar
+    // end has 42px of room and the caption already fixes the 8 000 denominator.
+    top: s => pct(s.pct, 1),
+    // barsH calls the tip accessor with the datum only, hence indexOf.
+    tip: s => s.step + " · шаг " + (FUNNEL.indexOf(s) + 1) + " из 5 · " + int(s.n) +
+      " пользователей · " + pct(s.pct) + " от старта" +
+      (s.stepPct === null ? " · вход в воронку" :
+        " · " + pct(s.stepPct) + " от предыдущего шага"),
+    max: 100,
+    height: 168,
+    aria: "Воронка активации, % от app_open: " +
+      FUNNEL.map(s => s.step + " — " + pct(s.pct) + " (" + int(s.n) + ")").join(", ")
   });
   const lost = FUNNEL[2].n - FUNNEL[3].n;
   document.getElementById("f-flag").textContent =
@@ -360,23 +316,21 @@ function renderFunnel(){
 // ── Воронка по разрезу ──────────────────────────────────────────────────────
 function renderDim(dim){
   const rows = DIM_ROWS[dim];
-  const host = document.getElementById("dimrows");
-  host.textContent = "";
-  const max = rows.reduce(function(a,b){ return Math.max(a, b.ovr); }, 0);
-  rows.forEach(function(r){
-    const row = el("div","grow");
-    const nm = el("div","gname", r.g);
-    nm.title = r.g;
-    const track = el("div","gtrack");
-    const bar = el("i","gbar2 series-bar");
-    bar.style.width = (r.ovr / max * 100) + "%";
-    track.appendChild(bar);
-    track.title = r.g + ": " + int(r.n) + " на входе → " + int(r.a) + " activate (" +
+  demoChart(document.getElementById("dimrows"), {
+    type: "bars",
+    data: rows,
+    value: r => r.ovr,
+    label: r => r.g,
+    top: r => pct(r.ovr) + " · " + int(r.s),
+    // The base size under each group keeps the "конверсия шумнее на малой
+    // базе" reading visible without a second chart.
+    sub: r => "n " + int(r.n),
+    tip: r => r.g + ": " + int(r.n) + " на входе → " + int(r.a) + " activate (" +
       pct(r.a / r.n * 100) + ") → " + int(r.t) + " start_trial (" + pct(r.t / r.n * 100) +
-      ") → " + int(r.s) + " subscribe (" + pct(r.ovr) + ")";
-    const val = el("div","gval", pct(r.ovr) + " · " + int(r.s));
-    row.appendChild(nm); row.appendChild(track); row.appendChild(val);
-    host.appendChild(row);
+      ") → " + int(r.s) + " subscribe (" + pct(r.ovr) + ")",
+    height: 246,
+    aria: "Конверсия в подписку, % от app_open, " + DIM_NAME[dim].toLowerCase() + ": " +
+      rows.map(r => r.g + " — " + pct(r.ovr) + " (" + int(r.s) + " из " + int(r.n) + ")").join(", ")
   });
   document.getElementById("dimtitle").textContent = "Тот же путь — " + DIM_NAME[dim].toLowerCase();
   const hi = rows[0], lo = rows[rows.length-1];
@@ -408,12 +362,19 @@ function renderAB(){
     k.appendChild(el("span","demo-kpi-label", r[1]));
     host.appendChild(k);
   });
-  const max = Math.max(AB.c.pct, AB.t.pct);
-  [["c","ab-c"],["t","ab-t"]].forEach(function(p){
-    const v = AB[p[0]];
-    document.getElementById("abbar-" + p[0]).style.width = (v.pct / max * 100) + "%";
-    document.getElementById("abval-" + p[0]).textContent = pct(v.pct) + " · " +
-      int(v.c) + " из " + int(v.n);
+  demoChart(document.getElementById("abchart"), {
+    type: "bars",
+    data: [{ g: "control", v: AB.c }, { g: "treatment", v: AB.t }],
+    value: d => d.v.pct,
+    label: d => d.g,
+    top: d => pct(d.v.pct),
+    sub: d => int(d.v.c) + " из " + int(d.v.n),
+    tip: d => d.g + " · конверсия " + pct(d.v.pct) + " · " + int(d.v.c) +
+      " из " + int(d.v.n) + " · SE " + nf(d.v.se, 2) + " п.п.",
+    height: 150,
+    aria: "A/B pricing page v2: control " + pct(AB.c.pct) + " (" + int(AB.c.c) + " из " +
+      int(AB.c.n) + "), treatment " + pct(AB.t.pct) + " (" + int(AB.t.c) + " из " +
+      int(AB.t.n) + ")"
   });
   document.getElementById("abnote").textContent =
     "Конверсия считается во вьюхе: converted ÷ assigned, округление до 4 знаков " +
