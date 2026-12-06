@@ -191,6 +191,11 @@
           if (r.desc) {
             const desc = document.createElement('span');
             desc.className = 'nt-result-desc';
+            // The CSS clamps this to two lines; without a title the cut text is
+            // unreachable without opening the result. Same contract as
+            // `SearchBox.astro` (DESIGN.md:368), and the plain text, not the
+            // `<mark>`-highlighted fragment, so the tooltip reads cleanly.
+            desc.title = r.desc;
             desc.append(markedFragment(r.desc, tokens));
             a.append(desc);
           }

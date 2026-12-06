@@ -963,10 +963,25 @@ nav ul.links a {
   transition: color 0.2s ease, background-color 0.2s ease;
 }
 
-nav ul.links a:hover,
-nav ul.links a[aria-current="page"] {
+/* Hover and "you are here" are two different states and must not share a
+   recipe: this rule used to paint both with `--text-normal` on the same fill,
+   so the current page was indistinguishable from the row under the pointer.
+   The accent is the documented active-nav ink (DESIGN.md:130, the palette PRD's
+   `active nav` bucket), and the underline is the top bar's own second signal
+   (`.nav-inline a[aria-current='page']` in Base.astro) so the state is not
+   carried by hue alone. The fill stays neutral: the accent is ink here, never a
+   content-block fill. */
+nav ul.links a:hover {
   background-color: var(--background-secondary);
   color: var(--text-normal);
+}
+
+nav ul.links a[aria-current="page"] {
+  background-color: var(--background-secondary);
+  color: var(--text-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 
 /* Intro Section. A class, not `#intro`: `/hire/` renders three of these in one
