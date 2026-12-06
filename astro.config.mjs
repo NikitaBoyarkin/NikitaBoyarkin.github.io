@@ -255,7 +255,14 @@ export default defineConfig({
       },
       // `/r/<target>/` is a click-tracking hop, not a page: it forwards
       // immediately and carries `noindex`, so it must not be crawled.
-      filter: (page) => !page.includes("/404/") && !page.includes("/r/") && !page.includes("/feedback/"),
+      // `/dev/` is the break-ui harness: `Astro.rewrite('/404')` turns every
+      // path under it into the 404 page in a build, so the routes exist but
+      // publish nothing to index.
+      filter: (page) =>
+        !page.includes("/404/") &&
+        !page.includes("/r/") &&
+        !page.includes("/feedback/") &&
+        !page.includes("/dev/"),
     }),
   ],
 });
