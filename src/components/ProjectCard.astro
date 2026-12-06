@@ -105,6 +105,13 @@ const datasetLabel = dataset === 'real' ? i18n.datasetReal : dataset === 'mixed'
       loading={priority ? 'eager' : 'lazy'}
       decoding={priority ? 'sync' : 'async'}
       fetchpriority={priority ? 'high' : undefined}
+      /* A renamed asset is a live possibility (`hero` is a bare string), and the
+         frame is 2:1 with `object-fit: cover`, so a 404 rendered as a ~180px
+         empty rectangle with a broken-image glyph in the corner — the card's
+         largest block, saying "this failed" rather than nothing. Hiding the
+         frame on error is the whole fallback: the title and the STAR row are the
+         card's identity, and `alt=""` already says the cover is decorative. */
+      onerror="this.hidden = true"
     />
   )}
   <div class="project-body">
@@ -133,7 +140,12 @@ const datasetLabel = dataset === 'real' ? i18n.datasetReal : dataset === 'mixed'
     )
   }
 
-  {!star && impactText && <p class="Impact">{i18n.impact}: {impactText}</p>}
+  {/* The legacy branch — a project with no `star` prints its `impact` bullets
+      joined into one sentence and clamped to three lines, which is ~63 of 373
+      characters on a 320px card. The description fallback directly above carries
+      `title={description}`; this line did not, so the remaining six bullets were
+      unreadable anywhere but the case page. */}
+  {!star && impactText && <p class="Impact" title={`${i18n.impact}: ${impactText}`}>{i18n.impact}: {impactText}</p>}
 
   <div class="project-actions">
     <a class="button" href={withBase(`${linkPrefix}projects/${slug}/`)} aria-label={`${i18n.view}: ${title}`} data-analytics-project={slug} data-analytics-surface="card">{i18n.view} <ArrowMorph /></a>

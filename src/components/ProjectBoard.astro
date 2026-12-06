@@ -212,12 +212,24 @@ const sphereChips = sphereFilter ? projectSphereFilters(projects.map(({ id }) =>
   </div>
 
   <span class="visually-hidden" role="status" id={`${p}project-filter-status`} data-filter-status></span>
-  <p id={`${p}project-empty`} class="project-empty" data-project-empty hidden>
-    {lang === 'en' ? 'No projects match these filters.' : 'Под выбранные фильтры нет проектов.'}{' '}
-    <button class="filter-tag" id={`${p}project-empty-reset`} data-empty-reset type="button">
-      {lang === 'en' ? 'Reset filters' : 'Сбросить фильтры'}
-    </button>
-  </p>
+  {/* Two empty states, not one. The filter message below says "nothing matches
+      these filters" and offers a reset — correct once a filter is on, wrong when
+      the collection itself is empty, which rendered as filters over blank space
+      because the `<p>` starts `hidden` and only the controller unhides it. An
+      actually empty board now says so at build time, and offers no reset button
+      because there is nothing to reset to. */}
+  {projects.length === 0 ? (
+    <p id={`${p}project-empty`} class="project-empty" data-project-empty>
+      {lang === 'en' ? 'No projects yet.' : 'Проектов пока нет.'}
+    </p>
+  ) : (
+    <p id={`${p}project-empty`} class="project-empty" data-project-empty hidden>
+      {lang === 'en' ? 'No projects match these filters.' : 'Под выбранные фильтры нет проектов.'}{' '}
+      <button class="filter-tag" id={`${p}project-empty-reset`} data-empty-reset type="button">
+        {lang === 'en' ? 'Reset filters' : 'Сбросить фильтры'}
+      </button>
+    </p>
+  )}
 
   {/* The role boards are a snap row at every width, so the arrows are the
       pointer-less path through it; the catalogue is a grouped grid and needs no

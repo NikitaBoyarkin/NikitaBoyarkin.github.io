@@ -12,19 +12,26 @@ import { SOURCE_KINDS, SOURCE_STATUSES, KINDS_NEEDING_URL } from './lib/source';
  */
 const starSchema = z
   .object({
-    situation: z.string().min(1),
-    task: z.string().min(1),
-    action: z.string().min(1),
-    result: z.string().min(1),
+    /* Bounded, because the card prints these. `.min(1)` alone let a 400-char
+       Result through and the schema was the only place that could have refused
+       it: the longest authored value is 272 characters (`rag`'s Result), so 600
+       is headroom, not a limit anyone is near. */
+    situation: z.string().min(1).max(600),
+    task: z.string().min(1).max(600),
+    action: z.string().min(1).max(600),
+    result: z.string().min(1).max(600),
   })
   .strict()
   .optional();
 
 const projectSchema = z.object({
-  title: z.string(),
+  /* 120 characters: the longest authored title is 68 (`crm-experiment-lab`), and
+     an 85-character one already wraps to six lines on a 320px card, so the cap
+     is where a card name stops being a name. */
+  title: z.string().min(1).max(120),
   description: z.string().min(120).max(200),
   hero: z.string(),
-  impact: z.array(z.string()).default([]),
+  impact: z.array(z.string().min(1).max(300)).default([]),
   /**
    * Scannable receipts for the top of a case, rendered by `ProofStrip`: the
    * headline numbers plus what each one *is* — measured on the data, cited from
@@ -42,7 +49,12 @@ const projectSchema = z.object({
     )
     .default([]),
   star: starSchema,
-  tools: z.array(z.string()).default([]),
+  /* 60 characters per label, 16 labels: the card's chip row clamps to two chips
+     plus a `+N` counter, and the longest authored label is 42 characters
+     (`Supabase (Postgres + RLS + Edge Functions)`) in `gmv-drop-rca`, the file
+     that also carries the most labels (8). A 200-character label has no chip
+     that can hold it. */
+  tools: z.array(z.string().min(1).max(60)).max(16).default([]),
   /**
    * Provenance of the numbers on the page, as a closed set rather than prose.
    *
@@ -60,7 +72,22 @@ const projectSchema = z.object({
    */
   dataset: z.enum(['synthetic', 'real', 'mixed']).default('synthetic'),
   github: z.url().optional(),
-  demo: z.string().optional(),
+  /**
+   * Either an absolute http(s) URL or a site-relative path (`demos/volta/`,
+   * `games/`). Not a bare `url()`: most demos are served from this site, and the
+   * card branches on `startsWith('http')` to decide whether to prefix the base
+   * path. The refinement exists because a host typed without its scheme
+   * (`example.org/demos/ab/`) passes a free string, fails the branch, and ships
+   * as `/example.org/demos/ab/` — a dead internal link behind a button that
+   * looks alive. The rule rejects it at build time instead of linking to it.
+   */
+  demo: z
+    .string()
+    .refine((v) => /^https?:\/\//i.test(v) || /^[a-z][a-z0-9-]*\//i.test(v), {
+      message:
+        'demo must be an absolute http(s) URL or a site-relative path such as "demos/volta/"',
+    })
+    .optional(),
   track: z.enum(['experiments', 'analytics', 'product', 'engineering']).default('analytics'),
   related: z.array(z.string()).default([]),
   children: z.array(z.string()).default([]),
@@ -97,14 +124,15 @@ const projectSchema = z.object({
 });
 
 const voltaPartSchema = z.object({
-  title: z.string(),
+  /* Same card, same bounds — see `projectSchema` above for why each one exists. */
+  title: z.string().min(1).max(120),
   description: z.string().min(120).max(200),
   part: z.string(),
   order: z.number(),
   layer: z.enum(['core', 'extended', 'market-jobs', 'rat-v2', 'causal']),
-  impact: z.array(z.string()).default([]),
+  impact: z.array(z.string().min(1).max(300)).default([]),
   star: starSchema,
-  tools: z.array(z.string()).default([]),
+  tools: z.array(z.string().min(1).max(60)).max(16).default([]),
   charts: z.array(z.string()).default([]),
   github: z.url().optional(),
   draft: z.boolean().default(false),

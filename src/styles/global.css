@@ -1781,6 +1781,14 @@ nav ul.links a[aria-current="page"] {
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-full);
   border: 1px solid var(--border-color);
+  /* A compound stack label ("pandas / NumPy / SciPy / statsmodels") measured
+     192px in a 194px content box at a 320px card — two pixels of headroom. A
+     flex item's automatic minimum is its content, so one word more would push
+     the chip past the card and `.project`'s own `overflow: hidden` would cut it
+     with no ellipsis. Wrapping inside the chip is the only lossless answer; the
+     pill grows a line instead of disappearing. */
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .project-actions {
@@ -1921,6 +1929,13 @@ nav ul.links a[aria-current="page"] {
   font-size: var(--text-body);
   line-height: 1.5;
   color: var(--text-normal);
+  /* Measured: a Result citing its own artifact
+     (`gmv_by_segment_and_acquisition_channel_v12_final_approved_2026-11-30.csv`)
+     ran 146px past a 556px role-board card and 350px past a 242px one, and
+     `.project`'s `overflow: hidden` cut it mid-token with no ellipsis. `anywhere`
+     rather than `break-word`: the token has to break because there is no other
+     opportunity, and the row is prose, not a column that must stay aligned. */
+  overflow-wrap: anywhere;
 }
 
 /* ── Figure ink ────────────────────────────────────────────────────────── */
@@ -2790,6 +2805,29 @@ button:focus-visible {
   }
 }
 
+/* The card's CTA at 200% text — the one place the shared `nowrap` rule has
+   nowhere to go. Measured on a 329px catalogue card with the root font at 32px:
+   the button was 231px inside a 233px content box, its label + arrow were 48px
+   wider than the button, and `overflow: hidden` (also from the shared block) cut
+   the words and squeezed the arrow to 0px wide. Wrapping keeps every word and
+   `flex: none` keeps the arrow at its drawn size; the button grows one line tall
+   instead of losing text. Declared after the shared block because both selectors
+   are two classes and the later one wins. */
+.project .button {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  /* Last resort for a card narrower than the label: the padding alone is ~96px
+     at 200% text, so at a 187px effective viewport (375px × 200%) the button is
+     still 42px wider than its box. Breaking the word loses nothing; clipping it
+     loses the word. */
+  overflow-wrap: anywhere;
+}
+
+.project .button svg {
+  flex: none;
+}
+
 /* Hero thesis — the sharp positioning claim */
 .intro-content .thesis {
   font-size: 1.15rem;
@@ -3359,10 +3397,18 @@ textarea::placeholder {
    `min(100%, 540px)` rather than a bare 540px: a minmax minimum is a *floor*,
    so the plain value forced 540px columns on a 350px phone and overflowed the
    page by 165px horizontally (measured at 390px). `min()` lets the track shrink
-   to the container when the container is smaller than the target. */
+   to the container when the container is smaller than the target.
+
+   `auto-fill`, not `auto-fit`: `auto-fit` collapses the empty tracks, so a
+   board holding one card stretched it to the full 1132px row — a 133-character
+   measure for a one-sentence Result, which is the opposite of what the 540px
+   floor exists for. With `auto-fill` a lone card keeps its column and the row
+   stays empty beside it, exactly as `.project-catalog`'s grouped grid already
+   renders. `auto-fill` also stops a 3-card board from stretching its last row
+   when the grid has room for two columns. */
 .project-track-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 540px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 540px), 1fr));
   gap: var(--space-5);
 }
 
