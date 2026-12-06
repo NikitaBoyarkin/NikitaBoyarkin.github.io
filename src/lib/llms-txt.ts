@@ -90,7 +90,18 @@ export async function buildLlmsTxt(site: string): Promise<string> {
     a.data.title.localeCompare(b.data.title, "en"),
   );
   const shelfSorted = [...shelfRu].sort((a, b) => a.data.order - b.data.order);
+  /**
+   * Only the documented shelf, not the catalogue. Since the import, 154 of the
+   * shelf notes are `status: shelf` catalogue entries with no body — they would
+   * ship 154 «— author — » lines and drown the map llms.txt is supposed to be.
+   * `status` is the same discriminator `/library/` uses; the section link at the
+   * top of this file already points a reader at the whole shelf.
+   */
+  const documentedShelf = shelfSorted.filter((source) => (source.body ?? '').trim().length > 0);
   const shelfEnSorted = [...shelfEn].sort((a, b) => a.data.order - b.data.order);
+  // Same filter as the RU shelf: the 154 imported catalogue rows have no body,
+  // and a line ending in «— » tells a crawler nothing.
+  const documentedShelfEn = shelfEnSorted.filter((source) => (source.body ?? '').trim().length > 0);
 
   const featuredProject =
     projectsSorted.find((p) => slugOf(p.id) === "volta") ?? projectsSorted[0];
@@ -177,9 +188,9 @@ export async function buildLlmsTxt(site: string): Promise<string> {
     add();
   }
 
-  if (shelfSorted.length) {
+  if (documentedShelf.length) {
     add("## Library");
-    for (const source of shelfSorted) {
+    for (const source of documentedShelf) {
       add(
         `- [${source.data.title}](${abs(`library/${slugOf(source.id)}/`)}): ${source.data.author} — ${blurb(source)}`,
       );
@@ -187,7 +198,7 @@ export async function buildLlmsTxt(site: string): Promise<string> {
     add();
   }
 
-  if (projectsEnSorted.length || postsEnSorted.length || glossaryEnSorted.length || shelfEnSorted.length) {
+  if (projectsEnSorted.length || postsEnSorted.length || glossaryEnSorted.length || documentedShelfEn.length) {
     add("## English");
     if (projectsEnSorted.length) {
       add();
@@ -210,10 +221,10 @@ export async function buildLlmsTxt(site: string): Promise<string> {
         add(`- [${term.data.title}](${abs(`en/glossary/${slugOf(term.id)}/`)}): ${term.data.description}`);
       }
     }
-    if (shelfEnSorted.length) {
+    if (documentedShelfEn.length) {
       add();
       add("### Library (EN)");
-      for (const source of shelfEnSorted) {
+      for (const source of documentedShelfEn) {
         add(
           `- [${source.data.title}](${abs(`en/library/${slugOf(source.id)}/`)}): ${source.data.author} — ${blurb(source)}`,
         );

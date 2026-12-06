@@ -39,6 +39,9 @@ interface Props {
   ogImage?: string;
   ogImageAlt?: string;
   canonical?: string;
+  /** Final breadcrumb label, when the page knows the entity's real name.
+   *  Omitted everywhere that a humanized URL segment is already right. */
+  crumbTitle?: string;
   relPrev?: string;
   relNext?: string;
   activeNav?:
@@ -98,6 +101,7 @@ const {
   ogImage: ogImageProp,
   ogImageAlt = 'Nikita Boyarkin — Product / Data Analyst. Portfolio.',
   canonical,
+  crumbTitle,
   relPrev,
   relNext,
   activeNav = 'home',
@@ -834,7 +838,7 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
       {/* Trail from the pathname, rendered for both locales before the page's
           own markup — outside every article container. The homepage renders
           none (see Breadcrumbs.astro). */}
-      <Breadcrumbs lang={lang} pathname={Astro.url.pathname} />
+      <Breadcrumbs lang={lang} pathname={Astro.url.pathname} leafTitle={crumbTitle} />
       <slot />
     </main>
 

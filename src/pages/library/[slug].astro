@@ -5,11 +5,14 @@ import {
   KIND_LABELS,
   STATUS_LABELS,
   loadAppliedIn,
+  loadCatalogue,
   loadSources,
   shelfHref,
   slugOf,
   sourceHref,
 } from '../../lib/library';
+import { sectionTitle } from '../../lib/library-catalog';
+import { withBase } from '../../lib/path';
 
 // Routes come from the loader, never from frontmatter: getStaticPaths is compiled
 // into a module where the page's own bindings are out of scope.
@@ -24,10 +27,27 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const { data } = entry;
+const slug = slugOf(entry.id);
 
 // The relation lives on the project (`sources: [slug]`); this is the computed
 // reverse. No project claims a source yet, so the block stays absent until one does.
-const appliedIn = await loadAppliedIn('ru', slugOf(entry.id));
+const appliedIn = await loadAppliedIn('ru', slug);
+
+// A catalogue book is one of 154 in shelf order, so its page carries the same
+// «← →» paging the index used to put in a modal — now every step is a real URL.
+// Methodology sources are outside that list and get no paging.
+const shelf = await loadCatalogue('ru');
+const position = shelf.findIndex((book) => book.slug === slug);
+const previous = position > 0 ? shelf[position - 1] : null;
+const next = position >= 0 && position < shelf.length - 1 ? shelf[position + 1] : null;
+
+const cover = data.cover ? withBase(data.cover) : null;
+const sectionLabel = data.section ? sectionTitle(data.section, 'ru') : null;
+// A catalogue page is frontmatter-only: no body, no «Applied in». Rendering an
+// empty `.source-body` there left two horizontal rules 30px apart and a second
+// «← Библиотека» stacked under the paging.
+const hasBody = Boolean(entry.body?.trim());
+const hasPaging = Boolean(previous || next);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -35,6 +55,7 @@ const jsonLd = {
   name: data.title,
   author: { '@type': 'Person', name: data.author },
   ...(data.url ? { sameAs: data.url } : {}),
+  ...(cover ? { image: cover } : {}),
   inLanguage: 'ru',
 };
 ---
@@ -42,6 +63,7 @@ const jsonLd = {
 <Base
   title={`${data.title} | Никита Бояркин`}
   description={`Источник в библиотеке: ${data.title} — ${data.author}.`}
+  crumbTitle={data.title}
   canonical={sourceHref('ru', entry.id)}
   counterpartHref={sourceHref('en', entry.id)}
   activeNav="library"
@@ -52,10 +74,29 @@ const jsonLd = {
   <article class="container source">
     <p class="source-back"><a href={shelfHref('ru')}>← Библиотека</a></p>
 
-    <header class="source-head">
-      <span class="source-mono" aria-hidden="true">{data.mono}</span>
-      <div>
-        <p class="source-kind">{KIND_LABELS.ru[data.kind]} · {STATUS_LABELS.ru[data.status]}</p>
+    <header class:list={['source-head', cover && 'source-head--cover']}>
+      {
+        cover ? (
+          <img
+            class="source-cover"
+            src={cover}
+            width={data.coverW}
+            height={data.coverH}
+            loading="eager"
+            decoding="async"
+            alt=""
+          />
+        ) : (
+          <span class="source-mono" aria-hidden="true">
+            {data.mono}
+          </span>
+        )
+      }
+      <div class="source-meta">
+        <p class="source-kind">
+          {KIND_LABELS.ru[data.kind]} · {STATUS_LABELS.ru[data.status]}
+          {sectionLabel && <> · {sectionLabel}</>}
+        </p>
         <h1 class="source-title">{data.title}</h1>
         <p class="source-author">{data.author}</p>
       </div>
@@ -71,9 +112,11 @@ const jsonLd = {
       )
     }
 
-    <div class="source-body">
-      <Content />
-    </div>
+    {hasBody && (
+      <div class="source-body">
+        <Content />
+      </div>
+    )}
 
     {
       appliedIn.length > 0 && (
@@ -94,7 +137,35 @@ const jsonLd = {
       )
     }
 
-    <p class="source-back"><a href={shelfHref('ru')}>← Библиотека</a></p>
+    {
+      hasPaging && (
+        <nav
+          class:list={['source-paging', !hasBody && 'source-paging--flush']}
+          aria-label="Соседние книги"
+        >
+          {previous ? (
+            <a class="source-paging-link source-paging-prev" href={sourceHref('ru', previous.slug)}>
+              <span class="source-paging-label">← Предыдущая</span>
+              <span class="source-paging-title">{previous.title}</span>
+            </a>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <a class="source-paging-link source-paging-next" href={sourceHref('ru', next.slug)}>
+              <span class="source-paging-label">Следующая →</span>
+              <span class="source-paging-title">{next.title}</span>
+            </a>
+          ) : (
+            <span />
+          )}
+        </nav>
+      )
+    }
+
+    {hasBody && !hasPaging && (
+      <p class="source-back"><a href={shelfHref('ru')}>← Библиотека</a></p>
+    )}
   </article>
 </Base>
 
@@ -121,6 +192,22 @@ const jsonLd = {
     margin-bottom: var(--space-5);
     border-bottom: 1px solid var(--border-color);
   }
+  /* A catalogue page opens on the edition itself: cover left, meta right. */
+  .source-head--cover {
+    align-items: flex-start;
+    gap: var(--space-6);
+  }
+  .source-cover {
+    flex: 0 0 clamp(120px, 22vw, 190px);
+    width: clamp(120px, 22vw, 190px);
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 1px 2px var(--shadow-color);
+  }
+  .source-meta {
+    min-width: 0;
+  }
   .source-mono {
     flex: 0 0 56px;
     height: 56px;
@@ -145,10 +232,29 @@ const jsonLd = {
     font-family: var(--font-display);
     font-size: var(--type-page-title);
     line-height: 1.15;
+    text-wrap: balance;
+    /* «высокоэффективных» at the page-title level is wider than a phone's text
+       column. Hyphenation breaks it at a syllable; `overflow-wrap` is the
+       backstop for a language the browser has no dictionary for. The size stays
+       the registered page-title level — shrinking it would put the <h1> below
+       a section <h2> on the same viewport (REQ-008). */
+    hyphens: auto;
+    overflow-wrap: anywhere;
   }
   .source-author {
     margin: var(--space-2) 0 0;
     color: var(--text-muted);
+  }
+  /* On a phone the cover takes the width the title needs, so the two stack. */
+  @media (max-width: 600px) {
+    .source-head--cover {
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+    .source-cover {
+      width: 140px;
+      flex-basis: auto;
+    }
   }
   .source-url {
     margin: 0 0 var(--space-5);
@@ -189,6 +295,51 @@ const jsonLd = {
   }
   .source-applied-link:hover {
     color: var(--text-accent-hover);
+    text-decoration: underline;
+  }
+
+  /* Two columns: the previous title on the left, the next one on the right.
+     An empty `<span />` keeps the surviving side on its own edge. */
+  .source-paging {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+    margin: var(--space-8) 0 0;
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border-color);
+  }
+  .source-paging-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    text-decoration: none;
+    min-width: 0;
+  }
+  .source-paging-next {
+    text-align: end;
+    align-items: flex-end;
+  }
+  /* With no body above it the header's own border is the separator, and a
+     second rule 30px later reads as a broken table. */
+  .source-paging--flush {
+    margin-top: var(--space-6);
+    padding-top: 0;
+    border-top: 0;
+  }
+  .source-paging-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .source-paging-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-accent);
+    text-wrap: balance;
+  }
+  .source-paging-link:hover .source-paging-title {
     text-decoration: underline;
   }
 

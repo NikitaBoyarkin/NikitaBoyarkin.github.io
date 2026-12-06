@@ -55,6 +55,15 @@ function tileHrefs(html: string): string[] {
   );
 }
 
+/** hrefs of every catalogue card. The index has two renderers since the import:
+ *  the methodology shelf is `ReadingBlock` tiles, the 154 imported books are
+ *  `LibraryCatalog` cards — and both are links to the same kind of page. */
+function cardHrefs(html: string): string[] {
+  return [...html.matchAll(/<a\b[^>]*class="catalog-card"[^>]*>/g)].map(
+    (tag) => /href="([^"]*)"/.exec(tag[0])?.[1] ?? '',
+  );
+}
+
 describe.each(PAGES)('library page contract ($label)', ({ path, dir, localeRoot }) => {
   let html = '';
   let hrefs: string[] = [];
@@ -64,13 +73,16 @@ describe.each(PAGES)('library page contract ($label)', ({ path, dir, localeRoot 
     hrefs = tileHrefs(html);
   });
 
-  it('renders exactly one tile per published book', () => {
-    expect(hrefs.length).toBe(publishedCount(dir));
+  it('indexes every published note — a tile for the shelf, a card for the catalogue', () => {
+    // Every note is reachable from the index exactly once; which renderer it
+    // gets is decided by `status` (shelf notes are the imported catalogue).
+    const cards = cardHrefs(html);
+    expect(hrefs.length + cards.length).toBe(publishedCount(dir));
   });
 
-  it('emits every tile with a real destination', () => {
-    for (const href of hrefs) {
-      expect(href, `${path}: tile without href`).not.toBe('');
+  it('emits every tile and card with a real destination', () => {
+    for (const href of [...hrefs, ...cardHrefs(html)]) {
+      expect(href, `${path}: entry without href`).not.toBe('');
     }
   });
 
@@ -79,7 +91,7 @@ describe.each(PAGES)('library page contract ($label)', ({ path, dir, localeRoot 
     // and the page behind the link must exist in dist under that same prefix.
     // An EN tile carrying the bare `now/` resolves to dist/en/now/ — absent —
     // and the reader lands on the Russian page instead.
-    for (const href of hrefs) {
+    for (const href of [...hrefs, ...cardHrefs(html)]) {
       const withoutHash = href.split('#')[0].split('?')[0];
       const inLocale = withoutHash.startsWith(`${localeRoot}/`)
         ? withoutHash.slice(localeRoot.length + 1)

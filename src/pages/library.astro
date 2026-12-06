@@ -1,24 +1,103 @@
 ---
 import Base from '../layouts/Base.astro';
 import ReadingBlock from '../components/ReadingBlock.astro';
-import { loadSources, shelfHref } from '../lib/library';
+import LibraryCatalog from '../components/LibraryCatalog.astro';
+import { loadCatalogue, loadMethodology, shelfHref, sourceHref } from '../lib/library';
+import { withBase } from '../lib/path';
 
-// A shelf is a grid, and a grid in the 800px prose measure reads cramped — so the
-// index takes the full reading frame (`--content-max`, 1180px) that /graph/ is built
-// on, while the per-source pages beneath it narrow to the reading measure, which is
-// what prose is for.
-const sources = await loadSources('ru');
+// Two shelves, one page, one collection. The methodology shelf is the handful of
+// sources the cases actually rest on — hand-authored notes with prose and an
+// «Применил в» block computed from a project's `sources:`. The catalogue below
+// it is the wider reading list behind that work: 154 books imported from the
+// «Моя библиотека» artifact (`scripts/import-library-catalog.mjs`), one page per
+// book. `status` is what separates them (`loadMethodology` / `loadCatalogue`).
+//
+// The page owns the <h1>, not ReadingBlock: the component renders tiles only
+// (`variant="cell"`), because a section heading is not a page title.
+const sources = await loadMethodology('ru');
+const books = await loadCatalogue('ru');
+
+const siteUrl = (Astro.site?.toString() || 'https://nikitaboyarkin.github.io').replace(/\/$/, '');
+const shelfUrl = `${siteUrl}${withBase('library/')}`;
+const shelfJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Библиотека',
+  url: shelfUrl,
+  inLanguage: 'ru',
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: books.length,
+    itemListElement: books.map((book, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: {
+        '@type': 'Book',
+        name: book.title,
+        author: { '@type': 'Person', name: book.author },
+        url: `${siteUrl}${sourceHref('ru', book.slug)}`,
+      },
+    })),
+  },
+};
 ---
 
 <Base
   title="Библиотека | Nikita Boyarkin"
-  description="Книги, курсы и статьи, на которых стоит методология: Designing Machine Learning Systems, Trustworthy Online Controlled Experiments."
+  description="Книги, курсы и статьи, на которых стоит методология, — и полка из 154 книг про то, как устроены организации."
   canonical={shelfHref('ru')}
   counterpartHref={shelfHref('en')}
   activeNav="library"
   lang="ru"
+  jsonLd={shelfJsonLd}
 >
   <div class="container">
-    <ReadingBlock sources={sources} lang="ru" standalone />
+    <header class="library-head">
+      <h1 class="library-h1">Библиотека</h1>
+      <p class="library-lede">
+        Источники, на которых стоят кейсы портфолио, — и полка книг про то, как устроены
+        организации: операционный менеджмент, системное мышление, стратегия, культура команд.
+      </p>
+    </header>
+
+    <section class="library-shelf" aria-labelledby="methodology-title">
+      <h2 class="library-shelf-title" id="methodology-title">На чём стоит методология</h2>
+      <ReadingBlock sources={sources} lang="ru" variant="cell" />
+    </section>
+
+    <LibraryCatalog books={books} lang="ru" />
   </div>
 </Base>
+
+<style>
+  .library-head {
+    margin: var(--space-6) 0 var(--space-8);
+  }
+  /* Registered heading level, not a literal size: `--type-page-title` is what
+     keeps the page <h1> above the section <h2> at every viewport (REQ-008). */
+  .library-h1 {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-display);
+    font-size: var(--type-page-title);
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--text-normal);
+  }
+  .library-lede {
+    max-width: 62ch;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--text-body);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .library-shelf-title {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: var(--text-normal);
+  }
+</style>

@@ -209,7 +209,15 @@ The term page renders through `src/layouts/Term.astro`; `termHref(slug, lang)` i
 
 ### Library (`library` RU, `library-en` EN)
 
-One source per file on `/library/` — a book, course, paper or talk that the work actually rests on. Mirrored across languages, sharing the RU slug. Schema is `bookSchema` in `src/content.config.ts`, `.strict()`, with no `description` and no `href`: the tile is built from verifiable facts only, and where it points is computed by `sourceHref` in `src/lib/library.ts`, so the locale prefix is never authored.
+One collection, two shelves, and `status` is what separates them.
+
+**The methodology shelf** — notes with `status: reading | reference | done` — is the handful of sources the work actually rests on. Each has a body and an «Применил в» block computed from a project's `sources:`. `/library/` renders them as `ReadingBlock` tiles above the catalogue.
+
+**The catalogue** — notes with `status: shelf` — is 154 books on how organisations work, imported from the «Моя библиотека» artifact by `scripts/import-library-catalog.mjs`. It writes one MDX page per book in `src/content/library/` **and** the EN mirror (same slug), the covers to `public/images/library/*.webp`, and `src/data/library-sections.json` (the seven section names). The pages are frontmatter-only: `LibraryCatalog.astro` renders cover, title, author and links each card to `/library/<slug>/`, and the book page opens on the edition — cover, author, section, and «← →» paging through the shelf in `order`. Prose is added by hand when a book earns a note; nothing is invented for a book that has none.
+
+`src/lib/library.ts` loads both shelves (`loadMethodology`, `loadCatalogue`); `src/lib/library-catalog.ts` owns the card shape and grouping; `src/lib/plural.ts` holds the «книга/книги/книг» rule; `src/lib/catalog-filter.ts` the ё-folding matcher; `src/lib/facet-url.ts` the URL state (`?q=`, `#<section>`). Everything is server-rendered, so the index works with scripting off — the filter only hides what is already in the HTML.
+
+Regenerate with `bun run import:library <artifact.html>`. A re-run after a title change keeps the old page and warns; delete it by hand. The catalogue is also in `search-index.json` (type `source`); `llms.txt` lists only the documented shelf, because a 154-line book list with no blurbs would drown the map.
 
 | Field | Purpose |
 |---|---|
@@ -217,9 +225,11 @@ One source per file on `/library/` — a book, course, paper or talk that the wo
 | `author` | Author(s), printed under the title |
 | `mono` | One- or two-character monogram standing in for the cover |
 | `kind` | `book` \| `course` \| `paper` \| `talk` — a closed set, so the chip is localisable |
-| `status` | `reading` \| `reference` \| `done` — what the work is to me, not what it is |
+| `status` | `reading` \| `reference` \| `done` \| `shelf` — what the work is to me, not what it is. `shelf` is the catalogue's status: owned and listed, read-or-not unclaimed |
 | `url` | The external source; required for the kinds that are unfindable by title (`course`, `paper`, `talk`) |
-| `order` | Shelf rank; must be unique within a locale, or the visible order falls back to glob order |
+| `order` | Shelf rank; must be unique within a locale, or the visible order falls back to glob order. Catalogue pages also page through it |
+| `section` | Catalogue only: `base` \| `agile` \| `mind` \| `strategy` \| `culture` \| `change` \| `meta` — the grouping key, from `LIBRARY_SECTION_IDS` in `src/lib/source.ts` |
+| `cover`, `coverW`, `coverH` | Catalogue only: the cover under `public/` plus its intrinsic size (required together, so no card can reflow) |
 | `draft` | Hidden from the shelf, the search index and `llms.txt` |
 
 A project lists the sources its method rests on in its own frontmatter:

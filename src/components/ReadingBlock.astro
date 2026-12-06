@@ -63,7 +63,10 @@ const I18N = {
                 {KIND_LABELS[lang][s.data.kind]} · {STATUS_LABELS[lang][s.data.status]}
               </span>
               <span class="book-title">{s.data.title}</span>
-              <span class="book-author">{s.data.author}</span>
+              {/* A separator that starts a line («· Ya Xu») reads as a bullet
+                  without a list. A no-break space before it keeps the dot glued
+                  to the author it separates. */}
+              <span class="book-author">{s.data.author.replace(/ · /g, '\u00a0· ')}</span>
             </span>
           </a>
           {s.data.url && (
@@ -144,7 +147,10 @@ const I18N = {
   .book-tile {
     flex: 1;
     display: flex;
-    align-items: center;
+    /* Top-aligned, not centre-aligned: the text column grows to three lines on
+       a long title, and a centred 56px monogram then floats in the middle of
+       the tile while the chip and the title sit at the top. */
+    align-items: flex-start;
     gap: var(--space-4);
     padding: var(--space-5);
     border: 1px solid var(--border-color);
@@ -182,6 +188,10 @@ const I18N = {
   }
   .book-tag {
     align-self: flex-start;
+    /* The chip is a two-word label («КНИГА · ЧИТАЮ»); inside a 260px tile it
+       wrapped onto a second line and pushed the title down. A tag that wraps is
+       not a tag. */
+    white-space: nowrap;
     font-size: 0.72rem;
     font-weight: 600;
     letter-spacing: 0.04em;

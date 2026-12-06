@@ -38,6 +38,10 @@ export interface LinkEntry {
   children?: string[];
   sources?: string[];
   body?: string;
+  /** Library only. `shelf` marks an imported catalogue note — a page reached
+   *  from `/library/`, never from another note's link fields, so it is a leaf of
+   *  the content graph by design (see the orphan gate below). */
+  status?: string;
 }
 
 export type EdgeType = "related" | "children" | "sources" | "wikilink" | "body" | "mention";
@@ -333,8 +337,20 @@ export function buildLinkIndex({ locale, entries, terms = [] }: BuildLinkIndexOp
 
   // Fallback entries from the other locale live in the registry so lookups can
   // resolve them, but they are not this locale's published set.
+  //
+  // Catalogue notes (`status: shelf`) are excluded on purpose. They are 154
+  // books, each linked from the `/library/` index page — a route, not a content
+  // node — and nothing in `related:`/`sources:`/a body will ever point at one
+  // unless the owner wires a project to it. Counting them as orphans would turn
+  // the gate into "154 accepted exceptions", which is the same as no gate.
+  const catalogueLeaves = new Set(
+    [...entriesById.entries()].filter(([, entry]) => entry.status === "shelf").map(([id]) => id),
+  );
   const orphans = Object.keys(registry.byId).filter(
-    (id) => registry.byId[id].locale === locale && (incoming[id] ?? []).length === 0,
+    (id) =>
+      registry.byId[id].locale === locale &&
+      (incoming[id] ?? []).length === 0 &&
+      !catalogueLeaves.has(id),
   );
 
   return { locale, nodes: registry.byId, outgoing, incoming, unresolved, orphans };

@@ -18,6 +18,10 @@ import { TOPICS } from '../lib/topics';
 interface Props {
   lang?: 'ru' | 'en';
   pathname: string;
+  /** Final crumb, when the page knows the entity's real name. Without it the
+   *  trail prints the URL segment — right for `/projects/volta/`, wrong for a
+   *  shelf note, whose slug is a transliteration of a Russian title. */
+  leafTitle?: string;
 }
 
 interface Crumb {
@@ -27,7 +31,7 @@ interface Crumb {
   href?: string;
 }
 
-const { lang = 'ru', pathname } = Astro.props;
+const { lang = 'ru', pathname, leafTitle } = Astro.props;
 
 // Strip the deploy base, then the locale prefix, leaving route segments only.
 const base = import.meta.env.BASE_URL.endsWith('/')
@@ -164,6 +168,16 @@ switch (section) {
   }
   default:
     break;
+}
+
+// The last crumb is the one page contents can name better than the URL can: a
+// shelf note's slug is a transliteration («7-navykov-vysokoeffektivnyh-ljudej»)
+// and the trail should read «7 навыков высокоэффективных людей». Only a crumb
+// with no href of its own — the current page — is replaced, so a section hub
+// keeps its own label.
+if (leafTitle && crumbs.length > 1) {
+  const lastIndex = crumbs.length - 1;
+  if (!crumbs[lastIndex].href) crumbs[lastIndex] = { label: leafTitle };
 }
 
 // A one-crumb trail ("Главная") says nothing the header does not; and `/` and

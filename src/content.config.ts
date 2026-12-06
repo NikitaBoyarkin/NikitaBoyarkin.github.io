@@ -1,7 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
-import { SOURCE_KINDS, SOURCE_STATUSES, KINDS_NEEDING_URL } from './lib/source';
+import { SOURCE_KINDS, SOURCE_STATUSES, KINDS_NEEDING_URL, LIBRARY_SECTION_IDS } from './lib/source';
 
 /**
  * The card is the hoisted Result (`CLAUDE.md`, Readability conventions; D21 in
@@ -195,12 +195,34 @@ const bookSchema = z
     url: z.url().optional(),
     order: z.number().default(0),
     draft: z.boolean().default(false),
+    /**
+     * Catalogue fields. `/library/` splits the one collection into two shelves
+     * by `status`: `shelf` is the imported catalogue (154 books, a page each),
+     * everything else is the hand-authored methodology shelf with prose and an
+     * «Применил в» block. `section` is what tells them apart without a meta
+     * flag, and it is also the grouping key the index renders.
+     */
+    section: z.enum(LIBRARY_SECTION_IDS).optional(),
+    /** Site-relative path under `public/` — `withBase()` at the edge, never an
+     *  absolute URL, so a sub-path deploy keeps working. */
+    cover: z.string().min(1).optional(),
+    coverW: z.number().int().positive().optional(),
+    coverH: z.number().int().positive().optional(),
   })
   .strict()
   .refine((s) => !KINDS_NEEDING_URL.includes(s.kind) || Boolean(s.url), {
     message: `url is required when kind is ${KINDS_NEEDING_URL.join(' or ')}`,
     path: ['url'],
-  });
+  })
+  .refine(
+    (s) => !s.cover || (typeof s.coverW === 'number' && typeof s.coverH === 'number'),
+    {
+      // A cover without its intrinsic size reflows the grid as it arrives; the
+      // import script measures both from the JPEG and writes them together.
+      message: 'coverW and coverH are required when cover is set',
+      path: ['coverW'],
+    },
+  );
 
 const projects = defineCollection({
   loader: glob({ base: './src/content/projects', pattern: '**/[^_]*.{md,mdx}' }),

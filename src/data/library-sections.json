@@ -1,0 +1,33 @@
+{
+  "source": "https://claude.ai/artifact/RnG66rJPWHw2JJpAr5Vd2q — «Моя библиотека», 154 книги; разделы импортированы скриптом scripts/import-library-catalog.mjs",
+  "sections": [
+    {
+      "id": "base",
+      "title": "Базовые книги и методологии"
+    },
+    {
+      "id": "agile",
+      "title": "Agile / Lean / Product"
+    },
+    {
+      "id": "mind",
+      "title": "Мышление и психология"
+    },
+    {
+      "id": "strategy",
+      "title": "Стратегия и лидерство"
+    },
+    {
+      "id": "culture",
+      "title": "Культура, команды, влияние"
+    },
+    {
+      "id": "change",
+      "title": "Изменения, трансформации, системы"
+    },
+    {
+      "id": "meta",
+      "title": "Мета-уровень, философия, смысл"
+    }
+  ]
+}

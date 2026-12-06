@@ -1,22 +1,96 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ReadingBlock from '../../components/ReadingBlock.astro';
-import { loadSources, shelfHref } from '../../lib/library';
+import LibraryCatalog from '../../components/LibraryCatalog.astro';
+import { loadCatalogue, loadMethodology, shelfHref, sourceHref } from '../../lib/library';
+import { withBase } from '../../lib/path';
 
-// Same frame as /graph/: the shelf is a grid, so it takes `--content-max` (1180px)
-// rather than the 800px prose measure.
-const sources = await loadSources('en');
+// The EN twin of `/library/`: same two shelves, same collection. The books are
+// the editions on the shelf, so their titles do not change with the reader's
+// language. Only the chrome does (section names, counts, filter).
+const sources = await loadMethodology('en');
+const books = await loadCatalogue('en');
+
+const siteUrl = (Astro.site?.toString() || 'https://nikitaboyarkin.github.io').replace(/\/$/, '');
+const shelfUrl = `${siteUrl}${withBase('en/library/')}`;
+const shelfJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Library',
+  url: shelfUrl,
+  inLanguage: 'en',
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: books.length,
+    itemListElement: books.map((book, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: {
+        '@type': 'Book',
+        name: book.title,
+        author: { '@type': 'Person', name: book.author },
+        url: `${siteUrl}${sourceHref('en', book.slug)}`,
+      },
+    })),
+  },
+};
 ---
 
 <Base
   title="Library | Nikita Boyarkin"
-  description="Books, courses and papers the methodology here is built on: Designing Machine Learning Systems, Trustworthy Online Controlled Experiments."
+  description="The books, courses and papers the methodology rests on — plus a shelf of 154 books on how organisations work."
   canonical={shelfHref('en')}
   counterpartHref={shelfHref('ru')}
   activeNav="library"
   lang="en"
+  jsonLd={shelfJsonLd}
 >
   <div class="container">
-    <ReadingBlock sources={sources} lang="en" standalone />
+    <header class="library-head">
+      <h1 class="library-h1">Library</h1>
+      <p class="library-lede">
+        The sources the portfolio's cases rest on — and a shelf of books on how organisations
+        work: operations management, systems thinking, strategy, team culture.
+      </p>
+    </header>
+
+    <section class="library-shelf" aria-labelledby="methodology-title">
+      <h2 class="library-shelf-title" id="methodology-title">What the methodology rests on</h2>
+      <ReadingBlock sources={sources} lang="en" variant="cell" />
+    </section>
+
+    <LibraryCatalog books={books} lang="en" />
   </div>
 </Base>
+
+<style>
+  .library-head {
+    margin: var(--space-6) 0 var(--space-8);
+  }
+  /* Registered heading level — see the RU page's note (REQ-008). */
+  .library-h1 {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-display);
+    font-size: var(--type-page-title);
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--text-normal);
+  }
+  .library-lede {
+    max-width: 62ch;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--text-body);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .library-shelf-title {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: var(--text-normal);
+  }
+</style>

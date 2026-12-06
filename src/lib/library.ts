@@ -14,17 +14,17 @@ import { getCollection } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import { withBase } from './path';
 import { sortByProjectOrder } from './projects';
+import { CATALOG_STATUS, isCatalogEntry, toCatalogBook, type CatalogBook } from './library-catalog';
 import type { SourceKind, SourceStatus } from './source';
+import { slugOf } from './slug';
+
+export { slugOf };
 
 export type Lang = 'ru' | 'en';
 
 /** Both collections share `bookSchema`, so the entry shapes are identical and
  *  the only difference is the `collection` literal. */
 export type SourceEntry = CollectionEntry<'library'>;
-
-export function slugOf(id: string): string {
-  return id.replace(/\.mdx?$/, '');
-}
 
 /** The source's own page, inside the reader's locale. */
 export function sourceHref(lang: Lang, id: string): string {
@@ -42,8 +42,8 @@ export const KIND_LABELS: Record<Lang, Record<SourceKind, string>> = {
 };
 
 export const STATUS_LABELS: Record<Lang, Record<SourceStatus, string>> = {
-  ru: { reading: 'Читаю', reference: 'Справочник', done: 'Прочитано' },
-  en: { reading: 'Reading', reference: 'Reference', done: 'Read' },
+  ru: { reading: 'Читаю', reference: 'Справочник', done: 'Прочитано', shelf: 'На полке' },
+  en: { reading: 'Reading', reference: 'Reference', done: 'Read', shelf: 'On the shelf' },
 };
 
 export async function loadSources(lang: Lang): Promise<SourceEntry[]> {
@@ -54,6 +54,22 @@ export async function loadSources(lang: Lang): Promise<SourceEntry[]> {
   return [...(shelf as unknown as SourceEntry[])].sort(
     (a, b) => a.data.order - b.data.order
   );
+}
+
+/** The hand-authored shelf: sources the methodology actually rests on. They
+ *  carry prose and an «Применил в» block; everything with `status: shelf` is the
+ *  imported catalogue below. */
+export async function loadMethodology(lang: Lang): Promise<SourceEntry[]> {
+  return (await loadSources(lang)).filter((entry) => entry.data.status !== CATALOG_STATUS);
+}
+
+/** The catalogue as card data, ordered by `order` (the shelf order the import
+ *  writes). A note without a section or a cover is not a card: it is a source
+ *  mid-authoring, and rendering it with a broken cover helps nobody. */
+export async function loadCatalogue(lang: Lang): Promise<CatalogBook[]> {
+  return (await loadSources(lang))
+    .filter((entry) => entry.data.status === CATALOG_STATUS && isCatalogEntry(entry))
+    .map((entry) => toCatalogBook(entry));
 }
 
 /** The shelf as the homepage cell shows it: the first few, in shelf order. */

@@ -40,6 +40,7 @@ function readCollection(collection: CollectionName): LinkEntry[] {
       related?: string[];
       children?: string[];
       sources?: string[];
+      status?: string;
       draft?: boolean;
     };
     if (data.draft) continue;
@@ -51,6 +52,9 @@ function readCollection(collection: CollectionName): LinkEntry[] {
       children: data.children,
       sources: data.sources,
       body: match ? raw.slice(match[0].length) : raw,
+      // Library notes only; undefined elsewhere, which is what the catalogue
+      // exception in `link-index.ts` keys on.
+      status: data.status,
     });
   }
   return entries;

@@ -1,0 +1,305 @@
+---
+// The shelf catalogue — 154 books, seven sections, a filter that works without
+// a server, and one page per book behind every cover.
+//
+// Two things shaped this component. First, HTML is the deliverable: every book
+// and every section is server-rendered, so a reader with no JavaScript gets the
+// whole shelf, grouped and counted, and every cover is a real link to a real
+// page. The toolbar and the filter are enhancements layered on top, never the
+// source of the content.
+//
+// Second, the numbers. Counts are not decoration: «24 книги» is the only thing
+// that tells a reader how big a section is before they scroll it, so the plural
+// rule lives in `src/lib/plural.ts` and is shared by the server render and the
+// client filter — one rule, two call sites, a unit test on the rule itself.
+//
+// Books arrive from the `library` collection (`loadCatalogue`): `status: shelf`
+// entries with a section and a cover. The methodology shelf above renders the
+// rest of the same collection through `ReadingBlock`.
+import Icon from './Icon.astro';
+import '../styles/library-catalog.css';
+import { withBase } from '../lib/path';
+import type { Lang } from '../lib/library';
+import { sourceHref } from '../lib/library';
+import {
+  CATALOG_SECTIONS,
+  countLabel,
+  groupSections,
+  sectionCountLabel,
+  sectionCounts,
+  sectionTitle,
+  type CatalogBook,
+} from '../lib/library-catalog';
+
+interface Props {
+  books: CatalogBook[];
+  lang?: Lang;
+}
+const { books, lang = 'ru' } = Astro.props;
+const isEn = lang === 'en';
+
+// Server-side view of the unfiltered shelf. The client re-derives the same
+// grouping only to hide what the filter rejects; it never rebuilds markup.
+const groups = groupSections(books, lang);
+const counts = sectionCounts(books);
+const total = books.length;
+const totalLabel = countLabel(total, lang);
+
+const COPY = {
+  kicker: isEn ? 'The shelf' : 'Полка',
+  // The heading is the shelf's own claim, not a section label: the number is
+  // the first thing worth knowing about a 154-book list.
+  title: isEn ? 'books on how organisations work' : 'книги про то, как устроены организации',
+  lead: isEn
+    ? 'Operations management, systems thinking, product and organisational design, the psychology of leadership, cultural evolution and the philosophy of management. Each one answered a specific question.'
+    : 'Операционный менеджмент, системное мышление, продуктовый и организационный дизайн, психология лидерства, культурная эволюция и философия управления. Каждая книга была нужна для конкретного вопроса.',
+  pathLabel: isEn ? 'Reading path' : 'Путь чтения',
+  path: isEn
+    ? ['Managing tasks', 'Managing systems', 'Managing meaning']
+    : ['Управление задачами', 'Управление системами', 'Управление смыслом'],
+  searchLabel: isEn ? 'Search the book shelf' : 'Поиск по полке книг',
+  searchPlaceholder: isEn ? 'Search by title or author' : 'Поиск по названию или автору',
+  filterLabel: isEn ? 'Sections' : 'Разделы',
+  all: isEn ? 'All' : 'Все',
+  empty: isEn
+    ? 'Nothing found. Try another word, or pick another section.'
+    : 'Ничего не нашлось. Попробуйте другое слово или другой раздел.',
+  openHint: isEn
+    ? 'Every cover opens the book’s own page; it lists the author, the section and the source.'
+    : 'Каждая обложка открывает страницу книги — с автором, разделом и источником.',
+};
+
+// The first row is the LCP candidate and must not wait for the lazy observer;
+// everything below it is lazy. Six is one desktop row.
+const eagerSlugs = new Set(books.slice(0, 6).map((book) => book.slug));
+---
+
+<div class="catalog-root" data-library-catalog data-lang={lang}>
+  <section class="catalog reveal" id="shelf" aria-labelledby="catalog-title">
+    <header class="catalog-head">
+      <p class="catalog-kicker">{COPY.kicker}</p>
+      <h2 class="catalog-title" id="catalog-title">
+        <span class="catalog-total">{total}</span> {COPY.title}
+      </h2>
+      <p class="catalog-lead">{COPY.lead}</p>
+      <ol class="catalog-path" aria-label={COPY.pathLabel}>
+        {
+          COPY.path.map((step, index) => (
+            <>
+              {index > 0 && (
+                <li class="catalog-path-arrow" aria-hidden="true">
+                  →
+                </li>
+              )}
+              <li>{step}</li>
+            </>
+          ))
+        }
+      </ol>
+      <p class="catalog-hint">{COPY.openHint}</p>
+    </header>
+
+    <div class="catalog-bar">
+      <label class="catalog-search">
+        <span class="catalog-search-icon" aria-hidden="true">
+          <Icon name="search" size={16} />
+        </span>
+        <span class="visually-hidden">{COPY.searchLabel}</span>
+        <input
+          class="catalog-search-input"
+          type="search"
+          data-catalog-search
+          placeholder={COPY.searchPlaceholder}
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </label>
+
+      <div class="catalog-chips" role="group" aria-label={COPY.filterLabel}>
+        {/* The count is in `aria-label`, not a visually-hidden span: an
+            absolutely positioned `.visually-hidden` inside a scrolling row has
+            no positioned ancestor, so it is not clipped by the row's
+            `overflow-x` and it pushed the document's scroll width to 1567px on
+            a 390px phone. */}
+        <button
+          class="catalog-chip"
+          type="button"
+          data-catalog-chip="all"
+          aria-pressed="true"
+          aria-label={`${COPY.all} — ${totalLabel}`}
+        >
+          {COPY.all}<b aria-hidden="true">{total}</b>
+        </button>
+        {
+          CATALOG_SECTIONS.map((section) => (
+            <button
+              class="catalog-chip"
+              type="button"
+              data-catalog-chip={section.id}
+              aria-pressed="false"
+              aria-label={`${sectionTitle(section.id, lang)} — ${countLabel(
+                counts.get(section.id) ?? 0,
+                lang,
+              )}`}
+            >
+              {sectionTitle(section.id, lang)}
+              <b aria-hidden="true">{counts.get(section.id) ?? 0}</b>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <p class="visually-hidden" role="status" data-catalog-status></p>
+    <p class="catalog-empty" data-catalog-empty hidden>{COPY.empty}</p>
+
+    {
+      groups.map((group) => (
+        <section class="catalog-group" data-catalog-group id={`shelf-${group.section.id}`}>
+          <h3 class="catalog-group-title">{group.title}</h3>
+          <p class="catalog-group-count" data-catalog-count>
+            {sectionCountLabel(group, lang)}
+          </p>
+          <ul class="catalog-grid">
+            {group.books.map((book) => (
+              <li
+                class="catalog-item"
+                data-catalog-item
+                data-section={book.section}
+                data-title={book.title}
+                data-author={book.author}
+              >
+                <a
+                  class="catalog-card"
+                  href={sourceHref(lang, book.slug)}
+                  data-catalog-card
+                  data-analytics="library_tile"
+                >
+                  <span class="catalog-cover">
+                    {/* Empty alt on purpose: the title is the next node, so a
+                        described cover would be read twice. */}
+                    <img
+                      src={withBase(book.cover)}
+                      width={book.w}
+                      height={book.h}
+                      loading={eagerSlugs.has(book.slug) ? 'eager' : 'lazy'}
+                      decoding="async"
+                      alt=""
+                    />
+                  </span>
+                  <span class="catalog-name">{book.title}</span>
+                  <span class="catalog-author">{book.author}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </section>
+</div>
+
+
+<script>
+  // Filtering and URL state. Everything here is enhancement: with the script
+  // off, the page still lists all 154 books by section, each cover a link.
+  import { fold } from '../lib/catalog-filter';
+  import { countLabel } from '../lib/plural';
+  import { ALL_CATEGORY, decodeFacets, facetHref } from '../lib/facet-url';
+
+  const root = document.querySelector<HTMLElement>('[data-library-catalog]');
+
+  if (root) {
+    const lang = root.dataset.lang === 'en' ? 'en' : 'ru';
+    const input = root.querySelector<HTMLInputElement>('[data-catalog-search]');
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-catalog-chip]'));
+    const groups = Array.from(root.querySelectorAll<HTMLElement>('[data-catalog-group]'));
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-catalog-item]'));
+    const empty = root.querySelector<HTMLElement>('[data-catalog-empty]');
+    const status = root.querySelector<HTMLElement>('[data-catalog-status]');
+
+    let section = 'all';
+    const knownSection = (value: string): boolean =>
+      value === 'all' || chips.some((chip) => chip.dataset.catalogChip === value);
+
+    const persistUrl = (): void => {
+      const state = section === 'all' ? ALL_CATEGORY : section;
+      history.replaceState(
+        null,
+        '',
+        facetHref(location.pathname, location.search, {
+          category: state,
+          tag: null,
+          letter: null,
+          query: input?.value ?? '',
+        }),
+      );
+    };
+
+    const applyFilter = (): void => {
+      const tokens = fold(input?.value ?? '')
+        .split(' ')
+        .filter(Boolean);
+      let shown = 0;
+
+      for (const item of items) {
+        const haystack = fold(`${item.dataset.title ?? ''} ${item.dataset.author ?? ''}`);
+        const inSection = section === 'all' || item.dataset.section === section;
+        const matchesQuery = tokens.every((token) => haystack.includes(token));
+        item.hidden = !(inSection && matchesQuery);
+        if (!item.hidden) shown += 1;
+      }
+
+      for (const group of groups) {
+        const count = Array.from(
+          group.querySelectorAll<HTMLElement>('[data-catalog-item]'),
+        ).filter((item) => !item.hidden).length;
+        group.hidden = count === 0;
+        const counter = group.querySelector<HTMLElement>('[data-catalog-count]');
+        if (counter) counter.textContent = countLabel(count, lang);
+      }
+
+      if (empty) empty.hidden = shown > 0;
+      if (status) {
+        status.textContent =
+          shown === 0
+            ? lang === 'en'
+              ? 'Nothing found'
+              : 'Ничего не найдено'
+            : lang === 'en'
+              ? `${countLabel(shown, lang)} found`
+              : `Найдено: ${countLabel(shown, lang)}`;
+      }
+
+      for (const chip of chips) {
+        chip.setAttribute(
+          'aria-pressed',
+          String(chip.dataset.catalogChip === (section === 'all' ? 'all' : section)),
+        );
+      }
+    };
+
+    for (const chip of chips) {
+      chip.addEventListener('click', () => {
+        const next = chip.dataset.catalogChip ?? 'all';
+        section = knownSection(next) ? next : 'all';
+        applyFilter();
+        persistUrl();
+      });
+    }
+
+    let urlTimer = 0;
+    input?.addEventListener('input', () => {
+      applyFilter();
+      window.clearTimeout(urlTimer);
+      urlTimer = window.setTimeout(persistUrl, 200);
+    });
+
+    // Restore a shared or reloaded view: the hash carries the section, `?q=`
+    // the query — the same two channels `GlossaryFilter` uses.
+    const initial = decodeFacets(location.search, location.hash);
+    section = knownSection(initial.category) ? initial.category : 'all';
+    if (input && initial.query) input.value = initial.query;
+    applyFilter();
+  }
+</script>
