@@ -44,9 +44,10 @@ State vocabulary: `open`, `claimed by <session> <date>`, `done`.
 
 ## Answered questions
 
-- `sqlite3 .dump` between Bun's SQLite and rusqlite bundled: identical, including the stored DDL —
-  proven by every `POST /beacon` case's `db` effect. Bun leaves the journal mode at its default, so
-  neither side sets one.
+- Bun's SQLite and rusqlite bundled store the same bytes: the same schema, rows and
+  `sqlite_sequence` — proven by every `POST /beacon` case's `db` effect. Bun leaves the journal mode
+  at its default, so neither side sets one. The effect is captured as `.schema` + `sqlite3 -json`
+  rather than `.dump`, because `.dump`'s rendering changes with the CLI build (ADR-015).
 - `portfolio_posthog_pull_duration_seconds` is wall-clock: the recorded metrics bodies wildcard that
   one value (`0.[..]`) and nothing else.
 - `JSON.stringify` vs `serde_json`: three silent differences (2^53 rounding, `1.0`, `-0`, `1e-6`)

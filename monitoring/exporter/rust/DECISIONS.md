@@ -232,3 +232,40 @@ produced with `docker buildx build --platform linux/amd64`.
 
 Consequences: native builds are one command; a foreign-arch build needs buildx emulation (slow,
 correct). Measured: image 29.2 MB (8.73 MB compressed) against the Bun image's 174 MB (58.2 MB).
+
+## ADR-015: The effects are a schema plus JSON rows, not `.dump`
+
+Status: accepted (2026-12-07)
+
+Context: the first CI run of `rust/app/tests/app_cases.rs` (run 47738216719) was red on all 46
+cases — every one of them on `effects`, never on a status, header or body. `sqlite3 … .dump` does
+not render the same database the same way on different builds, and two independent differences
+were measured:
+
+- `DELETE FROM sqlite_sequence;` — emitted by the runner's older sqlite3, absent from 3.51.0.
+- A control character in `payload`: 3.51.0 writes `unistr('/a"b\\c\u000ad')`, the older build writes
+  `replace('/a"b\c\nd','\n',char(10))`. Same value, different SQL.
+
+Neither is behaviour: the rows and the DDL were identical. Pinning sqlite3 in CI does not help
+either — `3.51.0` from macOS (`/usr/bin/sqlite3`) and `3.51.0` compiled from the amalgamation render
+`.dump` differently as well (`PRAGMA writable_schema`, `CREATE TABLE IF NOT EXISTS sqlite_sequence`,
+`DELETE FROM sqlite_sequence` appear in one and not the other). The recorded artifacts belong to
+whichever CLI ran the recording, so a `.dump` comparison is a comparison of CLIs.
+
+Decision: `effects.db_dump` captures the database instead of letting the CLI print it:
+
+```sh
+sqlite3 … ".schema" \
+  && sqlite3 -json … "SELECT * FROM beacon_events ORDER BY id" \
+  && sqlite3 -json … "SELECT name, seq FROM sqlite_sequence"
+```
+
+`.schema` reads `sqlite_master`; `-json` (3.33+) is the CLI's JSON writer. The cases were recorded
+again from the original for this: `.toml` and `.body` came back byte-identical, only the 46
+`.effects` files changed, so the recording's requests and responses were untouched.
+
+Consequences: the same four artifacts (one schema, two JSON documents) came out identical on
+`3.51.0` (macOS), `3.51.0` (amalgamation, `cc -O2`), and `3.54.1` (Homebrew) — 46/46 each. CI keeps
+the runner's sqlite3 and asserts the `-json` capability (`SELECT 1` → `[{"1":1}]`) instead of a
+version. Nothing is lost: the DDL still pins the sink's schema, `sqlite_sequence` still proves
+`AUTOINCREMENT`, and the rows are compared as parsed JSON rather than as re-quoted SQL.

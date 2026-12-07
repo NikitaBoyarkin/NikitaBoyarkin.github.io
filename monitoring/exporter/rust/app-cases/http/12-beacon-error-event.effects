@@ -1,6 +1,4 @@
 db
-PRAGMA foreign_keys=OFF;
-BEGIN TRANSACTION;
 CREATE TABLE beacon_events (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       ts INTEGER NOT NULL,
@@ -10,10 +8,10 @@ CREATE TABLE beacon_events (
       session_id TEXT,
       payload TEXT NOT NULL
     );
-INSERT INTO beacon_events VALUES(1,[..],'pageview','/','ru',NULL,'{"type":"pageview","path":"/","locale":"ru"}');
-INSERT INTO beacon_events VALUES(2,[..],'pageview','/a','ru',NULL,'{"type":"pageview","path":"/a","locale":"ru"}');
-INSERT INTO beacon_events VALUES(3,[..],'pageview','/b','en','s1','{"type":"pageview","path":"/b","locale":"en","session_id":"s1"}');
-INSERT INTO beacon_events VALUES(4,[..],'click','/c',NULL,NULL,'{"type":"click","path":"/c"}');
-INSERT INTO beacon_events VALUES(5,[..],'error','/x',NULL,NULL,'{"type":"error","path":"/x","error":{"type":"TypeError"}}');
-INSERT INTO sqlite_sequence VALUES('beacon_events',5);
-COMMIT;
+CREATE TABLE sqlite_sequence(name,seq);
+[{"id":1,"ts":[..],"type":"pageview","path":"/","locale":"ru","session_id":null,"payload":"{\"type\":\"pageview\",\"path\":\"/\",\"locale\":\"ru\"}"},
+{"id":2,"ts":[..],"type":"pageview","path":"/a","locale":"ru","session_id":null,"payload":"{\"type\":\"pageview\",\"path\":\"/a\",\"locale\":\"ru\"}"},
+{"id":3,"ts":[..],"type":"pageview","path":"/b","locale":"en","session_id":"s1","payload":"{\"type\":\"pageview\",\"path\":\"/b\",\"locale\":\"en\",\"session_id\":\"s1\"}"},
+{"id":4,"ts":[..],"type":"click","path":"/c","locale":null,"session_id":null,"payload":"{\"type\":\"click\",\"path\":\"/c\"}"},
+{"id":5,"ts":[..],"type":"error","path":"/x","locale":null,"session_id":null,"payload":"{\"type\":\"error\",\"path\":\"/x\",\"error\":{\"type\":\"TypeError\"}}"}]
+[{"name":"beacon_events","seq":5}]

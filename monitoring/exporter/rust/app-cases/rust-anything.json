@@ -17,6 +17,6 @@
       "POSTHOG_HOST": "http-url"
     },
     "db_reset": "rm -f rust/.tmp/beacon.sqlite",
-    "db_dump": "sqlite3 rust/.tmp/beacon.sqlite .dump"
+    "db_dump": "sqlite3 rust/.tmp/beacon.sqlite \".schema\" && sqlite3 -json rust/.tmp/beacon.sqlite \"SELECT * FROM beacon_events ORDER BY id\" && sqlite3 -json rust/.tmp/beacon.sqlite \"SELECT name, seq FROM sqlite_sequence\""
   }
 }

@@ -71,11 +71,16 @@ jobs:
       - name: Put rust-anything on PATH
         run: echo "$RUST_ANYTHING_ROOT/bin" >> "$GITHUB_PATH"
 
-      # The recorded cases dump the sink with `effects.db_dump` = `sqlite3 … .dump`. The runner
-      # image ships sqlite3 today; the guard keeps a future image change from turning this job red
-      # for a reason that has nothing to do with the port.
-      - name: Ensure sqlite3
-        run: command -v sqlite3 || (sudo apt-get update && sudo apt-get install -y sqlite3)
+      # The effects are captured with `.schema` + `sqlite3 -json` (ADR-015), so any sqlite3 with
+      # `-json` (3.33 and later) renders them identically. This asserts the capability instead of
+      # guessing a version: a future image that ships an older or a stripped build fails here,
+      # where the reason is legible, rather than inside 46 case diffs.
+      - name: Ensure sqlite3 with -json
+        run: |
+          command -v sqlite3 || (sudo apt-get update && sudo apt-get install -y sqlite3)
+          sqlite3 --version
+          [ "$(sqlite3 :memory: -json 'SELECT 1')" = '[{"1":1}]' ] || {
+            echo "sqlite3 has no -json output: the recorded effects cannot be compared"; exit 1; }
 
       # A lift proved on code that no longer lints proves a state this branch cannot merge.
       - name: Lint

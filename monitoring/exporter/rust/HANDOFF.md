@@ -24,6 +24,10 @@ For the next session. Read `MAP.md` (plan), then this file, then `DECISIONS.md`.
 
 ## The exact commands
 
+The effects are captured with `sqlite3 -json`, so the replay needs a sqlite3 with `-json` (3.33 or
+later — the recorded artifacts came out identical on 3.51.0 and 3.54.1, and ADR-015 is why `.dump`
+is not used).
+
 ```sh
 # replay the production-shaped build (ADR-013)
 rust-anything app replay . --build 'sh -c "START_POLLER=1 POSTHOG_PULL_INTERVAL=3600 \
