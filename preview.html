@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal Projects Portfolio — design preview</title>
+<meta name="description" content="Visual catalog of the site's design tokens: palette, type scale, components, spacing and elevation. Tokens are loaded from src/styles/global.css.">
+<!--
+  Visual companions to DESIGN.md.
+
+  Tokens, fonts, buttons, cards, inputs, tables and prose styles are NOT copied:
+  this page links src/styles/global.css, src/styles/prose.css and src/styles/filter-bar.css,
+  so a preview can never disagree with the site about a token. Only the preview's own
+  layout lives below.
+
+  Open by double-clicking. The preview layout lives in design-preview.css and the
+  theme/contrast logic in design-preview.js; both are local, so no server is needed.
+-->
+<link rel="stylesheet" href="src/styles/global.css">
+<link rel="stylesheet" href="src/styles/prose.css">
+<link rel="stylesheet" href="src/styles/filter-bar.css">
+<link rel="stylesheet" href="design-preview.css">
+</head>
+<body class="preview">
+<main>
+  <header class="pv-head">
+    <div>
+      <p class="pv-eyebrow">DESIGN.md · visual companion</p>
+      <h1 class="pv-title">Personal Projects Portfolio</h1>
+      <p class="pv-lede">Каталог токенов и компонентов. Цвета, шрифты, кнопки, карточки и поля
+        загружаются из настоящего <code>src/styles/global.css</code> — эта страница не хранит
+        собственных значений. Переключите тему, чтобы проверить одну и ту же разметку в
+        dark / light / cyberpunk.</p>
+    </div>
+    <div class="pv-switch" role="group" aria-label="Тема">
+      <button type="button" data-theme-set="dark" aria-pressed="true">Dark</button>
+      <button type="button" data-theme-set="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-set="cyberpunk" aria-pressed="false">Cyberpunk</button>
+    </div>
+  </header>
+
+  <section class="pv-section" id="palette">
+    <h2>1 · Palette</h2>
+    <p class="pv-note">Каждый свотч — живой токен. Подпись под ним — значение, которое браузер
+      вычислил в текущей теме, а не константа в разметке.</p>
+
+    <h3 class="pv-sub">60% — dominant surfaces</h3>
+    <div class="pv-swatches">
+      <figure class="pv-swatch"><span class="pv-chip" style="background:var(--background-primary)"></span><figcaption><code>--background-primary</code><span class="pv-hex" data-hex="background-primary"></span></figcaption></figure>
+      <figure class="pv-swatch"><span class="pv-chip" style="background:var(--background-secondary)"></span><figcaption><code>--background-secondary</code><span class="pv-hex" data-hex="background-secondary"></span></figcaption></figure>
+      <figure class="pv-swatch"><span class="pv-chip" style="background:var(--card-background)"></span><figcaption><code>--card-background</code><span class="pv-hex" data-hex="card-background"></span></figcaption></figure>
+      <figure class="pv-swatch"><span class="pv-chip" style="background:var(--background-tertiary)"></span><figcaption><code>--background-tertiary</code><span class="pv-hex" data-hex="background-tertiary"></span></figcaption></figure>
+      <figure class="pv-swatch"><span class="pv-chip" style="background:var(--surface-secondary)"></span><figcaption><code>--surface-secondary</code><span class="pv-hex" data-hex="surface-secondary"></span></figcaption></figure>
+      <figure class="pv-swatch"><span class="pv-chip" style="background:var(--interactive-hover)"></span><figcaption><code>--interactive-hover</code><span class="pv-hex" data-hex="interactive-hover"></span></figcaption></figure>
+    </div>
+
+    <h3 class="pv-sub">30% — text and hairlines</h3>
+    <div class="pv-swatches">
+      <figure class="pv-swatch"><span class="pv-chip" style="background:var(--text-normal)"></span><figcaption><code>--text-normal</code><span class="pv-hex" data-hex="text-normal"></span></figcaption></figure>
+      <figure class="pv-swatch"><span class="pv-chip" style="background:var(--text-muted)"></span><figcaption><code>--text-muted</code><span class="pv-hex" data-hex="text-muted"></span></figcaption></figure>
+      <figure class="pv-swatch"><span class="pv-chip" style="background:var(--border-color)"></span><figcaption><code>--border-color</code><span class="pv-hex" data-hex="border-color"></span></figcaption></figure>
+      <figure class="pv-swatch"><span class="pv-chip" style="background:var(--border-active)"></span><figcaption><code>--border-active</code><span class="pv-hex" data-hex="border-active"></span></figcaption></figure>
+    </div>
+
+    <h3 class="pv-sub">10% — action and information</h3>
+    <div class="pv-swatches">
+      <figure class="pv-swatch"><span class="pv-chip" style="background:var(--text-accent)"></span><figcaption><code>--text-accent</code><span class="pv-hex" data-hex="text-accent"></span></figcaption></figure>
+      <figure class="pv-swatch"><span class="pv-chip" style="background:var(--accent-ink)"></span><figcaption><code>--accent-ink</code><span class="pv-hex" data-hex="accent-ink"></span></figcaption></figure>
+      <figure class="pv-swatch"><span class="pv-chip" style="background:var(--button-bg)"></span><figcaption><code>--button-bg</code><span class="pv-hex" data-hex="button-bg"></span></figcaption></figure>
+      <figure class="pv-swatch"><span class="pv-chip" style="background:var(--button-ink)"></span><figcaption><code>--button-ink</code><span class="pv-hex" data-hex="button-ink"></span></figcaption></figure>
+      <figure class="pv-swatch"><span class="pv-chip" style="background:var(--text-accent-dataviz)"></span><figcaption><code>--text-accent-dataviz</code><span class="pv-hex" data-hex="text-accent-dataviz"></span></figcaption></figure>
+      <figure class="pv-swatch"><span class="pv-chip" style="background:var(--text-accent-figure)"></span><figcaption><code>--text-accent-figure</code><span class="pv-hex" data-hex="text-accent-figure"></span></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="pv-section" id="contrast">
+    <h2>2 · Contrast</h2>
+    <p class="pv-note">Отношения считаются в браузере по вычисленным токенам текущей темы.
+      Текст проверяется на 4.5:1, нетекстовые пары — на 3:1.</p>
+    <table class="pv-table">
+      <thead><tr><th>Pair</th><th>Ratio</th><th>Floor</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr data-contrast="text-normal,background-primary,4.5"><td><code>text-normal</code> / <code>background-primary</code></td><td class="pv-ratio" data-ratio>—</td><td>4.5</td><td><span class="pv-status" data-pass></span></td></tr>
+        <tr data-contrast="text-muted,background-primary,4.5"><td><code>text-muted</code> / <code>background-primary</code></td><td class="pv-ratio" data-ratio>—</td><td>4.5</td><td><span class="pv-status" data-pass></span></td></tr>
+        <tr data-contrast="text-accent,card-background,4.5"><td><code>text-accent</code> / <code>card-background</code></td><td class="pv-ratio" data-ratio>—</td><td>4.5</td><td><span class="pv-status" data-pass></span></td></tr>
+        <tr data-contrast="button-ink,button-bg,4.5"><td><code>button-ink</code> / <code>button-bg</code></td><td class="pv-ratio" data-ratio>—</td><td>4.5</td><td><span class="pv-status" data-pass></span></td></tr>
+        <tr data-contrast="border-active,background-primary,3"><td><code>border-active</code> / <code>background-primary</code></td><td class="pv-ratio" data-ratio>—</td><td>3</td><td><span class="pv-status" data-pass></span></td></tr>
+        <tr data-contrast="border-color,background-primary,3"><td><code>border-color</code> / <code>background-primary</code></td><td class="pv-ratio" data-ratio>—</td><td>3</td><td><span class="pv-status" data-pass></span></td></tr>
+      </tbody>
+    </table>
+    <p class="pv-caption">Единственная строка вне порога — cyberpunk hairline
+      (<code>border-color</code> / <code>background-primary</code> = 2.06:1). Это записанное
+      исключение темы: край карточки там держит шаг поверхности, а не рамка. Всё остальное
+      проходит AA.</p>
+  </section>
+
+  <section class="pv-section" id="type">
+    <h2>3 · Typography</h2>
+    <p class="pv-note">Rubik несёт тело и интерфейс, Cormorant — только display. Размеры ниже —
+      те же токены и правила, что в <code>DESIGN.md</code>; prose-шкала берётся из
+      <code>prose.css</code>, а не переписана.</p>
+
+    <div class="pv-type-row">
+      <div class="pv-hero-sample">Гипотеза → эксперимент</div>
+      <div class="pv-meta">display-hero · Cormorant 700 · clamp 40–48px · 1.05 · -0.03em</div>
+    </div>
+    <div class="pv-type-row">
+      <div class="pv-section-sample">Разделы и заголовки</div>
+      <div class="pv-meta">section-h2 · Cormorant 700 · clamp 30–38px · 1.1</div>
+    </div>
+    <div class="pv-type-row">
+      <div class="pv-body-sample">Основной текст. Восемнадцать пикселей, полтора межстрочного,
+        спокойная ширина строки. <span class="figure">4.93</span> — измеренный результат,
+        и он читается как результат, а не как ссылка.</div>
+      <div class="pv-meta">body · Rubik 400 · 1.125rem (18px) · 1.5 · .figure ≥18.75px bold</div>
+    </div>
+
+    <div class="prose" style="margin-top:var(--space-8)">
+      <h2>Prose h2 над линейкой</h2>
+      <p>Тело статьи живёт в 66ch. Этот блок — настоящий <code>.prose</code>, поэтому
+        заголовки, отступы и линейки здесь нельзя случайно сделать другими.</p>
+      <h3>Prose h3</h3>
+      <p>Абзацы разделяются интервалом, а не красной строкой; выключка по левому краю,
+        переносы вручную. Длинный текст не должен превращаться в стену.</p>
+      <h4>Prose h4 · uppercase</h4>
+    </div>
+  </section>
+
+  <section class="pv-section" id="buttons">
+    <h2>4 · Buttons</h2>
+    <p class="pv-note">Наведите и нажмите: состояния настоящие. Primary — единственное
+      конверсионное действие, secondary — пара к нему, demo — третий вход (открыть борд),
+      nav CTA живёт на кремовой подложке.</p>
+    <div class="pv-row">
+      <a class="button" href="#buttons">Основное действие</a>
+      <a class="button button-secondary" href="#buttons">Второстепенное</a>
+      <div class="project" style="display:contents"><a class="button button-demo" href="#buttons">Демо</a></div>
+      <a class="nav-cta" href="#buttons">Найм</a>
+      <button class="button" type="button" disabled>Недоступно</button>
+    </div>
+    <p class="pv-caption">Hover поднимает на 2px с акцентной тенью; press возвращает на место;
+      disabled теряет и тень, и подъём. ≤480px все кнопки получают 44px.</p>
+  </section>
+
+  <section class="pv-section" id="cards">
+    <h2>5 · Cards</h2>
+    <p class="pv-note">Один рецепт: <code>--gradient-surface</code>, волосяная рамка,
+      16px радиус, 24px padding. Наведите на карточку, чтобы увидеть подъём и акцентную рамку.</p>
+    <div class="pv-grid-2">
+      <article class="project pv-card-demo">
+        <img src="public/images/volta.svg" alt="Обложка кейса Volta" width="1200" height="600">
+        <h3>Volta: воронка необанка</h3>
+        <p style="font-size:var(--text-body); color:var(--text-normal)">Кейс от гипотезы до
+          метрики: где именно падает конверсия и что это стоит продукту.</p>
+        <div class="project-tools">
+          <span class="project-tool">SQL</span>
+          <span class="project-tool">Python</span>
+        </div>
+        <div class="project-actions">
+          <a class="button" href="#cards">Открыть кейс</a>
+        </div>
+      </article>
+
+      <div>
+        <div class="board-card">
+          <h3 style="margin:0 0 var(--space-2); font-size:1.25rem; font-weight:600">Sticky-note card</h3>
+          <p style="margin:0; color:var(--text-normal)">Формы и value-блоки: secondary surface,
+            12px радиус, 16px padding. У формы подъём отключён, чтобы поле не двигалось
+            под курсором.</p>
+        </div>
+        <p class="pv-caption">.board-card — тот же язык, другая поверхность.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-section" id="controls">
+    <h2>6 · Badges, inputs, table</h2>
+    <div class="pv-grid-2">
+      <div>
+        <h3 class="pv-sub" style="margin-top:0">Badges</h3>
+        <div class="pv-row">
+          <span class="skill-badge">A/B testing</span>
+          <span class="skill-badge">SQL</span>
+          <span class="skill-badge">Cohorts</span>
+        </div>
+
+        <h3 class="pv-sub">Search</h3>
+        <input class="search-input" type="search" placeholder="Поиск по проектам и статьям" aria-label="Поиск">
+
+        <h3 class="pv-sub">Topic select</h3>
+        <span class="tag-select">
+          <span class="pill-icon" aria-hidden="true">◈</span>
+          <select class="tag-select-input" aria-label="Тема">
+            <option>Все темы (18)</option>
+            <option>Метрики</option>
+            <option>Эксперименты</option>
+          </select>
+        </span>
+        <p class="pv-caption">Select остаётся нативным: свой focus-trap и клавиатурная модель
+          не нужны. На iPhone поле поднимается до 1rem.</p>
+      </div>
+
+      <div>
+        <h3 class="pv-sub" style="margin-top:0">Table</h3>
+        <table class="pv-table">
+          <colgroup><col style="width:48%"><col style="width:28%"><col style="width:24%"></colgroup>
+          <thead><tr><th>Кейс</th><th>Трек</th><th>Данные</th></tr></thead>
+          <tbody>
+            <tr><td>Volta</td><td>Fintech</td><td>synthetic</td></tr>
+            <tr><td>Serp rank</td><td>Search</td><td>real</td></tr>
+            <tr><td>CRM experiment lab</td><td>Growth</td><td>synthetic</td></tr>
+          </tbody>
+        </table>
+        <p class="pv-caption">Таблица сама становится скроллером; на странице каталога
+          обёртка берёт скролл на себя.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-section" id="space">
+    <h2>7 · Spacing and radii</h2>
+    <div class="pv-grid-2">
+      <div>
+        <h3 class="pv-sub" style="margin-top:0">Spacing</h3>
+        <div class="pv-space">
+          <div class="pv-space-row"><code>--space-1</code><span class="pv-space-bar" style="width:var(--space-1)"></span><span class="pv-meta">4px</span></div>
+          <div class="pv-space-row"><code>--space-2</code><span class="pv-space-bar" style="width:var(--space-2)"></span><span class="pv-meta">8px</span></div>
+          <div class="pv-space-row"><code>--space-3</code><span class="pv-space-bar" style="width:var(--space-3)"></span><span class="pv-meta">12px</span></div>
+          <div class="pv-space-row"><code>--space-4</code><span class="pv-space-bar" style="width:var(--space-4)"></span><span class="pv-meta">16px</span></div>
+          <div class="pv-space-row"><code>--space-6</code><span class="pv-space-bar" style="width:var(--space-6)"></span><span class="pv-meta">24px</span></div>
+          <div class="pv-space-row"><code>--space-10</code><span class="pv-space-bar" style="width:var(--space-10)"></span><span class="pv-meta">40px</span></div>
+          <div class="pv-space-row"><code>--space-16</code><span class="pv-space-bar" style="width:var(--space-16)"></span><span class="pv-meta">64px</span></div>
+        </div>
+      </div>
+      <div>
+        <h3 class="pv-sub" style="margin-top:0">Radii</h3>
+        <div class="pv-radius">
+          <div class="pv-radius-box" style="border-radius:var(--radius-sm)">sm 6</div>
+          <div class="pv-radius-box" style="border-radius:var(--radius-md)">md 8</div>
+          <div class="pv-radius-box" style="border-radius:var(--radius-lg)">lg 12</div>
+          <div class="pv-radius-box" style="border-radius:var(--radius-xl)">xl 16</div>
+          <div class="pv-radius-box" style="border-radius:var(--radius-full)">full</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-section" id="elevation">
+    <h2>8 · Elevation</h2>
+    <p class="pv-note">Тень — состояние, а не поверхность. Карточка в покое держится рамкой;
+      подъём появляется на hover, оверлее и модалке.</p>
+    <div class="pv-elev">
+      <div class="pv-elev-tile">L1 · button hover<br><code>0 8px 20px accent 25%</code></div>
+      <div class="pv-elev-tile" style="box-shadow:0 8px 20px color-mix(in srgb, var(--text-accent) 25%, transparent)">L1 наглядно</div>
+      <div class="pv-elev-tile" style="box-shadow:0 2px 6px color-mix(in srgb, var(--text-accent) 18%, transparent)">L2 · pressed</div>
+      <div class="pv-elev-tile" style="box-shadow:0 20px 40px color-mix(in srgb, var(--shadow-color) 60%, transparent)">L3 · card hover</div>
+      <div class="pv-elev-tile" style="box-shadow:0 20px 50px var(--shadow-color)">L4 · overlay</div>
+    </div>
+  </section>
+
+  <footer class="pv-footer">
+    <p>Токены и компоненты читаются из <a href="src/styles/global.css">src/styles/global.css</a>,
+      <a href="src/styles/prose.css">prose.css</a> и <a href="src/styles/filter-bar.css">filter-bar.css</a>.
+      Контракт — <a href="DESIGN.md">DESIGN.md</a>. Если значение здесь и в DESIGN.md разошлись,
+      правы CSS и <code>contrast-gate.js</code>, а не эта страница.</p>
+  </footer>
+</main>
+
+<script src="design-preview.js"></script>
+</body>
+</html>
