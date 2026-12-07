@@ -17,7 +17,7 @@ import { withBase } from '../../../lib/path';
 // Routes come from the loader, never from frontmatter: getStaticPaths is compiled
 // into a module where the page's own bindings are out of scope.
 export async function getStaticPaths() {
-  const sources = await loadSources('ru');
+  const sources = await loadSources('en');
   return sources.map((entry) => ({
     params: { slug: slugOf(entry.id) },
     props: { entry },
@@ -43,9 +43,10 @@ const next = position >= 0 && position < shelf.length - 1 ? shelf[position + 1] 
 
 const cover = data.cover ? withBase(data.cover) : null;
 const sectionLabel = data.section ? sectionTitle(data.section, 'en') : null;
-// A catalogue page is frontmatter-only: no body, no «Applied in». Rendering an
-// empty `.source-body` there left two horizontal rules 30px apart and a second
-// «← Library» stacked under the paging.
+// A catalogue page now carries a blurb, so `hasBody` is true for it; the
+// methodology shelf keeps its longer note. Rendering an empty `.source-body`
+// still left two horizontal rules 30px apart and a second «← Library» stacked
+// under the paging, hence the guard.
 const hasBody = Boolean(entry.body?.trim());
 const hasPaging = Boolean(previous || next);
 

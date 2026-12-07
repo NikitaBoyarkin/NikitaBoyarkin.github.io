@@ -30,7 +30,7 @@
 // Deterministic: same input → same slugs, same order, same dimensions.
 // Usage: node scripts/import-library-catalog.mjs <path-to-artifact.html> [--jpg]
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -204,11 +204,25 @@ const entries = books.map((book, index) => {
     '',
   ].join('\n');
 
-  writeFileSync(join(CONTENT_RU, `${slug}.mdx`), frontmatter, 'utf8');
+  // Re-importing must not erase the blurb: the frontmatter is regenerated from
+  // the artifact, the prose below it is authored by hand and is kept verbatim.
+  const keepBody = (path) => {
+    if (!existsSync(path)) return '';
+    const existing = readFileSync(path, 'utf8');
+    const block = /^---\r?\n[\s\S]*?\r?\n---\r?\n([\s\S]*)$/.exec(existing);
+    const body = block?.[1].trim();
+    return body ? `\n${body}` : '';
+  };
+  const ruPath = join(CONTENT_RU, `${slug}.mdx`);
+  const enPath = join(CONTENT_EN, `${slug}.mdx`);
+  const ruBody = keepBody(ruPath);
+  const enBody = keepBody(enPath);
+
+  writeFileSync(ruPath, `${frontmatter}${ruBody}`, 'utf8');
   // The EN mirror carries the same frontmatter: these are the editions on the
   // shelf, so a title does not change with the reader's language. Only the
-  // page chrome does.
-  writeFileSync(join(CONTENT_EN, `${slug}.mdx`), frontmatter, 'utf8');
+  // page chrome and the blurb do.
+  writeFileSync(enPath, `${frontmatter}${enBody}`, 'utf8');
 
   return { slug, section: book.s, title: book.t.trim(), author: book.a.trim() };
 });
