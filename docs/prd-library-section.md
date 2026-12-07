@@ -98,6 +98,10 @@ src/content/library/**.md         src/content/library-en/**.md
 | REQ-LIB-17 | Библиотека в `llms.txt` | `src/lib/llms-txt.ts:62-112` |
 | **v3** | | |
 | REQ-LIB-18 | EN-тела источников; фильтр/чипы по `kind` (порог: >12 записей); узел библиотеки в графе | — |
+| **v4 — Zettelkasten** | | |
+| REQ-LIB-19 | Словарь тем полки: `src/lib/library-themes.ts` — 18 тем, RU+EN регулярки по заголовку и аннотации, без нового поля во frontmatter. Ни одна тема не выше `THEME_MAX_SHARE` (30 %) полки, ни одна книга не остаётся без темы | `src/lib/library-themes.ts` (новый), `tests/lib/library-themes.test.ts` |
+| REQ-LIB-20 | Связи между книгами: `src/lib/library-related.ts` — тот же автор, ≥2 общих темы (или одна тема ≤15 % полки), раздел как добор до пола в 3 ссылки; симметрия для авторской и тематической корзин; связь считается один раз по RU-корпусу и переиспользуется в EN | `src/lib/library-related.ts` (новый), `loadRelatedIndex` в `src/lib/library.ts`, `tests/lib/library-related.test.ts` |
+| REQ-LIB-21 | Блок «Связанные книги» на `/library/<slug>/` и `/en/library/<slug>/` через `BookRelated.astro` + `RelatedBoard.astro` (три колонки причин), между «Применил в» и «← →»; каждая ссылка остаётся внутри своей локали; сетка из 154 обложек не меняется | `src/components/BookRelated.astro` (новый), `src/components/RelatedBoard.astro`, обе страницы книги, `tests/built/library.test.ts` |
 
 ---
 

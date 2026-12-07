@@ -16,9 +16,15 @@ interface Props {
   groups: { label: string; items: Item[] }[];
   /** Reveal delay class, so the board can follow other blocks on the page. */
   delay?: string;
+  /** Cards per row **when there is one group**. The board's own shape is a
+   *  column per kind, which reads well at two or three groups and turns one
+   *  group into a full-width list of six cards. `2` re-flows that single group
+   *  into two columns instead; every caller that omits it keeps the board as it
+   *  was (posts, projects, glossary, the programme page). */
+  columns?: number;
 }
 
-const { heading, lead, groups, delay = 'reveal-delay-2' } = Astro.props;
+const { heading, lead, groups, delay = 'reveal-delay-2', columns = 1 } = Astro.props;
 ---
 
 {
@@ -27,7 +33,10 @@ const { heading, lead, groups, delay = 'reveal-delay-2' } = Astro.props;
       <h2>{heading}</h2>
       {lead && <p class="related-board-lead">{lead}</p>}
       <div class="related-board-scroll">
-        <div class="related-board">
+        <div
+          class:list={['related-board', groups.length === 1 && columns > 1 && 'related-board--split']}
+          style={groups.length === 1 && columns > 1 ? `--related-cols: ${columns}` : undefined}
+        >
           {groups.map((group) => (
             <div class="related-board-col" role="group" aria-label={group.label}>
               <h3 class="related-board-label">{group.label}</h3>
@@ -73,13 +82,32 @@ const { heading, lead, groups, delay = 'reveal-delay-2' } = Astro.props;
     align-items: start;
   }
 
+  /* One group, re-flowed into `columns` columns: the single-kind case was a
+     full-width list of cards, which is a worse read than a grid of two. The
+     board's own semantics stay — it is still one labelled group. */
+  .related-board--split .related-board-cards {
+    display: grid;
+    grid-template-columns: repeat(var(--related-cols, 2), minmax(0, 1fr));
+    align-items: start;
+  }
+
   /* Under 45rem a triple column is unreadable; the board stacks into one
      column per kind and there is nothing left to scroll. */
   @media (max-width: 45rem) {
     .related-board {
       display: flex;
       flex-direction: column;
+      /* The desktop grid sizes its columns; as a flex column the same
+         `align-items: start` would size every group to its longest line, so the
+         columns came out at two different widths. */
+      align-items: stretch;
       gap: var(--space-5);
+    }
+
+    /* One column of cards on a phone: two 13rem cards do not fit a 390px
+       viewport, and the brief under each title needs the width. */
+    .related-board--split .related-board-cards {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .related-board-scroll {

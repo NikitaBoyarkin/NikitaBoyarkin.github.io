@@ -1,0 +1,96 @@
+---
+// «Связанные книги» on a book's own page — the Zettelkasten edge, not a
+// "read next" list. Three buckets, in the order the relation is trusted:
+// the same author (a verifiable fact), the shared themes (computed, and named
+// in words under each link), and the same section (the gap-filler, which says
+// so instead of pretending to be a similarity).
+//
+// The board itself is `RelatedBoard.astro` — the shape the owner's programme
+// page uses for related talks — so this file only decides what the three
+// columns mean and what each card says beyond its title.
+import RelatedBoard from './RelatedBoard.astro';
+import { sectionTitle, type CatalogBook } from '../lib/library-catalog';
+import { themeLabel } from '../lib/library-themes';
+import { sourceHref, type Lang } from '../lib/library';
+import type { RelatedBundle } from '../lib/library-related';
+
+interface Props {
+  bundle?: RelatedBundle;
+  /** The shelf in the reader's locale — titles and section names come from
+   *  here, so an EN page never prints a RU title. */
+  books: CatalogBook[];
+  lang: Lang;
+}
+
+const { bundle, books, lang } = Astro.props;
+const isEn = lang === 'en';
+
+const COPY = {
+  heading: isEn ? 'Related books' : 'Связанные книги',
+  lead: isEn
+    ? 'Not a “read next” list: the links the shelf itself supports — the same author, shared themes, the same section. Each one names its reason.'
+    : 'Не список «что почитать дальше»: это связи самой полки — тот же автор, общие темы, тот же раздел. У каждой ссылки подписана причина.',
+  author: isEn ? 'More by the same author' : 'Другие книги автора',
+  theme: isEn ? 'Close in theme' : 'Близкие по теме',
+  section: isEn ? 'Nearby on the shelf' : 'Рядом на полке',
+  sharedThemes: isEn ? 'shared themes' : 'общие темы',
+};
+
+const bySlug = new Map(books.map((book) => [book.slug, book]));
+
+/** Display budget for the theme column. The engine's lists are complete and
+ *  symmetric (`lib/library-related.ts`); a long column of eleven cards next to a
+ *  column of two reads as a dump, so the board prints the strongest six and the
+ *  rest stay reachable through those six. */
+const RELATED_RENDER_MAX = 6;
+
+/** A slug is resolved against the current locale's shelf. The relation index is
+ *  built from the RU corpus, and the two collections are slug-parity by
+ *  contract (`tests/built/library.test.ts` holds it), so a miss means the note
+ *  is mid-authoring: dropping it keeps the board honest instead of printing a
+ *  link to nowhere. */
+const item = (slug: string, brief?: string) => {
+  const book = bySlug.get(slug);
+  if (!book) return null;
+  return { href: sourceHref(lang, slug), title: book.title, brief };
+};
+
+/** Where an author's other book sits — the fallback brief when the two books
+ *  share no theme the lexicon knows; repeating the section under every card of
+ *  the author column says the same thing twice. */
+const bookSection = (slug: string) => {
+  const book = bySlug.get(slug);
+  return book ? sectionTitle(book.section, lang) : undefined;
+};
+
+const themesLine = (themes: string[]) =>
+  themes.length > 0
+    ? `${COPY.sharedThemes}: ${themes.map((theme) => themeLabel(theme, lang)).join(', ')}`
+    : undefined;
+
+const groups = bundle
+  ? [
+      {
+        label: COPY.author,
+        items: bundle.author.map((rel) => item(rel.slug, themesLine(rel.sharedThemes) ?? bookSection(rel.slug))),
+      },
+      {
+        label: COPY.theme,
+        items: bundle.theme
+          .slice(0, RELATED_RENDER_MAX)
+          .map((rel) => item(rel.slug, themesLine(rel.sharedThemes))),
+      },
+      {
+        label: COPY.section,
+        items: bundle.section.map((rel) => item(rel.slug, bySlug.get(rel.slug)?.author)),
+      },
+    ]
+      .map((group) => ({
+        label: group.label,
+        items: group.items.filter((it): it is NonNullable<typeof it> => Boolean(it)),
+      }))
+      .filter((group) => group.items.length > 0)
+  : [];
+---
+
+<RelatedBoard heading={COPY.heading} lead={COPY.lead} groups={groups} delay="reveal-delay-3" columns={2} />

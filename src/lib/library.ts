@@ -15,6 +15,7 @@ import type { CollectionEntry } from 'astro:content';
 import { withBase } from './path';
 import { sortByProjectOrder } from './projects';
 import { CATALOG_STATUS, isCatalogEntry, toCatalogBook, type CatalogBook } from './library-catalog';
+import { relatedBooks, type LibraryBookLike, type RelatedBundle } from './library-related';
 import type { SourceKind, SourceStatus } from './source';
 import { slugOf } from './slug';
 
@@ -75,6 +76,40 @@ export async function loadCatalogue(lang: Lang): Promise<CatalogBook[]> {
 /** The shelf as the homepage cell shows it: the first few, in shelf order. */
 export async function loadFeaturedSources(lang: Lang, limit = 3): Promise<SourceEntry[]> {
   return (await loadSources(lang)).slice(0, limit);
+}
+
+/** The shelf as the relation engine sees it: one row per catalogue book, with
+ *  the blurb, because the theme matcher reads the body and nothing else does. */
+async function loadRelatableBooks(): Promise<LibraryBookLike[]> {
+  const shelf = (await loadSources('ru')).filter(
+    (entry) => entry.data.status === CATALOG_STATUS && isCatalogEntry(entry),
+  );
+  return shelf.map((entry) => ({
+    slug: slugOf(entry.id),
+    title: entry.data.title,
+    author: entry.data.author,
+    section: entry.data.section!,
+    order: entry.data.order,
+    blurb: entry.body ?? '',
+  }));
+}
+
+/** Zettelkasten neighbours for every book on the shelf, keyed by slug.
+ *
+ *  Computed once, from the RU corpus, and reused by both locales: a relation is
+ *  a property of the book, not of the page, and two locales that ranked
+ *  neighbours differently would be two different libraries. The EN page only
+ *  localises the titles and the reason labels.
+ *
+ *  Memoised per build because 154 book pages would otherwise each recompute all
+ *  11 781 pairs — ~23 ms each, which is 3.5 s of a build spent on the same
+ *  eleven thousand comparisons. The cache is process-local and holds only
+ *  build-time data, so a dev-server restart clears it with everything else. */
+let relatedCache: Map<string, RelatedBundle> | null = null;
+
+export async function loadRelatedIndex(): Promise<Map<string, RelatedBundle>> {
+  if (!relatedCache) relatedCache = relatedBooks(await loadRelatableBooks());
+  return relatedCache;
 }
 
 export interface AppliedIn {

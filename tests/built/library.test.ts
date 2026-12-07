@@ -136,3 +136,54 @@ describe.each(PAGES)('library page contract ($label)', ({ path, dir, localeRoot 
     }
   });
 });
+
+// The Zettelkasten block on a book's own page. `tests/lib/library-related.test.ts`
+// binds the relation itself; this binds what a crawler and a reader actually get:
+// the block is rendered, it is not empty, and none of its links crosses into the
+// other locale. The block is the only way out of a book other than «← →», so a
+// page that silently lost it would still look fine in the build log.
+describe.each(PAGES)('book page «related» block ($label)', ({ dir, localeRoot }) => {
+  const labels = localeRoot ? ['Related books'] : ['Связанные книги'];
+
+  /** The block is for the catalogue (`status: shelf`) only: a methodology note
+   *  has no section and no cover, so it is not one of the 154 and the relation
+   *  engine never sees it. */
+  const catalogue = publishedSlugs(dir).filter((slug) => {
+    const file = readdirSync(join(CONTENT, dir)).find((name) => name.replace(/\.mdx?$/, '') === slug);
+    if (!file) return false;
+    const block = /^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(join(CONTENT, dir, file), 'utf8'));
+    return Boolean(block && /^status:\s*"?shelf"?\s*$/m.test(block[1]));
+  });
+
+  it('renders a non-empty block on every book page, inside this locale', () => {
+    let checked = 0;
+    for (const slug of catalogue) {
+      const file = resolve(DIST, localeRoot.replace(/^\//, ''), 'library', slug, 'index.html');
+      if (!existsSync(file)) continue;
+      const html = readFileSync(file, 'utf8');
+      checked++;
+
+      const block = labels
+        .map((label) => {
+          const match = new RegExp(`<section[^>]*aria-label="${label}"[^>]*>([\\s\\S]*?)</section>`).exec(html);
+          return match?.[1] ?? null;
+        })
+        .find(Boolean);
+      expect(block, `${slug}: no «related» block`).toBeTruthy();
+
+      const links = [...block!.matchAll(/class="related-board-title"[^>]*href="([^"]*)"/g)].map((m) => m[1]);
+      const altLinks = [...block!.matchAll(/href="([^"]*)"[^>]*class="related-board-title"/g)].map((m) => m[1]);
+      const hrefs = links.length > 0 ? links : altLinks;
+      expect(hrefs.length, `${slug}: block rendered with fewer than 3 links`).toBeGreaterThanOrEqual(3);
+
+      for (const href of hrefs) {
+        const withoutHash = href.split('#')[0].split('?')[0];
+        expect(withoutHash.startsWith(localeRoot || '/library/'), `${slug}: ${href} leaves ${localeRoot || '/'}`).toBe(true);
+        const inLocale = withoutHash.replace(/^\//, '');
+        const target = resolve(DIST, inLocale, 'index.html');
+        expect(existsSync(target), `${slug}: ${href} resolves to a missing page`).toBe(true);
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+});

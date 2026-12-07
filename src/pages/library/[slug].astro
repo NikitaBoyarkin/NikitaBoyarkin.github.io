@@ -1,11 +1,13 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import BookRelated from '../../components/BookRelated.astro';
 import {
   KIND_LABELS,
   STATUS_LABELS,
   loadAppliedIn,
   loadCatalogue,
+  loadRelatedIndex,
   loadSources,
   shelfHref,
   slugOf,
@@ -40,6 +42,11 @@ const shelf = await loadCatalogue('ru');
 const position = shelf.findIndex((book) => book.slug === slug);
 const previous = position > 0 ? shelf[position - 1] : null;
 const next = position >= 0 && position < shelf.length - 1 ? shelf[position + 1] : null;
+
+// Zettelkasten neighbourhoud, computed once for the shelf (lib/library.ts) and
+// resolved to RU titles here. A book outside the catalogue — a methodology note
+// — has no entry, and the block then renders nothing at all.
+const related = (await loadRelatedIndex()).get(slug);
 
 const cover = data.cover ? withBase(data.cover) : null;
 const sectionLabel = data.section ? sectionTitle(data.section, 'ru') : null;
@@ -137,6 +144,8 @@ const jsonLd = {
         </section>
       )
     }
+
+    <BookRelated bundle={related} books={shelf} lang="ru" />
 
     {
       hasPaging && (

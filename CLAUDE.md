@@ -217,6 +217,9 @@ One collection, two shelves, and `status` is what separates them.
 
 `src/lib/library.ts` loads both shelves (`loadMethodology`, `loadCatalogue`); `src/lib/library-catalog.ts` owns the card shape and grouping; `src/lib/plural.ts` holds the «книга/книги/книг» rule; `src/lib/catalog-filter.ts` the ё-folding matcher; `src/lib/facet-url.ts` the URL state (`?q=`, `#<section>`). Everything is server-rendered, so the index works with scripting off — the filter only hides what is already in the HTML.
 
+**Связи между книгами (Zettelkasten).** Every catalogue page ends with «Связанные книги» — not a "read next" list but the links the shelf itself supports: the same author, shared themes, the same section. `src/lib/library-themes.ts` is the concept vocabulary (18 themes, RU+EN regexes over title + blurb, no frontmatter field); `src/lib/library-related.ts` is the relation engine — shared themes first, IDF rarity second, the section lasts, symmetric for the author and theme buckets, with a floor of three so no page prints an empty block. `loadRelatedIndex()` in `src/lib/library.ts` computes it once **from the RU corpus** and the EN page reuses the same set with EN titles: a relation is a property of the book, not of the page. `BookRelated.astro` renders it through `RelatedBoard.astro`. The contract, the measured numbers behind every constant, and the failure each guard prevents are in `design-plans/library-zettelkasten.md`; the constants are pinned by `tests/lib/library-themes.test.ts` and `tests/lib/library-related.test.ts`, so a lexicon edit turns a test red instead of quietly re-wiring 154 pages.
+
+
 Regenerate with `bun run import:library <artifact.html>`. A re-run after a title change keeps the old page and warns; delete it by hand. The catalogue is also in `search-index.json` (type `source`); `llms.txt` lists only the documented shelf, because a 154-line book list with no blurbs would drown the map.
 
 | Field | Purpose |
