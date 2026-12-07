@@ -17,13 +17,13 @@
 // entries with a section and a cover. The methodology shelf above renders the
 // rest of the same collection through `ReadingBlock`.
 import Icon from './Icon.astro';
+import '../styles/filter-bar.css';
 import '../styles/library-catalog.css';
 import { withBase } from '../lib/path';
 import type { Lang } from '../lib/library';
 import { sourceHref } from '../lib/library';
 import {
   CATALOG_SECTIONS,
-  countLabel,
   groupSections,
   sectionCountLabel,
   sectionCounts,
@@ -43,7 +43,6 @@ const isEn = lang === 'en';
 const groups = groupSections(books, lang);
 const counts = sectionCounts(books);
 const total = books.length;
-const totalLabel = countLabel(total, lang);
 
 const COPY = {
   kicker: isEn ? 'The shelf' : 'Полка',
@@ -115,38 +114,23 @@ const eagerSlugs = new Set(books.slice(0, 6).map((book) => book.slug));
         />
       </label>
 
-      <div class="catalog-chips" role="group" aria-label={COPY.filterLabel}>
-        {/* The count is in `aria-label`, not a visually-hidden span: an
-            absolutely positioned `.visually-hidden` inside a scrolling row has
-            no positioned ancestor, so it is not clipped by the row's
-            `overflow-x` and it pushed the document's scroll width to 1567px on
-            a 390px phone. */}
-        <button
-          class="catalog-chip"
-          type="button"
-          data-catalog-chip="all"
-          aria-pressed="true"
-          aria-label={`${COPY.all} — ${totalLabel}`}
-        >
-          {COPY.all}<b aria-hidden="true">{total}</b>
-        </button>
-        {
-          CATALOG_SECTIONS.map((section) => (
-            <button
-              class="catalog-chip"
-              type="button"
-              data-catalog-chip={section.id}
-              aria-pressed="false"
-              aria-label={`${sectionTitle(section.id, lang)} — ${countLabel(
-                counts.get(section.id) ?? 0,
-                lang,
-              )}`}
-            >
-              {sectionTitle(section.id, lang)}
-              <b aria-hidden="true">{counts.get(section.id) ?? 0}</b>
-            </button>
-          ))
-        }
+      <div class="catalog-filter">
+        {/* One control, not eight pills: the taxonomy is a native select, so the
+            picker is the OS one on touch, the keyboard model is the browser's,
+            and a narrow screen no longer hides sections behind a scroll mask. */}
+        <label class="catalog-filter-label" for="catalog-section">{COPY.filterLabel}</label>
+        <span class="tag-select">
+          <select id="catalog-section" class="tag-select-input" data-catalog-section>
+            <option value="all" selected>{COPY.all} ({total})</option>
+            {
+              CATALOG_SECTIONS.map((section) => (
+                <option value={section.id}>
+                  {sectionTitle(section.id, lang)} ({counts.get(section.id) ?? 0})
+                </option>
+              ))
+            }
+          </select>
+        </span>
       </div>
     </div>
 
@@ -212,7 +196,7 @@ const eagerSlugs = new Set(books.slice(0, 6).map((book) => book.slug));
   if (root) {
     const lang = root.dataset.lang === 'en' ? 'en' : 'ru';
     const input = root.querySelector<HTMLInputElement>('[data-catalog-search]');
-    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-catalog-chip]'));
+    const select = root.querySelector<HTMLSelectElement>('[data-catalog-section]');
     const groups = Array.from(root.querySelectorAll<HTMLElement>('[data-catalog-group]'));
     const items = Array.from(root.querySelectorAll<HTMLElement>('[data-catalog-item]'));
     const empty = root.querySelector<HTMLElement>('[data-catalog-empty]');
@@ -220,7 +204,7 @@ const eagerSlugs = new Set(books.slice(0, 6).map((book) => book.slug));
 
     let section = 'all';
     const knownSection = (value: string): boolean =>
-      value === 'all' || chips.some((chip) => chip.dataset.catalogChip === value);
+      value === 'all' || Array.from(select?.options ?? []).some((option) => option.value === value);
 
     const persistUrl = (): void => {
       const state = section === 'all' ? ALL_CATEGORY : section;
@@ -271,22 +255,17 @@ const eagerSlugs = new Set(books.slice(0, 6).map((book) => book.slug));
               : `Найдено: ${countLabel(shown, lang)}`;
       }
 
-      for (const chip of chips) {
-        chip.setAttribute(
-          'aria-pressed',
-          String(chip.dataset.catalogChip === (section === 'all' ? 'all' : section)),
-        );
-      }
+      // The control is the state: after a URL restore or a back navigation the
+      // select has to show the section the page is actually filtered by.
+      if (select && select.value !== section) select.value = section;
     };
 
-    for (const chip of chips) {
-      chip.addEventListener('click', () => {
-        const next = chip.dataset.catalogChip ?? 'all';
-        section = knownSection(next) ? next : 'all';
-        applyFilter();
-        persistUrl();
-      });
-    }
+    select?.addEventListener('change', () => {
+      const next = select.value || 'all';
+      section = knownSection(next) ? next : 'all';
+      applyFilter();
+      persistUrl();
+    });
 
     let urlTimer = 0;
     input?.addEventListener('input', () => {

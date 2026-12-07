@@ -295,8 +295,11 @@ describe('catalogue wiring — the page cannot quietly drop a mechanism', () => 
     expect(component).toContain('data-catalog-count');
   });
 
-  it('keeps the chip state and the live region', () => {
-    expect(component).toContain('aria-pressed');
+  it('keeps the section state on the control and the live region', () => {
+    // The selected section *is* the select's value — there is no parallel
+    // `aria-pressed` bookkeeping to drift from what the reader sees.
+    expect(component).toContain('data-catalog-section');
+    expect(component).toContain("addEventListener('change'");
     expect(component).toContain('role="status"');
   });
 

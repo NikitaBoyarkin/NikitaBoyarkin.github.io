@@ -137,18 +137,29 @@ describe.each(PAGES)('library catalogue ($label)', ({ path, dir, localeRoot, h1,
     }
   });
 
-  it('ships the filter chrome in HTML — chips with counts and pressed state', () => {
-    const chips = [...html.matchAll(/<button[^>]*data-catalog-chip="([^"]+)"[^>]*>/g)];
-    expect(chips.length).toBe(8);
-    const pressed = chips.filter((m) => /aria-pressed="true"/.test(m[0]));
-    expect(pressed.length).toBe(1);
-    expect(pressed[0][1]).toBe('all');
-    // The section name is in `aria-label` with its plural count: an
-    // absolutely-positioned `.visually-hidden` span inside the scrolling row
-    // widened the document by 1 100px once, and this is what replaced it.
-    for (const chip of chips) {
-      expect(chip[0], chip[1]).toMatch(/aria-label="[^"]+"/);
+  it('ships the section control in HTML — one select with every section and its count', () => {
+    // The taxonomy is one native select, not a row of chips: the closed control
+    // is the only place a section's size is visible before the reader scrolls,
+    // so every option must carry its own number.
+    const select = /<select[^>]*data-catalog-section[\s\S]*?<\/select>/.exec(html)?.[0];
+    expect(select, 'no [data-catalog-section] select in the shelf page').toBeDefined();
+
+    const options = [...select!.matchAll(/<option[^>]*value="([^"]+)"[^>]*>([^<]*)</g)];
+    expect(options.length).toBe(8);
+    expect(options[0][1]).toBe('all');
+    expect(options[0][0]).toMatch(/\bselected\b/);
+    expect(options.slice(1).filter((option) => /\bselected\b/.test(option[0])).length).toBe(0);
+
+    for (const [, value, label] of options) {
+      expect(label.trim(), `${value}: option without a count`).toMatch(/\(\d+\)$/);
     }
+  });
+
+  it('binds the control to a visible label', () => {
+    // The control has no accessible name of its own, and a `visually-hidden`
+    // label would leave a sighted reader with an unlabelled pill.
+    expect(html).toMatch(/<label[^>]*for="catalog-section"[^>]*>[^<]+<\/label>/);
+    expect(html).toMatch(/<select[^>]*id="catalog-section"/);
   });
 
   it('renders the search field as a labelled, typed input', () => {

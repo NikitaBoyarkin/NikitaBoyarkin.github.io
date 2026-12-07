@@ -137,54 +137,24 @@
     border-color: var(--text-accent);
   }
 
-  .catalog-chips {
+  /* One control for the taxonomy (2026-12). It used to be eight `.catalog-chip`
+     pills in a scrolling row: the mask hid the tail on a laptop and a phone saw
+     a different visible set at every width. The native `<select>` holds every
+     section, opens the OS picker on touch and keeps the browser's keyboard
+     model; `.tag-select` in `filter-bar.css` draws the pill, this sheet only
+     places it under the search field. */
+  .catalog-filter {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-2);
-    overflow-x: auto;
-    padding-bottom: 2px;
-    scrollbar-width: none;
-    /* Eight chips do not fit a laptop row; without a hint the last one looks
-       cut off rather than scrollable. */
-    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
   }
-  .catalog-chips::-webkit-scrollbar {
-    display: none;
-  }
-  .catalog-chip {
-    flex: none;
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.35rem;
-    font: inherit;
-    font-size: 0.82rem;
-    font-weight: 500;
-    white-space: nowrap;
-    padding: 0.35rem 0.8rem;
-    color: var(--text-normal);
-    background: var(--background-secondary);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-full);
-    cursor: pointer;
-  }
-  .catalog-chip b {
+  .catalog-filter-label {
+    font-size: 0.78rem;
     font-weight: 600;
-    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     color: var(--text-muted);
-  }
-  .catalog-chip:hover {
-    border-color: var(--text-accent);
-  }
-  .catalog-chip[aria-pressed='true'] {
-    color: var(--accent-ink);
-    background: var(--text-accent);
-    border-color: var(--text-accent);
-  }
-  .catalog-chip[aria-pressed='true'] b {
-    color: var(--accent-ink);
-  }
-  .catalog-chip:focus-visible {
-    outline: 2px solid var(--text-accent);
-    outline-offset: 2px;
   }
 
   .catalog-empty {
