@@ -1,0 +1,91 @@
+# The proof of the red-exporter lift, made mandatory: the pure Rust binary must answer all 46
+# recorded cases. `rust-anything gate` cannot cover this crate — its `rust-anything.json` is
+# `kind: http`, which gate rejects — so `rust/app/tests/app_cases.rs` is the app's gate, and this
+# job is what keeps it from being a test nobody runs.
+name: red-exporter
+
+on:
+  push:
+    paths:
+      - 'monitoring/exporter/**'
+      - '.github/workflows/exporter.yml'
+  pull_request:
+    paths:
+      - 'monitoring/exporter/**'
+      - '.github/workflows/exporter.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      # Cancellable: a newer push to the same ref makes this run obsolete. Per ref, so two pull
+      # requests never cancel each other.
+      group: red-exporter-${{ github.ref }}
+      cancel-in-progress: true
+    defaults:
+      run:
+        working-directory: monitoring/exporter/rust/app
+    env:
+      # Pinned, not `latest`: the test asserts on `app replay --json`, and a minor bump can change
+      # the report's shape or a normalizer (`epoch`, the `.dump` comparison) while the branch stays
+      # green. Bump deliberately, with the local `rust-anything --version`.
+      RUST_ANYTHING_VERSION: 2.0.2
+      # A dedicated root, not `~/.cargo/bin`: the cache then owns one self-contained directory and
+      # cannot restore a rustup shim over the image's own toolchain. `github.workspace`, because the
+      # `runner` context is not available in a job-level `env` block.
+      RUST_ANYTHING_ROOT: ${{ github.workspace }}/.rust-anything
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          # Nothing here pushes; keeping the token out of .git/config removes the most useful thing
+          # a compromised dependency could read.
+          persist-credentials: false
+
+      # Compiling rust-anything from source (~80 s on a fast laptop, minutes on a runner) is the
+      # expensive step of this job, so the binary itself is the cache — keyed by the pinned version,
+      # so bumping RUST_ANYTHING_VERSION above re-installs instead of reusing a stale tool.
+      # The directory is created first because actions/cache skips (and warns about) paths that do
+      # not exist yet, which is exactly the state of the first run.
+      - name: Prepare the install root
+        run: mkdir -p "$RUST_ANYTHING_ROOT/bin"
+
+      - name: Cache rust-anything
+        id: tool-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ env.RUST_ANYTHING_ROOT }}
+          key: rust-anything-${{ runner.os }}-${{ env.RUST_ANYTHING_VERSION }}
+
+      - name: Install rust-anything
+        if: steps.tool-cache.outputs.cache-hit != 'true'
+        # `--locked`: the published crate ships a Cargo.lock, so the transitive dependencies are the
+        # ones this version was tested with rather than today's newest.
+        run: cargo install rust-anything --version "$RUST_ANYTHING_VERSION" --locked --root "$RUST_ANYTHING_ROOT"
+
+      - name: Put rust-anything on PATH
+        run: echo "$RUST_ANYTHING_ROOT/bin" >> "$GITHUB_PATH"
+
+      # The recorded cases dump the sink with `effects.db_dump` = `sqlite3 … .dump`. The runner
+      # image ships sqlite3 today; the guard keeps a future image change from turning this job red
+      # for a reason that has nothing to do with the port.
+      - name: Ensure sqlite3
+        run: command -v sqlite3 || (sudo apt-get update && sudo apt-get install -y sqlite3)
+
+      # A lift proved on code that no longer lints proves a state this branch cannot merge.
+      - name: Lint
+        run: |
+          rustup component add clippy rustfmt
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+
+      # Builds the binary, then replays every recorded case against it through `rust-anything app
+      # replay --json`. One changed byte in a recorded header, body or db dump fails the job, and
+      # the test pins the suite at 46 cases so a case cannot disappear quietly.
+      - name: Replay every recorded case
+        run: cargo test
