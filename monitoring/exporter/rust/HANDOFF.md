@@ -32,6 +32,11 @@ rust-anything app replay . --build 'sh -c "START_POLLER=1 POSTHOG_PULL_INTERVAL=
 # one unit
 rust-anything gate rust/metrics-rs && rust-anything diff rust/metrics-rs
 
+# the lift's proof: rebuilds the binary, replays all 46 cases, fails on any mismatch
+(cd rust/app && cargo test)
+# …it rewrites rust/app-cases/replay-report.md with the debug binary's path, so regenerate
+# the committed report with the ADR-013 command above before committing that file.
+
 # the measured state of the port
 rust-anything map . --write        # rust/PORT_MAP.md
 
@@ -43,15 +48,25 @@ Build the app with `cargo build --release --manifest-path rust/app/Cargo.toml`.
 
 ## What is left
 
-1. **`app lift` (blocked by ADR-013).** It replays `cargo run` with no environment, so all 46 cases
-   differ. Either teach it the wrapper, or do the lift by hand: the fallback is already gone
-   (`original.rs` deleted), the crates keep their bindings — harmless, they compile natively — and
-   the missing piece is a CI replay test (`rust/app/tests/app_cases.rs`) that starts the binary with
-   the same environment and runs `rust/app-cases`.
-2. **Cutover** — `rust/cutover.sh` walks it: build the image, replay, switch `docker-compose.yml`,
+1. **`app lift` — done by hand, don't chase the tool.** `app lift` replays `cargo run` with no
+   environment, so all 46 cases differ (ADR-013). The lift itself needed nothing more: the fallback
+   is gone (`original.rs` deleted), the crates keep their bindings (harmless, they compile natively).
+   The missing proof is now `rust/app/tests/app_cases.rs`: `cargo test -p index` (or `cargo test` in
+   `rust/app`) boots the binary behind the ADR-013 wrapper via `rust-anything app replay --json` and
+   requires 46/46 with a fallback rate of 0%. It reads the tool's JSON rather than reimplementing the
+   replay, so the sink, proxy, normalizer and `db_reset`/`db_dump` rules cannot drift from the tool.
+   It needs `rust-anything` on `PATH` and fails (never skips) without it. `rust-anything gate`
+   does not cover the front door at all (its `rust-anything.json` is `kind: http`, which `gate`
+   rejects), so this test **is** the app's gate. Mutation-checked: one byte
+   changed in a recorded header (`POST, OPTIONS` → `POST,OPTIONS`) turns it red with the per-case
+   diff, and it is green again once reverted.
+2. **CI wiring** — nothing runs `cargo test` for this crate yet (the site's workflows do not touch
+   `monitoring/exporter`). A job needs `cargo install rust-anything` first, which is the slow part;
+   decide whether that belongs in the shared workflow or a separate one.
+3. **Cutover** — `rust/cutover.sh` walks it: build the image, replay, switch `docker-compose.yml`,
    verify the scrape, roll back. Nothing has been switched; `Dockerfile` and `docker-compose.yml`
    are untouched.
-3. **README** — add the Rust path (build, image, the one-command replay) once the cutover is
+4. **README** — add the Rust path (build, image, the one-command replay) once the cutover is
    approved. The Bun section stays valid until then.
 
 ## Known behaviour differences (all accepted, none recorded as a mismatch)

@@ -25,7 +25,7 @@ The plan and the claims. The measured state is generated: `rust-anything map --w
 | Wave 2–3 — `app`, `index` | done — hand-written in `rust/app` (ADR-011) |
 | Rust build vs recorded behaviours | **46/46, fallback 0%** (ADR-013 command) |
 | Image | done — `Dockerfile.rust`, 29.2 MB (8.73 MB compressed) |
-| Lift (`app lift`) | blocked by ADR-013 — see `HANDOFF.md` §What is left |
+| Lift (`app lift`) | done by hand — `rust/app/tests/app_cases.rs` is the proof (46/46, fallback 0%); `app lift` itself stays unusable, see `HANDOFF.md` §What is left |
 | Cutover | open — `rust/cutover.sh`, nothing switched |
 
 ## Units
