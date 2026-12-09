@@ -67,6 +67,12 @@ describe.each(PAGES)('project dashboard contract ($label)', ({ path, nested }) =
     expect(nestedRoots.length).toBe(nested ? 1 : 0);
     if (nested) expect(/section-tabs--sm/.test(nestedRoots[0])).toBe(true);
 
+    // The page-level dashboard is the page's navigation, so it ships opted into
+    // the vertical rail (`SectionTabs` `layout="rail"`, CSS in the component);
+    // the nested case dashboard stays a chip strip inside the case panel.
+    expect(pageRoots[0]).toContain('data-layout="rail"');
+    if (nested) expect(nestedRoots[0]).not.toContain('data-layout');
+
     const tablists = [...html.matchAll(/<[a-z][^>]*\brole="tablist"[^>]*>/g)].map((m) => m[0]);
     expect(tablists.length).toBe(nested ? 2 : 1);
     for (const tablist of tablists) {

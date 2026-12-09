@@ -196,6 +196,7 @@ const articleJsonLdGraph = { '@context': 'https://schema.org', '@graph': [articl
           tabs={sections.map((s) => ({ id: s.id, label: s.label, anchor: s.id, full: s.full }))}
           label={lang === 'en' ? 'Article sections' : 'Разделы статьи'}
           size="sm"
+          layout="rail"
         >
           <slot />
         </SectionTabs>

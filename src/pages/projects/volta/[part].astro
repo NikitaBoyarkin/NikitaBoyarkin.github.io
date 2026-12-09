@@ -165,7 +165,7 @@ const partJsonLd = {
       }
     </div>
 
-    <SectionTabs tabs={partTabs} label="Разделы подпроекта" railId="inner-toc" single={!tabbed}>
+    <SectionTabs tabs={partTabs} label="Разделы подпроекта" railId="inner-toc" single={!tabbed} layout="rail">
       <SectionPanel id="case" active ownsRail tabbed={tabbed}>
         <InlineTOC lang="ru" headings={headings.map((h) => ({ id: h.slug, text: h.text, level: h.depth }))} />
 

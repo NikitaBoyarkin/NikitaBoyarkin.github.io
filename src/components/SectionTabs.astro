@@ -48,6 +48,15 @@ interface Props {
   // `tab_selected { tab, group, locale }` with this value as `group`. Left unset
   // on the project pages, whose tab switches stay uninstrumented.
   analytics?: string;
+  // Where the tablist sits on a wide screen. `chips` (default) keeps the chip
+  // strip above the panels — right for a nested dashboard, which is a control
+  // inside a panel, not the page's own navigation. `rail` turns the same list
+  // into a vertical column pinned to the reading column's start edge, beside the
+  // text instead of above it: a project page opens four sections and an article
+  // one per H2, and a strip of nine chips above the first paragraph reads as a
+  // wall. Below 1100px both layouts are the chip strip; nothing changes on a
+  // phone.
+  layout?: 'chips' | 'rail';
 }
 const {
   tabs = [],
@@ -56,6 +65,7 @@ const {
   single = false,
   size = '',
   analytics = '',
+  layout = 'chips',
 } = Astro.props;
 
 // set:html, not a literal <style>: Astro would scope a nested style to this
@@ -64,7 +74,7 @@ const noScriptFallback =
   '<style>.section-panel[hidden]{display:block !important}.section-tablist{display:none !important}.section-select{display:none !important}</style>';
 ---
 
-<div class="section-tabs" class:list={[size && `section-tabs--${size}`]} data-section-tabs data-rail-id={railId} data-analytics-group={analytics || undefined}>
+<div class="section-tabs" class:list={[size && `section-tabs--${size}`]} data-section-tabs data-rail-id={railId} data-layout={layout === 'rail' ? 'rail' : undefined} data-analytics-group={analytics || undefined}>
   <div class="section-tablist" role="tablist" aria-label={label} {...(single ? { hidden: true } : {})}>
     {
       tabs.map((tab, i) => (
@@ -198,6 +208,91 @@ const noScriptFallback =
     right: var(--space-2);
     bottom: calc(var(--space-2) * -1 - 1px);
   }
+
+  /* ── Rail layout (project and article pages) ────────────────────────────
+     The same tablist, moved out of the text's way: a vertical column at the
+     reading column's start edge, sticky under the top bar, with a hairline
+     between it and the panel — the index rail the vacancy map uses, where the
+     rule carries an accent segment on the active item.
+
+     Only ≥1100px: below that the column would take a quarter of the measure
+     and the chip strip (or the phone select) is the honest control. The grid
+     leaves the panel at 1fr, so a dashboard or a chart keeps the width it has
+     today; the rail is the 200px the layout gives up, not a new cap. */
+  @media (min-width: 1100px) {
+    .section-tabs[data-layout='rail'] {
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr);
+      column-gap: var(--space-8);
+      align-items: start;
+    }
+    .section-tabs[data-layout='rail'] > .section-panels {
+      grid-column: 2;
+      grid-row: 1;
+      min-width: 0;
+    }
+    /* Sticky at the TOC rail's own offset (120px, the top bar plus a breath),
+       so the two rails on a case page start on the same line. The list scrolls
+       inside itself when an article has more sections than the viewport holds;
+       `scrollbar-width: none` because the count is visible as the items end. */
+    .section-tabs[data-layout='rail'] > .section-tablist {
+      grid-column: 1;
+      grid-row: 1;
+      position: sticky;
+      top: 120px;
+      flex-flow: column nowrap;
+      align-items: stretch;
+      gap: 1px;
+      max-height: calc(100dvh - 152px);
+      margin: 0;
+      padding: 0;
+      overflow-y: auto;
+      scrollbar-width: none;
+      border-bottom: 0;
+      border-inline-start: 1px solid var(--border-color);
+    }
+    .section-tabs[data-layout='rail'] > .section-tablist::-webkit-scrollbar {
+      display: none;
+    }
+    /* A tab is a row of the index: no fill, no capsule. The 2px accent sits on
+       the hairline (the -1px margin cancels its width), so the active section
+       marks the line the reader's eye already follows. */
+    .section-tabs[data-layout='rail'] .section-tab {
+      display: block;
+      margin-inline-start: -1px;
+      padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+      font-size: 0.85rem;
+      line-height: 1.35;
+      text-align: start;
+      white-space: normal;
+      color: var(--text-muted);
+      background: transparent;
+      border: 0;
+      border-inline-start: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+    .section-tabs[data-layout='rail'] .section-tab[aria-selected='true'] {
+      color: var(--text-normal);
+      background: transparent;
+      border-inline-start-color: var(--text-accent);
+    }
+    /* The chip strip's underline would sit under the rail's rule — the accent
+       border already carries the selected state. */
+    .section-tabs[data-layout='rail'] .section-tab[aria-selected='true']::after {
+      content: none;
+    }
+  }
+
+  /* Hover is a desktop signal, as on the chip strip, and must be declared after
+     the rail's own rows so it is not swallowed by them. `:not([aria-selected])`
+     keeps the current section from changing colour under the cursor. */
+  @media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+    .section-tabs[data-layout='rail'] .section-tab:not([aria-selected='true']):hover {
+      color: var(--text-normal);
+      background: var(--background-secondary);
+    }
+  }
+
   /* Phone-only replacement for the nested chip strip. Hidden everywhere else:
      on a desktop the chips are the control and the select does not exist in
      the layout at all. */
@@ -239,18 +334,23 @@ const noScriptFallback =
     }
   }
 
-  /* Page-level strip on a phone: the five page tabs keep wrapping (one row at
-     390px, two at 320px), but the strip also pins under the site nav, so the
-     dashboard's own navigation stays reachable at any depth of a long panel.
-     It must be opaque — page content scrolls underneath it — and must
+  /* Below the rail breakpoint the strip pins under the site nav instead of
+     scrolling away, so a dashboard's own navigation stays reachable at any
+     depth of a long panel — the same promise the rail keeps at ≥1100px, where
+     it is sticky in its own column. Without this the navigation disappeared the
+     moment the reader scrolled past the first heading, which is exactly when a
+     nine-section article needs it. It covers `--sm` too: an article's sections
+     are that variant, and a nested dashboard's strip (the case groups, the
+     talks tracks) is the same control one level down.
+     The strip must be opaque — page content scrolls underneath it — and must
      sit one layer *below* the nav, which is itself sticky at `top: 0` with
      `z-index: var(--z-dialog)` and `min-height: var(--nav-mobile-h)`; the nav's
      measured height and the token move together (Base.astro overwrites the
      token from the real bar). `--z-sticky: 100` < `--z-dialog: 1200`.
      This is the page's second and last sticky layer: the programme's day
      headers stay in flow on purpose. */
-  @media (max-width: 767px) {
-    .section-tabs:not(.section-tabs--sm) > .section-tablist {
+  @media (max-width: 1099px) {
+    .section-tabs > .section-tablist {
       position: sticky;
       top: var(--nav-mobile-h);
       z-index: var(--z-sticky);
@@ -320,9 +420,10 @@ const noScriptFallback =
 
   /* The sticky page strip covers the top of a panel, so an anchor jump has to
      clear it: nav + the strip. 84px, not the 44px a single row needs — at 320px
-     the five tabs wrap to two rows and the strip is ~76px tall. Desktop keeps
-     the value above (nav + one space step). */
-  @media (max-width: 767px) {
+     the five tabs wrap to two rows and the strip is ~76px tall. The rail layout
+     at ≥1100px keeps the value above (nav + one space step), because there the
+     strip is a column beside the text, not a bar over it. */
+  @media (max-width: 1099px) {
     :global(.section-panel [id]),
     :global(.section-panel[data-panel]) {
       scroll-margin-top: calc(var(--nav-mobile-h) + 84px);

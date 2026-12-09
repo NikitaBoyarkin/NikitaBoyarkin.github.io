@@ -57,6 +57,11 @@ describe.each(PAGES)('article sections dashboard ($label)', ({ file, source }) =
     const root = html.indexOf('class="section-tabs section-tabs--sm"');
     expect(body).toBeGreaterThan(-1);
     expect(root).toBeGreaterThan(body);
+    // The article's sections are the page's navigation, so the dashboard ships
+    // opted into the vertical rail (CSS + controller bound in
+    // tests/lib/section-tabs-rail.test.ts).
+    const rootTag = /<div class="section-tabs[^"]*"[^>]*>/.exec(html)?.[0] ?? '';
+    expect(rootTag).toContain('data-layout="rail"');
     // The tablist names the strip: two unnamed tablists on one page would be
     // indistinguishable to a screen reader.
     const tablist = /<div class="section-tablist"[^>]*>/.exec(html)?.[0] ?? '';

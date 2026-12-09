@@ -45,6 +45,22 @@ function init(root: HTMLElement): void {
   const rail = railId ? document.getElementById(railId) : null;
   const first = panels[0].getAttribute('data-panel') ?? '';
 
+  // The rail layout turns this same tablist vertical at ≥1100px (SectionTabs
+  // does it in CSS), so `aria-orientation` has to follow or a screen reader
+  // promises Up/Down arrows the strip does not have — the default is
+  // horizontal. Skipped entirely for the chip layout, where it stays horizontal
+  // at every width. The list is read off the first tab's parent rather than by a
+  // selector: a `role="tablist"` string inside this bundled module would land in
+  // every page's HTML and inflate the built tests that count tablists.
+  const tablist = tabs[0]?.parentElement ?? null;
+  if (tablist && root.getAttribute('data-layout') === 'rail') {
+    const wide = window.matchMedia('(min-width: 1100px)');
+    const syncOrientation = () =>
+      tablist.setAttribute('aria-orientation', wide.matches ? 'vertical' : 'horizontal');
+    syncOrientation();
+    wide.addEventListener('change', syncOrientation);
+  }
+
   // Anchor id -> panel id. Derived from the DOM, so a new heading inside a panel
   // (or a new panel) needs no change here.
   const anchors: Record<string, string> = {};
@@ -79,7 +95,7 @@ function init(root: HTMLElement): void {
     return anchors[currentHash()] || first;
   }
 
-  function activate(id: string | null | undefined, focus: boolean): void {
+  function activate(id: string | null | undefined, focus: boolean, jump = false): void {
     if (!id) id = first;
     // Keep the phone select in step with whatever the tabs are showing: a deep
     // link (#track-avito, #theme-ai), a page-level tab switch that revealed this
@@ -110,26 +126,51 @@ function init(root: HTMLElement): void {
       tab.setAttribute('aria-selected', on ? 'true' : 'false');
       tab.tabIndex = on ? 0 : -1;
       if (on) revealTab(tab);
-      if (on && focus) tab.focus();
+      // `preventScroll`: the jump below owns the page's scroll. Without it the
+      // browser also scrolls the focused tab into view — two scrolls in one
+      // frame, and the panel-top lands wherever the second one leaves it.
+      if (on && focus) tab.focus({ preventScroll: true });
     }
     // The fixed TOC rail belongs to the case-study panel: hide it with the panel
     // it describes, or its links scroll to headings nobody can see.
     if (rail) rail.hidden = !ownsRail;
     root.setAttribute('data-active', id);
+
+    // A tab switch replaces the whole panel under the reader. Someone who was
+    // halfway down the section they left would otherwise land at the same depth
+    // in the new one — mid-argument, with its title already scrolled away and
+    // the rail claiming a section that is not on screen. Jump to the new panel's
+    // top, and only when that top is already above the viewport: a reader who is
+    // still on the article's first screen has not asked to be moved.
+    // `scroll-margin-top` on the panel keeps the jump clear of the sticky bar.
+    if (jump) {
+      const panel = panels.find((p) => p.getAttribute('data-panel') === id);
+      if (panel && panel.getBoundingClientRect().top < 0) {
+        panel.scrollIntoView({ block: 'start', inline: 'nearest' });
+      }
+    }
   }
 
   // On a phone the tablist is one horizontal strip, so the selected tab can sit
   // outside the scrollport. Centre it there by moving the strip's own
   // scrollLeft: `scrollIntoView` would also move the document, undoing the jump
-  // the reader just made.
+  // the reader just made. The rail layout scrolls the same way on the other
+  // axis, so a long article's rail keeps its current section in view.
   function revealTab(tab: HTMLElement): void {
     const list = tab.parentElement;
-    if (!list || list.scrollWidth <= list.clientWidth) return;
+    if (!list) return;
     const listBox = list.getBoundingClientRect();
     const tabBox = tab.getBoundingClientRect();
-    const left =
-      list.scrollLeft + (tabBox.left - listBox.left) - (list.clientWidth - tabBox.width) / 2;
-    list.scrollLeft = Math.max(0, Math.min(left, list.scrollWidth - list.clientWidth));
+    if (list.scrollWidth > list.clientWidth) {
+      const left =
+        list.scrollLeft + (tabBox.left - listBox.left) - (list.clientWidth - tabBox.width) / 2;
+      list.scrollLeft = Math.max(0, Math.min(left, list.scrollWidth - list.clientWidth));
+    }
+    if (list.scrollHeight > list.clientHeight) {
+      const top =
+        list.scrollTop + (tabBox.top - listBox.top) - (list.clientHeight - tabBox.height) / 2;
+      list.scrollTop = Math.max(0, Math.min(top, list.scrollHeight - list.clientHeight));
+    }
   }
 
   function scrollToAnchor(id: string | null): void {
@@ -159,7 +200,7 @@ function init(root: HTMLElement): void {
     const tab = (event.target as Element | null)?.closest<HTMLElement>('[role="tab"]');
     if (!tab || !root.contains(tab) || tabs.indexOf(tab) < 0) return;
     event.preventDefault();
-    activate(tab.dataset.tab, false);
+    activate(tab.dataset.tab, false, true);
     setAnchor(tab.dataset.anchor);
   });
 
@@ -173,7 +214,7 @@ function init(root: HTMLElement): void {
     select.addEventListener('change', () => {
       const id = select.value;
       const tab = tabs.find((t) => t.dataset.tab === id) ?? null;
-      activate(id, false);
+      activate(id, false, true);
       if (tab) setAnchor(tab.dataset.anchor);
     });
   }
@@ -191,7 +232,7 @@ function init(root: HTMLElement): void {
     else return;
     event.preventDefault();
     const next = tabs[n];
-    activate(next.dataset.tab, true);
+    activate(next.dataset.tab, true, true);
     setAnchor(next.dataset.anchor);
   });
 

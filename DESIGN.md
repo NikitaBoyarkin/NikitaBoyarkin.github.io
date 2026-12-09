@@ -703,6 +703,15 @@ this site's tokens — the port is layout and rhythm only.
   Below 900px it folds to two columns and stays there down to 320px.
 - The left TOC rail starts collapsed on a post by design: the section tabs already index the
   page, and two indexes of one article is a choice the reader should not have to make.
+- **The section rail is the page's own navigation.** On a project and on a post the tabs are
+  a vertical column at the reading column's start edge at ≥1100px, sticky under the top bar,
+  a hairline to their right and a 2px accent segment on the current section — the index rail
+  the vacancy map uses. The panel keeps `1fr`: the rail is the 200px the layout gives up, not
+  a new measure. Below 1100px the same tablist is a chip strip that pins under the top bar for
+  as long as its panel is on screen (the rail does the same in its column), and a post's long
+  section names become one native `<select>` on a phone. A nested dashboard (the case sections
+  inside the case panel, tracks inside `/talks/`) keeps the chip strip at every width — it is a
+  control inside a panel, not the page's navigation.
 
 ---
 
@@ -1096,6 +1105,7 @@ to ink — on cream the flash is the darkest value, not the lightest. Zero JS.
 | ≤ 1023px | Small desktop | Top-bar gap tightens to 8px |
 | ≤ 1024px | Small desktop | Bento grid drops from three columns to two |
 | ≥ 1100px | Wide | `body` cap lifts; `main`/`footer` hold 1180px; TOC rail may appear |
+| ≥ 1100px | Wide | Project and article section tabs become the sticky left rail; below it they are the chip strip |
 | ≥ 1140px | Large | Grouped board cards drop the cover and take a full-width CTA block so every card in a row is the same height |
 | 1440 / 1920px | Wide / ultra-wide | The demo catalogue grid fills the window at 4 / 5 columns (bleed pages only) |
 
