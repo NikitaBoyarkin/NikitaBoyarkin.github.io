@@ -21,7 +21,7 @@ tools:
   - CSS custom properties
 github: https://github.com/NikitaBoyarkin/NikitaBoyarkin.github.io
 date: 2026-08-11
-updated: 2026-11-03
+updated: 2026-12-10
 demo: demos/site/index.html
 related:
   - /projects/garden/
@@ -30,6 +30,7 @@ related:
   - /projects/games/
   - /projects/mm-program-page/
   - /projects/oss-catalog/
+  - /projects/vacancy-map/
 ---
 
 ▶ [Схема архитектуры](/diagrams/portfolio-site.html) — самодостаточный HTML, открывается в браузере — без установки и сборки

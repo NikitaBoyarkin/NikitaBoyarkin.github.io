@@ -1,0 +1,49 @@
+<svg viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="vacancy-map: 729 vacancies from an hh.ru snapshot across 81 cities; a salary is stated in 26% of them and the median is 141,250 roubles">
+  <rect width="1200" height="600" fill="#f8f2d8"/>
+
+  <text x="80" y="104" font-family="Inter, system-ui, sans-serif" font-size="54" font-weight="700" letter-spacing="1" fill="#0f2a2b">VACANCY MAP</text>
+  <text x="80" y="146" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="500" fill="#4a6b69">Russia's analytics market · 2026-12-08 snapshot</text>
+
+  <!-- density card -->
+  <rect x="80" y="186" width="600" height="330" rx="12" fill="#fdf8e7" stroke="#0f2a2b" stroke-width="2"/>
+
+  <!-- dot lattice: denser toward the west, as the market is -->
+  <g fill="#4a6b69" fill-opacity="0.4">
+    <circle cx="130" cy="230" r="4"/><circle cx="170" cy="230" r="4"/><circle cx="210" cy="230" r="4"/><circle cx="250" cy="230" r="4"/><circle cx="290" cy="230" r="4"/><circle cx="330" cy="230" r="4"/><circle cx="370" cy="230" r="4"/><circle cx="410" cy="230" r="4"/><circle cx="450" cy="230" r="4"/><circle cx="490" cy="230" r="4"/><circle cx="530" cy="230" r="4"/><circle cx="570" cy="230" r="4"/><circle cx="610" cy="230" r="4"/><circle cx="650" cy="230" r="4"/>
+    <circle cx="150" cy="272" r="4"/><circle cx="190" cy="272" r="4"/><circle cx="230" cy="272" r="4"/><circle cx="270" cy="272" r="4"/><circle cx="310" cy="272" r="4"/><circle cx="350" cy="272" r="4"/><circle cx="390" cy="272" r="4"/><circle cx="430" cy="272" r="4"/><circle cx="470" cy="272" r="4"/><circle cx="510" cy="272" r="4"/><circle cx="550" cy="272" r="4"/><circle cx="590" cy="272" r="4"/><circle cx="630" cy="272" r="4"/>
+    <circle cx="130" cy="314" r="4"/><circle cx="170" cy="314" r="4"/><circle cx="210" cy="314" r="4"/><circle cx="250" cy="314" r="4"/><circle cx="290" cy="314" r="4"/><circle cx="330" cy="314" r="4"/><circle cx="370" cy="314" r="4"/><circle cx="410" cy="314" r="4"/><circle cx="450" cy="314" r="4"/><circle cx="490" cy="314" r="4"/><circle cx="530" cy="314" r="4"/><circle cx="570" cy="314" r="4"/><circle cx="610" cy="314" r="4"/>
+    <circle cx="150" cy="356" r="4"/><circle cx="190" cy="356" r="4"/><circle cx="230" cy="356" r="4"/><circle cx="270" cy="356" r="4"/><circle cx="310" cy="356" r="4"/><circle cx="350" cy="356" r="4"/><circle cx="390" cy="356" r="4"/><circle cx="430" cy="356" r="4"/><circle cx="470" cy="356" r="4"/><circle cx="510" cy="356" r="4"/><circle cx="550" cy="356" r="4"/><circle cx="590" cy="356" r="4"/>
+    <circle cx="170" cy="398" r="4"/><circle cx="210" cy="398" r="4"/><circle cx="250" cy="398" r="4"/><circle cx="290" cy="398" r="4"/><circle cx="330" cy="398" r="4"/><circle cx="370" cy="398" r="4"/><circle cx="410" cy="398" r="4"/><circle cx="450" cy="398" r="4"/><circle cx="490" cy="398" r="4"/><circle cx="530" cy="398" r="4"/>
+    <circle cx="230" cy="440" r="4"/><circle cx="270" cy="440" r="4"/><circle cx="310" cy="440" r="4"/><circle cx="350" cy="440" r="4"/><circle cx="390" cy="440" r="4"/><circle cx="430" cy="440" r="4"/><circle cx="470" cy="440" r="4"/>
+  </g>
+
+  <!-- city markers: Moscow dominates the market -->
+  <circle cx="300" cy="300" r="30" fill="#a8331a" fill-opacity="0.9"/>
+  <circle cx="300" cy="300" r="46" fill="none" stroke="#a8331a" stroke-width="2"/>
+  <circle cx="200" cy="360" r="17" fill="#a8331a" fill-opacity="0.75"/>
+  <circle cx="470" cy="420" r="11" fill="#a8331a" fill-opacity="0.6"/>
+
+  <text x="356" y="294" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="600" fill="#0f2a2b">Moscow</text>
+  <text x="356" y="320" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#4a6b69">200 000 ₽</text>
+  <text x="126" y="410" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#4a6b69">Saint Petersburg</text>
+  <text x="126" y="436" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#4a6b69">158 200 ₽</text>
+
+  <!-- KPI cards -->
+  <rect x="720" y="186" width="400" height="76" rx="10" fill="#fdf8e7" stroke="#4a6b69" stroke-width="2"/>
+  <text x="748" y="228" font-family="Inter, system-ui, sans-serif" font-size="34" font-weight="700" fill="#0f2a2b">729</text>
+  <text x="748" y="252" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#4a6b69">vacancies in the snapshot</text>
+
+  <rect x="720" y="274" width="400" height="76" rx="10" fill="#fdf8e7" stroke="#4a6b69" stroke-width="2"/>
+  <text x="748" y="316" font-family="Inter, system-ui, sans-serif" font-size="34" font-weight="700" fill="#0f2a2b">81</text>
+  <text x="748" y="340" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#4a6b69">cities across the map</text>
+
+  <rect x="720" y="362" width="400" height="76" rx="10" fill="#fdf8e7" stroke="#4a6b69" stroke-width="2"/>
+  <text x="748" y="404" font-family="Inter, system-ui, sans-serif" font-size="34" font-weight="700" fill="#a8331a">26%</text>
+  <text x="748" y="428" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#4a6b69">state a salary at all</text>
+
+  <rect x="720" y="450" width="400" height="76" rx="10" fill="#fdf8e7" stroke="#4a6b69" stroke-width="2"/>
+  <text x="748" y="492" font-family="Inter, system-ui, sans-serif" font-size="34" font-weight="700" fill="#0f2a2b">141 250 ₽</text>
+  <text x="748" y="516" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#4a6b69">median over stated ranges</text>
+
+  <text x="80" y="566" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#4a6b69">1,635 pages · own SVG basemap · no tiles, no Leaflet</text>
+</svg>

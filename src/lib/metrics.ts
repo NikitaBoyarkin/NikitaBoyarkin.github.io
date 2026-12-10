@@ -58,11 +58,11 @@ export const METRICS = {
   portfolio: {
     // Count of .md files in src/content/projects/. Keep this number in sync
     // with the actual project cards; update the rendercv CV when the count
-    // changes rather than letting the two drift. Verified 31 via
-    // `ls src/content/projects/*.md | wc -l` (2026-11-03, after the
-    // `clickhouse`, `marketplace-liquidity` and `oss-catalog` cards landed);
+    // changes rather than letting the two drift. Verified 34 via
+    // `ls src/content/projects/*.md | wc -l` (2026-12-10, after the
+    // `catboost-bakeoff`, `portfolio-pulse` and `vacancy-map` cards landed);
     // prd-v5's "15" is stale but out of scope for this repo's source of truth.
-    projects: 31,
+    projects: 34,
     // Count of self-contained .sql case files in the sql-analytics-case-study
     // repo (cases/01..26_*.sql). Verified 26 against the repo on 2026-09-19;
     // must equal the "26 SQL-кейсов (25 synthetic + 1 real-data)" claim in

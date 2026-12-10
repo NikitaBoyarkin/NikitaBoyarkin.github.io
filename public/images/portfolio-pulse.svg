@@ -1,0 +1,59 @@
+<svg viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="portfolio-pulse: dlt to DuckDB to dbt to GitHub Actions to Streamlit over 55 public repositories, 54 of them active on a push within 90 days, split into data, web and learning layers">
+  <rect width="1200" height="600" fill="#f8f2d8"/>
+
+  <text x="80" y="104" font-family="Inter, system-ui, sans-serif" font-size="54" font-weight="700" letter-spacing="1" fill="#0f2a2b">PORTFOLIO PULSE</text>
+  <text x="80" y="146" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="500" fill="#4a6b69">one pipeline over my own repositories · zero budget</text>
+
+  <!-- pipeline -->
+  <g>
+    <rect x="80" y="196" width="180" height="86" rx="10" fill="#fdf8e7" stroke="#0f2a2b" stroke-width="2"/>
+    <text x="106" y="234" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="700" fill="#0f2a2b">dlt</text>
+    <text x="106" y="262" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#4a6b69">GitHub GraphQL</text>
+
+    <line x1="270" y1="239" x2="288" y2="239" stroke="#a8331a" stroke-width="4"/>
+    <polygon points="288,231 302,239 288,247" fill="#a8331a"/>
+
+    <rect x="300" y="196" width="180" height="86" rx="10" fill="#fdf8e7" stroke="#0f2a2b" stroke-width="2"/>
+    <text x="326" y="234" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="700" fill="#0f2a2b">DuckDB</text>
+    <text x="326" y="262" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#4a6b69">one file</text>
+
+    <line x1="490" y1="239" x2="508" y2="239" stroke="#a8331a" stroke-width="4"/>
+    <polygon points="508,231 522,239 508,247" fill="#a8331a"/>
+
+    <rect x="520" y="196" width="180" height="86" rx="10" fill="#fdf8e7" stroke="#0f2a2b" stroke-width="2"/>
+    <text x="546" y="234" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="700" fill="#0f2a2b">dbt</text>
+    <text x="546" y="262" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#4a6b69">5 mart models</text>
+
+    <line x1="710" y1="239" x2="728" y2="239" stroke="#a8331a" stroke-width="4"/>
+    <polygon points="728,231 742,239 728,247" fill="#a8331a"/>
+
+    <rect x="740" y="196" width="180" height="86" rx="10" fill="#fdf8e7" stroke="#0f2a2b" stroke-width="2"/>
+    <text x="766" y="234" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="700" fill="#0f2a2b">Actions</text>
+    <text x="766" y="262" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#4a6b69">daily 03:00 UTC</text>
+
+    <line x1="930" y1="239" x2="948" y2="239" stroke="#a8331a" stroke-width="4"/>
+    <polygon points="948,231 962,239 948,247" fill="#a8331a"/>
+
+    <rect x="960" y="196" width="180" height="86" rx="10" fill="#fdf8e7" stroke="#0f2a2b" stroke-width="2"/>
+    <text x="986" y="234" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="700" fill="#0f2a2b">Streamlit</text>
+    <text x="986" y="262" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#4a6b69">public, no keys</text>
+  </g>
+
+  <!-- health strip -->
+  <text x="80" y="352" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="600" fill="#0f2a2b">54 of 55 repositories active — a push within 90 days</text>
+  <rect x="80" y="366" width="1060" height="34" rx="8" fill="#fdf8e7" stroke="#4a6b69" stroke-width="2"/>
+  <rect x="82" y="368" width="1038" height="30" rx="6" fill="#a8331a" fill-opacity="0.55"/>
+  <rect x="1096" y="368" width="42" height="30" rx="6" fill="#fdf8e7"/>
+
+  <!-- layer split -->
+  <text x="80" y="448" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="600" fill="#0f2a2b">where the time goes</text>
+  <rect x="80" y="462" width="809" height="40" rx="6" fill="#a8331a"/>
+  <rect x="891" y="462" width="135" height="40" rx="6" fill="#4a6b69"/>
+  <rect x="1028" y="462" width="112" height="40" rx="6" fill="#d2573a"/>
+
+  <text x="80" y="536" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#4a6b69">data 42</text>
+  <text x="891" y="536" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#4a6b69">web 7</text>
+  <text x="1028" y="536" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#4a6b69">learning 6</text>
+
+  <text x="80" y="580" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#4a6b69">≈100 KB of parquet a day · 9 dbt tests + 2 pytest · no server, no bill</text>
+</svg>

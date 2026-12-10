@@ -24,7 +24,7 @@ tools:
   - pytest
   - uv
 github: https://github.com/NikitaBoyarkin/causal-uplift
-updated: 2026-11-01
+updated: 2026-11-06
 date: 2026-09-18
 demo: demos/causal/index.html
 related:
@@ -32,6 +32,7 @@ related:
   - /posts/churn-uplift-discount/
   - /projects/crm-experiment-lab/
   - /projects/promo/
+  - /projects/catboost-bakeoff/
   - /glossary/correlation-causation/
 ---
 

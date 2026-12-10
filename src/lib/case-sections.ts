@@ -2,7 +2,7 @@
  * Grouping of a project case body into the tabs of the nested dashboard.
  *
  * The case body is authored as one markdown document whose H2 set is almost
- * frozen: 30 of 31 projects carry exactly Situation / Task / Actions / Result /
+ * frozen: 33 of 34 projects carry exactly Situation / Task / Actions / Result /
  * What-I-learned / Discussion / Limitations / Documentation (and the English
  * mirror of it); `volta` alone adds its own sections. Those eight headings are a
  * long scroll on their own, so they are folded into five semantic groups.

@@ -169,7 +169,7 @@ describe('hiring page — project section shape', () => {
       // A board, not the list.
       expect(source).toContain('data-board-grid');
       expect(source).not.toContain('data-project-list');
-      expect(cards(source)).toBe(31);
+      expect(cards(source)).toBe(34);
       // No STAR rows on any card.
       expect(source).not.toMatch(/data-star=/);
     }
@@ -197,8 +197,8 @@ describe('hiring page — project section shape', () => {
         expect(tracks[0]).toContain('all');
         expect(tools[0]).toContain('all');
         // Every card must be matchable by both filters.
-        expect(source.match(/data-track="[a-z]+"/g) ?? []).toHaveLength(31);
-        expect(source.match(/data-tools="/g) ?? []).toHaveLength(31);
+        expect(source.match(/data-track="[a-z]+"/g) ?? []).toHaveLength(34);
+        expect(source.match(/data-tools="/g) ?? []).toHaveLength(34);
         expect(source).toContain('data-filter-status');
       }
       const colleague = panel(page.file, 'colleague');

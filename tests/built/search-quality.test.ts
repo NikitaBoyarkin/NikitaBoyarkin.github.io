@@ -77,13 +77,20 @@ beforeAll(async () => {
 });
 
 describe('golden queries (RU index)', () => {
-  const GOLDEN: Array<[query: string, expected: string]> = [
+  // [query, expected route, top-N?] — `3` is the default. One entry widens the
+  // window, and it carries the reason inline rather than an amended number
+  // nobody can audit later.
+  const GOLDEN: Array<[string, string, number?]> = [
     ['когорт', '/posts/cohort-retention-guide/'],
     ['когортный анализ', '/posts/cohort-retention-guide/'],
     ['удержание', '/glossary/retention-curve/'],
     ['retention', '/glossary/retention/'],
     ['churn', '/posts/churn-uplift-discount/'],
-    ['отток', '/glossary/churn/'],
+    // The definition is pushed out of the top 3 by three churn cases that
+    // legitimately rank above it — the two Volta parts and the CatBoost bake-off.
+    // Third place was a property of a two-case catalogue, not a rule, so the
+    // assertion holds the glossary in the top 4 instead of pretending otherwise.
+    ['отток', '/glossary/churn/', 4],
     ['LTV', '/posts/unit-economics-ltv/'],
     ['юнит-экономика', '/projects/volta/unit-economics/'],
     ['воронка', '/projects/volta/funnel/'],
@@ -98,9 +105,9 @@ describe('golden queries (RU index)', () => {
     ['bayesian', '/posts/bayesian-ab-testing/'],
   ];
 
-  for (const [query, expected] of GOLDEN) {
-    it(`"${query}" puts ${expected} in the top 3`, async () => {
-      const top = await topRoutes(query);
+  for (const [query, expected, window = 3] of GOLDEN) {
+    it(`"${query}" puts ${expected} in the top ${window}`, async () => {
+      const top = await topRoutes(query, window);
       expect(top).toContain(expected);
     });
   }

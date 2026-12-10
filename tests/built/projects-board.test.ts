@@ -98,18 +98,18 @@ describe('/projects/ — four lenses', () => {
           : tracks.length;
         return count(tracks.slice(from, to), /class="project reveal compact"/g);
       });
-      expect(perGroup).toEqual([6, 15, 3, 7]);
-      expect(perGroup.reduce((a, b) => a + b, 0)).toBe(31);
+      expect(perGroup).toEqual([7, 15, 4, 8]);
+      expect(perGroup.reduce((a, b) => a + b, 0)).toBe(34);
       // One cover per card: the catalogue is a preview of the work.
-      expect(count(tracks, /<img src="[^"]*images\/[^"]*"/g)).toBe(31);
+      expect(count(tracks, /<img src="[^"]*images\/[^"]*"/g)).toBe(34);
       // No Result / Task rows on this board; the case owns them.
       expect(tracks).not.toMatch(/data-star=/);
       // The track is stated once per section, not on every card: the badge line
       // survives only where it carries something the heading cannot — the
-      // provenance pill on the three real-data cases.
-      expect(count(tracks, /class="project-track-badge"/g)).toBe(3);
-      expect(count(tracks, /class="project-dataset-badge"/g)).toBe(3);
-      expect(count(tracks, /data-track="[a-z]+"/g)).toBe(31);
+      // provenance pill on the five real-data cases.
+      expect(count(tracks, /class="project-track-badge"/g)).toBe(5);
+      expect(count(tracks, /class="project-dataset-badge"/g)).toBe(5);
+      expect(count(tracks, /data-track="[a-z]+"/g)).toBe(34);
       // The board's own controls moved with it, unchanged.
       expect(tracks).toContain('id="board-sort"');
       expect(tracks).toContain('data-track-filter=');
@@ -121,16 +121,16 @@ describe('/projects/ — four lenses', () => {
     it(`${page} renders exactly the real-data cases in the second lens`, () => {
       const real = panel(html.get(page)!, 'real');
       const slugs = [...real.matchAll(/data-slug="([a-z-]+)"/g)].map((m) => m[1]).sort();
-      expect(slugs).toEqual(['gmv-drop-rca', 'oss-catalog', 'sql']);
-      expect(count(real, /class="project reveal compact"/g)).toBe(3);
+      expect(slugs).toEqual(['gmv-drop-rca', 'oss-catalog', 'portfolio-pulse', 'sql', 'vacancy-map']);
+      expect(count(real, /class="project reveal compact"/g)).toBe(5);
 
       // The badge claims "this number is not synthetic". If it ever rendered on
       // every card the claim dies silently, and if it rendered on none the two
       // strongest cases go back to being invisible — so the labels, not the
       // component source, are what this pins.
       const labels = [...real.matchAll(/class="project-dataset-badge">([^<]+)</g)].map((m) => m[1]);
-      expect(labels).toHaveLength(3);
-      expect(labels.filter((l) => l === (en ? 'Real data' : 'Реальные данные'))).toHaveLength(2);
+      expect(labels).toHaveLength(5);
+      expect(labels.filter((l) => l === (en ? 'Real data' : 'Реальные данные'))).toHaveLength(4);
       expect(labels).toContain(en ? 'Real + synthetic' : 'Реальные + синтетика');
     });
 
@@ -157,14 +157,14 @@ describe('/projects/ — four lenses', () => {
           ? ['Case', 'Track', 'Data', 'Published', 'Updated', 'GitHub', 'Repository', 'Stack']
           : ['Кейс', 'Трек', 'Данные', 'Опубликован', 'Обновлён', 'GitHub', 'Репозиторий', 'Стек'],
       );
-      // 31 cases → 31 body rows (the header row is the 32nd `<tr`).
-      expect(count(table, /<tr[ >]/g)).toBe(32);
+      // 34 cases → 34 body rows (the header row is the 35th `<tr`).
+      expect(count(table, /<tr[ >]/g)).toBe(35);
       // Every row's first cell is the case link, so the table is a second way
       // into the same pages rather than a dead export.
-      expect(count(table, /data-analytics-surface="table"/g)).toBe(31);
-      expect(count(table, /data-analytics-project="[a-z-]+"/g)).toBe(31);
+      expect(count(table, /data-analytics-surface="table"/g)).toBe(34);
+      expect(count(table, /data-analytics-project="[a-z-]+"/g)).toBe(34);
       // Provenance and repository visibility survive as columns.
-      expect(count(table, /class="project-dataset-badge"/g)).toBe(3);
+      expect(count(table, /class="project-dataset-badge"/g)).toBe(5);
       expect(count(table, new RegExp(en ? '>private<' : '>приватный<', 'g'))).toBe(4);
       // The overflow region is keyboard reachable.
       expect(table).toContain('role="region" tabindex="0"');
@@ -177,9 +177,9 @@ describe('/projects/ — four lenses', () => {
       const chips = tracks.match(/data-sphere-filter="[a-z-]+"/g) ?? [];
       expect(chips).toHaveLength(7);
       expect(chips[0]).toContain('all');
-      // 31 on the board + the 3 duplicated real-data cards.
-      expect(source.match(/data-sphere="[a-z-]+"/g) ?? []).toHaveLength(34);
-      expect(source.match(/data-date="\d{4}-\d{2}-\d{2}"/g) ?? []).toHaveLength(34);
+      // 34 on the board + the 5 duplicated real-data cards.
+      expect(source.match(/data-sphere="[a-z-]+"/g) ?? []).toHaveLength(39);
+      expect(source.match(/data-date="\d{4}-\d{2}-\d{2}"/g) ?? []).toHaveLength(39);
     });
   }
 });
@@ -193,8 +193,8 @@ describe('/projects/ — role landings are not the catalogue', () => {
     expect(source).not.toContain('project-group');
     // A role landing has no lens switch: it is a curated sequence, not a browse surface.
     expect(source).not.toContain('data-project-views');
-    expect(source.match(/data-star="result"/g) ?? []).toHaveLength(31);
-    expect(source.match(/data-star="task"/g) ?? []).toHaveLength(31);
+    expect(source.match(/data-star="result"/g) ?? []).toHaveLength(34);
+    expect(source.match(/data-star="task"/g) ?? []).toHaveLength(34);
     // …and no sort control, which the catalogue's board still carries.
     expect(source).not.toContain('id="board-sort"');
   });

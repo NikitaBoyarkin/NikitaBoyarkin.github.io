@@ -28,7 +28,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf8');
 
 /** The complete set of cases allowed to carry a non-synthetic badge. */
-const REAL_DATA_CASES = ['gmv-drop-rca', 'oss-catalog', 'sql'] as const;
+const REAL_DATA_CASES = ['gmv-drop-rca', 'oss-catalog', 'portfolio-pulse', 'sql', 'vacancy-map'] as const;
 
 /** Per-case evidence the badge must be able to point at: a real dataset by name,
  *  not just a `dataset:` field. `oss-catalog` reads the GitHub API; the other two
@@ -36,7 +36,9 @@ const REAL_DATA_CASES = ['gmv-drop-rca', 'oss-catalog', 'sql'] as const;
 const REAL_DATA_EVIDENCE: Record<(typeof REAL_DATA_CASES)[number], RegExp> = {
   'gmv-drop-rca': /UCI Online Retail II/,
   'oss-catalog': /GitHub API/,
+  'portfolio-pulse': /GitHub (GraphQL|API)/,
   sql: /UCI Online Retail II/,
+  'vacancy-map': /hh\.ru/,
 };
 
 describe('project dataset provenance', () => {

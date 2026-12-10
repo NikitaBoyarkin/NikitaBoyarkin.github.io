@@ -20,10 +20,10 @@
 // Progressive enhancement, the AboutTabs contract: the three non-default panels
 // are rendered `hidden` on the server and the tablist only works with JS, so a
 // visitor with JS off keeps exactly the page that shipped before — the board,
-// all 31 cases, no dead controls (the <noscript> rule hides the tablist).
+// all 34 cases, no dead controls (the <noscript> rule hides the tablist).
 //
 // Every lens is server-rendered from the same collection, so the HTML is the
-// deliverable: a crawler sees all 31 case links in the table as well as in the
+// deliverable: a crawler sees all 34 case links in the table as well as in the
 // board, and no view is a client-side reconstruction of the data. The cost is
 // duplicate card markup for the 3 real-data cases; the table and the fresh list
 // are their own, lighter shapes, and a hidden panel's covers are lazy images
