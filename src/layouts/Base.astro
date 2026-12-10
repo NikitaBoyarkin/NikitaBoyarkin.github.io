@@ -420,7 +420,7 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
         <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />
       )
     }
-    <meta id="theme-color" name="theme-color" content="#1400c3" />
+    <meta id="theme-color" name="theme-color" content="#23272e" />
 
     <meta property="og:site_name" content="Nikita Boyarkin" />
     <meta property="og:title" content={ogDisplayTitle} />
@@ -469,7 +469,7 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
       (function () {
         const html = document.documentElement;
         const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-        const THEME_COLORS = { dark: '#1400c3', light: '#f4efca', cyberpunk: '#171717' };
+        const THEME_COLORS = { dark: '#23272e', light: '#f4efca', cyberpunk: '#222436' };
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         let theme = prefersDark ? 'dark' : 'light';
         try {
@@ -885,7 +885,7 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
         const toggle = document.getElementById('theme-toggle');
 
         const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-        const THEME_COLORS = { dark: '#1400c3', light: '#f4efca', cyberpunk: '#171717' };
+        const THEME_COLORS = { dark: '#23272e', light: '#f4efca', cyberpunk: '#222436' };
         const ORDER = ['dark', 'light', 'cyberpunk'];
 
         function applyTheme(theme) {

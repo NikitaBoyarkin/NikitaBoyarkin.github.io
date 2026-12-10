@@ -295,11 +295,11 @@ describe('demo token parity (public/demos/demo.css ↔ src/styles/global.css)', 
     // The exact drift public/games/index.html shipped: the cyberpunk accent
     // "simplified" back to the pre-fix coral.
     const mutated = DEMO.replace(
-      /(--text-accent:\s*)#ff8569;/,
+      /(--text-accent:\s*)#61afef;/,
       '$1#ff6643;',
     );
     expect(mutated).not.toBe(DEMO);
-    expect(drift(mutated)).toContain(':root --text-accent: #ff6643 != #ff8569');
+    expect(drift(mutated)).toContain(':root --text-accent: #ff6643 != #61afef');
   });
 
   it('bites when a token is deleted instead of fixed', () => {
@@ -397,12 +397,12 @@ describe('games page palette parity (public/games/index.html ↔ src/styles/glob
   it('bites when the cyberpunk accent drifts back to the pre-fix coral', () => {
     // Not a hypothetical: this is the value the page actually shipped.
     const mutated = GAMES.replace(
-      /(\[data-theme=cyberpunk\]\{[^}]*--accent:)#ff8569/,
+      /(\[data-theme=cyberpunk\]\{[^}]*--accent:)#82aaff/,
       '$1#ff6643',
     );
     expect(mutated).not.toBe(GAMES);
     expect(gamesDrift(mutated)).toContain(
-      '[data-theme=cyberpunk] --accent: #ff6643 != #ff8569 (--text-accent)',
+      '[data-theme=cyberpunk] --accent: #ff6643 != #82aaff (--text-accent)',
     );
   });
 

@@ -88,10 +88,11 @@
         <tr data-contrast="border-color,background-primary,3"><td><code>border-color</code> / <code>background-primary</code></td><td class="pv-ratio" data-ratio>—</td><td>3</td><td><span class="pv-status" data-pass></span></td></tr>
       </tbody>
     </table>
-    <p class="pv-caption">Единственная строка вне порога — cyberpunk hairline
-      (<code>border-color</code> / <code>background-primary</code> = 2.06:1). Это записанное
-      исключение темы: край карточки там держит шаг поверхности, а не рамка. Всё остальное
-      проходит AA.</p>
+    <p class="pv-caption">Две строки вне порога — обе про шов, а не про текст: hairline
+      <code>border-color</code> / <code>background-primary</code> в dark (One Dark, 1.54:1)
+      и в cyberpunk (TokyoNight, 1.56:1). Это записанное исключение обеих тёмных тем: край
+      карточки там держит шаг поверхности, а не рамка, и контролам, которым нужна граница
+      3:1, достаётся <code>text-muted</code>. Всё остальное проходит AA.</p>
   </section>
 
   <section class="pv-section" id="type">

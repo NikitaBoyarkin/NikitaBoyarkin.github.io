@@ -46,8 +46,8 @@
  * range, one fixed dark ink for every theme, and no per-theme ink bug class.
  *
  * --dv-* NEVER styles a button, a link, a focus ring, --border-active or any
- * hover affordance. That separation is what keeps the coral action accent at an
- * honest 10% of the surface area.
+ * hover affordance. That separation is what keeps the action accent at an honest
+ * 10% of the surface area.
  */
 
 /* Rubik — same self-hosted subsets as global.css, served from the site root.
@@ -166,48 +166,49 @@
      (--dv-cat-9); the ramp's worst is 5.16:1. */
   --dv-cell-ink: #1f2430;
 
-  /* ── Obsidian dark theme (default) — deep indigo. Copied verbatim from
+  /* ── Dark theme (default) — Zed One Dark Pro. Copied verbatim from
      src/styles/global.css. ── */
 
-  /* 60% — page / card / nested surfaces. The page ground is a filled colour
-     field (L* ≈ 24), so elevation runs downward: every surface above the page
-     is darker, and --border-color carries the edge. See global.css. */
-  --background-primary: #1400c3;
-  --background-secondary: #16009f;
-  --background-tertiary: #120093;
-  --interactive-normal: #120093;
-  --interactive-hover: #0d0068;
+  /* 60% — page / card / nested surfaces. Page #23272e is the editor canvas and
+     cards take the panel tone #1e2227, so elevation runs downward: a card
+     reads as a panel on the buffer, and --border-color (the theme's seam)
+     marks the edge. See global.css. */
+  --background-primary: #23272e;
+  --background-secondary: #1e2227;
+  --background-tertiary: #2c313a;
+  --interactive-normal: #2c313a;
+  --interactive-hover: #3e4452;
 
   /* 30% — neutral text + hairlines */
-  --text-normal: #f8f2da;
-  --text-muted: #b3b3ba;
-  --border-color: #8076d7;
-  --surface-secondary: #120093;
+  --text-normal: #abb2bf;
+  --text-muted: #949aa5;
+  --border-color: #3e4452;
+  --surface-secondary: #2c313a;
 
-  /* 10% — accent: coral, interactive semantics only */
-  --text-accent: #ff8569;
-  --text-accent-hover: #ffa68a;
+  /* 10% — accent: One Dark's blue, interactive semantics only */
+  --text-accent: #61afef;
+  --text-accent-hover: #74ade8;
   --button-bg: #171717;
   --button-bg-hover: #2e2e2e;
   --button-ink: #f8f2da;
-  --border-active: #ff8569;
+  --border-active: #61afef;
 
-  --shadow-color: rgba(0, 0, 0, 0.4);
+  --shadow-color: rgba(0, 0, 0, 0.45);
   --font-sans:
     "Rubik", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
     Ubuntu, sans-serif;
   --font-mono: "SF Mono", Monaco, "Cascadia Mono", "Roboto Mono", monospace;
 
-  /* Dataviz accent — the site's chart colour, distinct from the coral action
+  /* Dataviz accent — the site's chart colour, distinct from the blue action
      accent so a bar chart reads as information, not as a call to action. */
-  --text-accent-dataviz: #4ecdc4;
+  --text-accent-dataviz: #56b6c2;
 
   /* Dot-grid ink. The honeycomb tile is NOT copied here: the boards paint the
      same dot grid the site's `.graph-board` paints, and the recipe (not a
      rasterised tile) is what `tests/lib/demo-tokens.test.ts` holds in step with
      global.css. `--wallpaper-tile` stays a global.css-only token — its one
      remaining consumer is the OG banner in scripts/lib/og-render.mjs. */
-  --wallpaper-line: rgba(78, 205, 196, 0.07);
+  --wallpaper-line: rgba(171, 178, 191, 0.10);
 
   /* Spacing scale */
   --space-1: 0.25rem;
@@ -244,30 +245,32 @@
   /* ── Dark-theme dataviz roles ── */
 
   /* Axis ticks. Text, so 4.5:1 — and it must clear it on --background-tertiary
-     too, because volta's tick labels sit inside the plot panel. That is why
-     this is not simply --text-muted (#a1a1aa, 4.34:1 on tertiary). */
-  --dv-label: #adadb5;
+     too, because volta's tick labels sit inside the plot panel. Takes the
+     theme's body ink (6.13:1 on the well). */
+  --dv-label: #abb2bf;
 
   /* Chart axis / baseline. NOT --border-color: a hairline border is a surface
      divider where 1.5:1 is fine, but an axis is a graphical object with no text
-     alternative, so 1.4.11 requires 3:1 against what it is drawn on. */
-  --dv-axis: #6f9498;
+     alternative, so 1.4.11 requires 3:1 against what it is drawn on. One Dark's
+     cyan: 6.75 on a card, 5.52 on the well. */
+  --dv-axis: #56b6c2;
 
   /* Decision boundary (bayesian's alpha = 0.05 line). Dashed to distinguish it
-     from the axis; the colour only has to clear the 3:1 graphical floor. */
-  --dv-threshold: #a3b8ba;
+     from the axis; the colour only has to clear the 3:1 graphical floor, and
+     the theme's yellow clears it with room (7.56 on the well). */
+  --dv-threshold: #e5c07b;
 
   /* "You are here" marker (bayesian's current-n line). A copy of the theme's
      --text-normal so the marker carries text weight rather than a hue. */
-  --dv-current: #f8f2da;
+  --dv-current: #abb2bf;
 
-  /* Semantic trio, dataviz scope only. */
-  --dv-good: #2fbf85;
-  --dv-warn: #ffab00;
-  /* #f87171 measured 4.18:1 on the #1400c3 page ground — under the 4.5 text
-     floor (demo-tokens.test.ts binds it). #fb8b8b holds 5.04:1. */
-  --dv-bad: #fb8b8b;
-  --dv-neutral: #b3b3ba;
+  /* Semantic trio, dataviz scope only — One Dark's own syntax hues. The red is
+     the tightest of the three at 4.69:1 on the page, still above the 4.5 text
+     floor (demo-tokens.test.ts binds it). */
+  --dv-good: #98c379;
+  --dv-warn: #d19a66;
+  --dv-bad: #e06c75;
+  --dv-neutral: #949aa5;
 }
 
 [data-theme="light"] {
@@ -281,8 +284,11 @@
 
   --text-normal: #18181b;
   --text-muted: #52525b;
+  /* Stays zinc: this is also the edge of the search field and every outlined
+     control, where warm cream-on-cream would measure 1.35:1 (see global.css).
+     The decorative rules warm; the control edge does not. */
   --border-color: #84848b;
-  --surface-secondary: #d4d4d8;
+  --surface-secondary: #ece4bb;
 
   --text-accent: #a8331a;
   --text-accent-hover: #8a2a16;
@@ -309,47 +315,48 @@
 }
 
 [data-theme="cyberpunk"] {
-  /* ── Cyberpunk — neon on neutral near-black. Copied verbatim from global.css. ── */
+  /* ── Cyberpunk — TokyoNight Moon. Copied verbatim from global.css. ── */
 
-  --background-primary: #171717;
-  --background-secondary: #232327;
-  --background-tertiary: #2a2a30;
-  --interactive-normal: #2a2a30;
-  --interactive-hover: #33333b;
+  --background-primary: #222436;
+  --background-secondary: #1e2030;
+  --background-tertiary: #2f334d;
+  --interactive-normal: #2f334d;
+  --interactive-hover: #3b4261;
 
-  --text-normal: #f8f2da;
-  --text-muted: #9a9ab4;
-  --border-color: #4a4a57;
-  --surface-secondary: #1e1e22;
+  --text-normal: #c8d3f5;
+  /* Lifted from TokyoNight's faint ink #828bb8, which measures 3.72:1 on the
+     well — see global.css for the note. */
+  --text-muted: #99a3cc;
+  --border-color: #3b4261;
+  --surface-secondary: #2f334d;
 
-  /* #ff8569 (was #ff6643): the darker accent fails 1.4.3 on accent-tinted
-     backgrounds — see global.css for the full note. Kept identical here so the
-     parity test sees one value, not two. */
-  --text-accent: #ff8569;
-  --text-accent-hover: #ffbe99;
-  --button-bg: #f8f2d8;
-  --button-bg-hover: #fffdf5;
-  --button-ink: #171717;
-  --border-active: #ff8569;
-  --text-accent-dataviz: #4ecdc4;
+  /* The magenta button is the theme's one saturated fill; the page ground is
+     its ink. Kept identical to global.css so the parity test sees one value. */
+  --text-accent: #82aaff;
+  --text-accent-hover: #65bcff;
+  --button-bg: #c099ff;
+  --button-bg-hover: #fca7ea;
+  --button-ink: #222436;
+  --border-active: #82aaff;
+  --text-accent-dataviz: #4fd6be;
 
-  --wallpaper-line: rgba(78, 205, 196, 0.1);
-  --shadow-color: rgba(255, 133, 105, 0.15);
+  --wallpaper-line: rgba(200, 211, 245, 0.08);
+  --shadow-color: rgba(0, 0, 0, 0.45);
 
-  /* ── Cyberpunk dataviz roles ── */
+  /* ── Cyberpunk dataviz roles — TokyoNight's own hues ── */
 
-  /* Lifted off #8a8aa8: the surfaces moved to a neutral near-black, and the
-     old value measured 4.37:1 on the new --background-tertiary. This holds
-     5.2:1 there. */
-  --dv-label: #9a9ab4;
-  --dv-axis: #7a7a9c;
-  --dv-threshold: #9a9ab8;
-  --dv-current: #f8f2da;
+  /* Text on every surface it sits on: 5.19:1 on the well, the tightest. */
+  --dv-label: #a6a6c0;
+  --dv-axis: #8f8fb4;
+  --dv-threshold: #bb9af7;
+  --dv-current: #c8d3f5;
 
-  --dv-good: #34d399;
-  --dv-warn: #ffab00;
-  --dv-bad: #f87171;
-  --dv-neutral: #9a9ab4;
+  --dv-good: #9ece6a;
+  --dv-warn: #e0af68;
+  /* 4.66:1 on the well, 5.78 on the page — above the text floor everywhere
+     the demos paint it. */
+  --dv-bad: #f7768e;
+  --dv-neutral: #99a3cc;
 }
 
 * {
@@ -637,8 +644,8 @@ body::before {
   border-radius: var(--radius-lg);
 }
 
-/* Tooltip. On --background-secondary (white in light, #1a3435 in dark) rather
-   than --surface-secondary: the accent teal that colours `.act` holds 4.5:1
+/* Tooltip. On --background-secondary (white in light, #1e2227 in dark) rather
+   than --surface-secondary: the dataviz teal that colours `.act` holds 4.5:1
    against that surface in all three themes, but only 3.8:1 against light's
    --surface-secondary (#d4d4d8). The border separates it from a card that
    happens to be the same colour. */

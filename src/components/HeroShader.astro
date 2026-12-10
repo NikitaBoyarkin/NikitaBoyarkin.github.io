@@ -60,17 +60,20 @@
       const read = (name: string) => style.getPropertyValue(name).trim();
       const theme = document.documentElement.dataset.theme;
       const light = theme === 'light';
-      const primary = read('--background-primary') || '#1400c3';
-      const secondary = read('--background-secondary') || '#16009f';
-      const card = read('--card-background') || '#0d0068';
-      const border = read('--border-color') || '#8076d7';
-      const accent = read('--text-accent') || '#ff8569';
-      const ink = read('--text-normal') || '#f8f2da';
-      // Cyberpunk's ground is near-black and its hairline is dark grey: a
-      // lilac curtain would sink into both. That theme runs on coral instead.
-      // Cream has the mirror problem — a curtain light enough to read against
-      // it would be a stain — so the light theme carries the flow and no
-      // aurora, and its band is a washed sienna rather than a lifted hairline.
+      const primary = read('--background-primary') || '#23272e';
+      const secondary = read('--background-secondary') || '#1e2227';
+      const card = read('--card-background') || '#1e2227';
+      const border = read('--border-color') || '#3e4452';
+      const accent = read('--text-accent') || '#61afef';
+      const ink = read('--text-normal') || '#abb2bf';
+      // On the One Dark ground the hairline and the ink are both neutral, so
+      // the lifted `core` is a cool grey band — the shader's light step.
+      // Cyberpunk's ground is night blue with a blue hairline: a lilac curtain
+      // would sink into it, so that theme runs the band off its blue accent
+      // toward the ink. Cream has the mirror problem — a curtain light enough
+      // to read against it would be a stain — so the light theme carries the
+      // flow and no aurora, and its band is a washed sienna rather than a
+      // lifted hairline.
       const core = light
         ? lift(accent, card, 0.62)
         : theme === 'cyberpunk'

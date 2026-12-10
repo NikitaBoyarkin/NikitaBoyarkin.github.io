@@ -11,7 +11,6 @@ import {
   CREAM_CARD,
   CREAM_SURFACE,
   SURFACE_BLUE_DEEP,
-  ACCENT_ON_TEAL,
   ACCENT_ON_TEAL_LIGHT,
   FIGURE_INK,
   FIGURE_INK_LIGHT,
@@ -42,10 +41,9 @@ const EXPECTED: Expected = {
     'button-bg': BUTTON_FILL,
     'button-bg-hover': BUTTON_FILL_HOVER,
     'button-ink': BUTTON_INK,
-    'text-accent': ACCENT_ON_TEAL,
     // Display-figure ink — the same orange as the old blue-surface accent, but
     // a text role now. Bound here so a "cleanup" that folds it back into the
-    // coral action accent goes red instead of silently deleting the distinction
+    // action accent goes red instead of silently deleting the distinction
     // between "a measured result" and "a link".
     'text-accent-figure': FIGURE_INK,
     // The "back to portfolio" plate: the banner's picture surface with its
@@ -67,9 +65,11 @@ const EXPECTED: Expected = {
     // --background-secondary.
     'card-background': CREAM_CARD,
   },
-  '[data-theme="cyberpunk"]': {
-    'text-accent': ACCENT_ON_TEAL,
-  },
+  // No `text-accent` binding for dark or cyberpunk: since the 2026-12 palette
+  // move those accents belong to the editor themes they come from (One Dark's
+  // #61afef, TokyoNight Moon's #82aaff), not to this module. Binding them to
+  // ACCENT_ON_TEAL is what would go red — asserting the coral survived is the
+  // opposite of the drift gate's job. AA is still enforced, by contrast-gate.js.
 };
 
 /** Hex values declared inside the first block matching `selector`. */
@@ -106,14 +106,11 @@ describe('brand drift gate (global.css ↔ brand.ts)', () => {
   });
 
   it('bites when a token is changed', () => {
-    // Flip the dark accent to the blue accent: a plausible "simplification"
-    // that would collapse the intentional two-accent system.
-    const mutated = CSS.replace(
-      /(--text-accent\s*:\s*)#[0-9a-fA-F]{3,8}/,
-      '$1#000000',
-    );
+    // Flip the light accent — the one accent the brand still owns: a plausible
+    // "simplification" that would ship a different sienna than the banners use.
+    const mutated = CSS.replace('--text-accent: #a8331a;', '--text-accent: #000000;');
     expect(mutated).not.toBe(CSS);
-    expect(drift(mutated)).toContain(':root --text-accent: #000000 != #ff8569');
+    expect(drift(mutated)).toContain('[data-theme="light"] --text-accent: #000000 != #a8331a');
   });
 
   it('bites when a token is renamed away', () => {

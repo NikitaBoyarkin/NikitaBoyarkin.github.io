@@ -81,16 +81,16 @@ export const GRAPH_SECTION_COLORS: Record<string, string> = {
   topic: '#38b2c4',
   // Sections — the "00" index notes and everything filed under them. Saturated
   // so they read clearly in both themes. `articles` is a theme token, not a
-  // hex: the brand #1400c3 sits at 1.3:1 on the dark teal page, so dark and
-  // cyberpunk lighten it to #6a5cff while light keeps the exact hex.
+  // hex: the brand #1400c3 sits at 1.30:1 on the One Dark page, so dark and
+  // cyberpunk lighten it to #8d82ff while light keeps the exact hex.
   projects: '#ff4e02',
   articles: 'var(--kg-core-articles)',
   // The single root of the graph (the person / portfolio itself). Teal so the
   // one center reads as its own thing against every section hue.
   root: 'var(--text-accent-dataviz)',
   // Glossary terms (and their hub). Magenta-pink — a hue none of the sections
-  // use; ~3.3:1 on the light (#ffffff) background and ~4:1 on the dark teal
-  // (#1a3435) one, so term nodes read in both themes.
+  // use; 4.51:1 on the One Dark page and 4.60 on the TokyoNight one, so term
+  // nodes clear the 3:1 graphical floor in every theme (6.9 on cream).
   glossary: '#e0609b',
   // Conference programme (src/lib/talks-graph.ts). Three hues outside the
   // content-graph palette, so a talks graph never reads as portfolio content.

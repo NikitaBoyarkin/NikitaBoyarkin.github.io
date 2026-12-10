@@ -31,7 +31,7 @@
 
   var html = document.documentElement;
   var themeColorMeta = document.querySelector('meta[name="theme-color"]');
-  var THEME_COLORS = { dark: '#1400c3', light: '#f4efca', cyberpunk: '#171717' };
+  var THEME_COLORS = { dark: '#23272e', light: '#f4efca', cyberpunk: '#222436' };
 
   function stored() {
     try {

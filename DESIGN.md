@@ -1,41 +1,41 @@
 ---
 version: alpha
 name: Personal Projects Portfolio
-description: Bilingual (RU/EN) portfolio for a product/data analyst — Obsidian-inspired deep-indigo theme with light and cyberpunk modes, a single coral accent, editorial serif display type, and a grouped project board.
+description: Bilingual (RU/EN) portfolio for a product/data analyst — a three-theme system (Zed One Dark Pro by default, cream paper, TokyoNight Moon), one blue action accent per theme, editorial serif display type, and a grouped project board.
 colors:
   # 60% — dominant surfaces
-  background-primary: "#1400c3"
-  background-secondary: "#16009f"
-  background-tertiary: "#120093"
-  card-background: "#0d0068"
-  surface-secondary: "#120093"
-  interactive-normal: "#120093"
-  interactive-hover: "#0d0068"
-  code-background: "#120093"
-  table-header-background: "#120093"
+  background-primary: "#23272e"
+  background-secondary: "#1e2227"
+  background-tertiary: "#2c313a"
+  card-background: "#1e2227"
+  surface-secondary: "#2c313a"
+  interactive-normal: "#2c313a"
+  interactive-hover: "#3e4452"
+  code-background: "#1e2227"
+  table-header-background: "#1e2227"
   # 30% — neutral text + hairlines
-  text-normal: "#f8f2da"
-  text-muted: "#b3b3ba"
-  border-color: "#8076d7"
-  border-active: "#ff8569"
-  blockquote-border: "#8076d7"
-  table-border: "#8076d7"
+  text-normal: "#abb2bf"
+  text-muted: "#949aa5"
+  border-color: "#3e4452"
+  border-active: "#61afef"
+  blockquote-border: "#3e4452"
+  table-border: "#3e4452"
   # 10% — accent + action
-  text-accent: "#ff8569"
-  text-accent-hover: "#ffa68a"
-  accent-ink: "#1a1a1a"
+  text-accent: "#61afef"
+  text-accent-hover: "#74ade8"
+  accent-ink: "#23272e"
   button-bg: "#171717"
   button-bg-hover: "#2e2e2e"
   button-ink: "#f8f2da"
   # information ink — never interactive
-  text-accent-dataviz: "#4ecdc4"
+  text-accent-dataviz: "#56b6c2"
   text-accent-figure: "#fe4e02"
   kg-core-articles: "#8d82ff"
   # picture regime + chrome
   cream-surface: "#f8f2d8"
   banner-ink-deep: "#0a0070"
-  wallpaper-line: "rgba(78, 205, 196, 0.07)"
-  shadow-color: "rgba(0, 0, 0, 0.4)"
+  wallpaper-line: "rgba(171, 178, 191, 0.10)"
+  shadow-color: "rgba(0, 0, 0, 0.45)"
 
 typography:
   display-hero:
@@ -213,11 +213,20 @@ and a mechanism disagree, the mechanism wins and this document is the bug.
 semantic tokens only; no component may own a hex. A change that hardcodes a colour in a
 component is a defect even if it looks right in one theme.
 
+**The two dark themes are editor palettes, read from the editors themselves.** Dark is
+Zed's **One Dark Pro**; cyberpunk is Neovim's **TokyoNight Moon**. Both were ported from
+the trainer app (`interview-prep/src/styles/tokens.css`, commit `8e71818`), which read them
+out of the live configs rather than from memory. Light is the site's own cream paper and was
+already the shape the trainer inherited. Consequence worth knowing before editing: these
+palettes are *not* brand colours and they are not bound by `src/lib/brand.ts` — only the
+light accent (sienna) and the picture regime still are. AA is enforced by the contrast gate,
+which is the stronger contract anyway.
+
 **Visual companion.** `preview.html` renders the palette, type scale, buttons, cards, inputs,
 spacing and elevation by *linking* `src/styles/global.css`, `prose.css` and `filter-bar.css`
 rather than copying values, so it cannot drift from the tokens. Its contrast table is computed
-in the browser from the live tokens; the one deviation it will show — cyberpunk's 2.06:1
-hairline — is the recorded exception, not a defect in the preview.
+in the browser from the live tokens; the two seams it will show — One Dark's 1.54:1 border
+and TokyoNight's 1.56:1 — are the recorded exception, not a defect in the preview.
 
 ---
 
@@ -241,11 +250,13 @@ hairline — is the recorded exception, not a defect in the preview.
 ## Visual Theme & Atmosphere
 
 A bilingual (RU/EN) personal portfolio for a product/data analyst, built with Astro and
-deployed to GitHub Pages. The design language is Obsidian-inspired: a deep-indigo colour
-field, stepped surface roles, a warm cream ink, and a single coral accent reserved for
-interactive semantics. Projects are presented as a filterable board grouped by track; the
-homepage is a new-tab surface built around an RPG-style map of the site's sections. The
-reading surfaces are editorial — serif display type over a 66-character measure.
+deployed to GitHub Pages. The design language is a three-theme system: by default Zed's
+One Dark Pro (a neutral editor canvas, panel-toned cards, the theme's blue action accent),
+light cream paper with a sienna accent, and TokyoNight Moon for cyberpunk. Every theme keeps
+stepped surface roles and reserves one accent for interactive semantics. Projects are
+presented as a filterable board grouped by track; the homepage is a new-tab surface built
+around an RPG-style map of the site's sections. The reading surfaces are editorial — serif
+display type over a 66-character measure.
 
 The site is **not** a dashboard of numbers. It is an argument: hypothesis → experiment →
 metric → growth. The visual system carries that argument by keeping decoration quiet
@@ -254,16 +265,17 @@ do the work.
 
 ### Atmosphere in one line
 
-Something between a technical notebook and a printed report: saturated ground, cream ink,
-editorial serif titles, flat cards held by a violet hairline, and one coral thing per screen
-that you can click.
+Something between a technical notebook and a printed report: a quiet editor ground, neutral
+ink, editorial serif titles, flat cards held by a seam, and one blue thing per screen that
+you can click.
 
 ### Key characteristics
 
-- **A filled colour field, not a neutral canvas.** The dark page is `#1400c3` (L\* ≈ 24).
-  Every surface above it is *darker*, and the `#8076d7` hairline — not the card fill — is
-  what carries the card edge.
-- **One accent, semantic.** Coral `#ff8569` means "this is interactive". It is never a
+- **An editor canvas, not a filled colour field.** The dark page is Zed's One Dark Pro
+  canvas `#23272e`. A card is the panel tone `#1e2227` — *darker* than the buffer it sits
+  on — and the `#3e4452` seam, not the card fill, is what carries the card edge.
+- **One accent, semantic.** The theme's blue (`#61afef` on One Dark, `#82aaff` on
+  TokyoNight, `#a8331a` sienna on cream) means "this is interactive". It is never a
   content fill, never a chart colour, never a decoration. Images, charts and results have
   their own ink families.
 - **Editorial type contrast.** Rubik carries body and UI; Cormorant carries the hero name
@@ -316,65 +328,88 @@ names; a component never needs to know which theme is active.
 
 | Token | Dark | Light | Cyberpunk |
 |---|---|---|---|
-| `--background-primary` | `#1400c3` | `#f4efca` | `#171717` |
-| `--background-secondary` | `#16009f` | `#ffffff` | `#232327` |
-| `--card-background` | `#0d0068` | `#f8f2da` | `#232327` |
-| `--background-tertiary` | `#120093` | `#f4f4f5` | `#2a2a30` |
-| `--surface-secondary` | `#120093` | `#d4d4d8` | `#1e1e22` |
-| `--interactive-normal` | `#120093` | `#f4f4f5` | `#2a2a30` |
-| `--interactive-hover` | `#0d0068` | `#e4e4e7` | `#33333b` |
-| `--code-background` | `#120093` | `#f4f4f5` | `#2a2a30` |
-| `--table-header-background` | `#120093` | `#f4f4f5` | `#2a2a30` |
+| `--background-primary` | `#23272e` | `#f4efca` | `#222436` |
+| `--background-secondary` | `#1e2227` | `#ffffff` | `#1e2030` |
+| `--card-background` | `#1e2227` | `#f8f2da` | `#1e2030` |
+| `--background-tertiary` | `#2c313a` | `#f4f4f5` | `#2f334d` |
+| `--surface-secondary` | `#2c313a` | `#ece4bb` | `#2f334d` |
+| `--interactive-normal` | `#2c313a` | `#f4f4f5` | `#2f334d` |
+| `--interactive-hover` | `#3e4452` | `#e4e4e7` | `#3b4261` |
+| `--code-background` | `#1e2227` | `#f4f4f5` | `#1e2030` |
+| `--table-header-background` | `#1e2227` | `#f4f4f5` | `#1e2030` |
 
-**The step runs downward on dark and upward on light/cyberpunk.** On the saturated indigo
-page a *lighter* secondary drops `--text-muted` under 4.5:1 (3.62:1 on `#3b2cbb`), so the
-ladder goes page → secondary → tertiary → card, each one deeper. Cyberpunk runs the
-conventional upward step from its neutral `#171717` page. The card fill is only 1.49:1
-against the dark page and 1.14:1 in cyberpunk, which is why the hairline — not the fill —
-carries the card edge.
+**The step runs downward on both dark themes and upward on light.** One Dark is a *buffer*
+metaphor: the page is the editor canvas `#23272e`, a card is the panel tone `#1e2227`, the
+well is the active line `#2c313a`, and the hover is the theme's own seam `#3e4452`. TokyoNight
+runs the conventional upward step from its night-blue page `#222436`. The card fill is only
+1.07:1 against the One Dark page and 1.05:1 in cyberpunk, which is why the hairline — not the
+fill — carries the card edge there, exactly as it did on the indigo ground.
+
+Light's `--surface-secondary` is warmed to `#ece4bb` (the trainer's port): the cool zinc
+`#d4d4d8` read as a grey band wedged into the paper. `--border-color` stays zinc — see below.
 
 #### 30% — neutral text and hairlines
 
 | Token | Dark | Light | Cyberpunk |
 |---|---|---|---|
-| `--text-normal` | `#f8f2da` | `#18181b` | `#f8f2da` |
-| `--text-muted` | `#b3b3ba` | `#52525b` | `#9a9ab4` |
-| `--border-color` | `#8076d7` | `#84848b` | `#4a4a57` |
-| `--border-active` | `#ff8569` | `#a8331a` | `#ff8569` |
-| `--blockquote-border` | `#8076d7` | `#e4e4e7` | `#4a4a57` |
-| `--table-border` | `#8076d7` | `#e4e4e7` | `#4a4a57` |
+| `--text-normal` | `#abb2bf` | `#18181b` | `#c8d3f5` |
+| `--text-muted` | `#949aa5` | `#52525b` | `#99a3cc` |
+| `--border-color` | `#3e4452` | `#84848b` | `#3b4261` |
+| `--border-active` | `#61afef` | `#a8331a` | `#82aaff` |
+| `--blockquote-border` | `#3e4452` | `#d8cf9f` | `#3b4261` |
+| `--table-border` | `#3e4452` | `#d8cf9f` | `#3b4261` |
 
 `--text-normal` is body prose and headings. `--text-muted` is **metadata only** — dates,
 tags, captions, breadcrumbs, footer, counts. The boundary is not "how important it feels":
 a paragraph inside a card is still body text, so card descriptions, takeaways and snippets
-take `--text-normal`. Measured, that is 10.29:1 versus 5.54:1 in dark.
+take `--text-normal`. Measured, that is 7.03:1 versus 5.30:1 in dark.
 
-The light-theme hairline is `#84848b`, not a zinc step: `#e4e4e7` measured 1.09:1 on cream,
-so a control edge had no boundary (WCAG 1.4.11 wants 3:1). `#84848b` is the lightest zinc
-that clears 3:1 on page, card, white and tertiary (3.19–3.71:1).
+The dark muted is One Dark's comment grey lifted one step: the source `#7f838c` measures
+3.94:1 on the page and 4.21 on a card, under the 4.5 floor; `#949aa5` is 5.30 / 5.65 / 4.62
+(page / card / well). Cyberpunk's muted is lifted further — TokyoNight's `#828bb8` is 3.72:1
+on the well `#2f334d`, and this site binds every text token against `--surface-secondary`,
+so it becomes `#99a3cc` (4.97 there).
+
+The **borders are seams, not edges**: One Dark's `#3e4452` is 1.54:1 on the page, TokyoNight's
+`#3b4261` is 1.56:1. That is those themes' own look — panels are separated by tone — so
+controls that need a 3:1 boundary use `--text-muted`, never the border.
+
+The light-theme control hairline is `#84848b`, not a zinc step: `#e4e4e7` measured 1.09:1 on
+cream, so a control edge had no boundary (WCAG 1.4.11 wants 3:1). `#84848b` is the lightest
+zinc that clears 3:1 on page, card, white and tertiary (3.19–3.71:1). This is the one place
+the light theme deliberately differs from the trainer, which warms *all* four hairlines to
+`#d8cf9f`: there the hairline is only a rule on paper; here the same token is the edge of the
+search field and every outlined control, where cream-on-cream measures 1.35:1. The decorative
+rules (`--table-border`, `--blockquote-border`) do warm.
 
 #### 10% — accent, action, information
 
 | Token | Dark | Light | Cyberpunk | Role |
 |---|---|---|---|---|
-| `--text-accent` | `#ff8569` | `#a8331a` | `#ff8569` | Links, active nav, focus, borders |
-| `--text-accent-hover` | `#ffa68a` | `#8a2a16` | `#ffbe99` | Hover ink |
-| `--accent-ink` | `#1a1a1a` | `#ffffff` | `#1a1a1a` | Ink on the accent **used as a fill** |
-| `--button-bg` | `#171717` | `#171717` | `#f8f2d8` | Primary button fill |
-| `--button-bg-hover` | `#2e2e2e` | `#2e2e2e` | `#fffdf5` | Primary button hover |
-| `--button-ink` | `#f8f2da` | `#f8f2da` | `#171717` | Ink on the button fill |
-| `--text-accent-dataviz` | `#4ecdc4` | `#0d7377` | `#4ecdc4` | Charts only — never a control |
+| `--text-accent` | `#61afef` | `#a8331a` | `#82aaff` | Links, active nav, focus, borders |
+| `--text-accent-hover` | `#74ade8` | `#8a2a16` | `#65bcff` | Hover ink |
+| `--accent-ink` | `#23272e` | `#ffffff` | `#222436` | Ink on the accent **used as a fill** |
+| `--button-bg` | `#171717` | `#171717` | `#c099ff` | Primary button fill |
+| `--button-bg-hover` | `#2e2e2e` | `#2e2e2e` | `#fca7ea` | Primary button hover |
+| `--button-ink` | `#f8f2da` | `#f8f2da` | `#222436` | Ink on the button fill |
+| `--text-accent-dataviz` | `#56b6c2` | `#0d7377` | `#4fd6be` | Charts only — never a control |
 | `--text-accent-figure` | `#fe4e02` | `#f24a00` | `#fe4e02` | Numbers stated as results |
-| `--kg-core-articles` | `#8d82ff` | `#1400c3` | `#6a5cff` | Graph core node |
+| `--kg-core-articles` | `#8d82ff` | `#1400c3` | *inherits* `#8d82ff` | Graph core node |
 
-Cyberpunk inherits `:root` for `--text-accent-figure` (it declares no override), so the
-figure ink is identical in dark and cyberpunk; only the light theme adapts it.
+Cyberpunk inherits `:root` for `--text-accent-figure` and `--kg-core-articles` (it declares
+no override), so both are identical in dark and cyberpunk; only the light theme adapts them.
 
-`--accent-ink` is not constant because the accent fill is not: `#1a1a1a` on coral is
-7.30:1, but the same ink on the light theme's sienna is 2.61:1 — under both the text and
-the large-text floor — so light takes `#ffffff` (6.66:1). `--button-ink` cannot serve here:
-the button fill is a near-black neutral, the accent fill is coral/sienna, and one token
-cannot describe both.
+`--accent-ink` is not constant because the accent fill is not: the dark page ground on One
+Dark's blue is 6.34:1, but the same ink on the light theme's sienna is 2.25:1 — under both
+the text and the large-text floor — so light takes `#ffffff` (6.66:1). `--button-ink` cannot
+serve here: in dark and light the button fill is a near-black neutral, in cyberpunk it is the
+theme's magenta; the accent fill is blue/sienna. One token cannot describe both.
+
+**The action accent is now theme-owned, not brand-owned.** `src/lib/brand.ts` still binds the
+light accent (sienna) and the whole picture regime, but One Dark's `#61afef` and TokyoNight's
+`#82aaff` belong to the editor palettes they come from — `tests/lib/brand.test.ts` deliberately
+does not assert them, because asserting the old coral survived would invert the drift gate's
+job. AA is still enforced, by the contrast gate.
 
 `--text-accent-figure` is the one addition to the single-accent rule, and it is not a second
 *action* accent: nothing clickable takes it. It separates "this is a measured result" from
@@ -395,30 +430,37 @@ Application budget: dominant 55–65% of any screen, secondary 25–35%, accent 
 accent is reserved for links, active nav, focus rings, `border-active`, accent bars and
 badge pills — never as the fill of a content block.
 
-The primary button **leaves** the accent bucket on purpose: it takes the neutral `#171717`
-(cream `#f8f2d8` in cyberpunk), so it reads as *action*, not as decoration. On the dark
-indigo page that fill measures 1.55:1 against the page, so the button is defined by its
-shape and cream label rather than by fill contrast. On cream it clears 3:1 easily (15.41:1).
+The primary button **leaves** the accent bucket on purpose in dark and light: it takes the
+neutral `#171717`, so it reads as *action*, not as decoration. On the One Dark page that fill
+measures 1.28:1 against the ground, so the button is defined by its shape and cream label
+rather than by fill contrast. On cream it clears 3:1 easily (15.41:1). Cyberpunk is the
+exception and always was: its button is the theme's magenta `#c099ff`, the only saturated
+fill in that palette, with the page ground as ink.
 
 ```
-Dark       60% ▰▰▰▰▰▰▰▰▰▰  #1400c3 indigo     · 30% ▰▰▰▰▰  #f8f2da cream   · 10% ▰▰  #ff8569 coral   (button fill: #171717 neutral)
+Dark       60% ▰▰▰▰▰▰▰▰▰▰  #23272e canvas     · 30% ▰▰▰▰▰  #abb2bf ink     · 10% ▰▰  #61afef blue    (button fill: #171717 neutral)
 Light      60% ▰▰▰▰▰▰▰▰▰▰  #f4efca cream      · 30% ▰▰▰▰▰  #18181b zinc    · 10% ▰▰  #a8331a sienna  (button fill: #171717 neutral)
-Cyberpunk  60% ▰▰▰▰▰▰▰▰▰▰  #171717 neutral    · 30% ▰▰▰▰▰  #f8f2da cream   · 10% ▰▰  #ff8569 coral   (button fill: #f8f2d8 cream)
+Cyberpunk  60% ▰▰▰▰▰▰▰▰▰▰  #222436 night blue · 30% ▰▰▰▰▰  #c8d3f5 ink     · 10% ▰▰  #82aaff blue    (button fill: #c099ff magenta)
 ```
 
 Bar widths are illustrative; the measured audit is below.
 
 ### Color wheel & harmony
 
-- **Dominant + accent = split-complementary.** Indigo (≈246°) and coral (≈15°) sit ~129°
-  apart, so the 10% accent reads as tension rather than as a neighbour of the dominant.
-- **Secondary is near-achromatic.** Zinc carries no hue and does not compete. The one
-  load-bearing exception is dark `--border-color` `#8076d7`: on a saturated page a neutral
-  hairline at 1.11:1 lets the card edge disappear.
-- **Dark ≈ monochrome.** One hue family across four stepped surfaces, with coral reserved
-  for the 10%. The page reads as a filled colour field.
-- **Cyberpunk ≈ the deliberate break.** Cream button fill, coral interactive accent, neon
-  lattice. It is the documented exception, not palette drift.
+- **Dominant + accent = a split that still reads.** On One Dark the neutral canvas and the
+  theme's blue sit far enough apart that the 10% accent reads as tension rather than as a
+  neighbour of the dominant; on cream the sienna does the same. The mechanism is the same as
+  it was with indigo + coral; the hue pair is now the editor's.
+- **Secondary is near-achromatic.** Both dark themes carry a neutral ink family with no hue of
+  its own, and the light theme keeps zinc. The one load-bearing exception is the dark seam
+  (`#3e4452` / `#3b4261`): on a low-contrast ground a neutral hairline at ~1.5:1 is what lets
+  the card edge read as a seam at all.
+- **Dark ≈ monochrome.** One family of surfaces — canvas, panel, well, seam — with the accent
+  reserved for the 10%. The page reads as an editor buffer, not as a filled colour field.
+  That is the largest deliberate change from the indigo era.
+- **Cyberpunk ≈ the deliberate break.** Night blue instead of neutral black, a magenta button
+  fill, the theme's own violet for the threshold line. It is still the documented exception,
+  not palette drift.
 - **The rule is a guide; contrast is the law.** Deviations are recorded here and in the
   PRD; the contrast gate is non-negotiable.
 
@@ -430,17 +472,18 @@ below AA (4.5:1 text, 3:1 non-text). The table below is the hand-kept mirror of 
 
 | Pair | Dark | Light | Cyberpunk | Gate |
 |---|---|---|---|---|
-| text-normal / bg-primary | 10.29:1 | 15.22:1 | 15.97:1 | hook |
-| text-muted / bg-primary | 5.54:1 | 6.64:1 | 6.54:1 | hook |
-| text-accent / card-background | 7.24:1 | 5.93:1 | 6.57:1 | hook |
-| `--button-ink` / button-bg | 15.97:1 | 15.97:1 | 15.95:1 | hook |
-| button-bg / bg-primary (3:1) | 1.55:1 | 15.41:1 | 15.95:1 | measured, not gated |
-| border-active / bg-primary (3:1) | 4.85:1 | 5.72:1 | 7.52:1 | hook |
-| border-color / bg-primary (3:1) | 3.02:1 | 3.19:1 | 2.06:1 | measured, not gated |
+| text-normal / bg-primary | 7.03:1 | 15.22:1 | 10.26:1 | hook |
+| text-muted / bg-primary | 5.30:1 | 6.64:1 | 6.16:1 | hook |
+| text-accent / card-background | 6.77:1 | 5.93:1 | 7.01:1 | hook |
+| `--button-ink` / button-bg | 15.97:1 | 15.97:1 | 6.73:1 | hook |
+| button-bg / bg-primary (3:1) | 1.20:1 | 15.41:1 | 6.73:1 | measured, not gated |
+| border-active / bg-primary (3:1) | 6.34:1 | 5.72:1 | 6.66:1 | hook |
+| border-color / bg-primary (3:1) | 1.54:1 | 3.19:1 | 1.56:1 | measured, not gated |
 
-Two dark-theme margins are worth naming: `--text-muted` at 5.54:1 (its old `#a1a1aa` was
-4.51:1 — 0.01 of headroom) and `--border-color` at 3.02:1, which is why the hairline moved
-to periwinkle when the page turned blue.
+Two margins are worth naming: `--text-muted` in cyberpunk at 4.97:1 on the well (its
+TokyoNight source `#828bb8` was 3.72 there, under the floor), and the One Dark seam at
+1.54:1 — a seam by design, which is why every control that needs a boundary takes
+`--text-muted` instead.
 
 Gradients are the one surface the hook cannot see (it resolves solid hex and single-level
 `var()`, and skips gradient backgrounds). `tests/lib/gradient-tokens.test.ts` binds that
@@ -492,8 +535,8 @@ quantised to it.
 
 | Export | Value | Where it lands |
 |---|---|---|
-| `BRAND_BLUE` | `#1400c3` | `--background-primary` (dark) and banner ink on cream |
-| `ACCENT_ON_TEAL` | `#ff8569` | `--text-accent` (dark + cyberpunk) |
+| `BRAND_BLUE` | `#1400c3` | the banner/CV marketing surface and banner ink on cream — no longer a site ground |
+| `ACCENT_ON_TEAL` | `#ff8569` | retired site accent: kept for the banner/CV history and the figure-ink note, bound to no theme token |
 | `ACCENT_ON_TEAL_LIGHT` | `#a8331a` | `--text-accent` (light) |
 | `ACCENT_ON_BLUE` | `#fe4e02` | retired as a banner accent — 2.96:1 on cream |
 | `BUTTON_FILL` | `#171717` | `--button-bg` (dark + light) |
@@ -619,14 +662,15 @@ needs to scale.
   `text-wrap: pretty`; paragraphs are separated by a 0.9em interval rather than a first-line
   indent. Justification at 66ch opened rivers in Russian text; a ragged edge removes the
   failure mode instead of compensating for it.
-- **Headings inside prose are body ink, not the accent.** A column of coral headings spends
-  the accent on navigation and leaves nothing louder for a link. The accent lives in the rule
-  beside the heading.
-- **Placeholders take `--text-muted`.** The UA default `#757575` measured 2.41:1 on the dark
-  panel, 4.19:1 light, 3.70:1 cyberpunk — the only label an empty field has must clear AA.
+- **Headings inside prose are body ink, not the accent.** A column of accent-coloured headings
+  spends the accent on navigation and leaves nothing louder for a link. The accent lives in
+  the rule beside the heading.
+- **Placeholders take `--text-muted`.** The UA default `#757575` measured 2.41:1 on the old
+  dark panel — the only label an empty field has must clear AA. The current values are
+  measured in the sections above.
 - **Numbers stated as results** take `.figure` / `--text-accent-figure` at bold ≥18.75px.
-  The size is load-bearing: `#fe4e02` measures 3.47:1 on the indigo page — the large-text
-  floor, not the body floor.
+  The size stays load-bearing even though One Dark's ground lifts `#fe4e02` to 4.50:1: the
+  light theme's adaptation is 3.14:1, still large-text only, and one rule serves both.
 
 ### Type guardrails
 
@@ -889,7 +933,9 @@ come back on any decline path. All of it is removed under `print`, `forced-color
   so the repeat unit is exactly `3R × √3R` = 42 × 24. A 1px error would read as a visible
   seam every 42px, so the tile is pixel-diffed against a generated reference.
 - Colour is one token per theme (`--wallpaper-line`) over one theme-independent tile
-  (`--wallpaper-tile`). Alpha stays tiny (0.07, 0.10 cyberpunk) — texture, never a surface.
+  (`--wallpaper-tile`). Alpha stays tiny (0.10 dark, 0.08 cyberpunk, 0.07 light) —
+  texture, never a surface. The dark theme's ink changed family with the palette (One
+  Dark's foreground, not the old teal), which is why its alpha stepped up.
 
 ### Demos
 
@@ -928,7 +974,7 @@ dbt-charts exports and are deliberately absent from the gate's slug list.
 - `--dv-axis` deviates from `--border-color` on purpose: a chart axis is a graphical object
   with no text alternative, so 1.4.11 asks for 3:1. Same reason `--dv-label` is not
   `--text-muted`.
-- `--dv-bad` is red, not coral: a chart that warns is not a chart that invites a click.
+- `--dv-bad` is red, never an action accent: a chart that warns is not a chart that invites a click.
 - Canvas (`bayesian`) reads tokens as *specified text*, so no `--dv-*` may contain `var()`
   or `color-mix()`.
 - Two deliberate deviations from the prose scale: base 14px/1.5 (dashboard density) and no
@@ -1014,7 +1060,7 @@ There is no ambient shadow layer. A card at rest is held by its hairline; shadow
 - Cards lift more than buttons; buttons get an accent-tinted shadow.
 - Reveal motion uses the shared easing with a downward translate and delay classes for
   stagger.
-- `--shadow-color` is theme-scoped: black 40% dark, black 8% light, coral 15% cyberpunk.
+- `--shadow-color` is theme-scoped: black 45% dark, black 8% light, black 45% cyberpunk.
 
 ### Motion contract
 
@@ -1072,7 +1118,7 @@ to ink — on cream the flash is the darkest value, not the lightest. Zero JS.
 ### Don't
 
 - **Don't put a `--dv-*` token on anything interactive.** Dataviz colour is information; the
-  coral stays at 10% only if it keeps the affordances to itself.
+  action accent stays at 10% only if it keeps the affordances to itself.
 - **Don't ship a theme colour that fails AA against both the page and the card surface.**
 - **Don't use the accent as link text on a light card without measuring it.** A vivid accent
   that works as a button fill often fails as link text.
@@ -1234,6 +1280,7 @@ sequence that produced it.
 | 2026-11 | Nav became a drawer at every width | Removed the reserved rail strip from the layout |
 | 2026-12 | AJTBD bento added to both homepages | Audience and job framing replaced the skills wall |
 | 2026-12 | Card recipe unified (`--card-padding`, `--card-radius`) | One card system across `/`, `/projects/`, `/writing/` |
+| 2026-12 | Dark theme became Zed One Dark Pro; cyberpunk became TokyoNight Moon | Two editor palettes replace indigo/near-black; the action accent is now theme-owned, only light's sienna stays brand-bound |
 
 **Open debt, named rather than hidden:** the palette classifier is not normalised, so the
 55–65% dominant row is not meaningful on the saturated theme (see §Measured area audit);

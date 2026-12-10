@@ -214,10 +214,12 @@ describe('graph page board (built HTML)', () => {
 
 describe('graph core colour token (built CSS)', () => {
   it('defines --kg-core-articles once per theme, and only light keeps the hex', () => {
-    // Three values, three scopes, one order. Nothing else in the build binds
-    // them: drop the light override and the cream page silently gets the
-    // washed-out #8d82ff, keep a dark hex on dark and the hub sinks into the
-    // #1400c3 page ground (2.52:1).
+    // Two values, two scopes, one order. Nothing else in the build binds them:
+    // drop the light override and the cream page silently gets the washed-out
+    // #8d82ff; keep the dark hex on light and the hub sinks into the cream.
+    // Cyberpunk declares no override on purpose — the dark value clears the
+    // non-text floor on both dark grounds (4.83 on One Dark, 4.93 on
+    // TokyoNight), so a second copy would be a value with no reason to exist.
     const css = builtCss();
 
     const scopes = [...css.matchAll(/--kg-core-articles:\s*(#[0-9a-fA-F]{6})/g)].map((m) => {
@@ -228,7 +230,6 @@ describe('graph core colour token (built CSS)', () => {
     expect(scopes).toEqual([
       [':root', '#8d82ff'],
       ['[data-theme=light]', '#1400c3'],
-      ['[data-theme=cyberpunk]', '#6a5cff'],
     ]);
   });
 });

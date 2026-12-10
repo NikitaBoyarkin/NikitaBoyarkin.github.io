@@ -108,71 +108,78 @@
 }
 
 :root {
-  /* Obsidian dark theme (default) — deep indigo. Palette = 60-30-10:
-     60% dominant surfaces · 30% neutral text+borders · 10% coral accent.
+  /* Dark theme (default) — Zed's One Dark Pro. Palette = 60-30-10:
+     60% dominant surfaces · 30% neutral text+borders · 10% blue accent.
      Contrast verified WCAG AA by .claude/hooks/contrast-gate.js.
 
-     The page ground is the owner's signal blue #1400c3 (BRAND_BLUE, the
-     OG-banner surface). It is a *filled* colour field, not a neutral canvas:
-     L* ≈ 24, so the elevation ladder runs DOWNWARD — every surface above the
-     page is darker, and the #8076d7 hairline is what carries the card edge
-     (3.02:1 page, 4.51:1 card). Stepping the surfaces *lighter*, the usual
-     direction, drops --text-muted under 4.5:1 (3.62:1 at #3b2cbb) and collapses
-     the type hierarchy. Do not "fix" the inversion without re-deriving muted. */
+     Ported from the trainer (`interview-prep/src/styles/tokens.css`, commit
+     8e71818), which read the palette from the editor it is actually rendered
+     in: `~/Library/Application Support/Zed/extensions/installed/one-dark-pro/
+     themes/one-dark.json`. The page ground is the editor canvas #23272e, cards
+     take the panel tone #1e2227, the well is the active line #2c313a, and the
+     #3e4452 seam is the theme's own. Surfaces therefore run *downward* from the
+     page — a card reads as a panel on the buffer — which is the same direction
+     the indigo ground used, so no consumer had to flip.
 
-  /* 60% — DOMINANT: page / card / nested surfaces (indigo family) */
-  --background-primary: #1400c3;
-  --background-secondary: #16009f;
+     Two source values are lifted because the source is under this site's AA
+     floor: One Dark's comment grey #7f838c is 3.94:1 on the page (→ #949aa5,
+     5.30:1), and its seam stays a 1.54:1 seam by design — controls that need a
+     3:1 boundary use --text-muted, not --border-color. */
+
+  /* 60% — DOMINANT: page / card / nested surfaces (One Dark Pro) */
+  --background-primary: #23272e;
+  --background-secondary: #1e2227;
   /* Project + article card surface. Split out from --background-secondary so the
      light theme can repaint cards alone: the secondary surface also carries
      forms, the nav rail, glossary rows and chart chrome, which must not move. */
-  --card-background: #0d0068;
-  --background-tertiary: #120093;
-  --interactive-normal: #120093;            /* alias of tertiary */
-  --interactive-hover: #0d0068;             /* stepped deeper (see inversion note) */
-  --code-background: #120093;                /* alias of tertiary */
-  --table-header-background: #120093;        /* alias of tertiary */
+  --card-background: #1e2227;
+  --background-tertiary: #2c313a;
+  --interactive-normal: #2c313a;            /* alias of tertiary */
+  --interactive-hover: #3e4452;             /* One Dark's seam, used as a hover well */
+  --code-background: #1e2227;                /* the panel tone; darkens code, not the page */
+  --table-header-background: #1e2227;        /* alias of card */
 
-  /* 30% — SECONDARY: neutral text + hairlines (cream ink on the blue ground) */
-  /* Cream ink #f8f2da — the owner's CREAM_CARD, the same value as --button-ink,
-     so the page and the button share one warm off-white. Clears 10.29:1 on the
-     #1400c3 page, 12.19 on secondary, 15.37 on a card, 12.93 on tertiary. */
-  --text-normal: #f8f2da;
-  /* #a1a1aa clears the page at 4.51:1 — 0.01 of headroom, i.e. not safely.
-     #b3b3ba buys 5.54:1 on the page, 6.56 on secondary, 8.28 on a card. */
-  --text-muted: #b3b3ba;
-  /* Hairline reinstated for the blue ground: the old #3f3f46 sat at 1.11:1 and
-     the card fill is only 1.49:1, so at 1px the card edge needs the 3:1 floor
-     (also 4.51:1 against a card). Load-bearing, not decorative. */
-  --border-color: #8076d7;
-  --blockquote-border: #8076d7;
-  --table-border: #8076d7;
-  --surface-secondary: #120093;        /* large secondary surfaces (30% bucket) */
+  /* 30% — SECONDARY: neutral text + hairlines (One Dark foreground/comment) */
+  /* #abb2bf is One Dark's editor foreground: 7.03:1 on the page, 7.50 on
+     secondary, 7.50 on a card, 6.13 on the well. */
+  --text-normal: #abb2bf;
+  /* #7f838c (the theme's comment grey) measures 3.94:1 on the page and 4.21 on
+     a card — under the 4.5 floor this file binds. Lifted to #949aa5: 5.30 page,
+     5.65 secondary/card, 4.62 well. Still decisively dimmer than the body ink. */
+  --text-muted: #949aa5;
+  /* One Dark's border #3e4452 is a seam, not an edge: 1.54:1 on the page and
+     1.64 on a card. That is the theme's look — panels are separated by tone —
+     so it stays. A control that needs a 3:1 boundary uses --text-muted. */
+  --border-color: #3e4452;
+  --blockquote-border: #3e4452;
+  --table-border: #3e4452;
+  --surface-secondary: #2c313a;        /* large secondary surfaces (30% bucket) */
 
-  /* 10% — ACCENT: coral, interactive semantics only */
-  --text-accent: #ff8569;
-  --text-accent-hover: #ffa68a;
+  /* 10% — ACCENT: One Dark's function/link blue, interactive only */
+  --text-accent: #61afef;
+  --text-accent-hover: #74ade8;
   --button-bg: #171717;                      /* BUTTON_FILL — near-black neutral fill */
   --button-bg-hover: #2e2e2e;                /* stepped neutral (ramp partner of the fill) */
   --button-ink: #f8f2da;                     /* cream ink on the dark fill (15.97:1, AA) */
   /* Ink for `--text-accent` used as a FILL — skip link, ::selection, accent
      badges, monograms. Separate from `--button-ink` on purpose: the button fill
      is a near-black neutral (`#171717`) in dark/light and magenta in cyberpunk,
-     while the accent fill is coral/sienna — so one token cannot serve both.
-     `#1a1a1a` on the dark theme's coral is 7.30:1; the light theme's sienna
-     needs white (6.66:1) — the dark ink is 2.61:1 there, under both the text
-     and the large-text floor. */
-  --accent-ink: #1a1a1a;
-  --border-active: #ff8569;
+     while the accent fill is blue/sienna — so one token cannot serve both.
+     The page ground on One Dark's blue is 6.34:1; the light theme's sienna
+     needs white (6.66:1) — the page-ground ink is 2.25:1 there, under both the
+     text and the large-text floor. */
+  --accent-ink: #23272e;
+  --border-active: #61afef;
 
   /* The OG banner's cream picture surface and its deep-blue ink, exposed to CSS
      so an element can read as a chip of the banner on any theme. CREAM_SURFACE
      and SURFACE_BLUE_DEEP in src/lib/brand.ts; 14.98:1 ink-on-surface, where the
-     coral accent would sit at 1.60:1. */
+     retired coral accent would sit at 1.60:1 — which is why the plate carries
+     banner ink and not a theme accent. */
   --cream-surface: #f8f2d8;
   --banner-ink-deep: #0a0070;
 
-  --shadow-color: rgba(0, 0, 0, 0.4);
+  --shadow-color: rgba(0, 0, 0, 0.45);
   --font-sans:
     "Rubik", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
     Ubuntu, sans-serif;
@@ -196,9 +203,10 @@
      tests/lib/body-type-scale.test.ts. */
   --text-body: 1.125rem;
 
-  /* Dataviz accent — distinct from the coral action accent so charts/graphs
-     read as information, not as interactive calls-to-action. */
-  --text-accent-dataviz: #4ecdc4;
+  /* Dataviz accent — distinct from the blue action accent so charts/graphs
+     read as information, not as interactive calls-to-action. #56b6c2 is One
+     Dark's cyan. */
+  --text-accent-dataviz: #56b6c2;
 
   /* Figure ink — the marketing orange (#fe4e02, the same value as
      `ACCENT_ON_BLUE` / `FIGURE_INK` in src/lib/brand.ts) for every number the
@@ -206,29 +214,31 @@
      line, the GitHub counters, the About metrics, and — since 2026-11-01 — the
      figures inside case and article prose (wrapped by `figures-mdast.ts` /
      `FigureText.astro`). Not a second interactive accent: nothing clickable
-     takes it, so the coral stays the only action colour.
+     takes it, so the blue stays the only action colour.
 
      Measured, and the reason for the size rule (`.figure` is bold at ≥18.75px):
-     #fe4e02 is 3.47:1 on the indigo page — the large-text floor (3:1), not the
-     body floor (4.5:1). On the cream light page it is 2.86:1, under even the
-     large-text floor, so the light theme adapts the ink to #f24a00 (3.14:1
-     cream, 3.25:1 on a card, 3.17:1 on indigo) the way it already adapts the
-     coral to sienna. Exact hex on the two dark themes, nearest passing orange
-     on cream — see FIGURE_INK_LIGHT. */
+     #fe4e02 is 4.50:1 on the #23272e page (it clears even the body floor, but
+     the size rule is kept so the light theme's adaptation can share one
+     declaration), 4.80 on a card, 3.92 on the well — the large-text floor (3:1)
+     in every case. On the cream light page it is 2.86:1, under even that floor,
+     so the light theme adapts the ink to #f24a00 (3.14:1 cream, 3.25 on a card)
+     the way it adapts the accent to sienna. Exact hex on the two dark themes,
+     nearest passing orange on cream — see FIGURE_INK_LIGHT. */
   --text-accent-figure: #fe4e02;
 
-  /* Graph core «Статьи». #1400c3 is the page ground now, so the exact hex
-     disappears into it (2.52:1 on the page, 3.77 on a card); the dark theme
-     carries the lightened #8d82ff (4.41:1 on the #16009f graph panel, 3.72 on
-     the page). The light theme below restores the exact hex. */
+  /* Graph core «Статьи». The brand blue #1400c3 sits at 1.30:1 on the One Dark
+     page, so the dark theme carries the lightened #8d82ff (4.83:1 on the page,
+     5.15 on the #1e2227 graph panel). The light theme below restores the exact
+     hex. */
   --kg-core-articles: #8d82ff;
 
   /* Wallpaper ink — the honeycomb lattice's colour. No longer painted behind
      the pages: the page layer was removed on 2026-11-20. The token stays as
      the one source of truth the OG banners transcribe (scripts/lib/og-render.mjs,
      drift-tested in tests/lib/brand.test.ts) and it tints the `.graph-board`
-     dot grid. Alpha stays tiny so it reads as texture, never as a surface. */
-  --wallpaper-line: rgba(78, 205, 196, 0.07);
+     dot grid. Alpha stays tiny so it reads as texture, never as a surface; on
+     the One Dark ground the ink is lifted to 0.10, because 0.07 disappears. */
+  --wallpaper-line: rgba(171, 178, 191, 0.10);
 
   /* The repeat unit itself is theme-independent — the colour comes from
      --wallpaper-line above via `mask`. One tile serves the OG banners instead
@@ -259,9 +269,9 @@
      down the dominant-surface ladder: the top-left keeps --background-primary,
      the middle holds --background-secondary, and the far corner settles on
      --card-background, so the ground reads as a direction rather than a flat
-     indigo. The third stop is what makes the direction visible: primary and
-     secondary are one near-identical step apart in the dark theme, so a
-     two-stop ramp was indistinguishable from the flat colour. No accent stop,
+     panel. The third stop is what makes the direction visible: primary and
+     secondary are one near-identical step apart in both dark themes, so a
+     two-stop ramp would be indistinguishable from the flat colour. No accent stop,
      so the accent-area budget sees nothing from this token. Stops are opaque,
      so nothing is washed out by a layer above. Consumed by `html`;
      collapses flat under print / forced-colors / stronger contrast through its
@@ -369,16 +379,26 @@
   --code-background: #f4f4f5;                /* alias of tertiary */
   --table-header-background: #f4f4f5;        /* alias of tertiary */
 
-  /* 30% — SECONDARY: neutral text + hairlines (zinc) */
+  /* 30% — SECONDARY: neutral text + hairlines (zinc for controls, warm rules
+     for the paper) */
   --text-normal: #18181b;
   --text-muted: #52525b;
   /* #e4e4e7 measured 1.09:1 on the cream page, so control edges had no
      boundary (WCAG 1.4.11 wants 3:1). Lightest zinc step clearing 3:1 on page,
-     card, white and tertiary surfaces: 3.19–3.71:1. */
+     card, white and tertiary surfaces: 3.19–3.71:1.
+     This is the one place the light theme does NOT follow the trainer
+     (`interview-prep` warms all four hairlines to #d8cf9f). There the hairline
+     is only a rule drawn on paper; here `--border-color` is also the edge of
+     the search field, the chart facets and every outlined control, and warm
+     cream-on-cream measures 1.35:1 — a control with no boundary. So the
+     *rules* warm and the *control* edge stays zinc. */
   --border-color: #84848b;
-  --blockquote-border: #e4e4e7;
-  --table-border: #e4e4e7;
-  --surface-secondary: #d4d4d8;        /* large secondary surfaces (30% bucket) */
+  --blockquote-border: #d8cf9f;
+  --table-border: #d8cf9f;
+  /* Warmed from the cool zinc #d4d4d8: on cream it read as a grey band wedged
+     into the paper. Muted ink is 6.03:1 on it and the sienna accent 5.19 —
+     both well clear of AA. */
+  --surface-secondary: #ece4bb;        /* large secondary surfaces (30% bucket) */
 
   /* 10% — ACCENT: burnt sienna (light-adapted coral); the button fill is the
      shared near-black neutral, same as the dark theme. */
@@ -388,7 +408,7 @@
   --button-bg-hover: #2e2e2e;                /* stepped neutral (ramp partner of the fill) */
   --button-ink: #f8f2da;                     /* cream ink on the dark fill (15.97:1, AA) */
   /* Ink on the accent-as-fill: the light theme's accent is sienna (#a8331a),
-     so the dark ink the other two themes use drops to 2.61:1 — white is
+     so the page-ground ink the two dark themes use drops to 2.25:1 — white is
      6.66:1. See the token's note in :root. */
   --accent-ink: #ffffff;
   --border-active: #a8331a;
@@ -397,8 +417,8 @@
   /* The figure ink, light-theme adaptation. The brand orange #fe4e02 measures
      2.86:1 on the cream page — under the 3:1 large-text floor — so the light
      theme takes the nearest orange that clears it: #f24a00 (3.14:1 on cream,
-     3.25:1 on a card, 3.17:1 on the indigo page). Same pattern as the coral →
-     sienna shift above: the role survives, the hex adapts to the surface. */
+     3.25:1 on a card). Same pattern as the coral → sienna shift above: the
+     role survives, the hex adapts to the surface. */
   --text-accent-figure: #f24a00;
 
   /* Graph core «Статьи» — the owner's exact #1400c3, which clears AA on the
@@ -1058,7 +1078,7 @@ nav ul.links a[aria-current="page"] {
   gap: var(--space-2);
   /* Subtle diagonal ramp across the fill. Both stops are the already-gated
      button tokens, so --button-ink holds AA anywhere on it (≈16:1 dark/light,
-     5.44:1 cyberpunk). */
+     6.73:1 cyberpunk). */
   background: var(--gradient-button);
   color: var(--button-ink);
   padding: var(--space-3) var(--space-5);
@@ -1948,8 +1968,8 @@ nav ul.links a[aria-current="page"] {
    `.figure`, nothing else.
 
    Bold at ≥18.75px is load-bearing, not decoration: it puts the span above
-   WCAG's large-text threshold (14pt bold = 18.66px), the only floor the figure
-   ink can clear — 3.47:1 on the indigo page (dark), 3.14:1 on cream (light).
+   WCAG's large-text threshold (14pt bold = 18.66px), the floor the figure ink
+   clears everywhere — 4.50:1 on the One Dark page, 3.14:1 on cream (light).
    Shrinking this rule is the same as dropping the contrast claim, which is why
    `tests/lib/figure-ink.test.ts` binds the declaration count and the size floor. */
 .figure {
@@ -2121,7 +2141,8 @@ footer p {
 }
 
 /* The "back to portfolio" link only — a cream plate from the OG banner, so it
-   keeps the accent's coral off the cream (1.60:1) in favour of banner ink. */
+   takes the banner's deep-blue ink rather than a theme accent, which is not
+   guaranteed to be legible on cream. */
 .back--portfolio {
   padding: 0.35rem 0.75rem;
   border-radius: 8px;
@@ -2649,63 +2670,70 @@ button:focus-visible {
    in-progress teaser, prev/next nav, generic secondary button)
    ============================================================ */
 
-/* Cyberpunk theme — neon-on-near-black, orange accent, cream button.
-   Same 60-30-10 roles; the button fill is cream with near-black ink,
-   text-accent stays coral.
+/* Cyberpunk theme — TokyoNight **Moon** (the palette Neovim actually renders:
+   `:colorscheme` reports `tokyonight-moon`, read from
+   `~/.local/share/nvim/lazy/tokyonight.nvim/lua/tokyonight/colors/moon.lua`).
+   Same 60-30-10 roles; the button fill is the theme's magenta — the only
+   saturated fill in the theme — with the page ground as its ink.
    Contrast verified by contrast-gate.js, which covers all three themes
-   (see docs/prd-palette-60-30-10.md REQ-005). */
+   (see docs/prd-palette-60-30-10.md REQ-005).
+
+   Ported from the trainer (`interview-prep/src/styles/tokens.css`, commit
+   8e71818) with one lift: its faint ink #828bb8 measures 4.61:1 on the page but
+   3.72 on the well #2f334d, and this site binds every text token against
+   --surface-secondary — so muted is #99a3cc (6.16 page, 4.97 well). */
 [data-theme="cyberpunk"] {
-  /* 60% — DOMINANT: page / card / nested surfaces (neutral near-black, not
-     indigo). The ladder steps UP from the page — #171717 (1.00) →
-     surface-secondary #1e1e22 (1.08) → card #232327 (1.14) → tertiary #2a2a30
-     (1.26) → hover #33333b (1.43) — so each lift is a real, visible step. */
-  --background-primary: #171717;
-  --background-secondary: #232327;
-  --card-background: #232327;               /* alias of secondary */
-  --background-tertiary: #2a2a30;
-  --interactive-normal: #2a2a30;             /* alias of tertiary */
-  --interactive-hover: #33333b;              /* stepped surface */
-  --code-background: #2a2a30;                /* alias of tertiary */
-  --table-header-background: #2a2a30;        /* alias of tertiary */
+  /* 60% — DOMINANT: page / card / nested surfaces (night blue, not neutral).
+     The ladder steps UP from the page — #222436 (1.00) → card #1e2030 (1.05)
+     → tertiary/well #2f334d (1.24) → hover #3b4261 (1.56) — so each lift is a
+     real, visible step. */
+  --background-primary: #222436;
+  --background-secondary: #1e2030;
+  --card-background: #1e2030;               /* alias of secondary */
+  --background-tertiary: #2f334d;
+  --interactive-normal: #2f334d;             /* alias of tertiary */
+  --interactive-hover: #3b4261;              /* stepped surface */
+  --code-background: #1e2030;                /* the panel tone */
+  --table-header-background: #1e2030;        /* alias of card */
 
-  /* 30% — SECONDARY: neutral text + hairlines (cream ink, grey-violet muted) */
-  /* #9a9ab4, not #8a8aa8: the lifted surfaces would drop metadata under AA
-     (#8a8aa8 on #2a2a30 = 4.37). New: 6.54 page / 5.71 card / 5.20 tertiary /
-     4.56 hover. */
-  --text-normal: #f8f2da;
-  --text-muted: #9a9ab4;
-  /* #4a4a57, not #2a2a4a: the card fill is only 1.14:1 against the page, so the
-     hairline carries the card edge (2.06:1 page, 1.80:1 card). */
-  --border-color: #4a4a57;
-  --blockquote-border: #4a4a57;
-  --table-border: #4a4a57;
-  --surface-secondary: #1e1e22;        /* large secondary surfaces (30% bucket) */
+  /* 30% — SECONDARY: ink + seams. #c8d3f5 is TokyoNight's foreground (10.26:1
+     on the page), #99a3cc the muted step (6.16 page / 4.97 well). */
+  --text-normal: #c8d3f5;
+  --text-muted: #99a3cc;
+  /* #3b4261 is the theme's own gutter seam: 1.56:1 on the page, 1.64 on a
+     card. The card/well fills are close to the page, so the seam is what marks
+     the edge — same role as One Dark's, which is why the two dark themes now
+     share a recipe. */
+  --border-color: #3b4261;
+  --blockquote-border: #3b4261;
+  --table-border: #3b4261;
+  --surface-secondary: #2f334d;        /* large secondary surfaces (30% bucket) */
 
-  /* 10% — ACCENT: coral, interactive only. The button fill left this bucket:
-     it is cream, with near-black ink (see --button-bg below). */
-  /* #ff8569 (was #ff6643): the darker accent fails 1.4.3 on accent-tinted
-     backgrounds (skill-badge, topic-count, search-facet). Matches the dark
-     theme's accent so the same tint recipes pass there and here. */
-  --text-accent: #ff8569;
-  --text-accent-hover: #ffbe99;
-  --button-bg: #f8f2d8;                      /* cream fill, near-black ink (15.4:1, AA) */
-  --button-bg-hover: #fffdf5;
-  --button-ink: #171717;                     /* near-black ink on the cream button (15.4:1, AA) */
-  /* Same coral accent as the dark theme, so the same dark ink (7.30:1). */
-  --accent-ink: #1a1a1a;
-  --border-active: #ff8569;
-  --text-accent-dataviz: #4ecdc4;
+  /* 10% — ACCENT: blue, interactive only. The button fill left this bucket:
+     it is the theme's magenta, with the page ground as ink (see --button-bg). */
+  --text-accent: #82aaff;
+  --text-accent-hover: #65bcff;
+  --button-bg: #c099ff;                      /* magenta fill, page-ground ink (6.73:1, AA) */
+  --button-bg-hover: #fca7ea;
+  --button-ink: #222436;                     /* page-ground ink on the magenta button */
+  /* Same page-ground ink: accent-as-fill is always paired with the ground here,
+     so one value serves both (6.66:1 on the blue). */
+  --accent-ink: #222436;
+  --border-active: #82aaff;
+  --text-accent-dataviz: #4fd6be;
 
-  /* Graph core «Статьи» — same lightened indigo as the dark theme: #1400c3
-     disappears on the #171717 page. 3.92:1, above the 3:1 non-text floor. */
-  --kg-core-articles: #6a5cff;
+  /* Graph core «Статьи» is not overridden here: the dark theme's #8d82ff
+     measures 4.93:1 on this ground, so the cyberpunk block inherits it. One
+     value for both dark themes, the brand hex restored on light — the built-CSS
+     gate in tests/built/graph-page.test.ts asserts exactly that. */
 
-  /* Wallpaper line — neon lattice on near-black. Stepped up from the dark
-     theme's 0.07: the same alpha disappears against #171717. */
-  --wallpaper-line: rgba(78, 205, 196, 0.1);
+  /* Wallpaper line — the theme's foreground at 0.08. Raised from the dark
+     theme's 0.07 alpha only because the ink family changed; the lattice stays
+     texture, never a surface. */
+  --wallpaper-line: rgba(200, 211, 245, 0.08);
 
-  /* Cyberpunk runs its lattice at 0.10 where the other themes sit at 0.07, so
-     the hero glow steps up to match. Composition only — --text-accent is
+  /* Cyberpunk runs its lattice a touch brighter than the other themes, so the
+     hero glow steps up to match. Composition only — --text-accent is
      unchanged, so accent-tint recipes keep their contrast here. */
   --gradient-hero: radial-gradient(
     60% 80% at 85% 8%,
@@ -2713,7 +2741,7 @@ button:focus-visible {
     transparent 70%
   );
 
-  --shadow-color: rgba(255, 133, 105, 0.15);
+  --shadow-color: rgba(0, 0, 0, 0.45);
 }
 
 /* Gradients are decoration. Print drops background images, and a forced-colour
@@ -2973,9 +3001,10 @@ button:focus-visible {
 }
 
 /* No `::placeholder` rule existed anywhere, so every input fell back to the UA
-   grey (#757575): 2.41:1 on the dark panel, 4.19 light, 3.70 cyberpunk — all
-   under AA, on the only label an empty field has. `--text-muted` is the
-   palette's metadata ink and clears AA on every input surface (5.16–7.73:1).
+   grey (#757575): 2.41:1 on the old dark panel — under AA, on the only label an
+   empty field has. `--text-muted` is the palette's metadata ink and clears AA on
+   every input surface (4.62 dark / 7.03 light / 4.97 cyberpunk on the tertiary
+   well the fields sit on).
    `opacity: 1` is required because Firefox dims placeholders by default. */
 input::placeholder,
 textarea::placeholder {
@@ -3011,7 +3040,8 @@ textarea::placeholder {
 }
 
 /* Cross-rule pairing the contrast gate cannot see (colour on the child,
-   background from the hover rule above): muted on tertiary measured 4.34:1. */
+   background from the hover rule above): muted on the hovered surface falls
+   under the body floor, so the row takes the body ink. */
 .search-result a:hover .search-result-desc,
 .search-result.active a .search-result-desc {
   color: var(--text-normal);
@@ -3063,9 +3093,9 @@ textarea::placeholder {
   border: 1px solid var(--border-color);
   background: var(--background-tertiary);
   /* Filter pill = interactive UI, not metadata. --text-muted on
-     --background-tertiary is 4.34:1 in the dark theme (the same failure axe
-     reported for the retired `.tag-chip` row on /writing/); --text-normal is
-     8.76:1. */
+     --background-tertiary is 4.62:1 in One Dark — passing, but with 0.12 of
+     headroom on a control that also carries a border; --text-normal is 6.13:1
+     and is what a control should take. */
   color: var(--text-normal);
   cursor: pointer;
   font-family: inherit;
@@ -3076,10 +3106,10 @@ textarea::placeholder {
   border-color: var(--text-accent);
 }
 .search-facet.is-active {
-  /* 18% tint dropped --text-accent to 4.17:1 over --background-secondary in
-     dark (the panel surface). 10% matches the house accent-pill recipe
-     (`.blog-card-tag`) and clears AA on every theme: 4.70 dark / 4.91 light /
-     5.55 cyberpunk at worst. */
+  /* 18% tint dropped --text-accent under the body floor over
+     --background-secondary. 10% matches the house accent-pill recipe
+     (`.blog-card-tag`) and clears AA on every theme: 5.29 dark / 4.91 light /
+     5.56 cyberpunk at worst (page ground; the card is higher). */
   background: color-mix(in srgb, var(--text-accent) 10%, transparent);
   color: var(--text-accent);
   border-color: var(--text-accent);
@@ -3087,10 +3117,12 @@ textarea::placeholder {
 .search-result-title mark,
 .search-result-desc mark {
   /* `inherit` made the matched run the least legible text in the panel: the
-     30% accent tint over the panel dropped --text-muted to 3.14:1 (2.76 on the
-     focused row). The match is the one run that must be read, so it takes the
-     body ink: 6.35 / 9.80 / 9.40. */
-  background: color-mix(in srgb, var(--text-accent) 30%, transparent);
+     tint over the panel dropped --text-muted to 3.14:1 (2.76 on the focused
+     row). The match is the one run that must be read, so it takes the body
+     ink. 22%, not 30%: on the One Dark ground a 30% accent tint lifts the
+     panel to #324c63, where the body ink #abb2bf measures 4.19:1. 22% holds
+     4.64 page / 4.94 panel in dark, and clears AA on the other two themes. */
+  background: color-mix(in srgb, var(--text-accent) 22%, transparent);
   color: var(--text-normal);
   border-radius: 2px;
   padding: 0 1px;
@@ -4025,8 +4057,8 @@ html.bleed .breadcrumbs {
   font-variant-numeric: tabular-nums;
 }
 
-/* The facet row turns accent on hover; the count keeps its own muted colour and
-   lands at 4.34:1 on the tertiary hover surface in the dark theme. */
+/* The facet row turns accent on hover; the count would keep its muted colour and
+   land on a hover surface where the margin collapses, so it takes the body ink. */
 .xp-facet-item:hover .xp-facet-count,
 .xp-facet-item.is-active .xp-facet-count {
   color: var(--text-normal);
@@ -4357,8 +4389,10 @@ html[data-theme="cyberpunk"] .theme-toggle .glyph-cyber,
 /* ============================================================
    Pixel burst — the homepage board's one-shot button VFX
    Rendered from pixelfx (`pickups/collect-burst`, MIT, via the `pixel-art-fx`
-   skill) as a 23-frame sprite sheet in the site's coral ramp, so the burst adds
-   no colour the palette does not already ship.
+   skill) as a 23-frame sprite sheet in the site's original coral ramp. It is the
+   last coral surface on the site: the accent moved to each theme's blue in
+   2026-12, and this one-shot celebratory effect was deliberately left warm so
+   the board's reward moment still lands as a spark rather than as another link.
 
    Two sheets, because the effect draws its core with a hard-coded WHITE that
    `palette` cannot reach: `pixel-burst.png` is the coral ramp on the dark and

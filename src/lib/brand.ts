@@ -85,10 +85,24 @@ export const BUTTON_FILL_HOVER: BrandHex = '#2e2e2e';
  */
 export const BUTTON_INK: BrandHex = '#f8f2da';
 
-/** Coral — interactive accent for the teal site canvas (dark + cyberpunk). */
+/**
+ * Legacy interactive accent — coral on the old teal/indigo canvas.
+ *
+ * No theme uses it as `--text-accent` any more: the 2026-12 palette move
+ * replaced the indigo ground with One Dark Pro (blue `#61afef`) and the
+ * near-black cyberpunk ground with TokyoNight Moon (blue `#82aaff`). The site
+ * accent is now owned by the theme palettes, not by this module — which is why
+ * `tests/lib/brand.test.ts` no longer binds `--text-accent` in dark or
+ * cyberpunk. The constant stays exported because the banner/CV history, the
+ * FIGURE_INK note below and DESIGN.md's colour-role record all refer to it.
+ */
 export const ACCENT_ON_TEAL: BrandHex = '#ff8569';
 
-/** Burnt sienna — the light-theme adaptation of the coral accent. */
+/**
+ * Burnt sienna — the light theme's interactive accent, still brand-bound
+ * (`--text-accent` in `[data-theme="light"]`, and the drift test enforces it).
+ * The light theme kept the cream canvas, so it kept its accent.
+ */
 export const ACCENT_ON_TEAL_LIGHT: BrandHex = '#a8331a';
 
 /**
