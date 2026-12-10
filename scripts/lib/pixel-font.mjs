@@ -19,7 +19,18 @@ export const GLYPH_H = 7;
 export const ADVANCE = 5;
 
 /** Characters painted narrower than ADVANCE (cells). Everything else is ADVANCE. */
-const NARROW = { ' ': 3, ' ': 3, '—': 6, '·': 3, '.': 3, ',': 3, ':': 3, ';': 3, "'": 3, '!': 3 };
+const NARROW = { ' ': 3, ' ': 3, '·': 3, '.': 3, ',': 3, ':': 3, ';': 3, "'": 3, '!': 3 };
+
+/**
+ * Characters painted WIDER than ADVANCE (cells). Ы is the reason this table
+ * exists: a soft sign plus a second stem does not fit five columns — at five it
+ * read as И with a bar glued on, which is exactly what a Russian tagline must
+ * not do («РЫНКА» turned into «РИНКА» on the first NBxHammer banner).
+ */
+const WIDE = { '—': 6, 'Ы': 6, 'ы': 6 };
+
+/** Advance for one glyph, in cells. */
+const advanceOf = (ch) => NARROW[ch] ?? WIDE[ch] ?? ADVANCE;
 
 /** Extra row drawn one cell above the capital box. */
 const OVER = {
@@ -122,7 +133,7 @@ const G = {
   Ш: '#.#.#/#.#.#/#.#.#/#.#.#/#.#.#/#.#.#/#####',
   Щ: '#.#.#/#.#.#/#.#.#/#.#.#/#.#.#/#####/....#',
   Ъ: '##.../.#.../.####/.#..#/.#..#/.#..#/.####',
-  Ы: '#...#/#...#/#...#/#.#.#/#.#.#/#.#.#/#...#',
+  Ы: '#....#/#....#/#....#/#.##.#/#..#.#/#..#.#/#.##.#',
   Ь: '#..../#..../#..../####./#...#/#...#/####.',
   Э: '####./....#/....#/.####/....#/....#/####.',
   Ю: '#.###/#.#.#/#.#.#/###.#/#.#.#/#.#.#/#.###',
@@ -154,7 +165,7 @@ const G = {
   ш: '...../...../#.#.#/#.#.#/#.#.#/#.#.#/#####',
   щ: '...../...../#.#.#/#.#.#/#.#.#/#####/....#',
   ъ: '...../...../##.../.#.../.####/.#..#/.####',
-  ы: '...../...../#...#/#...#/#.#.#/#.#.#/#...#',
+  ы: '....../....../#....#/#.##.#/#..#.#/#..#.#/#.##.#',
   ь: '...../...../#..../#..../####./#...#/####.',
   э: '...../...../####./....#/.####/....#/####.',
   ю: '...../...../#.###/#.#.#/###.#/#.#.#/#.###',
@@ -199,7 +210,7 @@ export function assertCovered(text) {
 /** Width of `text` in cells, at native size. */
 export function measure(text) {
   let w = 0;
-  for (const ch of String(text)) w += NARROW[ch] ?? ADVANCE;
+  for (const ch of String(text)) w += advanceOf(ch);
   return w;
 }
 
@@ -230,7 +241,7 @@ export function glyphRects(text, x0, y0, { scale = 1, fill = '#000', advanceGap 
       const bits = rows[r] ?? '.....';
       out.push(...runs(bits, pen, y0 + r * scale, scale, fill));
     }
-    pen += ((NARROW[ch] ?? ADVANCE) + (ch === ' ' ? 0 : advanceGap)) * scale;
+    pen += (advanceOf(ch) + (ch === ' ' ? 0 : advanceGap)) * scale;
   }
   return out;
 }
