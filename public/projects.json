@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-07T01:45:34.957Z",
+  "generated_at": "2026-12-10T20:57:00.746Z",
   "site_url": "https://nikitaboyarkin.github.io",
   "projects": [
     {
@@ -41,6 +41,30 @@
       "demo": "games/",
       "private": false,
       "href": "https://nikitaboyarkin.github.io/projects/games/"
+    },
+    {
+      "slug": "catboost-bakeoff",
+      "track": "experiments",
+      "title": "CatBoost против LightGBM — бейкофф на uplift, оттоке и конверсии",
+      "title_en": "CatBoost vs LightGBM — a bake-off on uplift, churn and conversion",
+      "description": "Промо на всю базу теряет 29,5 тыс. ₽ на 10 000 контактов; таргетинг верхнего дециля по uplift даёт +59,5 тыс. ₽ с CatBoost и +12,9 тыс. ₽ с LightGBM, а разрыв по Qini +0,0137 переживает бутстрэп.",
+      "description_en": "Blanket promotion loses 29.5k ₽ per 10,000 contacts; targeting the top uplift decile returns +59.5k ₽ with CatBoost and +12.9k ₽ with LightGBM, and the Qini gap of +0.0137 survives the bootstrap.",
+      "result": "Таргетинг верхнего дециля приносит +59,5 тыс. ₽ на 10 000 контактов против −29,5 тыс. ₽ у промо на всю базу, а разрыв CatBoost и LightGBM по Qini +0,0137 не исчезает в бутстрэпе",
+      "result_en": "Targeting the top decile returns +59.5k ₽ per 10,000 contacts against −29.5k ₽ for blanket promotion, and the CatBoost–LightGBM Qini gap of +0.0137 does not close in the bootstrap",
+      "tools": [
+        "Python",
+        "CatBoost",
+        "LightGBM",
+        "scikit-uplift",
+        "pandas",
+        "SHAP",
+        "pytest",
+        "uv + ruff"
+      ],
+      "github": "https://github.com/NikitaBoyarkin/catboost-bakeoff",
+      "demo": null,
+      "private": false,
+      "href": "https://nikitaboyarkin.github.io/projects/catboost-bakeoff/"
     },
     {
       "slug": "causal",
@@ -523,6 +547,29 @@
       "href": "https://nikitaboyarkin.github.io/projects/posthog/"
     },
     {
+      "slug": "vacancy-map",
+      "track": "product",
+      "title": "vacancy-map — карта рынка аналитики России",
+      "title_en": "vacancy-map — a map of Russia's analytics job market",
+      "description": "Снимок hh.ru: 729 вакансий в 81 городе, медиана вилки 141 250 ₽, указана у 26%. Карта на своей SVG-подложке без тайлов, дашборд рынка и граф связей — 1635 страниц на двух языках.",
+      "description_en": "An hh.ru snapshot: 729 vacancies across 81 cities, a 141,250 ₽ median stated in 26% of them. A self-rendered SVG map without tiles, a market dashboard and a link graph — 1,635 pages, two languages.",
+      "result": "Снимок 2026-12-08: 729 вакансий в 81 городе, вилка указана у 190 вакансий, медиана 141 250 ₽, и все 1635 страниц собираются из одного набора данных",
+      "result_en": "The 2026-12-08 snapshot holds 729 vacancies across 81 cities, a salary is stated in 190 of them, the median is 141,250 ₽, and all 1,635 pages are built from one dataset",
+      "tools": [
+        "Astro",
+        "TypeScript",
+        "d3",
+        "Bun",
+        "Python",
+        "PostHog",
+        "GitHub Actions"
+      ],
+      "github": "https://github.com/NikitaBoyarkin/vacancy-map",
+      "demo": "https://nikitaboyarkin.github.io/vacancy-map/",
+      "private": false,
+      "href": "https://nikitaboyarkin.github.io/projects/vacancy-map/"
+    },
+    {
       "slug": "airflow",
       "track": "engineering",
       "title": "Airflow DAG Platform",
@@ -610,6 +657,29 @@
       "demo": null,
       "private": false,
       "href": "https://nikitaboyarkin.github.io/projects/oss-catalog/"
+    },
+    {
+      "slug": "portfolio-pulse",
+      "track": "engineering",
+      "title": "portfolio-pulse — стек данных за ноль рублей по своим репозиториям",
+      "title_en": "portfolio-pulse — a zero-dollar data stack over my own repos",
+      "description": "dlt → DuckDB → dbt → GitHub Actions → Streamlit: 55 публичных репозиториев, 54 активны по пушу за 90 дней, пять mart-моделей и пайплайн, который обновляется каждый день без единого платного аккаунта.",
+      "description_en": "dlt → DuckDB → dbt → GitHub Actions → Streamlit: 55 public repositories, 54 active on a push within 90 days, five mart models, and a pipeline that refreshes daily with no paid account.",
+      "result": "Снимок 2026-11-18: 55 публичных репозиториев, 54 активны по пушу за 90 дней; пять mart-моделей и 11 проверок собираются одной командой, а данные обновляются сами раз в сутки",
+      "result_en": "The 2026-11-18 snapshot holds 55 public repositories with 54 active on a push within 90 days; five mart models and 11 checks build from one command, and the data refreshes itself once a day",
+      "tools": [
+        "Python",
+        "dlt",
+        "DuckDB",
+        "dbt Core",
+        "GitHub Actions",
+        "Streamlit",
+        "Parquet"
+      ],
+      "github": "https://github.com/NikitaBoyarkin/portfolio-pulse",
+      "demo": null,
+      "private": false,
+      "href": "https://nikitaboyarkin.github.io/projects/portfolio-pulse/"
     },
     {
       "slug": "scrolly",
