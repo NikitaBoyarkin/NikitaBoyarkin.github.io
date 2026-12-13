@@ -6,6 +6,7 @@
 // records a tab on click and lets the browser follow the plain `<a href>`, so a
 // visitor with JavaScript off, or a crawler, sees the ordinary pages. State is
 // `sessionStorage` (per browser tab, gone on close), not `localStorage`.
+import { ICON } from '../lib/icons';
 import { withBase } from '../lib/path';
 
 interface Props {
@@ -29,6 +30,26 @@ const labels = isEn
   hidden
 >
   <ul class="site-tabs-track" id="site-tabs-track"></ul>
+  {/* The close glyph is cloned out of this template by the script below. It is
+      rendered on the server from `ICON.close` rather than built as a string in
+      the client, so the × carries the same two glyph families as every other
+      icon (the theme swap is CSS) and the client bundle never imports the icon
+      module just to draw one cross. */}
+  <template id="site-tab-close-template">
+    <svg
+      class="icon-tile"
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.4"
+      stroke-linecap="round"
+      aria-hidden="true"
+      focusable="false"
+      set:html={ICON.close}
+    />
+  </template>
 </nav>
 
 <script>
@@ -134,8 +155,10 @@ const labels = isEn
         close.type = 'button';
         close.className = 'site-tab-close';
         close.setAttribute('aria-label', `${closeLabel}: ${tab.label}`);
-        close.innerHTML =
-          '<svg class="icon-tile" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+        const closeGlyph = document.getElementById('site-tab-close-template');
+        if (closeGlyph instanceof HTMLTemplateElement) {
+          close.append(closeGlyph.content.cloneNode(true));
+        }
         close.addEventListener('click', (event) => {
           event.preventDefault();
           event.stopPropagation();

@@ -775,7 +775,7 @@ is not 2px shorter than the bordered secondary and demo it shares a row with.
 | **Primary** (`button`) | `--gradient-button` (`#171717` → `#2e2e2e`) | `--button-ink` `#f8f2da` | transparent | The one conversion action on a surface |
 | **Secondary** (`.button-secondary`) | transparent | `--text-accent` | 1px `--text-accent` | The paired, lighter CTA |
 | **Demo** (`.button-demo`) | accent 12% | `--text-accent` | accent 40% | Third action on a card (open a board) |
-| **Nav CTA** (`.nav-cta`) | `--cream-surface` `#f8f2d8` | `#1400c3` | brand blue 22% | Persistent nav action; cream bed matches the icons |
+| **Nav CTA** (`.nav-cta`) | `--cream-surface` `#f8f2d8` | `#1400c3` | brand blue 22% | Persistent nav action; cream plate + brand-blue ink — the pair the light-theme icon plate wears |
 
 States (declared once for the whole family):
 
@@ -852,6 +852,40 @@ at that size. Placeholders use `--text-muted`.
   and the Telegram CTA; below 768px the clock leaves the row, and below 520px the wordmark is
   clipped (still in the DOM as the link's accessible name) so the portrait alone carries the
   brand link.
+
+### Icon plate
+
+Every glyph is one drawing with two families. `src/lib/icons.ts` holds `GLYPH` — the 24×24
+stroke family — and `PIXEL_ICON` — the same drawings quantised onto a 16×16 cell grid
+(1.5-unit pixels), **generated** from `GLYPH` by `bun run icons:pixel` and never drawn by hand.
+`ICON` pairs them under one name and the stylesheet shows one per theme (`.i-vec` / `.i-px`),
+so a component never asks which theme is on. `BRAND_ICON` (GitHub, LinkedIn, Telegram, Hugging
+Face, the community bubble) has no pixel twin: a theme recolours a brand logo, it does not
+redraw somebody else's letterform.
+
+The plate under the glyph (`.icon-tile`) is part of the palette, so it follows the theme too:
+
+| Theme | Plate `--icon-bed` | Ink `--icon-ink` | Radius | Edge | Glyphs | Contrast |
+|---|---|---|---|---|---|---|
+| Dark | `--cream-surface` `#f8f2d8` | `#ff4e02` | 24% | none | stroke | 2.95:1 (decorative at 24px) |
+| Light | `--card-background` `#f8f2da` | `#1400c3` | 24% | inset 1px brand blue 22% | stroke | 10.29:1 |
+| Cyberpunk | `--background-tertiary` `#2f334d` | `--text-accent` `#82aaff` | 0 | inset 1px `--border-color` + 2px hard shadow | pixel | 5.37:1 |
+
+- The dark pair is the mini-favicon family the generated tab icons carry
+  (`scripts/generate-icons.mjs`: blue frame, cream cell, orange glyph) — one warm plate, kept.
+- The light pair is the `.nav-cta` pair. On cream paper the dark plate is 1.05:1 — a square
+  you cannot see — so the glyph takes the brand blue and a hairline carries the edge.
+- Cyberpunk drops the cream instead of re-tinting it: forty cream squares were the brightest
+  object in the drawer, above the text. The plate squares off, takes a hard pixel shadow, and
+  the glyph switches to the pixel family — the same picture, on whole cells.
+- Inside a cream button the plate is dropped and only the ink stays (`--icon-bare-ink`).
+- Print, `forced-colors` and `prefers-contrast: more` collapse the plate to transparent and
+  the ink to `currentColor`.
+
+Cost of the second family, measured on `/`: 16.3 KB raw of `<g class="i-px">` markup for the
+48 icons a page inlines, **+3.0 KB gzip** (34 594 → 31 561 bytes with the layer stripped). It
+is paid on every theme because the swap is CSS, not JavaScript — the alternative was a
+client-side render of the icons, which is exactly what this site does not do.
 
 ### Catalogue surfaces
 

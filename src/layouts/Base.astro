@@ -315,14 +315,11 @@ const websiteLd = {
   },
 };
 
-// Theme-toggle icons (lucide-style stroke paths, 24×24). Moved to plain
-// `d` strings so morphicons can animate between them without a lucide dep.
-const THEME_MOON = 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z';
-const THEME_SUN =
-  'M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42';
-const THEME_CYBER = 'M13 2 3 14 12 14 11 22 21 10 12 10 13 2z';
-const NAV_MENU = 'M4 6h16M4 12h16M4 18h16';
-const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
+// The toggle and drawer glyphs used to be local `d` strings so `morphicons`
+// could animate between them. Nothing animates them any more (see the `.glyph`
+// rules in global.css), and a local copy is a second source of truth: it missed
+// the `GLYPH` map, so it also missed the pixel family the cyberpunk theme paints.
+// They come from `ICON` now like every other glyph.
   /* `canvas-static` marks the canvas as NOT live. It ships in the SSR HTML, so
      with JavaScript off the homepage renders as the static, stacked list the
      canvas rules fall back to (see the canvas block at the end of global.css).
@@ -655,14 +652,14 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
           `data-theme` attribute the boot script already sets does the whole
           job with zero JavaScript (see `.glyph` rules in global.css). */}
       <button id="theme-toggle" class="theme-toggle" aria-label={`${t.themeLabel}dark${t.themeCycle}`} data-theme-label={t.themeLabel} data-theme-cycle={t.themeCycle} type="button" title={t.themeTitle}>
-        <svg class="icon-tile glyph glyph-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={THEME_MOON} /></svg>
-        <svg class="icon-tile glyph glyph-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={THEME_SUN} /></svg>
-        <svg class="icon-tile glyph glyph-cyber" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={THEME_CYBER} /></svg>
+        <svg class="icon-tile glyph glyph-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.moon} />
+        <svg class="icon-tile glyph glyph-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.sun} />
+        <svg class="icon-tile glyph glyph-cyber" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.bolt} />
       </button>
 
       <button id="nav-toggle" class="nav-toggle" type="button" aria-label={t.navOpen} aria-expanded="false" aria-controls="nav-links" data-label-open={t.navOpen} data-label-close={t.navClose}>
-        <svg class="icon-tile glyph glyph-menu" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={NAV_MENU} /></svg>
-        <svg class="icon-tile glyph glyph-close" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={NAV_CLOSE} /></svg>
+        <svg class="icon-tile glyph glyph-menu" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.menu} />
+        <svg class="icon-tile glyph glyph-close" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.close} />
       </button>
 
       {/* With scripting off the drawer never slides in (`body.nav-open` is set
@@ -708,7 +705,7 @@ const NAV_CLOSE = 'M6 6l12 12M6 18L18 6';
             inside the surface it closes. The same contract AskMe's dialog
             close follows. */}
         <button id="nav-close" class="nav-close" type="button" aria-label={t.navClose} title={t.navClose}>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={NAV_CLOSE} /></svg>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.close} />
         </button>
       </div>
       {/* Utilities sit above the primary links: the search dropdown opens

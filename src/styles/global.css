@@ -179,6 +179,26 @@
   --cream-surface: #f8f2d8;
   --banner-ink-deep: #0a0070;
 
+  /* Icon tile (`.icon-tile`) — the plate every glyph sits on. One set per theme,
+     because the plate is part of the palette, not chrome: a cream square with
+     an orange glyph reads on the One Dark page and became the brightest object
+     on the cyberpunk ground, where it fights the night-blue. The dark theme
+     keeps the owner's mini-favicon family (`#f8f2d8` + `#ff4e02`, the pair the
+     generated tab icons carry — scripts/generate-icons.mjs); light re-inks the
+     plate blue on cream so it matches `.nav-cta`; cyberpunk drops the cream for
+     the theme's own tertiary plate with the gutter seam as its edge. Only the
+     presentation moves: `src/lib/icons.ts` still holds one drawing per name.
+     Contrast, measured: orange on cream 2.95:1 (unchanged, decorative at 24px),
+     brand blue on cream 10.29:1, TokyoNight blue on the tertiary plate 5.37:1.
+     `--icon-bare-ink` is the glyph inside a CREAM button (`.nav-cta`), where the
+     plate is dropped and only the ink is left. */
+  --icon-bed: var(--cream-surface);
+  --icon-ink: #ff4e02;
+  --icon-bare-ink: #ff4e02;
+  --icon-radius: 24%;
+  --icon-shadow: none;
+  --icon-glow: none;
+
   --shadow-color: rgba(0, 0, 0, 0.45);
   --font-sans:
     "Rubik", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
@@ -424,6 +444,19 @@
   /* Graph core «Статьи» — the owner's exact #1400c3, which clears AA on the
      cream page (10.9:1). */
   --kg-core-articles: #1400c3;
+
+  /* Icon tile, cream-page adaptation. The dark theme's plate is 1.05:1 on this
+     page — a square you cannot see — and its orange glyph is 2.85:1 on it. So
+     the plate stays cream (`--card-background`, one step above the paper) and
+     the glyph takes the brand blue: 10.29:1, the same ink `.nav-cta` wears on
+     the same plate. The ring is the CTA's own hairline reused — on paper it is
+     what makes the plate read as an edge. */
+  --icon-bed: var(--card-background);
+  --icon-ink: #1400c3;
+  --icon-bare-ink: #1400c3;
+  --icon-radius: 24%;
+  --icon-shadow: inset 0 0 0 1px rgba(20, 0, 195, 0.22);
+  --icon-glow: none;
 
   /* Wallpaper line — the light-theme adaptation: same teal family, on cream. */
   --wallpaper-line: rgba(13, 115, 119, 0.07);
@@ -1134,11 +1167,14 @@ nav ul.links a[aria-current="page"] {
   background: #efe7c4;
 }
 
-/* Inside a cream button the glyph's own cream tile is invisible, so it drops
-   the bed and keeps only the orange ink. */
+/* Inside a cream button the glyph's own plate is invisible, so it drops the
+   bed (and the cyberpunk halo) and keeps only the bare ink — orange on One
+   Dark, brand blue on the two themes whose plate went dark. */
 .nav-cta .btn-icon {
   background: transparent !important;
-  color: #ff4e02 !important;
+  color: var(--icon-bare-ink) !important;
+  box-shadow: none !important;
+  filter: none !important;
 }
 
 .cta-row {
@@ -2722,6 +2758,23 @@ button:focus-visible {
   --border-active: #82aaff;
   --text-accent-dataviz: #4fd6be;
 
+  /* Icon tile, night-blue adaptation — the pixel one. The cream plate was the
+     brightest object on this theme (forty of them in the drawer), so the plate
+     becomes the theme's own tertiary surface with the gutter seam as its edge
+     and the glyph takes the theme's blue (5.37:1 on it). The shape language
+     squares off — radius 0, a hard 2px pixel shadow instead of a soft lift, and
+     the pixel glyph family instead of the stroke one — while the plate stays a
+     plate: nothing clips the drawing, so a glyph that reaches the viewBox edge
+     keeps its tips. */
+  --icon-bed: var(--background-tertiary);
+  --icon-ink: var(--text-accent);
+  --icon-bare-ink: #1400c3;
+  --icon-radius: 0;
+  --icon-shadow:
+    inset 0 0 0 1px var(--border-color),
+    2px 2px 0 0 color-mix(in srgb, var(--icon-ink) 22%, transparent);
+  --icon-glow: drop-shadow(1px 1px 0 color-mix(in srgb, var(--icon-ink) 45%, transparent));
+
   /* Graph core «Статьи» is not overridden here: the dark theme's #8d82ff
      measures 4.93:1 on this ground, so the cyberpunk block inherits it. One
      value for both dark themes, the brand hex restored on light — the built-CSS
@@ -2756,6 +2809,13 @@ button:focus-visible {
     --gradient-button: var(--button-bg);
     --gradient-rule: none;
     --gradient-page: none;
+    /* The icon plate is decoration too: keep the glyph, drop the bed, the ring
+       and the cyberpunk halo. `currentColor` leaves the ink to the surrounding
+       text, which is what a forced-colours or printed page actually needs. */
+    --icon-bed: transparent;
+    --icon-ink: currentColor;
+    --icon-shadow: none;
+    --icon-glow: none;
   }
 }
 
@@ -4470,18 +4530,47 @@ html[data-theme="cyberpunk"] .theme-toggle .glyph-cyber,
 }
 
 /* --- Icon tile -------------------------------------------------------------
-   Owner's palette (2026-11-29): every glyph sits on a cream bed and paints in
-   orange — the mini-favicon family. `!important` because component-scoped
-   rules (`.chip-icon[data-astro-cid-…]`, `.filter-tag svg`) outrank a single
-   class and would otherwise keep the old theme ink.
-   ponytail: !important instead of an :where()/token rewrite | when: the tiles
-   need a per-theme variant or a second ink.
+   The plate under every glyph, painted from the per-theme tokens declared in
+   the three palette blocks above, so the icon family follows the theme instead
+   of holding one palette across all three: cream + orange on One Dark (the
+   mini-favicon family the tab icons carry), cream + brand blue with a hairline
+   on the cream page, and a squared night-blue plate with a hard pixel shadow in
+   cyberpunk — where the glyphs themselves switch to the pixel family (see the
+   family swap above). Only the presentation moves: `GLYPH` in
+   `src/lib/icons.ts` still holds one drawing per name.
+
+   `!important` because component-scoped rules (`.chip-icon[data-astro-cid-…]`,
+   `.filter-tag svg`) outrank a single class and would otherwise keep the old
+   theme ink. The `background-color`/`color` transition on `*` (top of this
+   file) cross-fades the plate when the toggle flips `data-theme`.
    ------------------------------------------------------------------------- */
 .icon-tile {
-  background: #f8f2d8 !important;
-  color: #ff4e02 !important;
-  border-radius: 24%;
+  background: var(--icon-bed) !important;
+  color: var(--icon-ink) !important;
+  border-radius: var(--icon-radius);
+  box-shadow: var(--icon-shadow);
+  filter: var(--icon-glow);
   flex: none;
+}
+
+/* --- Icon families ---------------------------------------------------------
+   `ICON` hands every component two drawings under one name
+   (`src/lib/icons.ts`): the stroke glyph and the pixel glyph generated from it
+   (`bun run icons:pixel`). Exactly one is painted per theme, and the swap is two
+   attribute selectors on the pre-paint `data-theme` — no JavaScript, and no
+   frame in which the wrong family is visible. Brand marks have no pixel twin, so
+   a GitHub or Telegram logo is never redrawn by a theme.
+   ------------------------------------------------------------------------- */
+.i-px {
+  display: none;
+}
+
+[data-theme="cyberpunk"] .i-px {
+  display: inline;
+}
+
+[data-theme="cyberpunk"] .i-vec {
+  display: none;
 }
 
 /* --- View transitions ------------------------------------------------------

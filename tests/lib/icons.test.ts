@@ -22,7 +22,8 @@ import { describe, it, expect } from 'bun:test';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-import { ICON, BRAND_ICON } from '../../src/lib/icons';
+import { ICON, GLYPH, BRAND_ICON } from '../../src/lib/icons';
+import { PIXEL_ICON } from '../../src/lib/icons-pixel';
 import { SECTIONS } from '../../src/lib/sections';
 import { hexPathFlat, CREAM_SURFACE } from '../../src/lib/brand';
 
@@ -108,6 +109,66 @@ describe('section tab icons (src/lib/sections.ts ↔ public/icons/)', () => {
       expect(clash, `${file} draws the same glyph as ${clash}`).toBeUndefined();
       seen.set(glyph, file);
     }
+  });
+});
+
+describe('pixel glyph family (src/lib/icons-pixel.ts ↔ src/lib/icons.ts)', () => {
+  // The cyberpunk theme paints a second drawing per glyph — the same shape
+  // quantised onto a 16×16 cell grid. Two halves have to agree and nothing at
+  // runtime joins them: the generated map and the wrapper that scales it into
+  // the 24-unit box. Both failures are silent — a missing entry renders an empty
+  // `<path>`, a missing wrapper renders a glyph at 2/3 size — so they are bound
+  // to source here, the same way the icon contract above is.
+
+  it('gives every stroke glyph a pixel twin', () => {
+    const missing = Object.keys(GLYPH).filter((name) => !(name in PIXEL_ICON));
+    expect(missing, 'run `bun run icons:pixel`').toEqual([]);
+  });
+
+  it('carries no pixel twin without a stroke glyph behind it', () => {
+    const orphans = Object.keys(PIXEL_ICON).filter((name) => !(name in GLYPH));
+    expect(orphans, 'stale entry — run `bun run icons:pixel`').toEqual([]);
+  });
+
+  it('draws every pixel glyph as horizontal runs on whole cells', () => {
+    // The claim "these are pixels" is only true while every coordinate is a
+    // whole cell of the 16-cell grid (0…16) and every subpath is one row of
+    // cells (`M x y H x2`). A curve or a diagonal in here would mean the
+    // generator emitted vector geometry and the family is a lie.
+    const bad: string[] = [];
+    for (const [name, d] of Object.entries(PIXEL_ICON)) {
+      const leftovers = d.replace(/M(\d+) (\d+)H(\d+)/g, '');
+      if (leftovers.length > 0) bad.push(`${name}: non-run command "${leftovers.slice(0, 12)}"`);
+      for (const m of d.matchAll(/M(\d+) (\d+)H(\d+)/g)) {
+        const [x1, y, x2] = [Number(m[1]), Number(m[2]), Number(m[3])];
+        if (x2 <= x1 || x1 > 15 || x2 > 16 || y > 15) bad.push(`${name}: run M${x1} ${y}H${x2}`);
+      }
+      if (!d.startsWith('M')) bad.push(`${name}: does not start with a run`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('pairs both families under every name and scales the pixel one into place', () => {
+    for (const name of Object.keys(GLYPH) as (keyof typeof GLYPH)[]) {
+      const markup = ICON[name];
+      expect(markup, name).toContain('class="i-vec"');
+      expect(markup, name).toContain(
+        'class="i-px" transform="scale(1.5) translate(0 0.5)" fill="none" stroke="currentColor" stroke-width="1" shape-rendering="crispEdges"',
+      );
+      expect(markup, name).toContain(`<path d="${PIXEL_ICON[name]}"/>`);
+    }
+  });
+
+  it('leaves the brand marks out of the pixel swap', () => {
+    // GitHub, LinkedIn, Telegram, Hugging Face and the community bubble are
+    // someone else's logo drawn as a filled silhouette. Aliasing it onto a cell
+    // grid degrades the letterform inside it, so a theme recolours a brand mark
+    // and never redraws it.
+    for (const [name, markup] of Object.entries(BRAND_ICON)) {
+      expect(markup, name).not.toContain('i-px');
+    }
+    const stray = Object.keys(BRAND_ICON).filter((name) => name in PIXEL_ICON);
+    expect(stray, 'a brand mark has no pixel twin').toEqual([]);
   });
 });
 

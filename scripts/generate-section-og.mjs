@@ -17,7 +17,7 @@
 //     accent rule under the role, the URL footer at the bottom;
 //   • a muted one-cell panel frame at {56,196,692,302} — the graph banner's
 //     stage, kept so the two banners read as one family;
-//   • the section's OWN icon inside that stage (ICON[section.icon]), drawn with
+//   • the section's OWN icon inside that stage (GLYPH[section.icon]), drawn with
 //     shape-rendering="crispEdges" so the 1-cell stroke rasterises to hard
 //     pixel edges instead of an anti-aliased halo;
 //   • a lattice cell on the right: muted halo hexagon + the accent ring inside
@@ -47,7 +47,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { SECTIONS, sectionOgPath } from '../src/lib/sections.ts';
-import { ICON } from '../src/lib/icons.ts';
+import { GLYPH } from '../src/lib/icons.ts';
 import { hexPoints, hexPointsFlat } from '../src/lib/brand.ts';
 import {
   GLYPHS,
@@ -169,7 +169,7 @@ function buildSvg(section, locale, accent) {
   // The caption is gated against the panel it sits on, not the canvas edge.
   fits(label, 186, PANEL.x + PANEL.w, 1, 1);
 
-  const glyph = ICON[section.icon];
+  const glyph = GLYPH[section.icon];
   if (!glyph) throw new Error(`section "${section.key}": unknown icon "${section.icon}"`);
 
   const iconX = PANEL.x + (PANEL.w - ICON_BOX) / 2;

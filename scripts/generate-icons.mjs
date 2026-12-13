@@ -36,7 +36,7 @@ import path from 'node:path';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
 
-import { ICON } from '../src/lib/icons.ts';
+import { GLYPH } from '../src/lib/icons.ts';
 import { SECTIONS } from '../src/lib/sections.ts';
 import { CREAM_SURFACE, hexPathFlat } from '../src/lib/brand.ts';
 
@@ -116,7 +116,7 @@ const EXTRA = {
  * stroke is 0.93px at 16px and still reads at 96px. The frame costs the 2 units
  * the unframed 58-unit box used to take.
  */
-const GLYPH = { box: 60, stroke: 2.5 };
+const BOX = { box: 60, stroke: 2.5 };
 
 /**
  * One 100×100 icon: the orange frame, the cream cell, then the blue glyph.
@@ -125,13 +125,13 @@ const GLYPH = { box: 60, stroke: 2.5 };
  * dot) so they stay orange instead of falling back to black.
  */
 const draw = (glyph) => {
-  const scale = (GLYPH.box / 24).toFixed(4);
-  const offset = (100 - GLYPH.box) / 2;
+  const scale = (BOX.box / 24).toFixed(4);
+  const offset = (100 - BOX.box) / 2;
   return [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">',
     `  <path fill="${FRAME}" d="${FRAME_OUTER}"/>`,
     `  <path fill="${FILL}" d="${FRAME_INNER}"/>`,
-    `  <g fill="none" stroke="${INK}" stroke-width="${GLYPH.stroke}" stroke-linecap="round" stroke-linejoin="round" color="${INK}" transform="translate(${offset} ${offset}) scale(${scale})">${glyph}</g>`,
+    `  <g fill="none" stroke="${INK}" stroke-width="${BOX.stroke}" stroke-linecap="round" stroke-linejoin="round" color="${INK}" transform="translate(${offset} ${offset}) scale(${scale})">${glyph}</g>`,
     '</svg>',
     '',
   ].join('\n');
@@ -141,15 +141,15 @@ mkdirSync(ICON_DIR, { recursive: true });
 
 const written = [];
 for (const section of SECTIONS) {
-  const glyph = ICON[section.icon];
-  if (!glyph) throw new Error(`section ${section.key}: ICON.${section.icon} is missing`);
+  const glyph = GLYPH[section.icon];
+  if (!glyph) throw new Error(`section ${section.key}: GLYPH.${section.icon} is missing`);
   const file = path.join(ICON_DIR, `favicon-${section.key}.svg`);
   writeFileSync(file, draw(glyph));
   written.push(section.key);
 }
 for (const [key, glyphName] of Object.entries(EXTRA)) {
-  const glyph = ICON[glyphName];
-  if (!glyph) throw new Error(`favicon ${key}: ICON.${glyphName} is missing`);
+  const glyph = GLYPH[glyphName];
+  if (!glyph) throw new Error(`favicon ${key}: GLYPH.${glyphName} is missing`);
   writeFileSync(path.join(ICON_DIR, `favicon-${key}.svg`), draw(glyph));
   written.push(key);
 }

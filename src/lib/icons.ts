@@ -8,15 +8,23 @@
  * letting them drift. This is the contract: components reference a NAME, never
  * a path.
  *
- * Two maps, because they are two different drawings:
- *   - `ICON`       — 24×24 **stroke** glyphs (`fill="none" stroke="currentColor"`,
- *                    width 2), the lucide-style family the nav already used.
+ * Three maps, because they are three different drawings:
+ *   - `GLYPH`      — 24×24 **stroke** glyphs (`fill="none" stroke="currentColor"`,
+ *                    width 2), the lucide-style family the nav already used. The
+ *                    one hand-authored set; the favicon and OG generators read it.
+ *   - `PIXEL_ICON` — the same drawings quantised onto a 16×16 cell grid, GENERATED
+ *                    from `GLYPH` by `bun run icons:pixel` (`icons-pixel.ts`).
  *   - `BRAND_ICON` — 24×24 **filled** brand logos (GitHub, LinkedIn, Telegram),
- *                    which are solid shapes, not strokes.
+ *                    which are solid shapes, not strokes. No pixel variant: a
+ *                    theme does not redraw somebody else's logo.
  *
- * Animated toggles (theme / nav / search / ask-me) do NOT belong here: they are
- * morph targets driven by the `morphicons` package, which needs raw `d` strings
- * and a `<morph-icon>` element. This module is for static glyphs only.
+ * `ICON` is the render contract: it pairs `GLYPH` with `PIXEL_ICON` under one
+ * name, and the stylesheet decides which family the active theme shows.
+ *
+ * Animated morphs (the arrow on a project card, the AskMe bubble) do NOT belong
+ * here: they are morph targets driven by the `morphicons` package, which needs raw
+ * `d` strings and a `<morph-icon>` element. Static glyphs — including the theme
+ * and drawer toggles, which swap by CSS on `data-theme` — all live here.
  *
  * Consumers:
  *   - `<Icon name="home" />`            (`src/components/Icon.astro`) — preferred
@@ -27,13 +35,15 @@
  * an icon that is the ONLY label of a control must be paired with an
  * `aria-label` on the control, not on the icon.
  */
+import { PIXEL_ICON } from './icons-pixel';
+
 /** One drawing, two names: `manager` is the persona row in the nav, `briefcase`
  *  is the header's hiring route. Same briefcase on purpose — a second variant of
  *  the same object in one site is drift, not hierarchy. */
 const BRIEFCASE =
   '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>';
 
-export const ICON = {
+export const GLYPH = {
   // --- routes / header ---------------------------------------------------
   home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
   projects:
@@ -126,10 +136,49 @@ export const ICON = {
     '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
   layers:
     '<path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/>',
+  // The cyberpunk theme toggle's glyph: a bolt is what that theme is called in
+  // the toggle's own label, and it must come from here like every other glyph so
+  // it joins the pixel family too (`Base.astro` used to carry a local `d`).
+  bolt: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
   book: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
 } as const;
 
-export type IconName = keyof typeof ICON;
+export type IconName = keyof typeof GLYPH;
+
+/**
+ * One name, two families. Components render `ICON.<name>`, which carries the
+ * stroke drawing and — because every glyph has one — the pixel drawing beside it;
+ * `global.css` shows exactly one per theme (`.i-vec` on dark/light, `.i-px` on
+ * cyberpunk). Nothing in a component has to know which theme is on: the swap is
+ * three attribute selectors, the same trick the theme toggle's glyphs use.
+ *
+ * The pixel family is GENERATED from `GLYPH` (`bun run icons:pixel`), never drawn
+ * by hand, so editing a path here and regenerating cannot leave the two families
+ * disagreeing — and `tests/lib/icons.test.ts` fails when a name is missing, off
+ * the 1.5-unit grid, or drawn with anything but horizontal runs.
+ *
+ * The wrapper maps the 16×16 cell grid onto the 24-unit box: one cell is 1.5
+ * units, each row of cells is one butt-capped run at `stroke-width: 1`, and
+ * `translate(0 0.5)` puts that run on its row's centre line. `crispEdges` stops
+ * the browser from softening the cell edges back into a vector.
+ */
+const PIXEL_GROUP =
+  'class="i-px" transform="scale(1.5) translate(0 0.5)" fill="none" ' +
+  'stroke="currentColor" stroke-width="1" shape-rendering="crispEdges"';
+
+const families = (name: IconName, vector: string) => {
+  const pixel = (PIXEL_ICON as Record<string, string | undefined>)[name];
+  const vectorGroup = `<g class="i-vec">${vector}</g>`;
+  return pixel ? `${vectorGroup}<g ${PIXEL_GROUP}><path d="${pixel}"/></g>` : vectorGroup;
+};
+
+/** The render contract: name → both families' markup, one `ICON.name` per call. */
+export const ICON = Object.fromEntries(
+  (Object.entries(GLYPH) as [IconName, string][]).map(([name, vector]) => [
+    name,
+    families(name, vector),
+  ]),
+) as Record<IconName, string>;
 
 /** Filled 24×24 marks — solid shapes, not strokes. Mostly external brand logos;
  *  `community` is the one UI mark that lives here rather than in `ICON` because
