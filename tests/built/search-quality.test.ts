@@ -324,8 +324,25 @@ afterAll(async () => {
   server?.kill();
 });
 
+/** Wait for the engine to paint, not for a wall-clock second: on a loaded CI
+ *  runner (run 49168411817) the fixed sleep read 0 links and looked like a
+ *  wiring regression. A title-fallback result is still one link, so the `> 1`
+ *  assertion below keeps exactly the teeth it had before. */
+async function waitForSearchResults(page: import('playwright').Page): Promise<void> {
+  await page.waitForFunction(
+    () => document.querySelectorAll('#search-results a').length > 0,
+    null,
+    { timeout: 5000 },
+  );
+}
+
 async function searchInUi(path: string, query: string, facet?: string): Promise<string[]> {
   const page = await browser!.newPage();
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(`console: ${m.text()}`);
+  });
   try {
     await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle' });
     // On `/` the `/` shortcut belongs to the top bar's search, so open the
@@ -335,14 +352,18 @@ async function searchInUi(path: string, query: string, facet?: string): Promise<
     await page.locator('#nav-toggle').click();
     await page.locator('#search-toggle').click();
     await page.locator('#search-input').fill(query);
-    await page.waitForTimeout(1000);
+    await waitForSearchResults(page);
     if (facet) {
       await page.locator(`[data-facet="${facet}"]`).click();
-      await page.waitForTimeout(1000);
+      await waitForSearchResults(page);
+      await page.waitForTimeout(300); // let the facet filter settle
     }
-    return await page.evaluate(() =>
+    const routes = await page.evaluate(() =>
       [...document.querySelectorAll('#search-results a')].map((a) => a.getAttribute('href') ?? ''),
     );
+    if (!routes.length && errors.length)
+      throw new Error(`search produced no results; browser errors: ${errors.join(' | ')}`);
+    return routes;
   } finally {
     await page.close();
   }

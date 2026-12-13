@@ -10,11 +10,15 @@
 
 import { describe, it, expect, beforeAll, afterAll } from 'bun:test';
 import { existsSync } from 'node:fs';
+import { request } from 'node:http';
 import { resolve } from 'node:path';
 import type { Subprocess } from 'bun';
 
 const ROOT = resolve(__dirname, '../..');
-const PORT = 4900 + Math.floor(Math.random() * 300);
+const DIST = resolve(ROOT, 'dist');
+// Distinct from search-page (4900..5199) and search-quality (4600..4899):
+// two servers on one port make the health gate answer from the wrong process.
+const PORT = 5200 + Math.floor(Math.random() * 300);
 const BASE = `http://localhost:${PORT}`;
 
 const CHROME = [
@@ -25,6 +29,24 @@ const CHROME = [
 
 let server: Subprocess | null = null;
 let browser: import('playwright').Browser | null = null;
+
+/** tests/preload.ts installs happy-dom, whose fetch shim rejects same-host
+ *  requests as CORS. Plain node:http is outside that shim — with global fetch
+ *  the loop below burned its full 10 s on every CI run and left too little of
+ *  the 30 s hook budget for chromium.launch (run 49168411817). */
+function httpGet(path: string): Promise<{ status: number; body: string }> {
+  return new Promise((done, fail) => {
+    const req = request(`${BASE}${path}`, { timeout: 2000 }, (res) => {
+      let body = '';
+      res.setEncoding('utf8');
+      res.on('data', (c) => (body += c));
+      res.on('end', () => done({ status: res.statusCode ?? 0, body }));
+    });
+    req.on('error', fail);
+    req.on('timeout', () => req.destroy(new Error('timeout')));
+    req.end();
+  });
+}
 
 beforeAll(async () => {
   if (!CHROME) return;
@@ -37,7 +59,8 @@ beforeAll(async () => {
   const deadline = Date.now() + 10_000;
   while (Date.now() < deadline) {
     try {
-      if ((await fetch(`${BASE}/projects/sql/`)).ok) break;
+      const { status, body } = await httpGet('/__health');
+      if (status === 200 && JSON.parse(body).root === DIST) break;
     } catch {
       /* not up yet */
     }
