@@ -4,8 +4,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "astro dev",
-    "start": "astro dev",
+    "dev": "LAUNCH_EDITOR=$HOME/.local/bin/zed-open astro dev",
+    "start": "LAUNCH_EDITOR=$HOME/.local/bin/zed-open astro dev",
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
     "astro": "astro",

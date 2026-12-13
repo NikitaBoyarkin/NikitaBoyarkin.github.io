@@ -18,7 +18,14 @@ bun install
 
 # Start dev server (default port 4321)
 bun run dev
+```
 
+`bun run dev` (and `bun run start`) starts with `LAUNCH_EDITOR=$HOME/.local/bin/zed-open`.
+That makes "open in editor" in the Astro dev toolbar (Xray islands, Audit findings) and in
+the error overlay open the file as a tab **in the project window**, at the right line —
+`zed <file>` on its own would open a new single-file window instead.
+
+```bash
 # Build for production
 bun run build
 
