@@ -135,5 +135,13 @@ renders/
 reports/project-views-*.html
 reports/project-views-*.csv
 
+# Morph render assets (scripts/morph-hex-arrow.mjs) — generated binaries only;
+# the written verdict in outputs/**/morph-hex-arrow/README.md stays tracked.
+/outputs/**/*.mp4
+/outputs/**/*.mov
+/outputs/**/frames/
+/outputs/**/*-contact.png
+/outputs/**/strip-*.png
+
 # Rust build output — the crate is the OG pixel engine (scripts/lib/pixel-og.mjs)
 rust/*/target/
