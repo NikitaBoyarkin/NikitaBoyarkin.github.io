@@ -1,7 +1,8 @@
 // Homepage knowledge-graph OG banner generator (v2).
-// Renders a 1200x630 branded SVG: the left side carries a compact identity
-// header over the REAL content graph (same builder + build-time layout as
-// /graph/ and /graph.json), the right side is the hexagon-clipped portrait.
+// Renders a 1200x630 branded SVG: a centred identity header sits over the REAL
+// content graph (same builder + build-time layout as /graph/ and /graph.json),
+// with the hexagon-clipped portrait on the right. The panel art keeps its
+// column; only the type and the NB mark are centred.
 // Converts it to PNG via rsvg-convert into public/images/og/portfolio-graph-v2.png.
 //
 // Single source of truth: imports buildGraph / layoutRadial / TOPICS and the
@@ -42,7 +43,7 @@ import {
   hexPoints,
   hexPointsFlat,
 } from '../src/lib/brand.ts';
-import { glyphRects, measure } from './lib/pixel-font.mjs';
+import { centeredX, glyphRects, measure } from './lib/pixel-font.mjs';
 import { RAMP, SS, gridOf, renderPixelBanner } from './lib/pixel-og.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -153,8 +154,6 @@ const R = (x, y, rw, rh, fill) =>
   `<rect x="${C(x)}" y="${C(y)}" width="${C(rw)}" height="${C(rh)}" fill="${fill}"/>`;
 const T = (text, x, y, size, fill, gap = 0) =>
   glyphRects(text, C(x), C(y), { scale: size * SS, fill, advanceGap: gap }).join('');
-/** Bitmap text takes its origin at the TOP cell; the layout numbers are baselines. */
-const top = (baseline, size = 1) => baseline - 7 * size * b;
 const fits = (text, x, maxX, size, gap = 0) => {
   const px = x + (measure(text) + gap * (text.length - 1)) * size * b;
   if (px > maxX) throw new Error(`"${text}" is ${Math.round(px)}px, only ${maxX - x} available`);
@@ -186,7 +185,9 @@ const HEX_PHOTO = hexPoints(PC.cx, PC.cy, PC.r - 7);
 // The photo box has to reach the hexagon's left flank at x=743, otherwise the
 // filled accent polygon shows through as a coral band inside the frame.
 const PORTRAIT_BOX = { x: 735, y: 20, w: 490, h: 600 };
-const LOGO = { cx: 113.5, cy: 101.5, r: 52.9 };
+// Smaller than the per-content hexagon (r 45 vs 52.9) so name and rule still
+// clear the panel above them; the inner ring stays wide enough for the NB glyph.
+const LOGO = { cx: 600, cy: 55, r: 45 };
 const portraitData = `data:image/jpeg;base64,${readFileSync(PORTRAIT).toString('base64')}`;
 
 const scalePoints = (points, factor) =>
@@ -195,16 +196,37 @@ const scalePoints = (points, factor) =>
     .map((p) => p.split(',').map((v) => Math.round(Number(v) * factor)).join(','))
     .join(' ');
 
-// --- identity type. Each string is gated against the column it owns, so a
-// string that does not fit fails here instead of overprinting the portrait.
+// --- identity type. Every line is centred on the canvas and gated against it.
+// Top band: hexagon 10..100px, name 105..140px, rule 150..153px, panel at 196.
+// Name stays size 1: at size 2 its 730px centred line would overprint the
+// portrait's left flank (x≈859 at y=140).
+// Footer stack: panel ends at 498px, then three 35px lines with 5px of air.
 const NAME = 'Nikita Boyarkin';
 const ROLE = 'PRODUCT / DATA ANALYST';
 const LABEL = 'ГРАФ КОНТЕНТА';
 const SITE_URL = 'NIKITABOYARKIN.GITHUB.IO';
-fits(NAME, 186, 940, 2);
-fits(ROLE, 186, 940, 1, 1);
-fits(LABEL, 56, 860, 1, 1);
-fits(SITE_URL, 56, 1150, 1, 1);
+const NAME_Y = 105;
+const RULE_Y = 150;
+const RULE_W = 110;
+const LABEL_Y = 505;
+const ROLE_Y = 545;
+const FOOTER_Y = 585;
+const centered = (text, size = 1, gap = 0) => centeredX(text, { size, gap, block: b });
+fits(NAME, centered(NAME), 1200);
+fits(ROLE, centered(ROLE, 1, 1), 1200, 1, 1);
+fits(LABEL, centered(LABEL, 1, 1), 1200, 1, 1);
+fits(SITE_URL, centered(SITE_URL, 1, 1), 1200, 1, 1);
+if (LOGO.cy + LOGO.r >= NAME_Y)
+  throw new Error(`hexagon bottom ${LOGO.cy + LOGO.r}px overlaps the name at ${NAME_Y}px`);
+if (NAME_Y + 7 * b >= RULE_Y)
+  throw new Error(`name bottom ${NAME_Y + 7 * b}px overlaps the rule at ${RULE_Y}px`);
+if (RULE_Y + 3 >= PANEL.y)
+  throw new Error(`rule bottom ${RULE_Y + 3}px overlaps the panel at ${PANEL.y}px`);
+if (PANEL.y + PANEL.h >= LABEL_Y)
+  throw new Error(`panel bottom ${PANEL.y + PANEL.h}px overlaps the label at ${LABEL_Y}px`);
+for (const [upper, lower] of [[LABEL_Y, ROLE_Y], [ROLE_Y, FOOTER_Y]])
+  if (upper + 7 * b >= lower) throw new Error(`footer lines ${upper}px and ${lower}px overlap`);
+if (FOOTER_Y + 7 * b > h * b) throw new Error(`footer ends at ${FOOTER_Y + 7 * b}px, past the canvas`);
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w * SS}" height="${h * SS}" viewBox="0 0 ${w * SS} ${h * SS}">
   <defs>
@@ -218,11 +240,11 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.
   <polygon points="${scalePoints(hexPointsFlat(LOGO.cx, LOGO.cy, LOGO.r), SS / b)}" fill="${ACCENT}"/>
   <polygon points="${scalePoints(hexPointsFlat(LOGO.cx, LOGO.cy, LOGO.r - b * 1.6), SS / b)}" fill="${SURFACE}"/>
   ${glyphRects('NB', C(LOGO.cx - b * 5), C(LOGO.cy - b * 3.5), { scale: SS, fill: INK }).join('')}
-  ${T(NAME, 186, top(82, 2), 2, INK)}
-  ${T(ROLE, 186, 96, 1, INK, 1)}
-  ${R(186, 140, 110, 3, ACCENT)}
-  ${T(LABEL, 56, 150, 1, INK, 1)}
-  ${T(SITE_URL, 56, 550, 1, INK, 1)}
+  ${T(NAME, centered(NAME), NAME_Y, 1, INK)}
+  ${R((1200 - RULE_W) / 2, RULE_Y, RULE_W, 3, ACCENT)}
+  ${T(LABEL, centered(LABEL, 1, 1), LABEL_Y, 1, INK, 1)}
+  ${T(ROLE, centered(ROLE, 1, 1), ROLE_Y, 1, INK, 1)}
+  ${T(SITE_URL, centered(SITE_URL, 1, 1), FOOTER_Y, 1, INK, 1)}
   <polygon points="${scalePoints(HEX_RING, SS / b)}" fill="${ACCENT}"/>
   <image x="${S(PORTRAIT_BOX.x)}" y="${S(PORTRAIT_BOX.y)}" width="${S(PORTRAIT_BOX.w)}" height="${S(PORTRAIT_BOX.h)}" preserveAspectRatio="xMidYMid slice" image-rendering="pixelated" clip-path="url(#hexPhoto)" xlink:href="${portraitData}" href="${portraitData}"/>
 </svg>`;

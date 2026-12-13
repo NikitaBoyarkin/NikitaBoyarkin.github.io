@@ -15,7 +15,7 @@ import {
   assertBlocks,
   renderPixelBanner,
 } from '../../scripts/lib/pixel-og.mjs';
-import { GLYPHS, assertCovered, measure } from '../../scripts/lib/pixel-font.mjs';
+import { GLYPHS, assertCovered, centeredX, measure } from '../../scripts/lib/pixel-font.mjs';
 import { SECTIONS } from '../../src/lib/sections';
 
 /**
@@ -242,12 +242,12 @@ describe('text fit', () => {
   const fitsColumn = (text: string, x: number, maxX: number, size: number, gap = 0) =>
     x + cellWidth(text, size, gap) * block <= maxX;
 
-  it('fits the section label and URL inside their generator columns', () => {
+  it('fits the centred section label and URL inside the canvas', () => {
     const generator = fs.readFileSync(GENERATOR, 'utf8');
     // Anti-drift for the copied geometry: these are the generator's call sites.
-    expect(generator).toContain('const PANEL = { x: 56,');
-    expect(generator).toContain('fits(upper, 186, PANEL.x + PANEL.w, 1, 1)');
-    expect(generator).toContain('fits(SITE_URL, PANEL.x, 1150, 1, 1)');
+    expect(generator).toContain('const PANEL = { x: (1200 - 692) / 2,');
+    expect(generator).toContain('fits(upper, labelX, 1200, 1, 1)');
+    expect(generator).toContain('fits(SITE_URL, centeredX(SITE_URL, { gap: 1, block: b }), 1200, 1, 1)');
     // The identity stack is gone — no name, no role is drawn on the card.
     expect(generator).not.toContain('PRODUCT / DATA ANALYST');
     expect(generator).not.toContain("const NAME =");
@@ -256,12 +256,15 @@ describe('text fit', () => {
     expect(measure('PRODUCT / DATA ANALYST')).toBe(104);
     expect(measure('NIKITABOYARKIN.GITHUB.IO')).toBe(116);
 
-    expect(fitsColumn('ENGINEERING', 186, 56 + 692, 1, 1)).toBe(true);
-    expect(fitsColumn('NIKITABOYARKIN.GITHUB.IO', 56, 1150, 1, 1)).toBe(true);
+    const startOf = (text: string) => centeredX(text, { gap: 1, block: block });
+    expect(fitsColumn('ENGINEERING', startOf('ENGINEERING'), 1200, 1, 1)).toBe(true);
+    expect(fitsColumn('NIKITABOYARKIN.GITHUB.IO', startOf('NIKITABOYARKIN.GITHUB.IO'), 1200, 1, 1)).toBe(true);
 
-    // Negative control: the retired role line at 2x overflows the label column,
-    // so the gate has teeth.
-    expect(fitsColumn('PRODUCT / DATA ANALYST', 186, 56 + 692, 2, 1)).toBe(false);
+    // Negative control: the retired role line at 2x is wider than the canvas,
+    // so the centring helper has teeth.
+    expect(() => centeredX('PRODUCT / DATA ANALYST', { size: 2, gap: 1, block: block })).toThrow(
+      /wider than/,
+    );
   });
 
   it('has no card title whose widest word overflows the 130-cell title box', () => {

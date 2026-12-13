@@ -262,6 +262,29 @@ function runs(bits, x, y, scale, fill) {
   return out;
 }
 
+/**
+ * Cell-snapped start X for a bitmap line centred on a canvas.
+ *
+ * Every generator draws text with `advanceGap` on non-space glyphs, so the line
+ * width is `measure(text) + gap * nonSpace`, in cells. Measuring with that same
+ * rule here makes the ink block's midpoint the canvas midpoint, to within the
+ * one cell that snapping to the grid can cost. Composed glyphs (Й/Ё) advance by
+ * their base glyph width in both places, so they centre correctly too.
+ *
+ * `block` is the pixel size of one cell; the result is always a whole cell, so
+ * callers can pass it straight to `C()`/`T()` without a rounding drift.
+ */
+export function centeredX(text, { canvas = 1200, size = 1, gap = 0, block = 5 } = {}) {
+  const nonSpace = [...String(text)].filter((ch) => ch !== ' ' && ch !== '\u00a0').length;
+  const cells = measure(text) + gap * nonSpace;
+  const px = (canvas - cells * size * block) / 2;
+  if (px < 0)
+    throw new Error(
+      `"${text}" is ${Math.round(cells * size * block)}px, wider than the ${canvas}px canvas`,
+    );
+  return Math.round(px / block) * block;
+}
+
 /** Every glyph in the table, for the coverage test. */
 export const GLYPHS = G;
 export const OVER_ROWS = OVER;

@@ -13,10 +13,10 @@
 // scripts/lib/pixel-font.mjs, so neither fontconfig nor a vendored TTF takes any
 // part in these cards.
 //
-// Composition is the graph banner's, one for one (generate-graph-og.mjs): top
-// accent bar, NB hexagon, the section label on the hexagon's centre line, the
-// URL footer at y=550 and the MUTED panel at {56,196,692,302}. The panel's
-// content is this card's own — the title.
+// Composition is centred, not left-stacked: top accent bar, NB hexagon on the
+// canvas centre line, the section label under it, the MUTED panel centred at
+// {254,196,692,302} with the title on the canvas centre, and the URL footer
+// centred at y=550. The panel's content is this card's own — the title.
 //
 // Title rules (the thing this generator exists for):
 //   • wrapped by words into at most two lines, each measured in CELLS and gated
@@ -63,6 +63,7 @@ import {
   GLYPHS,
   OVER_ROWS,
   assertCovered,
+  centeredX,
   glyphRects,
   measure,
 } from './lib/pixel-font.mjs';
@@ -178,12 +179,16 @@ const T = (text, x, y, size, fill, gap = 0) =>
   drawText(text, C(x), C(y), { scale: size * SS, fill, advanceGap: gap });
 
 // --- Layout, copied from generate-graph-og.mjs ------------------------------
-const PANEL = { x: 56, y: 196, w: 692, h: 302 };
-const LOGO = { cx: 113.5, cy: 101.5, r: 52.9 };
+const PANEL = { x: (1200 - 692) / 2, y: 196, w: 692, h: 302 };
+// Top band (0..196): hexagon at 22..128px, label at 140..175px — no overlap,
+// and both clear of the panel frame above them.
+const LOGO = { cx: 600, cy: 75, r: 52.9 };
+const LABEL_Y = 140;
 const SITE_URL = 'NIKITABOYARKIN.GITHUB.IO';
 
-// Title box: 130 cells of the panel's 138, leaving ~3.5 cells of clearance to
-// the frame on each side and centred on the panel's optical middle.
+// 130-cell wrap budget inside the centred panel's 138 cells, leaving ~4 cells
+// of clearance on each side. Lines are placed with centeredX(), so the budget
+// controls wrapping only — never the final x.
 const TITLE = { x: 75, maxX: 725, size: 1, gap: 1 };
 const TITLE_CELLS = Math.floor((TITLE.maxX - TITLE.x) / b); // 130
 const GLYPH_LINE = 7; // cells, capital height of the 5x7 font
@@ -262,26 +267,41 @@ function wrapTitle(raw) {
   return { lines: [head, `${body}${TRUNC}`], truncated: true };
 }
 
-/** The title block, vertically centred in the panel's cell interior. */
+/** The title block, centred in the panel on both axes (cell-snapped x). */
 function titleRects(lines) {
   const panelTop = Math.ceil(PANEL.y / b);
   const panelBottom = Math.floor((PANEL.y + PANEL.h) / b);
   const block = lines.length * GLYPH_LINE + (lines.length - 1) * (LINE_LEAD - GLYPH_LINE);
   const firstTop = panelTop + Math.floor((panelBottom - panelTop + 1 - block) / 2);
   return lines
-    .map((line, k) => T(line, TITLE.x, (firstTop + k * LINE_LEAD) * b, TITLE.size, INK, TITLE.gap))
+    .map((line, k) =>
+      T(
+        line,
+        centeredX(line, { size: TITLE.size, gap: TITLE.gap, block: b }),
+        (firstTop + k * LINE_LEAD) * b,
+        TITLE.size,
+        INK,
+        TITLE.gap,
+      ),
+    )
     .join('\n  ');
 }
 
 // --- Fixed identity strings: coverage + width gates --------------------------
 for (const text of [SITE_URL, 'NB']) assertCovered(text);
-fits(SITE_URL, PANEL.x, 1150, 1, 1);
+fits(SITE_URL, centeredX(SITE_URL, { gap: 1, block: b }), 1200, 1, 1);
 
 function buildSvg(title, label) {
   const upper = String(label).toUpperCase();
   assertPaintable(upper);
-  // The label is gated against the panel it sits on, not the canvas edge.
-  fits(upper, 186, PANEL.x + PANEL.w, 1, 1);
+  const labelX = centeredX(upper, { gap: 1, block: b });
+  // Centred lines are gated against the canvas, not a left-hand column.
+  fits(upper, labelX, 1200, 1, 1);
+  // The identity stack must not collide with the frame below it.
+  if (LOGO.cy + LOGO.r >= LABEL_Y)
+    throw new Error(`hexagon bottom ${LOGO.cy + LOGO.r}px overlaps the label at ${LABEL_Y}px`);
+  if (LABEL_Y + GLYPH_LINE * b >= PANEL.y)
+    throw new Error(`label bottom ${LABEL_Y + GLYPH_LINE * b}px overlaps the panel at ${PANEL.y}px`);
 
   const { lines, truncated } = wrapTitle(title);
 
@@ -293,8 +313,8 @@ function buildSvg(title, label) {
   <polygon points="${scalePoints(hexPointsFlat(LOGO.cx, LOGO.cy, LOGO.r), SS / b)}" fill="${ACCENT}"/>
   <polygon points="${scalePoints(hexPointsFlat(LOGO.cx, LOGO.cy, LOGO.r - b * 1.6), SS / b)}" fill="${SURFACE}"/>
   ${glyphRects('NB', C(LOGO.cx - b * 5), C(LOGO.cy - b * 3.5), { scale: SS, fill: INK }).join('')}
-  ${T(upper, 186, 84, 1, INK, 1)}
-  ${T(SITE_URL, PANEL.x, 550, 1, INK, 1)}
+  ${T(upper, labelX, LABEL_Y, 1, INK, 1)}
+  ${T(SITE_URL, centeredX(SITE_URL, { gap: 1, block: b }), 550, 1, INK, 1)}
 </svg>`;
   return { svg, truncated };
 }

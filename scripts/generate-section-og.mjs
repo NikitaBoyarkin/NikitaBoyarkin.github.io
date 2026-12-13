@@ -12,17 +12,17 @@
 //
 // Composition (coordinates are 1200x630 px, snapped to cells by C()):
 //   • top accent bar, one cell tall, in the section's ramp hue;
-//   • NB logo hexagon top-left (hexPointsFlat), same box as the graph banner;
-//   • identity: `Nikita Boyarkin` at 2x, `PRODUCT / DATA ANALYST` at 1x, the
-//     accent rule under the role, the URL footer at the bottom;
+//   • NB logo hexagon centred on the canvas (hexPointsFlat), same size as the
+//     per-content cards;
+//   • identity: the section name in caps centred under the logo at y=140, and
+//     the URL footer centred at y=550 — no left-hand text column;
 //   • a muted one-cell panel frame at {56,196,692,302} — the graph banner's
 //     stage, kept so the two banners read as one family;
 //   • the section's OWN icon inside that stage (GLYPH[section.icon]), drawn with
 //     shape-rendering="crispEdges" so the 1-cell stroke rasterises to hard
 //     pixel edges instead of an anti-aliased halo;
 //   • a lattice cell on the right: muted halo hexagon + the accent ring inside
-//     it, the pixel form of the old banner's decor field;
-//   • the section name in caps at y=150, directly above the frame.
+//     it, the pixel form of the old banner's decor field.
 //
 // Accent hues come from SECTION_RAMP, whose values are RAMP steps only. The
 // site's own teal/magenta tokens are not on the eight-step ramp, so the
@@ -53,6 +53,7 @@ import {
   GLYPHS,
   OVER_ROWS,
   assertCovered,
+  centeredX,
   glyphRects,
   measure,
 } from './lib/pixel-font.mjs';
@@ -69,8 +70,6 @@ const S = (v) => Math.round((v / b) * SS);
 const C = (v) => Math.round(v / b) * SS;
 const R = (x, y, rw, rh, fill) =>
   `<rect x="${C(x)}" y="${C(y)}" width="${C(rw)}" height="${C(rh)}" fill="${fill}"/>`;
-/** Bitmap text takes its origin at the TOP cell; the layout numbers are baselines. */
-const top = (baseline, size = 1) => baseline - 7 * size * b;
 const fits = (text, x, maxX, size, gap = 0) => {
   const px = x + (measure(text) + gap * (text.length - 1)) * size * b;
   if (px > maxX) throw new Error(`"${text}" is ${Math.round(px)}px, only ${maxX - x} available`);
@@ -84,7 +83,9 @@ const scalePoints = (points, factor) =>
 // --- Layout, shared by both locales -----------------------------------------
 const PANEL = { x: 56, y: 196, w: 692, h: 302 };
 const SITE_URL = 'NIKITABOYARKIN.GITHUB.IO';
-const LOGO = { cx: 113.5, cy: 101.5, r: 52.9 };
+// Same top band as the per-content cards: hexagon 22..128px, caption 140..175px.
+const LOGO = { cx: 600, cy: 75, r: 52.9 };
+const LABEL_Y = 140;
 // The right-hand cell: the old banner's halo + accent ring, pixelated.
 const DECOR = { cx: 962, cy: 336, haloR: 150, ringR: 66 };
 // Section icon stage: a 240px box (48 cells) centred in the panel.
@@ -162,13 +163,17 @@ const T = (text, x, y, size, fill, gap = 0) =>
 
 // --- Gates: fixed strings first ---------------------------------------------
 for (const text of [SITE_URL, 'NB']) assertCovered(text);
-fits(SITE_URL, 56, 1150, 1, 1);
+fits(SITE_URL, centeredX(SITE_URL, { gap: 1, block: b }), 1200, 1, 1);
+if (LOGO.cy + LOGO.r >= LABEL_Y)
+  throw new Error(`hexagon bottom ${LOGO.cy + LOGO.r}px overlaps the caption at ${LABEL_Y}px`);
+if (LABEL_Y + 7 * b >= PANEL.y)
+  throw new Error(`caption bottom ${LABEL_Y + 7 * b}px overlaps the panel at ${PANEL.y}px`);
 
 function buildSvg(section, locale, accent) {
   const label = section.label[locale].toUpperCase();
   assertPaintable(label);
-  // The caption is gated against the panel it sits on, not the canvas edge.
-  fits(label, 186, PANEL.x + PANEL.w, 1, 1);
+  const labelX = centeredX(label, { gap: 1, block: b });
+  fits(label, labelX, 1200, 1, 1);
 
   const glyph = GLYPH[section.icon];
   if (!glyph) throw new Error(`section "${section.key}": unknown icon "${section.icon}"`);
@@ -187,8 +192,8 @@ function buildSvg(section, locale, accent) {
   <polygon points="${scalePoints(hexPointsFlat(LOGO.cx, LOGO.cy, LOGO.r), SS / b)}" fill="${accent}"/>
   <polygon points="${scalePoints(hexPointsFlat(LOGO.cx, LOGO.cy, LOGO.r - b * 1.6), SS / b)}" fill="${SURFACE}"/>
   ${glyphRects('NB', C(LOGO.cx - b * 5), C(LOGO.cy - b * 3.5), { scale: SS, fill: INK }).join('')}
-  ${T(label, 186, 84, 1, INK, 1)}
-  ${T(SITE_URL, PANEL.x, 550, 1, INK, 1)}
+  ${T(label, labelX, LABEL_Y, 1, INK, 1)}
+  ${T(SITE_URL, centeredX(SITE_URL, { gap: 1, block: b }), 550, 1, INK, 1)}
 </svg>`;
 }
 
