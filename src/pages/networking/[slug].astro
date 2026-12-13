@@ -1,0 +1,56 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import NetworkingDetail from '../../components/NetworkingDetail.astro';
+import { withBase } from '../../lib/path';
+
+export async function getStaticPaths() {
+  const meetings = await getCollection('networking', (m) => !m.data.draft);
+  const enSlugs = new Set(
+    (await getCollection('networking-en', (m) => !m.data.draft)).map((m) =>
+      m.id.replace(/\.md$/, ''),
+    ),
+  );
+  return meetings.map((meeting) => ({
+    params: { slug: meeting.id.replace(/\.md$/, '') },
+    props: { meeting, enSlugs },
+  }));
+}
+
+const { meeting, enSlugs } = Astro.props;
+const slug = meeting.id.replace(/\.md$/, '');
+const { Content } = await render(meeting);
+const all = (await getCollection('networking', (m) => !m.data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const idx = all.findIndex((m) => m.id === meeting.id);
+const link = (m: (typeof all)[number]) => ({
+  title: m.data.title,
+  href: withBase(`networking/${m.id.replace(/\.md$/, '')}/`),
+});
+const next = idx > 0 ? link(all[idx - 1]) : null;
+const prev = idx >= 0 && idx < all.length - 1 ? link(all[idx + 1]) : null;
+---
+
+<Base
+  title={`${meeting.data.title}: встреча — Нетворкинг | Nikita Boyarkin`}
+  description={meeting.data.description}
+  canonical={withBase(`networking/${slug}/`)}
+  counterpartHref={enSlugs.has(slug) ? withBase(`en/networking/${slug}/`) : undefined}
+  activeNav="networking"
+  lang="ru"
+  preloadImage={withBase(meeting.data.photo)}
+>
+  <NetworkingDetail
+    title={meeting.data.title}
+    date={meeting.data.date}
+    photo={meeting.data.photo}
+    description={meeting.data.description}
+    lang="ru"
+    backHref={withBase('networking/')}
+    prev={prev}
+    next={next}
+  >
+    <Content />
+  </NetworkingDetail>
+</Base>

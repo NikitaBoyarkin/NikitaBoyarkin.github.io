@@ -103,6 +103,7 @@ const SECTION_RAMP = {
   demos: RAMP[0],
   hire: RAMP[2],
   about: INK,
+  networking: RAMP[1],
   glossary: RAMP[2],
   graph: RAMP[0],
   talks: INK,

@@ -86,7 +86,7 @@ describe('rpg map — plan geometry', () => {
     expect(HIRE_CELL.col + HIRE_CELL.cols - 1, 'the hire bar runs off the grid').toBeLessThanOrEqual(
       MAP_COLS,
     );
-    expect(hireCells, 'the hire bar is not in the first row').toEqual([5, 6, 7, 8]);
+    expect(hireCells, 'the hire bar is not in the first row').toEqual([5, 6, 7]);
     expect(order[0], 'a location is placed before the hire bar').toBeGreaterThan(
       hireCells[hireCells.length - 1],
     );
@@ -96,7 +96,7 @@ describe('rpg map — plan geometry', () => {
   });
 
   it('fills the grid exactly — no empty cell on the board', () => {
-    // 4 hire cells + 12 locations = 4 × 4. A board with a hole reads as a
+    // 3 hire cells + 13 locations = 4 × 4. A board with a hole reads as a
     // half-finished plan, which is the defect this pins (2026-11-29).
     const occupied = new Set<number>();
     for (let offset = 0; offset < HIRE_CELL.cols; offset += 1) {

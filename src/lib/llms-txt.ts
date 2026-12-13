@@ -127,6 +127,8 @@ export async function buildLlmsTxt(site: string): Promise<string> {
   add(`- [Home (EN)](${abs("en/")}): English mirror.`);
   add(`- [About (RU)](${abs("about/")}): background and focus — who I am, how I work, what I enjoy, collaboration format, and the offers (hiring + collaboration) with quantified proof — A/B, retention, RFM, automation.`);
   add(`- [About (EN)](${abs("en/about/")}): English mirror of the background and focus page.`);
+  add(`- [Networking (RU)](${abs("networking/")}): photos and short notes from meetups and events, one page per meeting.`);
+  add(`- [Networking (EN)](${abs("en/networking/")}): the English meetup index.`);
   add(`- [Projects (RU)](${abs("projects/")}): case catalogue — A/B tests, retention, dashboards, four views.`);
   add(`- [Projects (EN)](${abs("en/projects/")}): the English case catalogue.`);
   add(`- [Notes (RU)](${abs("notes/")}): short notes and decision logs — why a decision was made and what came of it.`);

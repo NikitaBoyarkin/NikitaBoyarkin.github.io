@@ -1,0 +1,124 @@
+---
+/**
+ * The meetup index, locale-aware: RU and EN route wrappers share this one
+ * markup tree so the two languages cannot drift apart (the TalksBoard pattern).
+ * Every href goes through withBase, every image carries intrinsic dimensions so
+ * the grid does not shift when photos arrive.
+ */
+import { getCollection } from 'astro:content';
+import { formatDate } from '../lib/date';
+import { withBase } from '../lib/path';
+
+interface Props {
+  lang: 'ru' | 'en';
+}
+
+const { lang } = Astro.props;
+const isEn = lang === 'en';
+const meetings = (
+  await getCollection(isEn ? 'networking-en' : 'networking', (m) => !m.data.draft)
+).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const slugOf = (id: string) => id.replace(/\.md$/, '');
+const hrefOf = (slug: string) => withBase(`${isEn ? 'en/' : ''}networking/${slug}/`);
+const altOf = (title: string) =>
+  isEn ? `Photo from the ${title} meetup` : `Фото со встречи ${title}`;
+---
+
+<section class="container meetups">
+  <h1 class="page-title">{isEn ? 'Networking' : 'Нетворкинг'}</h1>
+  <p class="meetups-lead">
+    {
+      isEn
+        ? 'Photos and short notes from meetups. Each meeting has its own page.'
+        : 'Фотографии и краткие заметки со встреч. У каждой встречи — своя страница.'
+    }
+  </p>
+  <ul class="meetups-grid">
+    {
+      meetings.map((meeting) => {
+        const slug = slugOf(meeting.id);
+        return (
+          <li class="meetup-item">
+            <a class="meetup-card" href={hrefOf(slug)}>
+              <img
+                class="meetup-photo"
+                src={withBase(meeting.data.photo)}
+                alt={altOf(meeting.data.title)}
+                width="1280"
+                height="960"
+                loading="lazy"
+              />
+              <span class="meetup-body">
+                <time class="meetup-date" datetime={meeting.data.date.toISOString().slice(0, 10)}>
+                  {formatDate(meeting.data.date, lang)}
+                </time>
+                <span class="meetup-title">{meeting.data.title}</span>
+                <span class="meetup-desc">{meeting.data.description}</span>
+              </span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</section>
+
+<style>
+  .meetups {
+    padding-block: var(--space-5) var(--space-6);
+  }
+  .meetups-lead {
+    color: var(--text-muted);
+    margin: 0 0 var(--space-4);
+    max-width: 60ch;
+  }
+  .meetups-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--space-3);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .meetup-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--surface-secondary);
+    color: inherit;
+    text-decoration: none;
+  }
+  .meetup-card:hover,
+  .meetup-card:focus-visible {
+    border-color: var(--text-accent);
+  }
+  .meetup-photo {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--surface-secondary);
+  }
+  .meetup-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+  .meetup-date {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+  .meetup-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  .meetup-desc {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+</style>

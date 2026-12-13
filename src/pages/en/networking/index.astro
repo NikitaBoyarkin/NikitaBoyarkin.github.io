@@ -1,0 +1,17 @@
+---
+// Networking index (EN). Thin wrapper around the shared locale-aware board.
+import Base from '../../../layouts/Base.astro';
+import NetworkingBoard from '../../../components/NetworkingBoard.astro';
+import { withBase } from '../../../lib/path';
+---
+
+<Base
+  title="Networking: meetups · EN | Nikita Boyarkin"
+  description="Photos and short notes from meetups and events — each meeting has its own page."
+  canonical={withBase('en/networking/')}
+  counterpartHref={withBase('networking/')}
+  activeNav="networking"
+  lang="en"
+>
+  <NetworkingBoard lang="en" />
+</Base>

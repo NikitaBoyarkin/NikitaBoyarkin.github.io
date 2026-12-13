@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T20:41:45.540Z",
+  "generatedAt": "2026-12-13T20:50:32.681Z",
   "root": "src/content",
   "files": {
     "volta-parts-en/retention.md": [
@@ -535,6 +535,22 @@
       "80.5",
       "80.5",
       "9"
+    ],
+    "networking-en/coffee-code-5-12-26.md": [
+      "05",
+      "12",
+      "12",
+      "2026",
+      "26",
+      "5"
+    ],
+    "networking-en/it-ai-13-12-26.md": [
+      "12",
+      "12",
+      "13",
+      "13",
+      "2026",
+      "26"
     ],
     "posts/sql-window-functions.md": [
       "0.2",
@@ -1838,6 +1854,22 @@
       "5",
       "6",
       "7"
+    ],
+    "networking/coffee-code-5-12-26.md": [
+      "05",
+      "12",
+      "12",
+      "2026",
+      "26",
+      "5"
+    ],
+    "networking/it-ai-13-12-26.md": [
+      "12",
+      "12",
+      "13",
+      "13",
+      "2026",
+      "26"
     ],
     "projects/gmv-drop-rca.md": [
       "0.9",

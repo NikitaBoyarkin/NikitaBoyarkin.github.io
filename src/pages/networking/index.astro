@@ -1,0 +1,18 @@
+---
+// Networking index (RU). The board itself is locale-aware, so RU and EN share
+// one markup tree and cannot drift apart (the TalksBoard pattern).
+import Base from '../../layouts/Base.astro';
+import NetworkingBoard from '../../components/NetworkingBoard.astro';
+import { withBase } from '../../lib/path';
+---
+
+<Base
+  title="Нетворкинг: встречи | Nikita Boyarkin"
+  description="Фотографии и краткие заметки со встреч и мероприятий — у каждой встречи своя страница."
+  canonical={withBase('networking/')}
+  counterpartHref={withBase('en/networking/')}
+  activeNav="networking"
+  lang="ru"
+>
+  <NetworkingBoard lang="ru" />
+</Base>

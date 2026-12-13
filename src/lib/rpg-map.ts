@@ -12,6 +12,7 @@
  * Two sections are deliberately absent:
  *   - `home` — the reader is standing on it;
  *   - `hire` — it is a `<slot>` supplied by `HomeNewTab`, because the one
+
  *     primary ask keeps its literal `class="nt-hire"` markup and
  *     `tests/built/homepage-gate.test.ts` greps for exactly that attribute.
  *     `MAPPED_KEYS` lists both as accounted so `everySectionMapped()` stays an
@@ -53,6 +54,15 @@ export interface MapLocation {
  * stay in agreement if this array is written in that order.
  */
 export const MAP_LOCATIONS: readonly MapLocation[] = [
+  // The hire bar spans the first three cells of row 1; networking takes the
+  // fourth, so the 4×4 board still closes with no holes (3 + 13 = 16).
+  {
+    key: 'networking',
+    col: 4,
+    row: 1,
+    name: { ru: 'Места встреч', en: 'Meeting grounds' },
+    flavour: { ru: 'Фото и заметки со встреч', en: 'Photos and notes from meetups' },
+  },
   {
     key: 'navigation',
     col: 1,
@@ -144,13 +154,13 @@ export const MAP_LOCATIONS: readonly MapLocation[] = [
 
 /**
  * Cells the slot-rendered «Найм» bar occupies. Since 2026-11-29 it is the
- * board's first row and spans all four columns (owner's call: «в body кнопка
- * найм должна быть первой») — one CTA over twelve equal pills, and the grid is
- * exactly full: 4 hire cells + 12 locations = `MAP_COLS × MAP_ROWS`.
+ * board's first row and spans the first three columns (owner's call: «в body
+ * кнопка найм должна быть первой») — one CTA over thirteen equal pills, and the grid is
+ * exactly full: 3 hire cells + 13 locations = `MAP_COLS × MAP_ROWS`.
  * `HomeRpgMap` renders it before the locations so DOM order follows the plan;
  * `tests/lib/rpg-map.test.ts` binds both the order and the full grid.
  */
-export const HIRE_CELL = { col: 1, row: 1, cols: MAP_COLS } as const;
+export const HIRE_CELL = { col: 1, row: 1, cols: 3 } as const;
 
 /**
  * Sections the map accounts for without a `MAP_LOCATIONS` entry. Kept as an

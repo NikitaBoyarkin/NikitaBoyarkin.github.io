@@ -35,6 +35,7 @@ export type SectionKey =
   | 'demos'
   | 'hire'
   | 'about'
+  | 'networking'
   | 'glossary'
   | 'graph'
   | 'talks'
@@ -115,6 +116,18 @@ export const SECTIONS: readonly SectionDef[] = [
       en: 'Experience, stack, what I am working on, and how to collaborate.',
     },
     icon: 'about',
+  },
+  {
+    key: 'networking',
+    href: { ru: 'networking/', en: 'en/networking/' },
+    label: { ru: 'Нетворкинг', en: 'Networking' },
+    description: {
+      ru: 'Фотографии и краткие заметки со встреч и мероприятий.',
+      en: 'Photos and short notes from meetups and events.',
+    },
+    // Linked nodes, not `users` — the Hire tile already owns that drawing and
+    // `tests/lib/icons.test.ts` rejects two tabs with the same glyph.
+    icon: 'network',
   },
   {
     key: 'glossary',

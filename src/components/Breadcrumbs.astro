@@ -59,6 +59,7 @@ const t = {
   explorer: isEnUi ? 'Explorer' : 'Обозреватель',
   graph: isEnUi ? 'Graph' : 'Граф',
   about: isEnUi ? 'About' : 'Обо мне',
+  networking: isEnUi ? 'Networking' : 'Нетворкинг',
   contact: isEnUi ? 'Contact' : 'Контакты',
   page: isEnUi ? 'Page' : 'Страница',
   nav: isEnUi ? 'Breadcrumb' : 'Хлебные крошки',
@@ -156,6 +157,11 @@ switch (section) {
       const topic = TOPICS.find((x) => x.key === second);
       crumbs = [home, hub, { label: topic ? (isEnUi ? topic.labelEn : topic.label) : humanize(second) }];
     }
+    break;
+  }
+  case 'networking': {
+    const hub: Crumb = { label: t.networking, href: href('networking/') };
+    crumbs = second ? [home, hub, { label: humanize(second) }] : [home, hub];
     break;
   }
   case 'explorer':

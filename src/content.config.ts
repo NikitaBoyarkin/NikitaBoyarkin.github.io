@@ -278,6 +278,28 @@ const about = defineCollection({
   schema: aboutSchema,
 });
 
+/**
+ * One meetup per note, mirrored across locales by slug. `photo` is a
+ * site-relative path under `public/` (`withBase()` at the edge); `description`
+ * is the short factual line printed on both the card and the meeting page.
+ */
+const meetingSchema = z.object({
+  title: z.string().min(1),
+  date: z.coerce.date(),
+  photo: z.string().min(1),
+  description: z.string().min(1).max(300),
+  draft: z.boolean().default(false),
+});
+
+const networking = defineCollection({
+  loader: glob({ base: './src/content/networking', pattern: '**/[^_]*.{md,mdx}' }),
+  schema: meetingSchema,
+});
+const networkingEn = defineCollection({
+  loader: glob({ base: './src/content/networking-en', pattern: '**/[^_]*.{md,mdx}' }),
+  schema: meetingSchema,
+});
+
 export const collections = {
   projects,
   'projects-en': projectsEn,
@@ -290,4 +312,6 @@ export const collections = {
   library,
   'library-en': libraryEn,
   about,
+  networking,
+  'networking-en': networkingEn,
 };

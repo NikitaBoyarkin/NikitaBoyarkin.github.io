@@ -1,0 +1,104 @@
+---
+/** One meetup page. Locale-aware and shared by the RU/EN [slug] routes. */
+import { formatDate } from '../lib/date';
+import { withBase } from '../lib/path';
+
+interface Props {
+  title: string;
+  date: Date;
+  photo: string;
+  description: string;
+  lang: 'ru' | 'en';
+  backHref: string;
+  prev: { title: string; href: string } | null;
+  next: { title: string; href: string } | null;
+}
+
+const { title, date, photo, description, lang, backHref, prev, next } = Astro.props;
+const isEn = lang === 'en';
+---
+
+<article class="container meeting">
+  <a class="meeting-back" href={backHref}>
+    {isEn ? '← All meetups' : '← Все встречи'}
+  </a>
+  <h1 class="page-title">{title}</h1>
+  <p class="meeting-meta">
+    <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date, lang)}</time>
+  </p>
+  <img
+    class="meeting-photo"
+    src={withBase(photo)}
+    alt={isEn ? `Photo from the ${title} meetup` : `Фото со встречи ${title}`}
+    width="1280"
+    height="960"
+  />
+  <p class="meeting-lead">{description}</p>
+  <div class="meeting-body"><slot /></div>
+  <nav class="meeting-nav" aria-label={isEn ? 'Other meetups' : 'Другие встречи'}>
+    <div>
+      {
+        prev && (
+          <a href={prev.href}>
+            {isEn ? '← Previous' : '← Предыдущая'}: {prev.title}
+          </a>
+        )
+      }
+    </div>
+    <div>
+      {
+        next && (
+          <a href={next.href}>
+            {isEn ? 'Next' : 'Следующая'}: {next.title} →
+          </a>
+        )
+      }
+    </div>
+  </nav>
+</article>
+
+<style>
+  .meeting {
+    padding-block: var(--space-5) var(--space-6);
+  }
+  .meeting-back {
+    display: inline-block;
+    margin-bottom: var(--space-3);
+    color: var(--text-accent);
+  }
+  .meeting-meta {
+    color: var(--text-muted);
+    margin: 0 0 var(--space-4);
+  }
+  .meeting-photo {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--surface-secondary);
+  }
+  .meeting-lead {
+    margin: var(--space-4) 0 var(--space-3);
+    font-size: 1.1rem;
+  }
+  .meeting-body {
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+  .meeting-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    margin-top: var(--space-5);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-color);
+  }
+  .meeting-nav a {
+    color: var(--text-accent);
+  }
+</style>
