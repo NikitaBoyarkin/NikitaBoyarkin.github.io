@@ -1,5 +1,6 @@
 import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
+import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import { satteri } from "@astrojs/markdown-satteri";
 import fs from "node:fs";
@@ -238,6 +239,9 @@ export default defineConfig({
     "/Personal_Projects.github.io/": "/",
   },
   integrations: [
+    // Base UI islands on `/` (the «Найм» menu). The site is otherwise Astro-only;
+    // this integration is scoped to that one interactive surface.
+    react(),
     // MDX inherits `markdown.processor` (satteri) by default — the /about body
     // is authored as .mdx so its copy is editable without touching .astro.
     mdx(),

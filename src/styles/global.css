@@ -508,6 +508,165 @@ body {
      rendering restores the weight instead. */
 }
 
+/* «Найм» — the homepage's Base UI Menu trigger and its popup.
+   Moved here from HomeNewTab.astro on 2026-12-16: the bar is now a React island
+   and carries no Astro scope attribute, so component-scoped CSS cannot reach it.
+   Tokens only — no hex — so the contrast gates keep one source of truth. */
+.nt-hire {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  block-size: 2.75rem;
+  inline-size: 100%;
+  justify-content: space-between;
+  padding: 0 var(--space-4) 0 var(--space-3);
+  border: 1px solid var(--border-active);
+  border-radius: var(--radius-full);
+  background: var(--gradient-surface);
+  color: var(--text-normal);
+  text-decoration: none;
+  transition: border-color 0.18s ease;
+}
+
+.nt-hire:hover,
+.nt-hire:focus-visible {
+  border-color: var(--border-active);
+}
+
+/* The ring is the strip's own edge, so it hugs the rounded corner. */
+.nt-hire:focus-visible {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 2px;
+}
+
+.nt-hire-icon {
+  flex: none;
+  color: var(--text-accent);
+}
+
+/* `margin-inline-end: auto` keeps the glyph + eyebrow on the left edge and
+   pushes «Выбрать →» to the right one, instead of centring the eyebrow
+   between them (`space-between` with three children). */
+.nt-hire-eyebrow {
+  flex: none;
+  margin-inline-end: auto;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-accent);
+}
+
+.nt-hire-hint {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  gap: var(--space-1);
+  margin-inline-start: var(--space-1);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* The wide bar has room for the verb, so it says what it does; the 3D state
+   hides the whole hint and keeps the arrow only. */
+.nt-hire-hint-text {
+  display: inline;
+}
+
+.nt-hire:hover .nt-hire-arrow,
+.nt-hire:focus-visible .nt-hire-arrow {
+  color: var(--text-accent);
+}
+
+.nt-hire-arrow {
+  transition: color 0.18s ease;
+}
+
+.hire-menu-positioner {
+  outline: 0;
+}
+
+.hire-menu-popup {
+  box-sizing: border-box;
+  min-inline-size: 15rem;
+  padding: var(--space-2);
+  border: 1px solid var(--border-active);
+  border-radius: var(--radius-md);
+  background: var(--surface-secondary);
+  color: var(--text-normal);
+  box-shadow: 0 6px 20px var(--shadow-color);
+  transform-origin: var(--transform-origin);
+  transition: transform 120ms ease-out, opacity 120ms ease-out;
+}
+
+.hire-menu-popup[data-starting-style],
+.hire-menu-popup[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.97);
+}
+
+.hire-menu-label {
+  padding: var(--space-1) var(--space-2);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-accent);
+}
+
+.hire-menu-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  outline: 0;
+  cursor: default;
+  color: var(--text-normal);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.hire-menu-item[data-highlighted] {
+  background: var(--gradient-surface);
+  color: var(--text-accent);
+}
+
+.hire-menu-item-label {
+  font-weight: 600;
+}
+
+.hire-menu-item-hint {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.hire-menu-item-arrow {
+  color: var(--text-accent);
+}
+
+.hire-menu-separator {
+  block-size: 1px;
+  margin: var(--space-1) 0;
+  background: var(--border-color);
+}
+
+@media (max-width: 599px) {
+  .nt-hire {
+    padding: 0 var(--space-3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nt-hire,
+  .nt-hire-arrow,
+  .hire-menu-popup {
+    transition: none;
+  }
+}
+
 /* Readable text wrapping — balance headings, pretty body paragraphs */
 h1,
 h2,

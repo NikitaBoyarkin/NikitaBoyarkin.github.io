@@ -24,31 +24,21 @@
 // body… верни кнопки соцсетей в header»). The heading is `Base.astro`'s
 // visually-hidden `<h1>`, the ask is the bar's Telegram CTA, and this surface is
 // the RPG board on the drifting ground and nothing else.
-import { withBase } from '../lib/path';
 import HeroShader from './HeroShader.astro';
-import Icon from './Icon.astro';
 import HomeRpgMap from './HomeRpgMap.astro';
 import HomeBento from './HomeBento.astro';
+import HireMenu from './HireMenu.tsx';
 
 interface Props {
   lang?: 'ru' | 'en';
 }
 const { lang = 'ru' } = Astro.props;
-const isEn = lang === 'en';
-
-const t = isEn
-  ? {
-      hireEyebrow: 'Hiring',
-      hireHint: 'Choose',
-    }
-  : {
-      hireEyebrow: 'Найм',
-      hireHint: 'Выбрать',
-    };
 
 ---
 
-
+{/* Base UI portals mount on document.body. This stacking context keeps every
+    popup above the page's own z-index layers, including the drifting ground. */}
+<div class="root">
 <section class="newtab" data-nt>
   <HeroShader />
   <div class="nt-center">
@@ -60,15 +50,10 @@ const t = isEn
     {/* 2026-12-01: «Найм» opens the page body on its own (owner's call — «сначала
         идёт кнопка Найм, потом бенто карточки»). It left the board's `hire`
         slot; the board keeps a hidden `/hire/` node so the registry check and
-        the 3D graph still see the destination. */}
-    <a class="nt-hire" data-pixel-burst href={withBase(isEn ? 'en/hire/' : 'hire/')}>
-      <Icon name="users" size={14} />
-      <span class="nt-hire-eyebrow">{t.hireEyebrow}</span>
-      <span class="nt-hire-hint">
-        <span class="nt-hire-hint-text">{t.hireHint}</span>
-        <span class="nt-hire-arrow" aria-hidden="true">→</span>
-      </span>
-    </a>
+        the 3D graph still see the destination. 2026-12-16: the bar became a
+        Base UI Menu island — its server HTML still carries the `<a href>` to
+        `/hire/`, so no-JS readers and `homepage-gate.test.ts` keep the route. */}
+    <HireMenu lang={lang} client:load />
 
     {/* 2026-12-01: the GEO proposition strip (`.nt-lede`, 2026-11-29) is gone
         on the owner's call. The property it protected — propositional text a
@@ -84,8 +69,13 @@ const t = isEn
     <HomeRpgMap lang={lang} />
   </div>
 </section>
+</div>
 
 <style>
+  .root {
+    isolation: isolate;
+  }
+
   /* Centred in the viewport minus the sticky bar, so the identity sits where
      the eye expects a new-tab page's clock to sit. `align-content: center`
      keeps it centred without the overflow clipping `place-items` causes on
@@ -229,74 +219,8 @@ const t = isEn
     margin-block: var(--space-6) 0;
   }
 
-  /* «Найм» is the board's first row, full width (owner's call, 2026-11-29: «в
-     body кнопка найм должна быть первой»), and the same 44px height as every
-     pill under it: eyebrow left, «Выбрать →» right, the bar's width doing the
-     pointing instead of a bigger box. */
-  .nt-hire {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    block-size: 2.75rem;
-    inline-size: 100%;
-    justify-content: space-between;
-    padding: 0 var(--space-4) 0 var(--space-3);
-    border: 1px solid var(--border-active);
-    border-radius: var(--radius-full);
-    background: var(--gradient-surface);
-    text-decoration: none;
-    transition: border-color 0.18s ease;
-  }
-
-  .nt-hire:hover,
-  .nt-hire:focus-visible {
-    border-color: var(--border-active);
-  }
-
-  /* The ring is the strip's own edge, so it hugs the rounded corner. */
-  .nt-hire:focus-visible {
-    outline: 2px solid var(--text-accent);
-    outline-offset: 2px;
-  }
-
-  /* `margin-inline-end: auto` keeps the glyph + eyebrow on the left edge and
-     pushes «Выбрать →» to the right one, instead of centring the eyebrow
-     between them (`space-between` with three children). */
-  .nt-hire-eyebrow {
-    flex: none;
-    margin-inline-end: auto;
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-accent);
-  }
-
-  .nt-hire-hint {
-    display: flex;
-    flex: none;
-    align-items: baseline;
-    gap: var(--space-1);
-    margin-inline-start: var(--space-1);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: var(--text-muted);
-  }
-
-  /* The wide bar has room for the verb, so it says what it does; the 3D state
-     hides the whole hint and keeps the arrow only. */
-  .nt-hire-hint-text {
-    display: inline;
-  }
-
-  .nt-hire:hover .nt-hire-arrow,
-  .nt-hire:focus-visible .nt-hire-arrow {
-    color: var(--text-accent);
-  }
-
-  .nt-hire-arrow {
-    transition: color 0.18s ease;
-  }
+  /* The «Найм» bar and its menu now live in global.css: a Base UI island has
+     no Astro scope attribute, so component-scoped CSS cannot reach it. */
 
   @media (max-width: 599px) {
     /* Phones pay the page padding back so the content band stays inside the
@@ -304,18 +228,9 @@ const t = isEn
     .newtab {
       padding-block: var(--space-4);
     }
-
-    .nt-hire {
-      padding: 0 var(--space-3);
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .nt-hire,
-    .nt-hire-arrow {
-      transition: none;
-    }
-
     .newtab::before,
     .newtab::after {
       display: none;

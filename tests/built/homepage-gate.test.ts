@@ -232,11 +232,16 @@ describe('homepage new tab (built HTML)', () => {
       const eyebrow = lang === 'en' ? 'Hiring' : 'Найм';
       // Scoped to the strip itself: «Найм» is also the drawer's label for the
       // same page, so a page-wide `toContain` would pass with the strip gone.
-      const strip = d.match(/<a[^>]*class="nt-hire"[^>]*>([\s\S]*?)<\/a>/);
+      // 2026-12-16: the bar is a Base UI Menu island now. Its server HTML still
+      // carries the anchor and the eyebrow, and the trigger advertises the menu
+      // through ARIA — assert that too so the island cannot silently become a
+      // plain link again without the gate noticing.
+      const strip = d.match(/<a[^>]*class="[^"]*\bnt-hire\b[^"]*"[^>]*>([\s\S]*?)<\/a>/);
       expect(strip, `${lang}: the hiring strip is gone from the homepage`).not.toBeNull();
       expect(strip![0], `${lang}: the strip does not link the hiring hub`).toContain(
         `href="${hireHref}"`,
       );
+      expect(strip![0], `${lang}: the bar is not a menu trigger`).toContain('aria-haspopup="menu"');
       expect(strip![1], `${lang}: the strip lost its eyebrow`).toContain(eyebrow);
       // The three persona cards once pointed at the pre-`/hire/` top-level routes and
       // the test still passed on the header's role links alone, so it greps for a
