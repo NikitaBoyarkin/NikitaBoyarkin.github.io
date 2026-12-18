@@ -146,6 +146,10 @@ export const GLYPH = {
   // it joins the pixel family too (`Base.astro` used to carry a local `d`).
   bolt: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
   book: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+  // Achievements: a medal, not a second `check`/`star` — the tab strip rejects
+  // two sections that draw the same glyph, and a certificate is a credential.
+  award:
+    '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
 } as const;
 
 export type IconName = keyof typeof GLYPH;

@@ -149,6 +149,8 @@ export interface AnalyticsEventMap {
   // `[data-analytics]` handler but were never declared here (docs §2 drift).
   library_tile: { path: string };
   source_external: { path: string };
+  /** Certificate PDF opened/downloaded from an achievements detail page. */
+  certificate_pdf: { path: string };
   linkedin_contact: { path: string };
   // The homepage's first screen, rebuilt 2026-11-01 around who → proven → do.
   // `telegram_header` is the bar's labelled CTA — deliberately not

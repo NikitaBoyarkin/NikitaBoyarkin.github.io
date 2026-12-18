@@ -1,0 +1,227 @@
+---
+/** One certificate page. Locale-aware and shared by the RU/EN [slug] routes. */
+import SkillIcon from './SkillIcon.astro';
+import { formatDate } from '../lib/date';
+import { certificateHref, certificatePreviewHref, type Lang } from '../lib/achievements';
+
+interface Props {
+  title: string;
+  issuer: string;
+  date: Date;
+  description: string;
+  certificate: string;
+  previewWidth: number;
+  previewHeight: number;
+  skills: string[];
+  lang: Lang;
+  backHref: string;
+  prev: { title: string; href: string } | null;
+  next: { title: string; href: string } | null;
+}
+
+const {
+  title,
+  issuer,
+  date,
+  description,
+  certificate,
+  previewWidth,
+  previewHeight,
+  skills,
+  lang,
+  backHref,
+  prev,
+  next,
+} = Astro.props;
+const isEn = lang === 'en';
+const pdf = certificateHref(certificate);
+const preview = certificatePreviewHref(certificate);
+---
+
+<article class="container achievement-detail">
+  <a class="achievement-back" href={backHref}>
+    {isEn ? '← All achievements' : '← Все достижения'}
+  </a>
+  <header class="achievement-head">
+    <p class="achievement-issuer">{issuer}</p>
+    <h1 class="achievement-h1">{title}</h1>
+    <p class="achievement-meta">
+      <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date, lang)}</time>
+      <span aria-hidden="true"> · </span>
+      {isEn ? 'Certificate' : 'Сертификат'}
+    </p>
+  </header>
+  <p class="achievement-lead">{description}</p>
+
+  <section class="achievement-skills" aria-labelledby="achievement-skills-title">
+    <h2 class="achievement-section-title" id="achievement-skills-title">
+      {isEn ? 'Skills used' : 'Навыки, которые я использовал'}
+    </h2>
+    <ul class="achievement-skill-list">
+      {skills.map((skill) => (
+        <li class="skill-badge">
+          <SkillIcon name={skill} />
+          {skill}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <div class="achievement-body"><slot /></div>
+
+  <section class="achievement-certificate" aria-labelledby="achievement-pdf-title">
+    <h2 class="achievement-section-title" id="achievement-pdf-title">
+      {isEn ? 'Original certificate' : 'Оригинал сертификата'}
+    </h2>
+    {/* An `<object data="…pdf">` looked like a working preview in the markup
+        but Chromium showed only its fallback text in a 800px empty box. The
+        first page is rendered to PNG at build time, so the reader sees the
+        certificate even where the browser has no PDF plugin; the PNG links to
+        the original. */}
+    <a class="achievement-preview-link" href={pdf} target="_blank" rel="noopener noreferrer">
+      <img
+        class="achievement-preview"
+        src={preview}
+        width={previewWidth}
+        height={previewHeight}
+        loading="lazy"
+        decoding="async"
+        alt={isEn ? `${title} certificate, first page` : `Сертификат «${title}», первая страница`}
+      />
+    </a>
+    <p class="achievement-download">
+      <a href={pdf} target="_blank" rel="noopener noreferrer" download data-analytics="certificate_pdf">
+        {isEn ? 'Download PDF ↗' : 'Скачать PDF ↗'}
+      </a>
+      <span class="achievement-file">AI_Analytics_Week_eng.pdf · 369 KB</span>
+    </p>
+  </section>
+
+  <nav class="achievement-nav" aria-label={isEn ? 'Other certificates' : 'Другие сертификаты'}>
+    <div>
+      {prev && <a href={prev.href}>{isEn ? '← Previous' : '← Предыдущий'}: {prev.title}</a>}
+    </div>
+    <div>
+      {next && <a href={next.href}>{isEn ? 'Next' : 'Следующий'}: {next.title} →</a>}
+    </div>
+  </nav>
+</article>
+
+<style>
+  .achievement-detail {
+    padding-block: var(--space-5) var(--space-6);
+  }
+  .achievement-back {
+    display: inline-block;
+    margin-bottom: var(--space-3);
+    color: var(--text-accent);
+  }
+  .achievement-head {
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--border-color);
+  }
+  .achievement-issuer {
+    margin: 0;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-accent);
+  }
+  .achievement-h1 {
+    margin: var(--space-2) 0 var(--space-1);
+    font-family: var(--font-display);
+    font-size: var(--type-page-title);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  .achievement-meta {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+  .achievement-lead {
+    margin: var(--space-4) 0;
+    font-size: 1.05rem;
+    line-height: 1.55;
+    max-width: 65ch;
+  }
+  .achievement-section-title {
+    margin: 0 0 var(--space-3);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .achievement-skills {
+    margin: var(--space-6) 0;
+  }
+  .achievement-skill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  /* HTML produced by <Content /> carries no data-astro-cid-*, so the rules that
+     target rendered markdown have to go through :global(). */
+  .achievement-body :global(h2) {
+    margin: var(--space-8) 0 var(--space-3);
+    font-family: var(--font-display);
+  }
+  .achievement-body :global(p),
+  .achievement-body :global(li) {
+    max-width: 70ch;
+    line-height: 1.6;
+  }
+  .achievement-body :global(strong) {
+    color: var(--text-normal);
+  }
+  .achievement-certificate {
+    margin: var(--space-8) 0 0;
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border-color);
+  }
+  .achievement-preview-link {
+    display: block;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--surface-secondary);
+  }
+  .achievement-preview {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+  .achievement-download {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin: var(--space-3) 0 0;
+  }
+  .achievement-download a {
+    color: var(--text-accent);
+    font-weight: 600;
+  }
+  .achievement-file {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+  .achievement-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    margin-top: var(--space-6);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-color);
+  }
+  .achievement-nav a {
+    color: var(--text-accent);
+  }
+
+</style>

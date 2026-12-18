@@ -17,7 +17,7 @@ import { TOPICS } from "./topics";
 import { translitRu } from "./translit";
 
 export interface SearchIndexEntry {
-  type: "project" | "part" | "post" | "term" | "source" | "topic";
+  type: "project" | "part" | "post" | "term" | "source" | "topic" | "achievement";
   locale: "ru" | "en";
   title: string;
   desc: string;
@@ -86,6 +86,7 @@ const TYPE_ORDER: SearchIndexEntry["type"][] = [
   "post",
   "term",
   "source",
+  "achievement",
 ];
 
 /**
@@ -106,6 +107,8 @@ export async function buildSearchIndex(): Promise<SearchIndexEntry[]> {
     glossaryTermsEn,
     shelfRu,
     shelfEn,
+    achievementsRu,
+    achievementsEn,
   ] = await Promise.all([
     getCollection("projects", (p) => !p.data.draft),
     getCollection("projects-en", (p) => !p.data.draft),
@@ -117,6 +120,8 @@ export async function buildSearchIndex(): Promise<SearchIndexEntry[]> {
     getCollection("glossary-en", (p) => !p.data.draft),
     getCollection("library", (p) => !p.data.draft),
     getCollection("library-en", (p) => !p.data.draft),
+    getCollection("achievements", (p) => !p.data.draft),
+    getCollection("achievements-en", (p) => !p.data.draft),
   ]);
 
   const entries: SearchIndexEntry[] = [
@@ -281,6 +286,34 @@ export async function buildSearchIndex(): Promise<SearchIndexEntry[]> {
       image: null,
       translit: translitRu(`${s.data.title} ${shelfText(s)}`),
       body: bodyOf(s),
+    })),
+    // Certificates. `skills` doubles as the searchable tags: the badges name
+    // exactly the methods a reader would query ("CUPED", "NDCG@10").
+    ...achievementsRu.map<SearchIndexEntry>((a) => ({
+      type: "achievement",
+      locale: "ru",
+      title: a.data.title,
+      desc: a.data.description,
+      tags: a.data.skills ?? [],
+      tools: [],
+      href: withBase(`achievements/${slugOf(a.id)}/`),
+      date: a.data.date.toISOString(),
+      image: null,
+      translit: translitOf(a.data.title, a.data.description, [], []),
+      body: bodyOf(a),
+    })),
+    ...achievementsEn.map<SearchIndexEntry>((a) => ({
+      type: "achievement",
+      locale: "en",
+      title: a.data.title,
+      desc: a.data.description,
+      tags: a.data.skills ?? [],
+      tools: [],
+      href: withBase(`en/achievements/${slugOf(a.id)}/`),
+      date: a.data.date.toISOString(),
+      image: null,
+      translit: translitOf(a.data.title, a.data.description, [], []),
+      body: bodyOf(a),
     })),
   ];
 

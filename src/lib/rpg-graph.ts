@@ -67,7 +67,7 @@ export const GRAPH_NODES: readonly SectionKey[] = SECTIONS.map((section) => sect
 export const GRAPH_ROOT: SectionKey = 'navigation';
 
 /** Shell radii in world units: 0 = the root, 1 = the busiest sections.
- *  Two shells, because one sphere of thirteen nodes has no readable hierarchy. */
+ *  Two shells, because one sphere of every section has no readable hierarchy. */
 export const SHELL_RADII = [0, 1.3, 1.95] as const;
 export const INNER_SHELL_CAPACITY = 6;
 

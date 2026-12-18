@@ -1,0 +1,148 @@
+---
+/**
+ * Certificate index, locale-aware: RU and EN route wrappers share this one
+ * markup tree (the NetworkingBoard pattern), so the two languages cannot
+ * drift apart. Skills are the badges a reader would search by, capped to two
+ * rows on a card with a `+N` counter; the detail page prints the full set.
+ */
+import SkillIcon from './SkillIcon.astro';
+import { formatDate } from '../lib/date';
+import { achievementHref, loadAchievements, slugOf, type Lang } from '../lib/achievements';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const isEn = lang === 'en';
+const certificates = await loadAchievements(lang);
+const CARD_BADGES = 6;
+---
+
+<section class="container achievements-board">
+  <h1 class="achievements-h1">{isEn ? 'Achievements' : 'Достижения'}</h1>
+  <p class="achievements-lead">
+    {
+      isEn
+        ? 'Certificates from intensives and courses. Each one has its own page with what I did and the skills I used.'
+        : 'Сертификаты с интенсивов и курсов. У каждого своя страница: что я делал и какие навыки применял.'
+    }
+  </p>
+  <ul class="achievements-grid">
+    {
+      certificates.map((certificate) => {
+        const slug = slugOf(certificate.id);
+        const skills = certificate.data.skills;
+        const shown = skills.slice(0, CARD_BADGES);
+        const rest = skills.length - shown.length;
+        return (
+          <li class="achievement-item">
+            <a class="achievement-card" href={achievementHref(lang, slug)}>
+              <span class="achievement-card-head">
+                <span class="achievement-issuer">{certificate.data.issuer}</span>
+                <time datetime={certificate.data.date.toISOString().slice(0, 10)}>
+                  {formatDate(certificate.data.date, lang)}
+                </time>
+              </span>
+              <span class="achievement-title">{certificate.data.title}</span>
+              <span class="achievement-desc">{certificate.data.description}</span>
+              <span class="achievement-skills" aria-label={isEn ? 'Skills used' : 'Использованные навыки'}>
+                {shown.map((skill) => (
+                  <span class="skill-badge skill-badge--chip">
+                    <SkillIcon name={skill} />
+                    {skill}
+                  </span>
+                ))}
+                {rest > 0 && <span class="skill-badge skill-badge--chip">+{rest}</span>}
+              </span>
+              <span class="achievement-more">{isEn ? 'Open →' : 'Открыть →'}</span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</section>
+
+<style>
+  .achievements-board {
+    padding-block: var(--space-5) var(--space-6);
+  }
+  .achievements-h1 {
+    font-family: var(--font-display);
+    font-size: var(--type-page-title);
+    line-height: 1.05;
+    margin: 0 0 var(--space-3);
+    color: var(--text-normal);
+  }
+  .achievements-lead {
+    color: var(--text-muted);
+    margin: 0 0 var(--space-5);
+    max-width: 62ch;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .achievements-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--space-3);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .achievement-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    height: 100%;
+    padding: var(--card-padding, var(--space-4));
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--surface-secondary);
+    color: inherit;
+    text-decoration: none;
+  }
+  .achievement-card:hover,
+  .achievement-card:focus-visible {
+    border-color: var(--text-accent);
+  }
+  .achievement-card-head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+  .achievement-issuer {
+    color: var(--text-accent);
+    font-weight: 600;
+  }
+  .achievement-title {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .achievement-desc {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .achievement-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: auto;
+    padding-top: var(--space-2);
+  }
+  /* The global badge is a comfortable link-sized control; on a card it is a
+     label, so only the box tightens — colour and border stay on the token. */
+  .skill-badge--chip {
+    font-size: 0.78rem;
+    padding: 0.25rem 0.6rem;
+  }
+  .achievement-more {
+    color: var(--text-accent);
+    font-weight: 600;
+  }
+</style>

@@ -16,7 +16,14 @@ import { prepareIndex, rankEntries, type SearchEntry } from "./search-rank";
 
 export type Locale = "ru" | "en";
 
-export type CollectionType = "topic" | "project" | "part" | "post" | "term" | "source";
+export type CollectionType =
+  | "topic"
+  | "project"
+  | "part"
+  | "post"
+  | "term"
+  | "source"
+  | "achievement";
 
 /** Display order of the browse sections. Mirrors the index builder's TYPE_ORDER. */
 export const COLLECTION_ORDER: CollectionType[] = [
@@ -26,6 +33,7 @@ export const COLLECTION_ORDER: CollectionType[] = [
   "post",
   "term",
   "source",
+  "achievement",
 ];
 
 /** URL segment for a collection filter. Plural, because `/search/collection/
@@ -37,6 +45,7 @@ const COLLECTION_SLUGS: Record<CollectionType, string> = {
   post: "posts",
   term: "terms",
   source: "sources",
+  achievement: "achievements",
 };
 
 /** `collection:` accepts the URL slug and the singular type name, plus three
@@ -55,6 +64,10 @@ const COLLECTION_ALIASES: Record<string, CollectionType> = {
   sources: "source",
   source: "source",
   library: "source",
+  achievements: "achievement",
+  achievement: "achievement",
+  certificates: "achievement",
+  certificate: "achievement",
 };
 
 const LABELS: Record<CollectionType, { section: { ru: string; en: string }; badge: { ru: string; en: string } }> = {
@@ -64,6 +77,10 @@ const LABELS: Record<CollectionType, { section: { ru: string; en: string }; badg
   post: { section: { ru: "Статьи", en: "Posts" }, badge: { ru: "Статья", en: "Post" } },
   term: { section: { ru: "Словарь", en: "Glossary" }, badge: { ru: "Термин", en: "Term" } },
   source: { section: { ru: "Библиотека", en: "Library" }, badge: { ru: "Источник", en: "Source" } },
+  achievement: {
+    section: { ru: "Достижения", en: "Achievements" },
+    badge: { ru: "Сертификат", en: "Certificate" },
+  },
 };
 
 export const collectionSlug = (type: CollectionType): string => COLLECTION_SLUGS[type];

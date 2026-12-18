@@ -1,0 +1,19 @@
+---
+import Base from '../../../layouts/Base.astro';
+import AchievementsBoard from '../../../components/AchievementsBoard.astro';
+import { achievementsHref } from '../../../lib/achievements';
+
+const lang = 'en' as const;
+---
+
+<Base
+  title="Achievements: certificates | Nikita Boyarkin · EN"
+  description="Certificates from intensives and courses: each with its own page, a write-up of the work, and the skills I used."
+  canonical={achievementsHref(lang)}
+  counterpartHref={achievementsHref('ru')}
+  activeNav="achievements"
+  lang={lang}
+  searchType="page"
+>
+  <AchievementsBoard lang={lang} />
+</Base>

@@ -54,8 +54,16 @@ export interface MapLocation {
  * stay in agreement if this array is written in that order.
  */
 export const MAP_LOCATIONS: readonly MapLocation[] = [
-  // The hire bar spans the first three cells of row 1; networking takes the
-  // fourth, so the 4×4 board still closes with no holes (3 + 13 = 16).
+  // The hire bar opens row 1 over its first two cells; achievements and
+  // networking take the other two, so the 4×4 board closes with no holes
+  // (2 + 14 = 16). Найм is still the first control a keyboard reaches.
+  {
+    key: 'achievements',
+    col: 3,
+    row: 1,
+    name: { ru: 'Зал наград', en: 'Trophy hall' },
+    flavour: { ru: 'Сертификаты и что за ними стоит', en: 'Certificates and the work behind them' },
+  },
   {
     key: 'networking',
     col: 4,
@@ -154,13 +162,13 @@ export const MAP_LOCATIONS: readonly MapLocation[] = [
 
 /**
  * Cells the slot-rendered «Найм» bar occupies. Since 2026-11-29 it is the
- * board's first row and spans the first three columns (owner's call: «в body
- * кнопка найм должна быть первой») — one CTA over thirteen equal pills, and the grid is
- * exactly full: 3 hire cells + 13 locations = `MAP_COLS × MAP_ROWS`.
+ * board's first row and spans its first columns (owner's call: «в body кнопка
+ * найм должна быть первой») — one CTA before the equal pills, and the grid is
+ * exactly full: 2 hire cells + 14 locations = `MAP_COLS × MAP_ROWS`.
  * `HomeRpgMap` renders it before the locations so DOM order follows the plan;
  * `tests/lib/rpg-map.test.ts` binds both the order and the full grid.
  */
-export const HIRE_CELL = { col: 1, row: 1, cols: 3 } as const;
+export const HIRE_CELL = { col: 1, row: 1, cols: 2 } as const;
 
 /**
  * Sections the map accounts for without a `MAP_LOCATIONS` entry. Kept as an

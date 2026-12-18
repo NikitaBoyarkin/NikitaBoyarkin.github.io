@@ -1,0 +1,73 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import AchievementDetail from '../../components/AchievementDetail.astro';
+import { achievementHref, achievementsHref, loadAchievements, slugOf } from '../../lib/achievements';
+
+// Routes come from the loader, never from frontmatter: getStaticPaths is
+// compiled into a module where the page's own bindings are out of scope.
+// `loadAchievements` is imported, so it survives that compilation.
+export async function getStaticPaths() {
+  const items = await loadAchievements('ru');
+  const enSlugs = new Set((await loadAchievements('en')).map((a) => slugOf(a.id)));
+  return items.map((entry) => ({
+    params: { slug: slugOf(entry.id) },
+    props: { entry, enSlugs },
+  }));
+}
+
+const { entry, enSlugs } = Astro.props;
+const { data } = entry;
+const slug = slugOf(entry.id);
+const { Content } = await render(entry);
+
+const all = await loadAchievements('ru');
+const idx = all.findIndex((a) => a.id === entry.id);
+const link = (a: (typeof all)[number]) => ({
+  title: a.data.title,
+  href: achievementHref('ru', slugOf(a.id)),
+});
+const prev = idx > 0 ? link(all[idx - 1]) : null;
+const next = idx >= 0 && idx < all.length - 1 ? link(all[idx + 1]) : null;
+
+const siteUrl = (Astro.site?.toString() || 'https://nikitaboyarkin.github.io').replace(/\/$/, '');
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'EducationalOccupationalCredential',
+  name: data.title,
+  credentialCategory: 'Certificate',
+  url: `${siteUrl}${achievementHref('ru', slug)}`,
+  dateCreated: data.date.toISOString().slice(0, 10),
+  issuer: { '@type': 'Organization', name: data.issuer },
+  inLanguage: 'ru',
+};
+---
+
+<Base
+  title={`${data.title}: сертификат | Никита Бояркин`}
+  description={data.description}
+  crumbTitle={data.title}
+  canonical={achievementHref('ru', slug)}
+  counterpartHref={enSlugs.has(slug) ? achievementHref('en', slug) : undefined}
+  activeNav="achievements"
+  lang="ru"
+  searchType="page"
+  jsonLd={jsonLd}
+>
+  <AchievementDetail
+    title={data.title}
+    issuer={data.issuer}
+    date={data.date}
+    description={data.description}
+    certificate={data.certificate}
+    previewWidth={data.previewWidth}
+    previewHeight={data.previewHeight}
+    skills={data.skills}
+    lang="ru"
+    backHref={achievementsHref('ru')}
+    prev={prev}
+    next={next}
+  >
+    <Content />
+  </AchievementDetail>
+</Base>

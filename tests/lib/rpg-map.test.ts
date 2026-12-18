@@ -19,8 +19,8 @@ import {
 // location from `src/lib/rpg-map.ts`, and `HomeNewTab` renders «Найм» through a
 // slot. Two claims follow from that shape and both are checkable here:
 //
-//   1. every registry section is either placed or explicitly slotted — a 15th
-//      section must not silently vanish from the page's only navigation board;
+//   1. every registry section is either placed or explicitly slotted — a new
+//      section must not silently vanish from the page's navigation board;
 //   2. the board's plan is a plan: no two tiles share a cell, none falls off the
 //      declared grid, and DOM order matches that plan.
 //
@@ -86,7 +86,7 @@ describe('rpg map — plan geometry', () => {
     expect(HIRE_CELL.col + HIRE_CELL.cols - 1, 'the hire bar runs off the grid').toBeLessThanOrEqual(
       MAP_COLS,
     );
-    expect(hireCells, 'the hire bar is not in the first row').toEqual([5, 6, 7]);
+    expect(hireCells, 'the hire bar is not in the first row').toEqual([5, 6]);
     expect(order[0], 'a location is placed before the hire bar').toBeGreaterThan(
       hireCells[hireCells.length - 1],
     );
@@ -96,7 +96,7 @@ describe('rpg map — plan geometry', () => {
   });
 
   it('fills the grid exactly — no empty cell on the board', () => {
-    // 3 hire cells + 13 locations = 4 × 4. A board with a hole reads as a
+    // 2 hire cells + 14 locations = 4 × 4. A board with a hole reads as a
     // half-finished plan, which is the defect this pins (2026-11-29).
     const occupied = new Set<number>();
     for (let offset = 0; offset < HIRE_CELL.cols; offset += 1) {

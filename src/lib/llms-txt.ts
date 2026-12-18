@@ -58,6 +58,8 @@ export async function buildLlmsTxt(site: string): Promise<string> {
     glossaryTermsEn,
     shelfRu,
     shelfEn,
+    achievements,
+    achievementsEn,
   ] = await Promise.all([
     getCollection("projects", (p) => !p.data.draft),
     getCollection("projects-en", (p) => !p.data.draft),
@@ -68,6 +70,8 @@ export async function buildLlmsTxt(site: string): Promise<string> {
     getCollection("glossary-en", (p) => !p.data.draft),
     getCollection("library", (p) => !p.data.draft),
     getCollection("library-en", (p) => !p.data.draft),
+    getCollection("achievements", (p) => !p.data.draft),
+    getCollection("achievements-en", (p) => !p.data.draft),
   ]);
 
   const projectsSorted = [...projects].sort((a, b) =>
@@ -83,6 +87,8 @@ export async function buildLlmsTxt(site: string): Promise<string> {
     (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
   );
   const partsSorted = [...voltaParts].sort((a, b) => a.data.order - b.data.order);
+  const achievementsSorted = [...achievements].sort((a, b) => a.data.order - b.data.order);
+  const achievementsEnSorted = [...achievementsEn].sort((a, b) => a.data.order - b.data.order);
   const glossarySorted = [...glossaryTerms].sort((a, b) =>
     a.data.title.localeCompare(b.data.title, "ru"),
   );
@@ -127,6 +133,8 @@ export async function buildLlmsTxt(site: string): Promise<string> {
   add(`- [Home (EN)](${abs("en/")}): English mirror.`);
   add(`- [About (RU)](${abs("about/")}): background and focus — who I am, how I work, what I enjoy, collaboration format, and the offers (hiring + collaboration) with quantified proof — A/B, retention, RFM, automation.`);
   add(`- [About (EN)](${abs("en/about/")}): English mirror of the background and focus page.`);
+  add(`- [Achievements (RU)](${abs("achievements/")}): certificates and intensives, one page per certificate, with the skills used.`);
+  add(`- [Achievements (EN)](${abs("en/achievements/")}): the English achievements index.`);
   add(`- [Networking (RU)](${abs("networking/")}): photos and short notes from meetups and events, one page per meeting.`);
   add(`- [Networking (EN)](${abs("en/networking/")}): the English meetup index.`);
   add(`- [Projects (RU)](${abs("projects/")}): case catalogue — A/B tests, retention, dashboards, four views.`);
@@ -190,6 +198,14 @@ export async function buildLlmsTxt(site: string): Promise<string> {
     add();
   }
 
+  if (achievementsSorted.length) {
+    add("## Achievements");
+    for (const a of achievementsSorted) {
+      add(`- [${a.data.title}](${abs(`achievements/${slugOf(a.id)}/`)}): ${a.data.issuer} — ${a.data.description}`);
+    }
+    add();
+  }
+
   if (documentedShelf.length) {
     add("## Library");
     for (const source of documentedShelf) {
@@ -200,7 +216,13 @@ export async function buildLlmsTxt(site: string): Promise<string> {
     add();
   }
 
-  if (projectsEnSorted.length || postsEnSorted.length || glossaryEnSorted.length || documentedShelfEn.length) {
+  if (
+    projectsEnSorted.length ||
+    postsEnSorted.length ||
+    glossaryEnSorted.length ||
+    documentedShelfEn.length ||
+    achievementsEnSorted.length
+  ) {
     add("## English");
     if (projectsEnSorted.length) {
       add();
@@ -221,6 +243,13 @@ export async function buildLlmsTxt(site: string): Promise<string> {
       add("### Glossary (EN)");
       for (const term of glossaryEnSorted) {
         add(`- [${term.data.title}](${abs(`en/glossary/${slugOf(term.id)}/`)}): ${term.data.description}`);
+      }
+    }
+    if (achievementsEnSorted.length) {
+      add();
+      add("### Achievements (EN)");
+      for (const a of achievementsEnSorted) {
+        add(`- [${a.data.title}](${abs(`en/achievements/${slugOf(a.id)}/`)}): ${a.data.issuer} — ${a.data.description}`);
       }
     }
     if (documentedShelfEn.length) {

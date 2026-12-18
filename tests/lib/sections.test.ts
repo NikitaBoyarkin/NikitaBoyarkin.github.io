@@ -8,7 +8,7 @@
 // registry edited and every test still green.
 //
 // Three things are guarded here:
-//   1. the registry's own shape: 14 entries, unique keys, every icon defined;
+//   1. the registry's own shape: one entry per section, unique keys, every icon defined;
 //   2. every `href` points at a route the site actually builds — checked
 //      against `src/pages/en/` on disk, because `topics` and `repo-audit` are
 //      RU-only pairs and a blanket "every section has an /en/ twin" rule would
@@ -49,8 +49,8 @@ function enTwinBuilt(ruHref: string): boolean {
 }
 
 describe('section registry (src/lib/sections.ts)', () => {
-  it('declares fifteen sections', () => {
-    expect(SECTIONS.length).toBe(15);
+  it('declares sixteen sections', () => {
+    expect(SECTIONS.length).toBe(16);
   });
 
   it('gives every section a unique key', () => {

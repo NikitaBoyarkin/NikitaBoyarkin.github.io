@@ -300,6 +300,41 @@ const networkingEn = defineCollection({
   schema: meetingSchema,
 });
 
+/**
+ * One certificate per note, mirrored across locales by slug. `certificate` is a
+ * site-relative path under `public/` (`withBase()` at the edge, never an
+ * absolute URL) — a PDF is a binary download, so `astro:assets` does not touch
+ * it. `skills` is the closed-ish badge row: a technique name, not a product, so
+ * `SkillIcon.astro` may render no glyph for it and the text is the meaning.
+ * The private contest repos behind a course are NOT linked: their remotes carry
+ * credentials, so only the tasks are described in the body.
+ */
+const achievementSchema = z.object({
+  title: z.string().min(1).max(120),
+  issuer: z.string().min(1).max(120),
+  /** Issue/completion date — the date printed on the certificate. */
+  date: z.coerce.date(),
+  /** One factual line printed on the card and reused as the meta description. */
+  description: z.string().min(120).max(300),
+  certificate: z.string().min(1),
+  /** Intrinsic size of the PNG rendered from the first PDF page, so the image
+   *  reserves its box before it loads (no layout shift on the detail page). */
+  previewWidth: z.number().int().positive(),
+  previewHeight: z.number().int().positive(),
+  skills: z.array(z.string().min(1).max(48)).max(16).default([]),
+  order: z.number().default(0),
+  draft: z.boolean().default(false),
+});
+
+const achievements = defineCollection({
+  loader: glob({ base: './src/content/achievements', pattern: '**/[^_]*.{md,mdx}' }),
+  schema: achievementSchema,
+});
+const achievementsEn = defineCollection({
+  loader: glob({ base: './src/content/achievements-en', pattern: '**/[^_]*.{md,mdx}' }),
+  schema: achievementSchema,
+});
+
 export const collections = {
   projects,
   'projects-en': projectsEn,
@@ -314,4 +349,6 @@ export const collections = {
   about,
   networking,
   'networking-en': networkingEn,
+  achievements,
+  'achievements-en': achievementsEn,
 };

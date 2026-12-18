@@ -407,8 +407,8 @@ const legend = (['link', 'composition', 'navigation'] as const).map((kind) => ({
     min-inline-size: 0;
   }
 
-  /* «Найм» opens the first row across three columns (2026-11-29); Networking
-     takes the fourth, so the grid closes with no holes: 3 + 13 = `MAP_COLS × MAP_ROWS`. */
+  /* «Найм» opens the first row across two columns; Achievements and Networking
+     take the rest, so the grid closes with no holes: 2 + 14 = `MAP_COLS × MAP_ROWS`. */
   .rpg-loc-hire {
     grid-column: var(--rpg-col) / span var(--rpg-span);
     /* The button that used to open the board now sits in the page body, so the

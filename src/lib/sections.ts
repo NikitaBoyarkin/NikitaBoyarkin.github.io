@@ -35,6 +35,7 @@ export type SectionKey =
   | 'demos'
   | 'hire'
   | 'about'
+  | 'achievements'
   | 'networking'
   | 'glossary'
   | 'graph'
@@ -116,6 +117,16 @@ export const SECTIONS: readonly SectionDef[] = [
       en: 'Experience, stack, what I am working on, and how to collaborate.',
     },
     icon: 'about',
+  },
+  {
+    key: 'achievements',
+    href: { ru: 'achievements/', en: 'en/achievements/' },
+    label: { ru: 'Достижения', en: 'Achievements' },
+    description: {
+      ru: 'Сертификаты и интенсивы: у каждого свой разбор и страница.',
+      en: 'Certificates and intensives: each with its own write-up and page.',
+    },
+    icon: 'award',
   },
   {
     key: 'networking',
