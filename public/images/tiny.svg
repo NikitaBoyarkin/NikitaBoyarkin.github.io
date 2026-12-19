@@ -1,0 +1,29 @@
+<svg viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="tiny-projects: one question, one honest answer — three money pilots: Python salary gap 450 000 ₽, real ruble rate 37,9%, Russian prices 98,5%">
+  <rect width="1200" height="600" fill="#f8f2d8"/>
+
+  <text x="80" y="100" font-family="Inter, system-ui, sans-serif" font-size="54" font-weight="700" letter-spacing="1" fill="#0f2a2b">TINY PROJECTS</text>
+  <text x="80" y="144" font-family="Inter, system-ui, sans-serif" font-size="26" font-weight="500" fill="#4a6b69">one question — one honest answer · money pilots</text>
+
+  <rect x="80" y="196" width="320" height="290" rx="14" fill="#fdf8e7" stroke="#0f2a2b" stroke-width="2"/>
+  <text x="104" y="238" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#4a6b69">Does Python raise the range?</text>
+  <text x="104" y="318" font-family="Inter, system-ui, sans-serif" font-size="48" font-weight="700" fill="#8c2c15">450 000 ₽</text>
+  <text x="104" y="362" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="600" fill="#0f2a2b">median with Python</text>
+  <text x="104" y="400" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#4a6b69">vs 139 838 ₽ without it</text>
+  <text x="104" y="438" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#a8331a">one company holds the gap</text>
+
+  <rect x="440" y="196" width="320" height="290" rx="14" fill="#fdf8e7" stroke="#0f2a2b" stroke-width="2"/>
+  <text x="464" y="238" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#4a6b69">Did the ruble really fall?</text>
+  <text x="464" y="318" font-family="Inter, system-ui, sans-serif" font-size="48" font-weight="700" fill="#8c2c15">37,9%</text>
+  <text x="464" y="362" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="600" fill="#0f2a2b">real drop, 2014–2024</text>
+  <text x="464" y="400" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#4a6b69">vs 58,5% nominal</text>
+  <text x="464" y="438" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#a8331a">World Bank CPI + rate</text>
+
+  <rect x="800" y="196" width="320" height="290" rx="14" fill="#fdf8e7" stroke="#0f2a2b" stroke-width="2"/>
+  <text x="824" y="238" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#4a6b69">Prices: Russia vs USA</text>
+  <text x="824" y="318" font-family="Inter, system-ui, sans-serif" font-size="48" font-weight="700" fill="#8c2c15">98,5%</text>
+  <text x="824" y="362" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="600" fill="#0f2a2b">price growth in Russia</text>
+  <text x="824" y="400" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#4a6b69">vs 32,5% in the USA</text>
+  <text x="824" y="438" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#a8331a">1,5× faster, 2014–2024</text>
+
+  <text x="80" y="548" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#4a6b69">one folder per question · answer.py → answer.json · offline gate · hub generated from manifest</text>
+</svg>

@@ -3,7 +3,7 @@
 // used by ProjectBoard and ProjectSpotlight.
 import { formatDate } from './date';
 
-export const PROJECT_ORDER = ['volta', 'ab', 'games', 'supabase', 'posthog', 'streamlit', 'sales-calls', 'sql', 'clickhouse', 'delivery', 'gmv-drop-rca', 'marketplace-liquidity', 'rfm', 'cohort', 'churn', 'causal', 'crm-experiment-lab', 'catboost-bakeoff', 'rag', 'python', 'bot', 'scrolly', 'garden', 'serp-rank', 'airflow', 'portfolio-pulse', 'ml', 'linkedin', 'promo', 'product-ab-funnel', 'vacancy-map', 'oss-catalog', 'mm-program-page', 'site'];
+export const PROJECT_ORDER = ['volta', 'ab', 'games', 'supabase', 'posthog', 'streamlit', 'sales-calls', 'sql', 'clickhouse', 'delivery', 'gmv-drop-rca', 'marketplace-liquidity', 'rfm', 'cohort', 'churn', 'causal', 'crm-experiment-lab', 'catboost-bakeoff', 'rag', 'python', 'bot', 'scrolly', 'garden', 'serp-rank', 'airflow', 'portfolio-pulse', 'ml', 'linkedin', 'promo', 'product-ab-funnel', 'vacancy-map', 'oss-catalog', 'mm-program-page', 'site', 'tiny'];
 
 // The catalogue used to open with a "С чего начать" strip over three headline
 // cases (`HEADLINE_PROJECTS`). It went on 2026-11-08 with the redesign: the
@@ -82,6 +82,7 @@ const RESULT_FIRST: readonly string[] = [
   'oss-catalog',
   'mm-program-page',
   'site',
+  'tiny',
 ];
 
 const METHOD_FIRST: readonly string[] = [
@@ -119,6 +120,7 @@ const METHOD_FIRST: readonly string[] = [
   'oss-catalog',
   'mm-program-page',
   'site',
+  'tiny',
 ];
 
 export const ROLE_CURATION: Record<Audience, readonly string[]> = {
@@ -476,6 +478,7 @@ export const PROJECT_SPHERES: Record<string, SphereKey> = {
   'vacancy-map': 'tooling',
   'portfolio-pulse': 'tooling',
   'catboost-bakeoff': 'commerce-growth',
+  tiny: 'tooling',
   site: 'meta',
 };
 

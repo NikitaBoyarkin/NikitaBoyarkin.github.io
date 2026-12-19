@@ -46,6 +46,7 @@ related:
   - /projects/sql/
   - /projects/oss-catalog/
   - /projects/site/
+  - /projects/tiny/
 ---
 
 ## Situation

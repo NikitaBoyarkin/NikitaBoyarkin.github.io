@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "answers": [
+    {
+      "id": "01-python-salary-gap",
+      "path": "tiny/01-python-salary-gap",
+      "question": {
+        "ru": "Насколько выше вилка аналитика в вакансиях, где упомянут Python?",
+        "en": "How much higher is an analyst's salary range when Python is mentioned?"
+      },
+      "answer": {
+        "ru": "В 3,2 раза выше: медиана 450 000 ₽ с Python против 139 838 ₽ без него, но почти весь разрыв даёт одна компания — без «Алабуги» 158 200 ₽ против 139 838 ₽, это всего +13%.",
+        "en": "3.2 times higher: the median is 450 000 ₽ with Python versus 139 838 ₽ without it, but almost the whole gap comes from one company — without Alabuga it is 158 200 ₽ versus 139 838 ₽, just +13%."
+      },
+      "display": "450 000 ₽",
+      "value": 450000.0,
+      "unit": "₽",
+      "as_of": "2026-12-18"
+    },
+    {
+      "id": "02-real-ruble-rate",
+      "path": "tiny/02-real-ruble-rate",
+      "question": {
+        "ru": "Насколько реально рубль ослаб к доллару за 2014–2024 годы?",
+        "en": "How much has the ruble really weakened against the dollar over 2014–2024?"
+      },
+      "answer": {
+        "ru": "С поправкой на инфляцию двух стран — на 37,9%, хотя номинально — на 58,5%: 38,4 → 92,6 ₽ за доллар.",
+        "en": "Adjusted for both countries' inflation — by 37,9%, though nominally by 58,5%: 38,4 → 92,6 ₽ per dollar."
+      },
+      "display": "37,9%",
+      "value": 37.88,
+      "unit": "%",
+      "as_of": "2024-12-31"
+    },
+    {
+      "id": "03-inflation-russia-vs-usa",
+      "path": "tiny/03-inflation-russia-vs-usa",
+      "question": {
+        "ru": "Насколько сильнее выросли цены в России, чем в США, за 2014–2024 годы?",
+        "en": "How much faster did prices rise in Russia than in the United States over 2014–2024?"
+      },
+      "answer": {
+        "ru": "Цены в России выросли на 98,5%, в США — на 32,5% — в 1,5 раза сильнее.",
+        "en": "Prices rose 98,5% in Russia and 32,5% in the United States — 1.5 times faster."
+      },
+      "display": "98,5%",
+      "value": 98.49,
+      "unit": "%",
+      "as_of": "2024-12-31"
+    }
+  ]
+}

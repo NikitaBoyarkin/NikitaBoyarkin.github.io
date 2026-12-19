@@ -46,6 +46,7 @@
     "audit:content": "bun run scripts/content-drift-audit.mjs",
     "audit:content:snapshot": "bun run scripts/content-drift-audit.mjs --snapshot",
     "volta:map": "bun run scripts/gen-volta-map.mjs",
+    "tiny:hub": "bun run scripts/gen-tiny-hub.mjs",
     "export:projects": "bun run scripts/export-projects-registry.mjs"
   },
   "dependencies": {
