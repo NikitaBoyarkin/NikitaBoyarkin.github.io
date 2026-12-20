@@ -1,9 +1,13 @@
 ---
-// Category (track) tabs for the projects board. Markup only — the behaviour
-// (filtering, hash sync, analytics) lives in ProjectBoard's controller script,
-// which owns both filters so their state stays in one place.
+// Category (track) switcher for the projects board. The five chips stay
+// server-rendered — they are the source of truth for ProjectBoard's controller
+// (filtering, #track- URL, analytics) and for the built-HTML gate. With JS the
+// Base UI Select island in front of them becomes the one button a reader uses;
+// it drives the matching chip by clicking it. Before hydration, and with JS
+// off, only the chips are visible, so the page degrades to the shipped board.
 import { ALL_TRACKS } from '../lib/projects';
 import Icon from './Icon.astro';
+import TrackSelect from './TrackSelect.tsx';
 
 interface Track {
   key: string;
@@ -19,35 +23,44 @@ interface Props {
 
 const { lang = 'ru', tracks, total } = Astro.props;
 const allLabel = lang === 'en' ? 'All' : 'Все';
+const label = lang === 'en' ? 'Project category' : 'Категория проектов';
+const options = [
+  { value: ALL_TRACKS, label: allLabel, count: total },
+  ...tracks.map((track) => ({ value: track.key, label: track.label, count: track.count })),
+];
 ---
 
-<div
-  class="filter-row project-track-filter reveal reveal-delay-1"
-  role="radiogroup"
-  aria-label={lang === 'en' ? 'Project category' : 'Категория проектов'}
->
-  <button
-    class="filter-tag active"
-    data-track-filter={ALL_TRACKS}
-    role="radio"
-    aria-checked="true"
-    type="button"
+<div class="project-track-filter-wrap">
+  <TrackSelect options={options} label={label} client:load />
+
+  <div
+    class="filter-row project-track-filter reveal reveal-delay-1"
+    role="radiogroup"
+    aria-label={label}
   >
-    <Icon name="filter" size={14} class="pill-icon" />
-    {allLabel} <span class="filter-count">{total}</span>
-  </button>
-  {
-    tracks.map((track) => (
-      <button
-        class="filter-tag"
-        data-track-filter={track.key}
-        role="radio"
-        aria-checked="false"
-        type="button"
-      >
-        <Icon name="filter" size={14} class="pill-icon" />
-        {track.label} <span class="filter-count">{track.count}</span>
-      </button>
-    ))
-  }
+    <button
+      class="filter-tag active"
+      data-track-filter={ALL_TRACKS}
+      role="radio"
+      aria-checked="true"
+      type="button"
+    >
+      <Icon name="filter" size={14} class="pill-icon" />
+      {allLabel} <span class="filter-count">{total}</span>
+    </button>
+    {
+      tracks.map((track) => (
+        <button
+          class="filter-tag"
+          data-track-filter={track.key}
+          role="radio"
+          aria-checked="false"
+          type="button"
+        >
+          <Icon name="filter" size={14} class="pill-icon" />
+          {track.label} <span class="filter-count">{track.count}</span>
+        </button>
+      ))
+    }
+  </div>
 </div>

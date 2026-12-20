@@ -108,7 +108,11 @@ try {
     // --- The board's own controls still work inside the lens -----------------
     await page.getByRole('tab', { name: 'По трекам' }).click();
     await page.waitForTimeout(200);
-    await page.locator('[data-panel="tracks"] [data-track-filter="product"]').click();
+    // The track switcher is now one Base UI Select button; picking an option
+    // clicks the hidden server-rendered chip, so the controller still owns the
+    // hash and the filtering.
+    await page.locator('[data-panel="tracks"] [role="combobox"]').click();
+    await page.getByRole('option', { name: /Продукт/ }).click();
     await page.waitForTimeout(250);
     const filtered = await page.evaluate(() => ({
       hash: location.hash,
@@ -125,11 +129,20 @@ try {
     );
 
     // A sphere facet cuts across groups; a group left with no card must go too.
-    await page.locator('[data-track-filter="all"]').click();
+    await page.locator('[data-panel="tracks"] [role="combobox"]').click();
+    await page.getByRole('option', { name: /^Все/ }).click();
     await page.waitForTimeout(200);
     await page.click('[aria-controls="project-more-filters"]');
     await page.waitForTimeout(150);
-    await page.locator('[data-sphere-filter="fintech"]').click();
+    // Sphere + tools now live behind one Base UI Menu button; the radio item
+    // clicks the hidden server chip, so the controller still owns the facet.
+    // The menu stays open after a pick, so clicking the trigger again would
+    // close it. Open only when it is actually closed.
+    if (!(await page.getByRole('menu').isVisible().catch(() => false))) {
+      await page.getByRole('button', { name: 'Фильтры' }).click();
+      await page.waitForTimeout(200);
+    }
+    await page.getByRole('menuitemradio', { name: /Финтех/ }).click();
     await page.waitForTimeout(250);
     const sphere = await page.evaluate(() => ({
       shown: [...document.querySelectorAll('.project-group')]
@@ -148,7 +161,13 @@ try {
     );
 
     // --- Sort inside each group, and the reset back to the curated order ----
-    await page.locator('[data-sphere-filter="all"]').click();
+    // The menu stays open after a pick, so clicking the trigger again would
+    // close it. Open only when it is actually closed.
+    if (!(await page.getByRole('menu').isVisible().catch(() => false))) {
+      await page.getByRole('button', { name: 'Фильтры' }).click();
+      await page.waitForTimeout(200);
+    }
+    await page.getByRole('menuitemradio', { name: /^Все сферы/ }).click();
     await page.waitForTimeout(200);
     const order = () =>
       page.evaluate(() =>

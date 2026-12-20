@@ -1,65 +1,56 @@
 ---
-// Tool chips, and the board's one-row disclosure that holds everything the
-// visible row does not: the tool chips, the facets the caller owns (the sphere
-// chips, catalogue-only, hence a slot) and the board-level controls (sort +
-// its reset). Markup plus the disclosure controller — ProjectBoard's script
-// still owns the filtering, the empty-state handling and the disabled chips.
+// Tool chips, the sphere chips the caller owns (catalogue-only, hence a slot)
+// and the board-level controls (sort + reset). Everything is still
+// server-rendered — ProjectBoard's controller owns filtering, the empty state
+// and the disabled chips, and the built-HTML contract (`data-track-filter`,
+// `data-sphere-filter`, `data-tool-filter`) is unchanged.
 //
-// Why a panel instead of a fourth `.filter-row`: the bar stacked three rows of
-// chips — track, sphere, tools — so a reader parsed ~20 chips before the first
-// case. One row plus "Ещё" keeps the taxonomy in reach at one click. Every chip
-// is still server-rendered, so the built-HTML contract (`data-track-filter`,
-// `data-sphere-filter`, `data-tool-filter`) is unchanged; only the row a chip
-// renders in moved.
-//
-// With scripting off the panel does NOT reveal, so those chips are unreachable
-// there. That is accepted rather than papered over: the same chips are inert
-// without a controller anyway (the filtering is ProjectBoard's / ProjectList's
-// script), so a visible-but-dead control would be the worse outcome.
-//
-// Both slots are optional: `ProjectList` renders this component bare and gets
-// the tool chips alone in the panel.
+// With JS, Base UI takes over the presentation of the two browse facets: the
+// `FacetsMenu` island is ONE button with two radio groups (sphere + tool) that
+// clicks the hidden chips, and `FilterMoreCollapsible` keeps the sort controls
+// behind «Ещё». Before hydration and with JS off only the server chips exist,
+// so the page degrades to the board that shipped.
 import { projectToolFilters } from '../lib/projects';
 import Icon from './Icon.astro';
+import FacetsMenu from './FacetsMenu.tsx';
+import FilterMoreCollapsible from './FilterMoreCollapsible.tsx';
+
+interface SphereChip {
+  key: string;
+  label: string;
+  count: number;
+}
 
 interface Props {
   lang?: 'ru' | 'en';
   /** Namespace for the disclosure's two ids — three of these panels can share
    *  one document on `/hire/`. Empty on the single-bar pages. */
   idPrefix?: string;
+  spheres?: SphereChip[];
 }
-const { lang = 'ru', idPrefix = '' } = Astro.props;
-const p = idPrefix ? `${idPrefix}-` : '';
+const { lang = 'ru', idPrefix = '', spheres = [] } = Astro.props;
 const tools = projectToolFilters(lang);
 const moreLabel = lang === 'en' ? 'More' : 'Ещё';
+const isEn = lang === 'en';
 ---
 
 <div class="filter-row project-filter-row" data-filter-more>
-  {
-    /* A real button, not `<details>`: the panel also carries the sort control
-       and the "Reset order" undo, and a `<summary>` cannot drop its native
-       marker consistently while keeping `.filter-tag`'s padding. `hidden` keeps
-       everything inside out of the tab order and the a11y tree while closed —
-       `aria-expanded` is the state, published on the control that owns it. */
-  }
-  <button
-    class="filter-tag filter-more"
-    id={`${p}project-more-toggle`}
-    type="button"
-    aria-expanded="false"
-    aria-controls={`${p}project-more-filters`}
-  >
-    <span class="filter-more-label">{moreLabel}</span>
-    <Icon name="chevron-down" size={14} class="pill-icon filter-more-icon" />
-  </button>
+  <FacetsMenu
+    spheres={spheres.map((sphere) => ({ value: sphere.key, label: sphere.label, count: sphere.count }))}
+    tools={tools.map((tool) => ({ value: tool.key, label: tool.label }))}
+    sphereGroupLabel={isEn ? 'Sphere' : 'Сфера'}
+    toolGroupLabel={isEn ? 'Tool' : 'Инструмент'}
+    buttonLabel={isEn ? 'Filters' : 'Фильтры'}
+    client:load
+  />
 
-  <div class="project-more-panel" id={`${p}project-more-filters`} hidden>
+  <FilterMoreCollapsible label={moreLabel} idPrefix={idPrefix} client:load>
     <slot name="facets" />
 
     <div
       class="project-filter"
       role="group"
-      aria-label={lang === 'en' ? 'Filter by tool' : 'Фильтр по инструменту'}
+      aria-label={isEn ? 'Filter by tool' : 'Фильтр по инструменту'}
     >
       {
         tools.map((tool) => (
@@ -77,54 +68,5 @@ const moreLabel = lang === 'en' ? 'More' : 'Ещё';
     </div>
 
     <slot name="controls" />
-  </div>
+  </FilterMoreCollapsible>
 </div>
-
-<script>
-  // The disclosure. State is `aria-expanded` on the button plus the panel's
-  // `hidden` attribute — no framework, no dependency, one source of truth.
-  // A JS-off reader gets no reveal; see the header note on why that is accepted.
-  // One disclosure per bar: `/hire/` mounts three of them in one document, so an
-  // id lookup would give every bar the first bar's toggle.
-  for (const bar of Array.from(document.querySelectorAll<HTMLElement>('[data-filter-more]'))) {
-    const toggleEl = bar.querySelector<HTMLElement>('button.filter-more');
-    const panelEl = bar.querySelector<HTMLElement>('.project-more-panel');
-    if (!toggleEl || !panelEl) continue;
-    // Bound once: the hoisted helpers below cannot rely on the narrowing at the
-    // guard (`getElementById` returns `HTMLElement | null`).
-    const toggle: HTMLElement = toggleEl;
-    const panel: HTMLElement = panelEl;
-
-    const setOpen = (open: boolean): void => {
-      toggle.setAttribute('aria-expanded', String(open));
-      panel.hidden = !open;
-    };
-
-    toggle.addEventListener('click', () => {
-      setOpen(toggle.getAttribute('aria-expanded') !== 'true');
-    });
-
-    // Escape closes and hands focus back. The panel is a popover in all but
-    // name, and a keyboard reader who opened it expects Escape to undo that.
-    // Bound to the *document*, not to the panel: focus stays on the toggle after
-    // a click (the button is never inside the panel), so a listener on the panel
-    // would never see the key it is supposed to handle.
-    document.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape') return;
-      if (toggle.getAttribute('aria-expanded') !== 'true') return;
-      setOpen(false);
-      toggle.focus();
-    });
-
-    // A shared or stale link carries the facet in `?sphere=` / `?tool=` /
-    // `?sort=`; the chip naming that filter would then sit in a closed panel and
-    // the board would look filtered for no visible reason, with the way to undo
-    // it hidden. Open once, at load, and only when a facet inside is really set.
-    const params = new URLSearchParams(location.search);
-    const isSet = (key: string): boolean => {
-      const value = params.get(key);
-      return value !== null && value !== 'all';
-    };
-    if (isSet('sphere') || isSet('tool') || params.get('sort') === 'new') setOpen(true);
-  }
-</script>

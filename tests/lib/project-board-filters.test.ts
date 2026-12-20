@@ -36,7 +36,7 @@ describe('project board — filter bar', () => {
   it('renders both filters, in the board’s own bar', () => {
     expect(BOARD).toMatch(/<div class="project-filter-bar">/);
     expect(BOARD).toMatch(/<ProjectTrackFilter lang=\{lang\} tracks=\{tracks\} total=\{projects\.length\} \/>/);
-    expect(BOARD).toMatch(/<ProjectFilter lang=\{lang\} idPrefix=\{idPrefix\}>/);
+    expect(BOARD).toMatch(/<ProjectFilter lang=\{lang\} idPrefix=\{idPrefix\} spheres=\{sphereChips\}>/);
   });
 
   it('counts the tabs over the cards the board renders', () => {

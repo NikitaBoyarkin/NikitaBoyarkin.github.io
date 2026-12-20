@@ -171,7 +171,7 @@ const sphereChips = sphereFilter ? projectSphereFilters(projects.map(({ id }) =>
       above the catalogue put ~20 chips between the reader and the first case. */}
   <div class="project-filter-bar">
     <ProjectTrackFilter lang={lang} tracks={tracks} total={projects.length} />
-    <ProjectFilter lang={lang} idPrefix={idPrefix}>
+    <ProjectFilter lang={lang} idPrefix={idPrefix} spheres={sphereChips}>
       {sphereFilter && <ProjectSphereFilter slot="facets" lang={lang} spheres={sphereChips} />}
       <span slot="controls" class="board-controls">
         {

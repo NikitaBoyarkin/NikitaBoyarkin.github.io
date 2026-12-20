@@ -3515,6 +3515,291 @@ textarea::placeholder {
   display: contents;
 }
 
+/* --- Track switcher: one Base UI Select button over five server-rendered
+   chips. The wrappers dissolve so the button (or, before hydration, the chips)
+   is a direct item of the filter bar. `data-track-select-ready` is set by the
+   island on mount: until then the chips are the visible control and the button
+   is inert, which is also the no-JS state. */
+.project-filter-bar > .project-track-filter-wrap,
+.track-select-wrap,
+.track-select-wrap > div {
+  display: contents;
+}
+
+.project-track-filter-wrap[data-track-select-ready] .project-track-filter {
+  display: none;
+}
+
+.track-select-trigger {
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  background: var(--background-tertiary);
+  color: var(--text-normal);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.project-track-filter-wrap[data-track-select-ready] .track-select-trigger {
+  display: inline-flex;
+}
+
+.track-select-trigger:hover,
+.track-select-trigger[data-pressed] {
+  border-color: var(--border-active);
+  color: var(--text-accent);
+}
+
+.track-select-trigger:focus-visible {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 2px;
+}
+
+.track-select-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.track-select-icon {
+  display: inline-flex;
+  transition: transform 0.18s ease;
+}
+
+.track-select-trigger[data-pressed] .track-select-icon {
+  transform: rotate(180deg);
+}
+
+/* The popup is portaled to <body>: layer it above the mobile sticky filter bar
+   (--z-float: 60) but below dialogs. */
+.track-select-positioner {
+  z-index: var(--z-panel);
+  outline: none;
+}
+
+.track-select-popup {
+  min-width: var(--anchor-width);
+  padding: var(--space-1);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  transform-origin: var(--transform-origin);
+  transition: opacity 120ms ease-out, transform 120ms ease-out;
+}
+
+.track-select-popup[data-starting-style],
+.track-select-popup[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.98);
+}
+
+.track-select-list {
+  display: grid;
+  gap: 2px;
+  max-height: var(--available-height);
+  overflow-y: auto;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.track-select-item {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--text-normal);
+  font-size: 0.9rem;
+  cursor: default;
+  outline: none;
+  user-select: none;
+}
+
+.track-select-item[data-highlighted] {
+  background: var(--background-tertiary);
+  color: var(--text-accent);
+}
+
+.track-select-check {
+  display: inline-flex;
+  color: var(--text-accent);
+}
+
+.track-select-item-text {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track-select-icon,
+  .track-select-popup {
+    transition: none;
+  }
+}
+
+/* --- Sphere + tool facets: one Base UI Menu button with two radio groups.
+   The server chip rows stay in the document (the controller and the built-HTML
+   gate read them) but are hidden once the island is mounted. Before hydration
+   and with JS off the chips are the visible control and the button is inert. */
+.project-filter-row[data-facets-menu-ready] .project-sphere-filter,
+.project-filter-row[data-facets-menu-ready] .project-filter {
+  display: none;
+}
+
+.facets-wrap {
+  display: contents;
+}
+
+.facets-trigger {
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  background: var(--background-tertiary);
+  color: var(--text-normal);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.project-filter-row[data-facets-menu-ready] .facets-trigger {
+  display: inline-flex;
+}
+
+.facets-trigger:hover,
+.facets-trigger[data-pressed] {
+  border-color: var(--border-active);
+  color: var(--text-accent);
+}
+
+.facets-trigger:focus-visible {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 2px;
+}
+
+.facets-summary {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+
+.facets-summary-dot {
+  color: var(--text-muted);
+}
+
+.facets-caret {
+  transition: transform 0.18s ease;
+}
+
+.facets-trigger[data-pressed] .facets-caret {
+  transform: rotate(180deg);
+}
+
+.facets-positioner {
+  z-index: var(--z-panel);
+  outline: none;
+}
+
+.facets-popup {
+  min-width: max(var(--anchor-width), 18rem);
+  max-height: var(--available-height);
+  overflow-y: auto;
+  padding: var(--space-1);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  transform-origin: var(--transform-origin);
+  transition: opacity 120ms ease-out, transform 120ms ease-out;
+}
+
+.facets-popup[data-starting-style],
+.facets-popup[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.98);
+}
+
+.facets-group-label {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.facets-item {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--text-normal);
+  font-size: 0.9rem;
+  cursor: default;
+  outline: none;
+  user-select: none;
+}
+
+.facets-item[data-highlighted] {
+  background: var(--background-tertiary);
+  color: var(--text-accent);
+}
+
+.facets-item[data-disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.facets-check {
+  display: inline-flex;
+  color: var(--text-accent);
+}
+
+.facets-separator {
+  height: 1px;
+  margin: var(--space-1) var(--space-2);
+  background: var(--border-color);
+}
+
+@media (max-width: 640px) {
+  .facets-summary-tool,
+  .facets-summary-dot {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .facets-caret,
+  .facets-popup {
+    transition: none;
+  }
+}
+
+/* The Base UI Collapsible Root is a real `<div>`, but the bar's layout expects
+   the trigger and the panel to be its flex items (the wrapper above dissolves).
+   Give the island's Root the same behaviour so it adds no box to the bar. */
+.filter-more-root {
+  display: contents;
+}
+
 .project-filter {
   display: flex;
   flex-wrap: wrap;
@@ -3537,10 +3822,15 @@ textarea::placeholder {
   transition: transform 0.18s ease;
 }
 
+/* `data-panel-open` is Base UI's documented state hook; `aria-expanded` is kept
+   as a fallback for the SSR markup before hydration. */
+.filter-more[data-panel-open] .filter-more-icon,
 .filter-more[aria-expanded='true'] .filter-more-icon {
   transform: rotate(180deg);
 }
 
+/* Base UI already collapses the panel's own transition under reduced motion;
+   only the caret's rotation is ours to switch off. */
 @media (prefers-reduced-motion: reduce) {
   .filter-more-icon {
     transition: none;
@@ -3560,6 +3850,16 @@ textarea::placeholder {
   gap: var(--space-2) var(--space-4);
   padding-top: var(--space-2);
   border-top: 1px solid color-mix(in srgb, var(--border-color) 45%, transparent);
+  /* Base UI measures the open content into this variable; animating height is
+     cancellable midway, unlike a keyframe. */
+  height: var(--collapsible-panel-height);
+  overflow: hidden;
+  transition: height 150ms ease-out;
+}
+
+.project-more-panel[data-starting-style],
+.project-more-panel[data-ending-style] {
+  height: 0;
 }
 
 /* `display: flex` above beats the UA `[hidden] { display: none }` rule — the same
