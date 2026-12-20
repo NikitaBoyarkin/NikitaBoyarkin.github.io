@@ -24,12 +24,12 @@ date: 2026-08-14
 updated: 2026-11-06
 private: true
 demo: demos/streamlit/index.html
+diagram: "diagrams/streamlit-app.html"
+diagramLabel: "Схема архитектуры"
 related:
   - /projects/supabase/
   - /posts/streamlit-dashboard-prototype/
 ---
-
-▶ [Схема архитектуры](/diagrams/streamlit-app.html) — самодостаточный HTML, открывается в браузере — без установки и сборки
 
 ## Ситуация
 

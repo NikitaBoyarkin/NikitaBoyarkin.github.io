@@ -88,6 +88,25 @@ const projectSchema = z.object({
         'demo must be an absolute http(s) URL or a site-relative path such as "demos/volta/"',
     })
     .optional(),
+  /**
+   * A static, self-contained diagram served from this site, embedded by
+   * `ProjectDiagram`. Deliberately a separate field from `demo`: a board is live,
+   * promises figures computed from the project's data and invites the reader to
+   * move its controls; a diagram is a build-time artifact with neither. Keeping
+   * the two apart in the schema means a mislabeled diagram fails the build
+   * instead of shipping a "Live board" caption over a static SVG (B69).
+   * Site-relative only — an absolute URL is a third-party page that would not
+   * follow the site's three themes.
+   */
+  diagram: z
+    .string()
+    .refine((v) => /^diagrams\/[a-z0-9-]+\.html$/i.test(v), {
+      message: 'diagram must be a site-relative path such as "diagrams/ab-test.html"',
+    })
+    .optional(),
+  /** The author's own label, kept per locale beside the path so the component
+   *  never invents a diagram title from a slug. */
+  diagramLabel: z.string().min(1).optional(),
   track: z.enum(['experiments', 'analytics', 'product', 'engineering']).default('analytics'),
   related: z.array(z.string()).default([]),
   children: z.array(z.string()).default([]),

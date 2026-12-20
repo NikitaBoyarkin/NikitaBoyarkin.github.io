@@ -26,6 +26,8 @@ github: https://github.com/NikitaBoyarkin/ml
 date: 2026-08-22
 updated: 2026-11-06
 demo: demos/ml/index.html
+diagram: "diagrams/ml.html"
+diagramLabel: "Data-flow diagram"
 related:
   - /projects/python/
   - /projects/ab/
@@ -34,8 +36,6 @@ related:
 sources:
   - designing-machine-learning-systems
 ---
-
-▶ [Data-flow diagram](/diagrams/ml.html) — self-contained HTML, opens in a browser — no install, no build
 
 ## Situation
 

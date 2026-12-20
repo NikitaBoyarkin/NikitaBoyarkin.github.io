@@ -27,13 +27,13 @@ github: https://github.com/NikitaBoyarkin/rag-eval-harness
 updated: 2026-11-01
 date: 2026-10-10
 demo: demos/rag/index.html
+diagram: "diagrams/rag-eval-harness.html"
+diagramLabel: "Схема потока данных"
 related:
   - /projects/causal/
   - /projects/ml/
   - /projects/python/
 ---
-
-▶ [Схема потока данных](/diagrams/rag-eval-harness.html) — самодостаточный HTML, открывается в браузере — без установки и сборки
 
 ## Ситуация
 

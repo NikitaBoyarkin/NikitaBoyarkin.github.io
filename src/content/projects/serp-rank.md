@@ -37,6 +37,8 @@ rejected:
     why: "Обе оракульные политики читают ground truth симулятора, а антикорреляция affinity/price_index — допущение модели (ceiling_oracle.label: modeled)."
     cost: "Честный headline меньше: +34.45% вместо +38%, и он уже с ценой в CTR."
 demo: demos/serp-rank/index.html
+diagram: "diagrams/serp-rank-lab.html"
+diagramLabel: "Схема потока данных"
 related:
   - /projects/volta/
   - /projects/ab/
@@ -54,8 +56,6 @@ faq:
   - question: "Можно ли оставить NDCG релизным гейтом?"
     answer: "Нет: политика с NDCG 0.985 зарабатывает меньше, чем политика с 0.883, а обученный ранкер 826.56 проигрывает сортировке по цене 843.91. Офлайн-метрика и деньги расходятся."
 ---
-
-▶ [Схема потока данных](/diagrams/serp-rank-lab.html) — самодостаточный HTML, открывается в браузере — без установки и сборки
 
 ## Ситуация
 

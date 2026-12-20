@@ -11,6 +11,7 @@ import StarBlock from '../../../components/StarBlock.astro';
 import DecisionBlock from '../../../components/DecisionBlock.astro';
 import ProofStrip from '../../../components/ProofStrip.astro';
 import ProjectDemo from '../../../components/ProjectDemo.astro';
+import ProjectDiagram from '../../../components/ProjectDiagram.astro';
 import FigureText from '../../../components/FigureText.astro';
 import RelatedBoard from '../../../components/RelatedBoard.astro';
 import ProjectGraph from '../../../components/ProjectGraph.astro';
@@ -179,6 +180,11 @@ const hasDemo = Boolean(demoHref);
 // needs no second copy in a "Dashboard" tab.
 const hasInlineDemo = hasDemo && !demoExternal;
 const showHero = Boolean(project.data.hero) && !hasInlineDemo;
+// A diagram is a build-time artifact, not a second board: it gets its own
+// component and its own honest copy, and it does NOT open a tab. Adding a tab
+// would flip every diagram case into the tabbed layout for one static image.
+const diagramRaw = project.data.diagram;
+const hasDiagram = Boolean(diagramRaw);
 
 const projectTabs = [
   { id: 'case', label: 'Case study' },
@@ -307,6 +313,16 @@ const pageJsonLd = {
 
     {/* Mirrors the RU page: the frameable board takes the lead's media slot. */}
     {hasInlineDemo && <ProjectDemo href={demoHref!} lang="en" />}
+
+    {
+      hasDiagram && (
+        <ProjectDiagram
+          href={diagramRaw!}
+          label={project.data.diagramLabel}
+          lang="en"
+        />
+      )
+    }
 
     <ProofStrip
       proof={project.data.proof}

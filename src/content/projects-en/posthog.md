@@ -30,11 +30,11 @@ date: 2026-08-14
 updated: 2026-11-01
 private: true
 demo: demos/posthog/index.html
+diagram: "diagrams/posthog-saas-analytics.html"
+diagramLabel: "Data-flow diagram"
 related:
   - /projects/supabase/
 ---
-
-▶ [Data-flow diagram](/diagrams/posthog-saas-analytics.html) — self-contained HTML, opens in a browser — no install, no build
 
 ## Situation
 

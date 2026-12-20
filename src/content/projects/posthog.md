@@ -30,11 +30,11 @@ date: 2026-08-14
 updated: 2026-11-01
 private: true
 demo: demos/posthog/index.html
+diagram: "diagrams/posthog-saas-analytics.html"
+diagramLabel: "Схема потока данных"
 related:
   - /projects/supabase/
 ---
-
-▶ [Схема потока данных](/diagrams/posthog-saas-analytics.html) — самодостаточный HTML, открывается в браузере — без установки и сборки
 
 ## Ситуация
 

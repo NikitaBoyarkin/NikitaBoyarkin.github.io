@@ -27,6 +27,8 @@ github: https://github.com/NikitaBoyarkin/sql-analytics-case-study
 date: 2026-08-11
 updated: 2026-11-04
 demo: demos/sql/index.html
+diagram: "diagrams/sql-analytics.html"
+diagramLabel: "Схема слоёв данных"
 faq:
   - question: "Какие данные лежат в основе кейсов?"
     answer: "25 кейсов на синтетике (~183k событий, seed=42 плюс аддитивный seed=43) и 1 real-data кейс на UCI Online Retail II."
@@ -43,8 +45,6 @@ related:
   - /projects/gmv-drop-rca/
   - /posts/sql-window-functions/
 ---
-
-▶ [Схема слоёв данных](/diagrams/sql-analytics.html) — самодостаточный HTML, открывается в браузере — без установки и сборки
 
 ## Ситуация
 

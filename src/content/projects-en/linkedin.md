@@ -29,13 +29,13 @@ bet: "Formats can be ranked rather than described: if the difference is real, pe
 failureBar: "The standard was set in advance: overlapping 95% intervals mean the difference is not established, and that cut is reported as noise rather than as a place in a ranking."
 retro: "After the analysis a date-merge bug surfaced: two posts on 2026-09-13 collapsed into one (48 paired instead of the correct 49), and nothing went red. The parser core is now single and a test holds the invariant."
 demo: demos/linkedin/index.html
+diagram: "diagrams/linkedin-analytics.html"
+diagramLabel: "Data-flow diagram"
 related:
   - /projects/posthog/
   - /projects/streamlit/
   - /glossary/bootstrap/
 ---
-
-▶ [Data-flow diagram](/diagrams/linkedin-analytics.html) — self-contained HTML, opens in a browser — no install, no build
 
 ## Situation
 

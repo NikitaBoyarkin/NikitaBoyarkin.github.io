@@ -27,6 +27,8 @@ github: https://github.com/NikitaBoyarkin/churn-prediction
 updated: 2026-11-01
 date: 2026-09-18
 demo: demos/churn/index.html
+diagram: "diagrams/churn-prediction.html"
+diagramLabel: "Data-flow diagram"
 related:
   - /posts/churn-uplift-discount/
   - /projects/ml/
@@ -45,8 +47,6 @@ faq:
 sources:
   - designing-machine-learning-systems
 ---
-
-▶ [Data-flow diagram](/diagrams/churn-prediction.html) — self-contained HTML, opens in a browser — no install, no build
 
 ## Situation
 

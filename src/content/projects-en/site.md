@@ -23,6 +23,8 @@ github: https://github.com/NikitaBoyarkin/NikitaBoyarkin.github.io
 date: 2026-08-11
 updated: 2026-12-10
 demo: demos/site/index.html
+diagram: "diagrams/portfolio-site.html"
+diagramLabel: "Architecture diagram"
 related:
   - /projects/garden/
   - /projects/scrolly/
@@ -32,8 +34,6 @@ related:
   - /projects/oss-catalog/
   - /projects/vacancy-map/
 ---
-
-▶ [Architecture diagram](/diagrams/portfolio-site.html) — self-contained HTML, opens in a browser — no install, no build
 
 ## Situation
 

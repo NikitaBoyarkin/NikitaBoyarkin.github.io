@@ -24,14 +24,14 @@ github: https://github.com/NikitaBoyarkin/python
 updated: 2026-11-21
 date: 2026-09-03
 demo: demos/python/index.html
+diagram: "diagrams/python.html"
+diagramLabel: "Схема потока данных"
 related:
   - /posts/eda-python-template/
   - /posts/reproducible-data-pipelines/
   - /projects/ml/
   - /projects/rag/
 ---
-
-▶ [Схема потока данных](/diagrams/python.html) — самодостаточный HTML, открывается в браузере — без установки и сборки
 
 ## Ситуация
 

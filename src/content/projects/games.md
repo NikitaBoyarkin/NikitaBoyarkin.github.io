@@ -24,6 +24,8 @@ github: https://github.com/NikitaBoyarkin/browser-mini-games
 date: 2026-09-04
 updated: 2026-11-06
 demo: games/
+diagram: "diagrams/browser-mini-games.html"
+diagramLabel: "Схема архитектуры"
 related:
   - /projects/ab/
   - /projects/cohort/
@@ -32,8 +34,6 @@ related:
   - /projects/site/
   - /projects/scrolly/
 ---
-
-▶ [Схема архитектуры](/diagrams/browser-mini-games.html) — самодостаточный HTML, открывается в браузере — без установки и сборки
 
 ## Ситуация
 

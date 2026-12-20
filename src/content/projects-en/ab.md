@@ -36,6 +36,8 @@ github: https://github.com/NikitaBoyarkin/ab_test
 date: 2026-08-22
 updated: 2026-11-01
 demo: demos/ab/index.html
+diagram: "diagrams/ab-test.html"
+diagramLabel: "Architecture diagram"
 related:
   - /projects/volta/
   - /projects/crm-experiment-lab/
@@ -58,8 +60,6 @@ faq:
 sources:
   - trustworthy-online-controlled-experiments
 ---
-
-▶ [Architecture diagram](/diagrams/ab-test.html) — self-contained HTML, opens in a browser — no install, no build
 
 ## Situation
 

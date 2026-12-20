@@ -32,11 +32,11 @@ github: https://github.com/NikitaBoyarkin/rfm-analysis-of-bank-clients
 date: 2025-12-06
 updated: 2026-11-21
 demo: demos/rfm/index.html
+diagram: "diagrams/rfm-analysis.html"
+diagramLabel: "Схема потока данных"
 related:
   - /posts/rfm-segmentation-practical/
 ---
-
-▶ [Схема потока данных](/diagrams/rfm-analysis.html) — самодостаточный HTML, открывается в браузере — без установки и сборки
 
 ## Ситуация
 

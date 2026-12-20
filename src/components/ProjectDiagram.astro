@@ -1,0 +1,125 @@
+---
+// The case page's static-diagram counterpart to `ProjectDemo`.
+//
+// A diagram is not a board. `ProjectDemo` promises live, data-derived figures
+// and controllable inputs; a diagram is a self-contained HTML file built once
+// from the project's *structure*. Its numbers and boxes are authored at build
+// time and cannot be controlled. Caption it with the board's copy and the page
+// claims something false (B69), so the two artifacts live in two components and
+// two content fields — the boundary is in the schema, not in a reviewer's memory.
+//
+// The frame is still useful: the reader sees the schematic under the case title
+// without leaving the page, and "open full screen" reaches the zoomable original.
+// `lib/demo-frame-fit` sizes the frame to the document it holds, so the reader
+// does not get a diagram inside a nested scrollbar.
+import { withBase } from '../lib/path';
+
+interface Props {
+  href: string;
+  label?: string;
+  lang?: 'ru' | 'en';
+}
+
+const { href, label, lang = 'ru' } = Astro.props;
+const isEn = lang === 'en';
+
+const t = isEn
+  ? {
+      fallbackLabel: 'Static diagram',
+      hint: 'Built at render time from the project’s own structure — no controls, no live data. Open it to zoom and pan.',
+      open: 'Open full screen',
+      frame: 'Static diagram',
+    }
+  : {
+      fallbackLabel: 'Статическая диаграмма',
+      hint: 'Собрана на этапе сборки из структуры проекта — без контролов и живых данных. Откройте, чтобы увеличить и прокрутить.',
+      open: 'Открыть во весь экран',
+      frame: 'Статическая диаграмма',
+    };
+
+const name = label ?? t.fallbackLabel;
+---
+
+{/* `aria-label`, not a heading: the case title is the h1 and the case panel owns
+    the `#inner-toc` rail, so an h2 here would break both. */}
+<section class="project-diagram" aria-label={name}>
+  <div class="project-diagram-bar">
+    <span class="project-diagram-label">{name}</span>
+    <a class="project-diagram-open" href={withBase(href)} target="_blank" rel="noopener noreferrer">
+      {t.open} →
+    </a>
+  </div>
+
+  <p class="project-diagram-hint">{t.hint}</p>
+
+  <iframe
+    class="project-demo-frame"
+    src={withBase(href)}
+    title={`${t.frame} — ${name}`}
+    height="760"
+    loading="lazy"
+  ></iframe>
+</section>
+
+<script>
+  import '../lib/demo-frame-fit';
+</script>
+
+<style>
+  .project-diagram {
+    margin: 0 0 var(--space-8);
+  }
+
+  /* Same bar as the board's: the label carries the meaning, the link is the
+     action, so the accent stays on the affordance (60-30-10). */
+  .project-diagram-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .project-diagram-label {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-normal);
+  }
+
+  .project-diagram-open {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-accent);
+    text-decoration: none;
+  }
+
+  .project-diagram-open:hover {
+    color: var(--text-accent-hover);
+    text-decoration: underline;
+  }
+
+  .project-diagram-open:focus-visible {
+    outline: 2px solid var(--text-accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  .project-diagram-hint {
+    margin: var(--space-1) 0 var(--space-3);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+    max-width: 68ch;
+  }
+
+  /* A build-time document with its own palette and type: only the surface
+     treatment belongs to the page. Shared with ProjectDemo so one fitter sizes
+     both frames from their own documents. */
+  .project-demo-frame {
+    display: block;
+    width: 100%;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background: var(--background-secondary);
+  }
+</style>

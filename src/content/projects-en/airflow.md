@@ -28,6 +28,8 @@ github: https://github.com/NikitaBoyarkin/airflow
 date: 2026-09-27
 updated: 2026-11-06
 demo: demos/airflow/index.html
+diagram: "diagrams/airflow.html"
+diagramLabel: "Data-flow diagram"
 related:
   - /projects/volta/
   - /projects/sql/
@@ -45,8 +47,6 @@ faq:
   - question: "How is a new report added?"
     answer: "On the shared-module reuse template: a new DAG is assembled from the same config, dq, alerts, metrics and windows, with no logic copied."
 ---
-
-▶ [Data-flow diagram](/diagrams/airflow.html) — self-contained HTML, opens in a browser — no install, no build
 
 ## Situation
 

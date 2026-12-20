@@ -25,6 +25,8 @@ github: https://github.com/NikitaBoyarkin/tableau_cohort_analysis
 date: 2026-07-12
 updated: 2026-11-06
 demo: demos/cohort/index.html
+diagram: "diagrams/tableau-cohort-analysis.html"
+diagramLabel: "Схема потока данных"
 related:
   - /posts/cohort-retention-guide/
 faq:
@@ -37,8 +39,6 @@ faq:
   - question: "Как результат попадает в Tableau?"
     answer: "Экспортом CSV и .hyper-экстракта; пайплайн воспроизводится с фиксированным seed=42."
 ---
-
-▶ [Схема потока данных](/diagrams/tableau-cohort-analysis.html) — самодостаточный HTML, открывается в браузере — без установки и сборки
 
 ## Ситуация
 

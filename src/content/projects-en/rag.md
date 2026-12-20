@@ -27,13 +27,13 @@ github: https://github.com/NikitaBoyarkin/rag-eval-harness
 updated: 2026-11-01
 date: 2026-10-10
 demo: demos/rag/index.html
+diagram: "diagrams/rag-eval-harness.html"
+diagramLabel: "Data-flow diagram"
 related:
   - /projects/causal/
   - /projects/ml/
   - /projects/python/
 ---
-
-▶ [Data-flow diagram](/diagrams/rag-eval-harness.html) — self-contained HTML, opens in a browser — no install, no build
 
 ## Situation
 

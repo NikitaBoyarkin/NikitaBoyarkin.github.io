@@ -24,11 +24,11 @@ github: https://github.com/NikitaBoyarkin/supabase-product-analytics
 date: 2026-08-14
 updated: 2026-11-06
 demo: demos/supabase/index.html
+diagram: "diagrams/supabase-product-analytics.html"
+diagramLabel: "Схема архитектуры"
 related:
   - /projects/streamlit/
 ---
-
-▶ [Схема архитектуры](/diagrams/supabase-product-analytics.html) — самодостаточный HTML, открывается в браузере — без установки и сборки
 
 ## Ситуация
 

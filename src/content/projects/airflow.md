@@ -28,6 +28,8 @@ github: https://github.com/NikitaBoyarkin/airflow
 date: 2026-09-27
 updated: 2026-11-06
 demo: demos/airflow/index.html
+diagram: "diagrams/airflow.html"
+diagramLabel: "Схема потока данных"
 related:
   - /projects/volta/
   - /projects/sql/
@@ -45,8 +47,6 @@ faq:
   - question: "Как добавить новый отчёт?"
     answer: "По общему шаблону переиспользования shared-модулей: новый DAG собирается из тех же config, dq, alerts, metrics и windows, без копирования логики."
 ---
-
-▶ [Схема потока данных](/diagrams/airflow.html) — самодостаточный HTML, открывается в браузере — без установки и сборки
 
 ## Ситуация
 

@@ -42,6 +42,8 @@ recommendation: "Split KYC into steps with a progress bar, ship only at lift ≥
 failureBar: "Declared before launch: ship only with significance, lift ≥ MDE +5pp and no SRM; after launch the effect had to hold in M3 retention, otherwise the fix only healed the funnel."
 retro: "The bet held after launch: M3 retention +9.09pp (95% CI [+6.21; +11.96]), flat pre-trends (p = 0.29–0.70), placebo ≈ 0. The effect did not dissolve across cohorts, so the decision stood."
 demo: demos/volta/index.html
+diagram: "diagrams/volta-banking.html"
+diagramLabel: "Architecture diagram"
 date: 2026-08-11
 faq:
   - question: "What does the RAT v2 layer add?"
@@ -85,8 +87,6 @@ children:
 sources:
   - trustworthy-online-controlled-experiments
 ---
-
-▶ [Architecture diagram](/diagrams/volta-banking.html) — self-contained HTML, opens in a browser — no install, no build
 
 ## The 30-second version
 

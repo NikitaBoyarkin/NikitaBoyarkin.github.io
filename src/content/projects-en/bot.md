@@ -28,6 +28,8 @@ private: true
 date: 2025-06-19
 updated: 2026-10-25
 demo: demos/telegram/index.html
+diagram: "diagrams/telegram-bot.html"
+diagramLabel: "Diagram: A/B test from a CSV"
 related:
   - /posts/telegram-reporting-bot/
 faq:
@@ -42,8 +44,6 @@ faq:
   - question: "How is it deployed?"
     answer: "Long polling needs an always-on process: a Fly.io worker built from the Dockerfile or a local docker run. CI runs pytest + ruff + mypy."
 ---
-
-▶ [Diagram: A/B test from a CSV](/diagrams/telegram-bot.html) — self-contained HTML, opens in a browser — no install, no build
 
 ## Situation
 

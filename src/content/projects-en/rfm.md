@@ -32,11 +32,11 @@ github: https://github.com/NikitaBoyarkin/rfm-analysis-of-bank-clients
 date: 2025-12-06
 updated: 2026-11-21
 demo: demos/rfm/index.html
+diagram: "diagrams/rfm-analysis.html"
+diagramLabel: "Data-flow diagram"
 related:
   - /posts/rfm-segmentation-practical/
 ---
-
-▶ [Data-flow diagram](/diagrams/rfm-analysis.html) — self-contained HTML, opens in a browser — no install, no build
 
 ## Situation
 

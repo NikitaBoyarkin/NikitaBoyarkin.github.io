@@ -25,6 +25,8 @@ github: https://github.com/NikitaBoyarkin/tableau_cohort_analysis
 date: 2026-07-12
 updated: 2026-11-06
 demo: demos/cohort/index.html
+diagram: "diagrams/tableau-cohort-analysis.html"
+diagramLabel: "Data-flow diagram"
 related:
   - /posts/cohort-retention-guide/
 faq:
@@ -37,8 +39,6 @@ faq:
   - question: "How does the result reach Tableau?"
     answer: "As a CSV and a .hyper extract export; the pipeline reproduces from a fixed seed=42."
 ---
-
-▶ [Data-flow diagram](/diagrams/tableau-cohort-analysis.html) — self-contained HTML, opens in a browser — no install, no build
 
 ## Situation
 

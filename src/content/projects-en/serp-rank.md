@@ -37,6 +37,8 @@ rejected:
     why: "Both oracle policies read the simulator's ground truth, and the affinity/price_index anti-correlation is a modelling assumption (ceiling_oracle.label: modeled)."
     cost: "The honest headline is smaller: +34.45% instead of +38%, and it already comes with a CTR price."
 demo: demos/serp-rank/index.html
+diagram: "diagrams/serp-rank-lab.html"
+diagramLabel: "Data-flow diagram"
 related:
   - /projects/volta/
   - /projects/ab/
@@ -54,8 +56,6 @@ faq:
   - question: "Can NDCG stay as the release gate?"
     answer: "No: the policy at NDCG 0.985 earns less than the one at 0.883, and the trained ranker at 826.56 loses to sorting by price at 843.91. The offline metric and the money move in opposite directions."
 ---
-
-▶ [Data-flow diagram](/diagrams/serp-rank-lab.html) — self-contained HTML, opens in a browser — no install, no build
 
 ## Situation
 

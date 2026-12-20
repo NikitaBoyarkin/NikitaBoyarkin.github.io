@@ -24,13 +24,13 @@ github: https://github.com/NikitaBoyarkin/scrolly-english-speaking
 date: 2026-08-19
 updated: 2026-11-06
 demo: demos/scrolly/index.html
+diagram: "diagrams/scrolly-english-speaking.html"
+diagramLabel: "Схема архитектуры"
 related:
   - /projects/site/
   - /projects/garden/
   - /projects/games/
 ---
-
-▶ [Схема архитектуры](/diagrams/scrolly-english-speaking.html) — самодостаточный HTML, открывается в браузере — без установки и сборки
 
 ## Ситуация
 

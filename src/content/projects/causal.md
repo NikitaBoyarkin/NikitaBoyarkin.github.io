@@ -27,6 +27,8 @@ github: https://github.com/NikitaBoyarkin/causal-uplift
 updated: 2026-11-06
 date: 2026-09-18
 demo: demos/causal/index.html
+diagram: "diagrams/causal-uplift.html"
+diagramLabel: "Схема потока данных"
 related:
   - /projects/ab/
   - /posts/churn-uplift-discount/
@@ -35,8 +37,6 @@ related:
   - /projects/catboost-bakeoff/
   - /glossary/correlation-causation/
 ---
-
-▶ [Схема потока данных](/diagrams/causal-uplift.html) — самодостаточный HTML, открывается в браузере — без установки и сборки
 
 ## Ситуация
 

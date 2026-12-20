@@ -24,6 +24,8 @@ github: https://github.com/NikitaBoyarkin/python
 updated: 2026-11-21
 date: 2026-09-03
 demo: demos/python/index.html
+diagram: "diagrams/python.html"
+diagramLabel: "Data-flow diagram"
 related:
   - /posts/eda-python-template/
   - /posts/reproducible-data-pipelines/
@@ -31,8 +33,6 @@ related:
   - /projects/rag/
   - /projects/bot/
 ---
-
-▶ [Data-flow diagram](/diagrams/python.html) — self-contained HTML, opens in a browser — no install, no build
 
 ## Situation
 

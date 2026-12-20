@@ -26,6 +26,8 @@ github: https://github.com/NikitaBoyarkin/ml
 date: 2026-08-22
 updated: 2026-11-06
 demo: demos/ml/index.html
+diagram: "diagrams/ml.html"
+diagramLabel: "Схема потока данных"
 related:
   - /projects/python/
   - /projects/ab/
@@ -34,8 +36,6 @@ related:
 sources:
   - designing-machine-learning-systems
 ---
-
-▶ [Схема потока данных](/diagrams/ml.html) — самодостаточный HTML, открывается в браузере — без установки и сборки
 
 ## Ситуация
 

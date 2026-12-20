@@ -28,6 +28,8 @@ private: true
 date: 2025-06-19
 updated: 2026-10-25
 demo: demos/telegram/index.html
+diagram: "diagrams/telegram-bot.html"
+diagramLabel: "Схема: A/B-тест из CSV"
 related:
   - /posts/telegram-reporting-bot/
 faq:
@@ -42,8 +44,6 @@ faq:
   - question: "Как задеплоить?"
     answer: "Long polling — нужен постоянно живой процесс: Fly.io worker из Dockerfile или локальный docker run. CI гоняет pytest + ruff + mypy."
 ---
-
-▶ [Схема: A/B-тест из CSV](/diagrams/telegram-bot.html) — самодостаточный HTML, открывается в браузере — без установки и сборки
 
 ## Ситуация
 

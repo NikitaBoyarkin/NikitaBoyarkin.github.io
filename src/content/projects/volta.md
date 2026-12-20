@@ -54,6 +54,8 @@ recommendation: "Разбить KYC на шаги с прогресс-баром
 failureBar: "До запуска: ship только при значимости, lift ≥ MDE +5 п.п. и отсутствии SRM; после запуска эффект обязан удержаться в M3-удержании, иначе фикс лечил только воронку."
 retro: "Гипотеза удержалась после запуска: M3-удержание +9,09 п.п. (95% ДИ [+6,21; +11,96]), pre-trends плоские (p = 0,29–0,70), placebo ≈ 0. Эффект не растворился в когортах, поэтому решение осталось в силе."
 demo: demos/volta/index.html
+diagram: "diagrams/volta-banking.html"
+diagramLabel: "Схема архитектуры"
 related:
   - /posts/bayesian-ab-testing/
   - /posts/user-journey-path-analysis/
@@ -85,8 +87,6 @@ children:
 sources:
   - trustworthy-online-controlled-experiments
 ---
-
-[Схема архитектуры](/diagrams/volta-banking.html) — самодостаточный HTML, открывается в браузере: без установки и сборки.
 
 ## Итог в 30 секунд
 
