@@ -353,9 +353,8 @@ describe('homepage primary CTA (docs/cta-inventory.md)', () => {
     expect(gate(), 'the hero Telegram CTA is back in the body').not.toContain(
       'data-analytics="telegram_hero"',
     );
-    // The social chips left the bar in the new-tab pass and came back with this
-    // one; they are the hero CTA's replacement on the homepage row.
-    expect(bar()).toContain('class="nav-chips"');
+    // Chips moved to the footer (2026-12-21); `_footer` names now match their place.
+    expect(bar().slice(bar().indexOf('<footer')), 'chips left the footer').toContain('<div class="nav-chips">');
     // The retired booking button stays retired, and the booking URL still belongs
     // to the contact pages even though the homepage no longer links it.
     expect(gate(), 'the booking button must not be back on the homepage').not.toContain('booking_click');

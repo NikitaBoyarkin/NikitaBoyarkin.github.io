@@ -636,41 +636,16 @@ const websiteLd = {
           </li>
         ))}
       </ul>
-      {/* The site's off-site links live in the top bar, next to the brand they
-          belong to. The event names keep their `_footer` suffix: PostHog series
-          (`github_footer` in the B3 repo-click rate) are read over time, and a
-          rename would silently split them. Five chips cannot carry their labels
-          on one row at any desktop width, so the bar is icon-only everywhere and
-          the label is the anchor's visually hidden accessible name; the drawer's
-          phone copy (`.nav-social`, below 768px) shows the words. */}
-      <div class="nav-chips">
-        <a class="nav-chip" href="https://github.com/NikitaBoyarkin" data-analytics="github_footer">
-          <svg class="icon-tile chip-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.github} />
-          <span class="nav-chip-label">GitHub</span></a
-        >
-        <a class="nav-chip" href="https://www.linkedin.com/in/nikita-boyarkin" data-analytics="linkedin_footer">
-          <svg class="icon-tile chip-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.linkedin} />
-          <span class="nav-chip-label">LinkedIn</span></a
-        >
-        <a class="nav-chip" href="https://t.me/lofinibo" data-analytics="telegram_footer">
-          <svg class="icon-tile chip-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.telegram} />
-          <span class="nav-chip-label">Telegram</span></a
-        >
-        <a class="nav-chip" href="https://huggingface.co/lofinibo" data-analytics="huggingface_footer">
-          <svg class="icon-tile chip-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.huggingface} />
-          <span class="nav-chip-label">Hugging Face</span></a
-        >
-        <a class="nav-chip" href="https://t.me/nbxplay" data-analytics="community_footer">
-          <svg class="icon-tile chip-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.community} />
-          <span class="nav-chip-label">{isEn ? 'Community' : 'Комьюнити'}</span></a
-        >
-      </div>
+      {/* The site's off-site links used to live in the top bar; they moved to
+          the footer on the owner's call (2026-12-21), so the row spends its
+          width on navigation again. The drawer's phone copy (`.nav-social`,
+          below 768px) and the footer carry them now. */}
 
-      {/* The bar's one labelled action, beside the identity chips: the same ask
-          as the drawer's Telegram button, but readable without opening the menu.
+      {/* The bar's one labelled action, at its right edge: the same ask as the
+          drawer's Telegram button, but readable without opening the menu.
           From 1024px up it carries its label; below that the row has no width
-          for words (brand + role group + chips + two toggles fill it), so the
-          same anchor stays in the bar as a square glyph button — the label is
+          for words (brand + role group + two toggles fill it), so the same
+          anchor stays in the bar as a square glyph button — the label is
           visually hidden rather than dropped, so the accessible name survives.
           Its own event name: the chip keeps `telegram_footer` so the existing
           PostHog series stays comparable. */}
@@ -949,6 +924,28 @@ const websiteLd = {
           />
           {t.footerContact}
         </a>
+        <div class="nav-chips">
+          <a class="nav-chip" href="https://github.com/NikitaBoyarkin" data-analytics="github_footer">
+            <svg class="icon-tile chip-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.github} />
+            <span class="nav-chip-label">GitHub</span></a
+          >
+          <a class="nav-chip" href="https://www.linkedin.com/in/nikita-boyarkin" data-analytics="linkedin_footer">
+            <svg class="icon-tile chip-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.linkedin} />
+            <span class="nav-chip-label">LinkedIn</span></a
+          >
+          <a class="nav-chip" href="https://t.me/lofinibo" data-analytics="telegram_footer">
+            <svg class="icon-tile chip-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.telegram} />
+            <span class="nav-chip-label">Telegram</span></a
+          >
+          <a class="nav-chip" href="https://huggingface.co/lofinibo" data-analytics="huggingface_footer">
+            <svg class="icon-tile chip-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.huggingface} />
+            <span class="nav-chip-label">Hugging Face</span></a
+          >
+          <a class="nav-chip" href="https://t.me/nbxplay" data-analytics="community_footer">
+            <svg class="icon-tile chip-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.community} />
+            <span class="nav-chip-label">{isEn ? 'Community' : 'Комьюнити'}</span></a
+          >
+        </div>
       </div>
       <p>© {new Date().getFullYear()} Nikita Boyarkin</p>
     </footer>
@@ -1395,18 +1392,16 @@ const websiteLd = {
         }
       }
 
-      /* The row of outbound and download links. A flex group with a real gap, so
-         no ` · ` separators in the markup. Compact on purpose, NOT `.button`:
-         five full-padding buttons would wrap the drawer several rows deep. */
+      /* The row of outbound links, living in the footer now (the top bar gave
+          its room back, 2026-12-21). A flex group with a real gap, so no ` · `
+          separators in the markup. Compact on purpose, NOT `.button`:
+          five full-padding buttons would wrap the footer several rows deep.
+          Centring comes from `.footer-actions`, which shares the row's box. */
       .nav-chips {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: var(--space-2);
-        /* The bar is `space-between` (brand, chips, toggle). An auto start margin
-           pulls the chips off the middle and groups them with the toggle: the
-           utility cluster reads as one thing at the right edge. */
-        margin-inline-start: auto;
       }
 
       .nav-chip {
@@ -1686,17 +1681,15 @@ const websiteLd = {
         }
       }
 
-      /* Phone bar: one row. Identity + theme toggle + drawer trigger share it;
-         the outbound chips move into the drawer (`.nav-social`) to pay for it,
+      /* Phone bar: one row. Identity + theme toggle + drawer trigger share it,
          and `flex-wrap` stays as the safety valve if a label ever outgrows the
-         row. */
+         row. The outbound chips are not on the bar at any width — they are the
+         footer's row (all widths) and the drawer's copy (`.nav-social`) below
+         768px. */
       @media (max-width: 767px) {
         .nav-mobile {
           flex-wrap: wrap;
           row-gap: var(--space-2);
-        }
-        .nav-mobile .nav-chips {
-          display: none;
         }
         .nav-social {
           display: flex;
@@ -1716,9 +1709,8 @@ const websiteLd = {
         }
       }
 
-      /* Compact chips wherever the label is hidden: the bar pays for the density
-         with a smaller gap and padding, and the drawer inherits the same pair on
-         a phone. */
+      /* Compact chips wherever the label is hidden: the footer and the phone
+          drawer pay for the density with a smaller gap and padding. */
       @media (max-width: 1199px) {
         .nav-chips {
           gap: var(--space-1);
@@ -1726,6 +1718,17 @@ const websiteLd = {
         .nav-chip {
           padding: var(--space-1) var(--space-2);
         }
+      }
+
+      /* The footer is a stacking neighbour of the homepage's fixed shader
+         plane (`HeroShader`, z-index:-2): with the defaults, on `/` the whole
+         contact row was hit-testable but never painted — the decorative layer
+         covered it (measured 2026-12-21; the copyright below the layer's edge
+         was the only visible child). One explicit layer puts every footer
+         child above the decoration and still far below the dialog tier (1200). */
+      footer {
+        position: relative;
+        z-index: 1;
       }
 
       /* Footer: one route to contact plus the copyright. Centred like the

@@ -271,8 +271,10 @@ describe('homepage new tab (built HTML)', () => {
       expect(bar, `${lang}: the clock left the bar`).toContain('id="nt-clock"');
       expect(bar, `${lang}: the search field left the bar`).toContain('id="nt-input"');
       expect(bar, `${lang}: the portrait left the bar`).toContain('class="nav-portrait"');
-      // The outbound chips came back to the bar the same day.
-      expect(bar, `${lang}: the social chips left the bar`).toContain('class="nav-chips"');
+      // The outbound chips left the bar for the footer on the owner's call
+      // (2026-12-21): the row spends its width on navigation again, and the
+      // event names keep their `_footer` suffix, so the PostHog series continues.
+      expect(bar, `${lang}: the social chips came back to the bar`).not.toContain('class="nav-chips"');
 
       // …and the body keeps none of them: a second heading, field or CTA below
       // the bar is the duplication this asserts against.
@@ -281,6 +283,22 @@ describe('homepage new tab (built HTML)', () => {
       expect(body, `${lang}: the hero search is back`).not.toContain('id="nt-input"');
       expect(body, `${lang}: the hero Telegram CTA is back`).not.toContain('telegram_hero');
       expect(body, `${lang}: a second <h1> is back in the body`).not.toContain('<h1');
+
+      // The footer carries the five outbound chips, one row with the contact
+      // button. The drawer's phone copy lives inside <nav id="site-nav"> —
+      // outside this slice — so `foot` is exactly the footer row.
+      const footAt = d.indexOf('<footer');
+      const footEnd = d.indexOf('</footer>', footAt);
+      expect(footAt, `${lang}: no footer`).toBeGreaterThan(barEnd);
+      expect(footEnd, `${lang}: the footer is not closed`).toBeGreaterThan(footAt);
+      const foot = d.slice(footAt, footEnd);
+      expect(foot, `${lang}: the social chips left the page`).toContain('class="nav-chips"');
+      for (const event of ['github_footer', 'linkedin_footer', 'telegram_footer', 'huggingface_footer', 'community_footer']) {
+        expect(foot, `${lang}: ${event} is not in the footer`).toContain(`data-analytics="${event}"`);
+      }
+      expect(d.slice(barEnd, footAt), `${lang}: a second chip row is back in the body`).not.toContain(
+        'class="nav-chips"',
+      );
 
       // The shortcut chips («Проекты · Статьи · Словарь …») left the homepage on
       // 2026-11-08; the drawer is the one navigation surface, so their return
