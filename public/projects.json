@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T20:57:00.746Z",
+  "generated_at": "2026-12-21T20:41:48.767Z",
   "site_url": "https://nikitaboyarkin.github.io",
   "projects": [
     {
@@ -459,6 +459,27 @@
       "demo": "demos/sql/index.html",
       "private": false,
       "href": "https://nikitaboyarkin.github.io/projects/sql/"
+    },
+    {
+      "slug": "tiny",
+      "track": "analytics",
+      "title": "tiny-projects — один вопрос, один честный ответ",
+      "title_en": "tiny-projects — one question, one honest answer",
+      "description": "Слой коротких ответов про деньги: 450 000 ₽ за Python держит одна компания, рубль реально ослаб на 37,9%, цены в РФ выросли на 98,5%.",
+      "description_en": "Short money answers: the 450 000 ₽ Python gap rests on one company, the ruble really fell 37.9%, and Russia's prices rose 98.5% over a decade.",
+      "result": "Три ответа про деньги: вилка с Python — 450 000 ₽ против 139 838 ₽ без него, реальный курс рубля ослаб на 37,9%, цены в России выросли на 98,5% против 32,5% в США",
+      "result_en": "Three money answers: the Python gap is 450 000 ₽ versus 139 838 ₽ without it, the real ruble rate fell 37.9%, and prices rose 98.5% in Russia versus 32.5% in the US",
+      "tools": [
+        "Python",
+        "hh.ru",
+        "World Bank API",
+        "Astro",
+        "GitHub Actions"
+      ],
+      "github": "https://github.com/NikitaBoyarkin/tiny-projects",
+      "demo": null,
+      "private": false,
+      "href": "https://nikitaboyarkin.github.io/projects/tiny/"
     },
     {
       "slug": "marketplace-liquidity",
