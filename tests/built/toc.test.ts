@@ -110,8 +110,8 @@ describe('the rail starts where its template says', () => {
   it('is collapsed on first visit to a project page and to a post', () => {
     if (!existsSync(resolve(DIST, 'projects/site/index.html'))) return; // needs `bun run build`
     // Both templates pass `defaultHidden`: a project's case body is tabbed, and
-    // an article now has its own section tabs, so an open rail would be a second
-    // index competing with the first.
+    // an article's first paint is the prose — an open rail would be a second
+    // index competing with the in-flow TOC.
     expect(tocOf('projects/site/index.html').documentElement.classList.contains('toc-collapsed')).toBe(true);
     expect(tocOf('posts/bayesian-ab-testing/index.html').documentElement.classList.contains('toc-collapsed')).toBe(true);
   });

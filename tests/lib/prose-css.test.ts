@@ -143,6 +143,22 @@ describe('migration — the old ID-scoped blocks are gone, not duplicated', () =
     expect(css).toMatch(/\.post-content\s*\{[^}]*font-size:\s*var\(--prose-size\)/);
   });
 
+  it('keeps the prose centred when the TOC rail is hidden', () => {
+    const global = stripComments(read(GLOBAL));
+    const prose = stripComments(read(PROSE));
+
+    // Posts start with `html.toc-collapsed`. The collapsed rule releases the
+    // page frame, but must not release `.prose`'s measure: doing so stretched
+    // the article across the viewport instead of centring the text.
+    const collapsed = global.match(/html\.toc-collapsed\s+main[\s\S]*?\n  \}/)?.[0] ?? '';
+    expect(collapsed).toContain('max-width: none');
+    expect(collapsed).toContain('html.toc-collapsed .post-content');
+    expect(collapsed).not.toContain('html.toc-collapsed .prose');
+
+    expect(prose).toMatch(/\.prose\s*\{[^}]*max-width:\s*var\(--prose-measure\)/);
+    expect(prose).toMatch(/\.prose\s*\{[^}]*margin-inline:\s*auto/);
+  });
+
   it('drops the dead rules the migration replaced', () => {
     expect(stripComments(read(GLOBAL))).not.toContain('#project-title');
     expect(stripComments(read(BLOG))).not.toContain('.now-section');

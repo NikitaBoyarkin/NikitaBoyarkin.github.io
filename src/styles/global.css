@@ -4503,19 +4503,20 @@ nav .search-panel {
 
   /* Releasing the rail's strip alone does not widen the reading column: the
      frame caps at --content-max and the prose at --prose-measure, so the text
-     only slid left by the rail's width. Both caps go while the rail is away —
-     full width is what dismissing it is asking for. */
+     only slid left by the rail's width. The page frame goes full width while
+     the rail is away — that is what dismissing it asks for. `.prose` is
+     deliberately absent: posts start collapsed, and dropping its measure here
+     stretched the article to the viewport edge instead of centring the text.
+     Its own `max-width: var(--prose-measure)` + `margin-inline: auto` win. */
   html.toc-collapsed main,
   html.toc-collapsed footer,
   html.toc-collapsed .container,
-  html.toc-collapsed .post-content,
-  html.toc-collapsed .prose {
+  html.toc-collapsed .post-content {
     max-width: none;
   }
 
-  /* The reading column keeps its 960px measure, centred in the full viewport
-     now that nothing is pinned to the left edge; the footer hairline follows
-     the same width. */
+  /* Pages without a collapsed rail keep the 1180px frame, centred in the
+     viewport; the rule above releases it only on pages that hid the rail. */
   main,
   footer {
     max-width: var(--content-max);

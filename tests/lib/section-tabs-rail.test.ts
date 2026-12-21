@@ -3,9 +3,10 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Section rail: the project and article tablists sit as a vertical column at the
-// reading column's start edge on a wide screen, instead of a chip strip above the
-// first paragraph (9 chips on a Doka-style post read as a wall).
+// Section rail: the project tablists sit as a vertical column at the reading
+// column's start edge on a wide screen, instead of a chip strip above the first
+// paragraph. Posts have no tablist any more — a TOC, hidden by default, is
+// their only in-page index.
 //
 // Every failure mode here is silent — the page still builds, the tabs still
 // switch, and the layout is simply not the one the design contract promises:
@@ -19,8 +20,9 @@ import { fileURLToPath } from 'node:url';
 //
 // These read source, not dist/: the built-HTML contract (one tab per panel,
 // aria-controls wiring, the noscript reveal) is bound separately in
-// `tests/built/project-dashboard.test.ts` and `tests/built/post-sections.test.ts`
-// — the assertions below only add "…and it is laid out as a rail".
+// `tests/built/project-dashboard.test.ts`; the article's no-tabs contract lives
+// in `tests/built/post-reading.test.ts`. The assertions below only add
+// "…and it is laid out as a rail".
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, '..', '..');
@@ -32,7 +34,6 @@ const RAIL_PAGES = [
   'src/pages/en/projects/[slug].astro',
   'src/pages/projects/volta/[part].astro',
   'src/pages/en/projects/volta/[part].astro',
-  'src/layouts/Post.astro',
 ];
 
 /** Pages with a second, nested dashboard inside the case panel. */
@@ -64,8 +65,8 @@ describe('section rail layout', () => {
     const start = component.indexOf('@media (max-width: 1099px) {');
     expect(start).toBeGreaterThan(-1);
     const block = component.slice(start, component.indexOf('@media (max-width: 767px) {', start));
-    // No `:not(.section-tabs--sm)`: an article's own sections are the `--sm`
-    // variant, and its strip has to pin exactly like a project's.
+    // No `:not(.section-tabs--sm)`: a nested `--sm` dashboard's chip strip has
+    // to pin exactly like a page-level one.
     expect(block).toContain('.section-tabs > .section-tablist');
     expect(block).toContain('position: sticky');
     expect(block).toContain('top: var(--nav-mobile-h)');
