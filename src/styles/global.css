@@ -374,6 +374,11 @@
   --z-top: 200;
   --z-overlay: 1000;
   --z-dialog: 1200;
+  /* The opened-pages rail (Arc-style icon rail, `SiteTabs.astro`) mirrors the
+     nav gutter on the end edge. Same class of layout token: the shell reserves
+     this strip via `html[data-tabs="open"] body`, no component hardcodes it. */
+  --tab-rail-w: 56px;
+  --tab-rail-collapsed: 0px;
   /* Above the sticky top bar, which shares `--z-dialog` with the drawer it
      opens. The graph's fullscreen overlay is the one surface that must clear
      both: at `--z-overlay` it painted *under* the 65px bar, which swallowed the
@@ -507,6 +512,13 @@ body {
      case DESIGN.md's own rule asks to compensate for. Default subpixel
      rendering restores the weight instead. */
 }
+
+/* Opened-pages rail — the Arc-style icon rail on the end edge. `data-tabs` is
+   written twice, and the two can never disagree: before first paint by
+   Base.astro's `is:inline` boot script (reads the same sessionStorage key the
+   rail uses), and after any change by SiteTabs' own render(). One tab means no
+   rail and no gutter. The full geometry lives at the end of this file, after
+   the `html.bleed` rules it must out-rank; see «Opened-pages rail geometry». */
 
 /* «Найм» — the homepage's Base UI Menu trigger and its popup.
    Moved here from HomeNewTab.astro on 2026-12-16: the bar is now a React island
@@ -2813,6 +2825,79 @@ footer p {
   }
 }
 
+/* Theme picker menu — the picker opened from the round theme button in the
+   top bar (`Base.astro`). One row per theme; `menuitemradio` + aria-checked
+   carry the state, the check glyph is the visible marker. The popup hangs
+   from `.theme-menu-root`, which is `position: relative` so the menu is
+   anchored to the button rather than to the bar. */
+.theme-menu-root {
+  position: relative;
+}
+
+.theme-menu {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-2));
+  inset-inline-end: 0;
+  z-index: var(--z-panel);
+  min-inline-size: 11rem;
+  margin: 0;
+  padding: var(--space-2);
+  list-style: none;
+  background-color: var(--background-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg, 0 10px 30px rgba(0, 0, 0, 0.35));
+}
+
+.theme-menu[hidden] {
+  display: none;
+}
+
+.theme-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  inline-size: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.9375rem;
+  text-align: start;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.theme-menu-item:hover {
+  background-color: var(--interactive-hover);
+  color: var(--text-normal);
+}
+
+/* The checked row is the current theme: accent the icon and show the check.
+   `display` (not opacity) — a hidden check must not leave a gap in the row. */
+.theme-menu-item[aria-checked='true'] {
+  color: var(--text-accent);
+  font-weight: 500;
+}
+
+.theme-menu-check {
+  display: none;
+  margin-inline-start: auto;
+}
+
+.theme-menu-item[aria-checked='true'] .theme-menu-check {
+  display: block;
+}
+
+.theme-menu-icon {
+  flex: none;
+}
+
+.theme-menu-name {
+  flex: 1;
+}
+
 /* Print styles */
 @media print {
   #theme-toggle,
@@ -5042,5 +5127,48 @@ html[data-theme="cyberpunk"] .theme-toggle .glyph-cyber,
 @supports (view-transition-name: none) {
   @view-transition {
     navigation: auto;
+  }
+}
+
+/* ============================================================================
+   Opened-pages rail geometry — the end-edge counterpart of the `@media
+   (min-width: 1100px)` TOC-rail block above. It lives at the END of the file
+   by need, not by tidiness: `html.bleed body { padding-inline: 0 }` carries
+   the same specificity, and the earlier rule of two equal ones loses — a
+   /graph/ page with two tabs open would otherwise drop the reservation.
+
+   `data-tabs` is written twice, and the two can never disagree: before first
+   paint by Base.astro's boot script (reads the same session-storage key the
+   rail uses), and after any change by SiteTabs' render(). One tab means no
+   rail and no gutter — the strip is only reserved when the rail is drawn.
+
+   The reservation has no viewport gate: at ≥1100px the body is already full
+   width (`body { max-width: none }` above), and below it the centred body is
+   only a `1000px + margins` column the rail would sit over from ~1112px down,
+   so "narrow screens only" would leave a 12px-wide honest window and lie on
+   every board above it. Always-on is the honest shape — the same bargain the
+   TOC rail makes on its start edge.
+   ========================================================================= */
+html[data-tabs='open'] body {
+  padding-inline-end: calc(var(--page-pad) + var(--tab-rail-w));
+}
+
+/* The sticky top bar keeps spanning the viewport: the reserved strip belongs
+   to the rail, not to the bar's background, so the bar re-extends over it the
+   way the TOC rail's body extends the bar over ITS strip above. */
+html[data-tabs='open'] .nav-mobile,
+html.bleed[data-tabs='open'] .nav-mobile {
+  margin-inline-end: calc(-1 * (var(--page-pad) + var(--tab-rail-w)));
+}
+
+/* Paper has no rail: the sheet starts at the margin, not after 56px of screen
+   furniture. The bar's end extension goes with it. */
+@media print {
+  html[data-tabs='open'] body {
+    padding-inline-end: var(--page-pad);
+  }
+
+  html[data-tabs='open'] .nav-mobile {
+    margin-inline-end: calc(-1 * var(--page-pad));
   }
 }

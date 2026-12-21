@@ -235,9 +235,14 @@ const t = {
   footerContact: isEn ? 'Get in touch' : 'Связаться',
   navOpen: isEn ? 'Open menu' : 'Открыть меню',
   navClose: isEn ? 'Close menu' : 'Закрыть меню',
-  themeTitle: isEn ? 'Theme: dark / light / cyberpunk' : 'Тема: тёмная / светлая / киберпанк',
+  // The theme picker's strings. The button carries the current theme's name in
+  // its aria-label/title — the inline picker script rebuilds it on every pick;
+  // the menu rows are named by their own visible text, and the checked state
+  // is conveyed by `role="menuitemradio"` + `aria-checked`, not by aria-label.
   themeLabel: isEn ? 'Theme: ' : 'Тема: ',
-  themeCycle: isEn ? '. Click to cycle.' : '. Нажмите для смены.',
+  themeNames: isEn
+    ? { dark: 'dark', light: 'light', cyberpunk: 'cyberpunk' }
+    : { dark: 'тёмная', light: 'светлая', cyberpunk: 'киберпанк' },
 };
 
 // The drawer's links, in order, each with a 24×24 stroke glyph — straight from
@@ -261,6 +266,17 @@ const navLinks = SECTIONS.map((section) => ({
 // stays reachable in the drawer, so the bar's width budget is the only cost.
 const INLINE_NAV_KEYS = ['home', 'navigation'] as const;
 const inlineNavLinks = INLINE_NAV_KEYS.map((key) => navLinks.find((l) => l.key === key)!);
+
+// The theme picker's rows — the same three themes the boot script knows, each
+// with the glyph the button already carries for it, in the same order the old
+// cycle button rotated them (`dark → light → cyberpunk`). Server-rendered so
+// the rows exist with JavaScript off; the boot CSS still styles `html` by
+// attribute, the menu is merely unreachable without the toggle's script.
+const THEME_ITEMS = [
+  { id: 'dark', icon: ICON.moon },
+  { id: 'light', icon: ICON.sun },
+  { id: 'cyberpunk', icon: ICON.bolt },
+] as const;
 
 const counterpartUrl = counterpartHref ? `${siteUrl}${counterpartHref}` : null;
 const ruAltUrl = isEn ? counterpartUrl : pageUrl;
@@ -307,8 +323,8 @@ const websiteLd = {
     name: 'Nikita Boyarkin',
     url: `${siteUrl}${withBase('/')}`,
     image: `${siteUrl}${withBase('images/00_profile.jpg')}`,
-    // The three identity links the top bar already ships. Telegram was missing
-    // even though it is in that bar and in llms.txt.
+    // The three identity links the footer chips carry. Telegram was missing
+    // even though it is in that row and in llms.txt.
     sameAs: [
       'https://github.com/NikitaBoyarkin',
       'https://www.linkedin.com/in/nikita-boyarkin',
@@ -497,6 +513,23 @@ const websiteLd = {
         }
         html.setAttribute('data-audience', audience);
       })();
+
+      // Reserve the opened-pages rail gutter before the first paint — the same
+      // bargain as the theme boot: read sessionStorage directly and mark
+      // <html data-tabs="open"> so a tabbed page never paints wide and then
+      // narrow when SiteTabs' script runs. SiteTabs owns the authoritative
+      // state afterwards and keeps the attribute in sync (see global.css's
+      // gutter rule for why one tab reserves nothing).
+      (function () {
+        try {
+          const tabs = JSON.parse(sessionStorage.getItem('site-tabs:v1') || '[]');
+          if (Array.isArray(tabs) && tabs.length >= 2) {
+            document.documentElement.setAttribute('data-tabs', 'open');
+          }
+        } catch (e) {
+          // sessionStorage blocked — the rail draws without a pre-paint gutter
+        }
+      })();
     </script>
 
     <Analytics />
@@ -646,18 +679,52 @@ const websiteLd = {
         <span class="nav-bar-cta-label">{t.navTelegram}</span>
       </a>
 
-      {/* Theme toggle — moved to the always-visible top bar. It is a global
-          preference, and the drawer it used to live in is closed by default. */}
-      {/* Three glyphs, one visible per theme. These used to be `morphicons`:
-          a 20 KB SVG-path parser executed on every page to animate a 18×18
-          icon, and `SearchBox` pulled the same chunk in again. CSS on the
-          `data-theme` attribute the boot script already sets does the whole
-          job with zero JavaScript (see `.glyph` rules in global.css). */}
-      <button id="theme-toggle" class="theme-toggle" aria-label={`${t.themeLabel}dark${t.themeCycle}`} data-theme-label={t.themeLabel} data-theme-cycle={t.themeCycle} type="button" title={t.themeTitle}>
-        <svg class="icon-tile glyph glyph-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.moon} />
-        <svg class="icon-tile glyph glyph-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.sun} />
-        <svg class="icon-tile glyph glyph-cyber" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.bolt} />
-      </button>
+{/* Theme picker — in the always-visible top bar since the cycle-button era;
+    the bar is where a global preference belongs. A menu, not a rotate: the
+    current theme is visible in the button's glyph AND its three options are
+    selectable directly, so "cyberpunk" is never two blind clicks away for an
+    EN visitor. aria-haspopup/aria-expanded speak the menu-ness; the button's
+    glyphs still swap by CSS on the data-theme attribute the boot script sets
+    (see the `.glyph` rules in global.css, and the morphicons note: three
+    static svgs, zero runtime cost per switch). */}
+<div class="theme-menu-root">
+  <button
+    id="theme-toggle"
+    class="theme-toggle"
+    type="button"
+    aria-label={`${t.themeLabel}${t.themeNames.dark}`}
+    title={`${t.themeLabel}${t.themeNames.dark}`}
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-controls="theme-menu"
+    data-theme-label={t.themeLabel}
+    data-theme-names={JSON.stringify(t.themeNames)}
+  >
+    <svg class="icon-tile glyph glyph-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.moon} />
+    <svg class="icon-tile glyph glyph-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.sun} />
+    <svg class="icon-tile glyph glyph-cyber" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.bolt} />
+  </button>
+  {/* One row per theme; `menuitemradio`'s checked state doubles as the "this
+      is the current one" marker, so no separate ✓ vs ● decision. The check
+      glyph is drawn but hidden for unchecked rows (global.css). */}
+  <ul id="theme-menu" class="theme-menu" role="menu" aria-label={isEn ? 'Theme' : 'Тема'} hidden>
+    {THEME_ITEMS.map((item) => (
+      <li role="none">
+        <button
+          type="button"
+          role="menuitemradio"
+          class="theme-menu-item"
+          aria-checked={item.id === 'dark' ? 'true' : 'false'}
+          data-theme-pick={item.id}
+        >
+          <svg class="icon-tile theme-menu-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={item.icon} />
+          <span class="theme-menu-name">{t.themeNames[item.id]}</span>
+          <svg class="icon-tile theme-menu-check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.check} />
+        </button>
+      </li>
+    ))}
+  </ul>
+</div>
 
       <button id="nav-toggle" class="nav-toggle" type="button" aria-label={t.navOpen} aria-expanded="false" aria-controls="nav-links" data-label-open={t.navOpen} data-label-close={t.navClose}>
         <svg class="icon-tile glyph glyph-menu" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.menu} />
@@ -758,11 +825,12 @@ const websiteLd = {
             alone. */}
       </div>
 
-      {/* Phones only: the top bar spends its row on the identity block, so the
-          outbound chips move here, where the drawer has room for the full
-          labels. Same `data-analytics` names on
-          purpose — one PostHog series, and only the copy currently on screen is
-          focusable. From 768px up the bar keeps the group and this one is hidden. */}
+      {/* Phones only: the footer carries the outbound chips at every width
+          now, but on a phone that row is icon-only — the drawer keeps the copy
+          with the full labels, one tap away while the menu is open. Same
+          `data-analytics` names on purpose — one PostHog series, and at any
+          moment only one of the copies is on screen. From 768px up this block
+          is hidden and the footer icons are the only row. */}
       <div class="nav-social">
         <a class="nav-chip" href="https://github.com/NikitaBoyarkin" data-analytics="github_footer">
           <svg class="icon-tile chip-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.github} />
@@ -848,6 +916,16 @@ const websiteLd = {
         — the owner's call, frozen by `tests/lib/persona.test.ts`, is that it
         fires only from /contact; see the note next to `footer p` in global.css. */}
     <footer id="contact">
+      {/* The five outbound links (GitHub, LinkedIn, Telegram, Hugging Face,
+          the community chat) took over this row from the top bar on the
+          owner's call (2026-12-21). The two siblings — contact button and the
+          icon-chip group — centre with the copyright beneath the row; the
+          event names keep their `_footer` suffix they carried all along:
+          PostHog series (`github_footer` in the B3 repo-click rate) are read
+          over time, and a rename would silently split them. Icon-only like
+          the bar was — the five labels wrap the row on anything narrower
+          than ~600px; the visually hidden text is the anchor's accessible
+          name, and the drawer's phone copy restores the words below 768px. */}
       <div class="footer-actions">
         <a
           class="button button-secondary footer-contact"
@@ -878,21 +956,45 @@ const websiteLd = {
     <DevSourcePanel />
 
     <script is:inline>
-      // Theme toggle — cycles dark → light → cyberpunk → dark.
+      // Theme toggle — a three-theme picker menu, not a cycle. The button opens
+      // the menu; a pick applies, persists and closes. Everything below the DOM
+      // is the state machine the old cycle button had: data-theme +
+      // theme-color meta + localStorage + the prefers-color-scheme listener, so
+      // a saved theme and a mid-session OS change behave exactly as before.
       (function () {
         const html = document.documentElement;
         const toggle = document.getElementById('theme-toggle');
-
+        const menu = document.getElementById('theme-menu');
+        const root = toggle ? toggle.closest('.theme-menu-root') : null;
         const themeColorMeta = document.querySelector('meta[name="theme-color"]');
         const THEME_COLORS = { dark: '#23272e', light: '#f4efca', cyberpunk: '#222436' };
-        const ORDER = ['dark', 'light', 'cyberpunk'];
+
+        // is:inline cannot import the picker strings, so they travel on the
+        // button's data attributes (written by Base.astro per page locale).
+        let labelBase = 'Theme: ';
+        let names = { dark: 'dark', light: 'light', cyberpunk: 'cyberpunk' };
+        try {
+          if (toggle) {
+            labelBase = toggle.dataset.themeLabel || labelBase;
+            const parsed = JSON.parse(toggle.dataset.themeNames || 'null');
+            if (parsed && typeof parsed === 'object') names = parsed;
+          }
+        } catch (e) {
+          // corrupted attribute — the English defaults above still work
+        }
 
         function applyTheme(theme) {
           html.setAttribute('data-theme', theme);
           if (themeColorMeta) themeColorMeta.setAttribute('content', THEME_COLORS[theme] || THEME_COLORS.dark);
+          if (menu) {
+            for (const item of menu.querySelectorAll('[data-theme-pick]')) {
+              item.setAttribute('aria-checked', String(item.getAttribute('data-theme-pick') === theme));
+            }
+          }
           if (toggle) {
-            const label = (toggle.dataset.themeLabel || 'Theme: ') + theme + (toggle.dataset.themeCycle || '. Click to cycle.');
-            toggle.setAttribute('aria-label', label);
+            const name = names[theme] || theme;
+            toggle.setAttribute('aria-label', labelBase + name);
+            toggle.setAttribute('title', labelBase + name);
           }
         }
 
@@ -904,16 +1006,58 @@ const websiteLd = {
           }
         }
 
-        // Sync icon with already-applied theme
-        const current = html.getAttribute('data-theme') || 'dark';
-        applyTheme(current);
+        // Sync the check marks and the label with the theme the boot script
+        // already applied before first paint.
+        applyTheme(html.getAttribute('data-theme') || 'dark');
 
-        if (toggle) {
+        function openMenu() {
+          if (!menu || !toggle) return;
+          menu.hidden = false;
+          toggle.setAttribute('aria-expanded', 'true');
+          // Menu convention: focus lands on the row reflecting the current
+          // state, so Enter re-applies it and ↓ walks the two others.
+          const current =
+            menu.querySelector('[data-theme-pick][aria-checked="true"]') ||
+            menu.querySelector('[data-theme-pick]');
+          current?.focus();
+        }
+
+        function closeMenu(refocus) {
+          if (!menu || !toggle) return;
+          menu.hidden = true;
+          toggle.setAttribute('aria-expanded', 'false');
+          if (refocus) toggle.focus();
+        }
+
+        const isExpanded = () => toggle?.getAttribute('aria-expanded') === 'true';
+
+        if (toggle && menu) {
           toggle.addEventListener('click', () => {
-            const cur = html.getAttribute('data-theme') || 'dark';
-            const next = ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length];
-            applyTheme(next);
-            persistTheme(next);
+            if (isExpanded()) closeMenu(false);
+            else openMenu();
+          });
+
+          for (const item of menu.querySelectorAll('[data-theme-pick]')) {
+            item.addEventListener('click', () => {
+              const theme = item.getAttribute('data-theme-pick') || 'dark';
+              applyTheme(theme);
+              persistTheme(theme);
+              closeMenu(true);
+            });
+          }
+
+          // Click-outside. Not capture: nothing under the menu stops
+          // propagation, and clicks on the rows are inside `root` anyway.
+          document.addEventListener('click', (event) => {
+            if (!isExpanded()) return;
+            const target = event.target instanceof Element ? event.target : null;
+            if (target && root && !root.contains(target)) closeMenu(false);
+          });
+
+          document.addEventListener('keydown', (event) => {
+            if (!isExpanded()) return;
+            if (event.key !== 'Escape') return;
+            closeMenu(true);
           });
         }
 
@@ -1060,15 +1204,18 @@ const websiteLd = {
     </script>
 
     <script>
-      // Theme toggle tracking (REQ-A02): the inline script above owns the theme
-      // cycle; this bundled module only emits the event through the shared
-      // analytics module, so no component reads the posthog global.
+      // Theme-change tracking (REQ-A02): the picker owns the theme state and
+      // its menu; this bundled module only emits the event for an actual pick
+      // (a resulting theme name), not for opening or closing the menu, so the
+      // PostHog `theme_change` series stays about changes. No component reads
+      // the posthog global directly.
       import { track } from '../lib/analytics';
-      document.getElementById('theme-toggle')?.addEventListener('click', () => {
-        track('theme_change', {
-          theme: document.documentElement.getAttribute('data-theme') || 'dark',
+      for (const item of document.querySelectorAll('#theme-menu [data-theme-pick]')) {
+        item.addEventListener('click', () => {
+          track('theme_change',
+            { theme: item.getAttribute('data-theme-pick') || document.documentElement.getAttribute('data-theme') || 'dark' });
         });
-      });
+      }
 
     </script>
 
@@ -1293,15 +1440,14 @@ const websiteLd = {
         display: block;
       }
 
-      /* The chips are icon-only above the phone bar. Five outbound services
-         (GitHub, LinkedIn, Telegram, Hugging Face, the community chat) carry
-         ~500px of labels on their own; with the brand, the hiring chip and the
-         bar's action they wrap the row even at 1199px, and a wrapped bar grows
-         past `--nav-mobile-h` — the token the drawer, the projects filter bar and
-         the graph overlay pin themselves to. Visually hidden rather than
-         `display: none`, so every anchor keeps its accessible name (the glyph
-         beside it is `aria-hidden`); the drawer's phone copy restores the words
-         below 768px. */
+      /* The chips are icon-only in the footer row at every width. Five outbound
+          services (GitHub, LinkedIn, Telegram, Hugging Face, the community chat)
+          carry ~500px of labels on their own; beside the contact button they
+          wrap the footer even at moderate widths, and the same row is the
+          centred close of every page. Visually hidden rather than
+          `display: none`, so every anchor keeps its accessible name (the glyph
+          beside it is `aria-hidden`); the drawer's phone copy restores the words
+          below 768px. */
       .nav-chip-label {
         position: absolute;
         width: 1px;
@@ -1586,11 +1732,16 @@ const websiteLd = {
          copyright beneath it, and a `.button-secondary` rather than `.button`
          because the sticky bar above carries the page's filled action — now the
          Telegram button, not the CV it used to be — and DESIGN.md's accent
-         budget allows one primary per screen. The hero's own CV button is below
-         the fold from every route except `/`, so it is not a third competitor. */
+         budget allows one primary per screen. The row also carries the five
+         outbound `.nav-chip`s that moved here from the top bar (2026-12-21);
+         `gap` spaces the two siblings on the same line, and `flex-wrap` lets
+         the row re-form on a narrow phone instead of overflowing. */
       .footer-actions {
         display: flex;
+        flex-wrap: wrap;
+        align-items: center;
         justify-content: center;
+        gap: var(--space-2);
       }
 
       .footer-actions .button {

@@ -1,8 +1,14 @@
 // Theme behavior against the REAL built HTML (dist/). Extracts the two inline
-// theme scripts from Base.astro (theme-init in <head>, theme-toggle at end of
+// theme scripts from Base.astro (theme-init in <head>, the picker at end of
 // body) and runs them in jsdom to verify the three user-visible scenarios:
-// switching, reload, and navigation between pages (MPA — each page load re-runs
-// the head script, so persistence must come from localStorage).
+// switching via the picker menu, reload, and navigation between pages (MPA —
+// each page load re-runs the head script, so persistence must come from
+// localStorage).
+//
+// The picker replaced the cycle button: a click on `#theme-toggle` OPENS the
+// menu (aria-expanded, rows with data-theme-pick), and a click on a row
+// applies + persists that theme — so every switching scenario is
+// toggle-then-pick, never a bare toggle click.
 //
 // Requires `bun run build` first (reads dist/*.html).
 
@@ -36,8 +42,12 @@ interface Harness {
   getTheme: () => string | null;
   getThemeColor: () => string | null;
   clickToggle: () => void;
+  pick: (theme: string) => void;
   getIcon: () => string | null;
   getAriaLabel: () => string | null;
+  getExpanded: () => boolean;
+  menuHidden: () => boolean;
+  isChecked: (theme: string) => boolean;
 }
 
 function setup(htmlPath: string, savedTheme: string | null, prefersDark = false): Harness {
@@ -81,15 +91,26 @@ function setup(htmlPath: string, savedTheme: string | null, prefersDark = false)
     window.eval(script);
   }
 
-  const toggle = window.document.getElementById('theme-toggle') as HTMLElement | null;
+  const document = window.document;
+  const toggle = document.getElementById('theme-toggle') as HTMLElement | null;
+  const menu = document.getElementById('theme-menu') as HTMLElement | null;
+
+  const pickRow = (theme: string) =>
+    menu?.querySelector(`[data-theme-pick="${theme}"]`) as HTMLElement | null;
+
   return {
     store,
-    getTheme: () => window.document.documentElement.getAttribute('data-theme'),
+    getTheme: () => document.documentElement.getAttribute('data-theme'),
     getThemeColor: () =>
-      window.document.querySelector('meta[name="theme-color"]')?.getAttribute('content') ?? null,
+      document.querySelector('meta[name="theme-color"]')?.getAttribute('content') ?? null,
+    // Opens the menu (or closes it — the toggle is a switch, not a picker).
     clickToggle: () => toggle?.dispatchEvent(new window.Event('click')),
-    getIcon: () => window.document.getElementById('theme-icon')?.getAttribute('icon') ?? null,
+    pick: (theme: string) => pickRow(theme)?.dispatchEvent(new window.Event('click')),
+    getIcon: () => document.getElementById('theme-icon')?.getAttribute('icon') ?? null,
     getAriaLabel: () => toggle?.getAttribute('aria-label') ?? null,
+    getExpanded: () => toggle?.getAttribute('aria-expanded') === 'true',
+    menuHidden: () => menu?.hidden ?? true,
+    isChecked: (theme: string) => pickRow(theme)?.getAttribute('aria-checked') === 'true',
   };
 }
 
@@ -100,29 +121,59 @@ describe('theme (built HTML, real inline scripts)', () => {
     }
   });
 
-  describe('switching (click cycles dark → light → cyberpunk → dark)', () => {
-    it('cycles through all three themes and persists each to localStorage', () => {
+  describe('picker menu (click opens, a row applies)', () => {
+    it('opens the menu on toggle, closes on the second toggle', () => {
+      const h = setup('index.html', null, false);
+      expect(h.getExpanded()).toBe(false);
+      expect(h.menuHidden()).toBe(true);
+
+      h.clickToggle();
+      expect(h.getExpanded()).toBe(true);
+      expect(h.menuHidden()).toBe(false);
+
+      h.clickToggle();
+      expect(h.getExpanded()).toBe(false);
+      expect(h.menuHidden()).toBe(true);
+    });
+
+    it('applies and persists each of the three themes via its row', () => {
       const h = setup('index.html', null, false); // prefersDark=false → default light
       expect(h.getTheme()).toBe('light');
 
-      h.clickToggle(); // light → cyberpunk
+      h.clickToggle();
+      h.pick('cyberpunk');
       expect(h.getTheme()).toBe('cyberpunk');
       expect(h.store.theme).toBe('cyberpunk');
+      // A pick closes the menu — the work is done, the bar is clear again.
+      expect(h.menuHidden()).toBe(true);
 
-      h.clickToggle(); // cyberpunk → dark
+      h.clickToggle();
+      h.pick('dark');
       expect(h.getTheme()).toBe('dark');
       expect(h.store.theme).toBe('dark');
 
-      h.clickToggle(); // dark → light
+      h.clickToggle();
+      h.pick('light');
       expect(h.getTheme()).toBe('light');
       expect(h.store.theme).toBe('light');
     });
 
-    it('updates theme-color meta and toggle aria-label on switch', () => {
+    it('keeps exactly one row checked and moves it with the pick', () => {
       const h = setup('index.html', null, false);
-      h.clickToggle(); // → cyberpunk
+      h.clickToggle();
+      h.pick('cyberpunk');
+      expect(h.isChecked('cyberpunk')).toBe(true);
+      expect(h.isChecked('light')).toBe(false);
+      expect(h.isChecked('dark')).toBe(false);
+    });
+
+    it('updates theme-color meta and the toggle aria-label on pick', () => {
+      const h = setup('index.html', null, false);
+      h.clickToggle();
+      h.pick('cyberpunk');
       expect(h.getThemeColor()).toBe('#222436');
-      expect(h.getAriaLabel()).toContain('cyberpunk');
+      // index.html is RU: the label reads «Тема: киберпанк», not the id.
+      expect(h.getAriaLabel()).toContain('киберпанк');
     });
   });
 
