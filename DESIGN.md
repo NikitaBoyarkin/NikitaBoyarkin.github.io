@@ -960,16 +960,24 @@ come back on any decline path. All of it is removed under `print`, `forced-color
 
 ### Wallpaper
 
-- **No page-level lattice since 2026-11-20.** The honeycomb that sat behind every page is
-  removed; the page ground is flat colour plus `--gradient-page`.
-- The tokens stay for two consumers: the OG banners and the `.graph-board` dot grid.
+- **Dot grid behind every page since 2026-12-21.** The honeycomb that sat behind every page was
+  retired on 2026-11-20; the dot texture kept on the boards is now the page ground too
+  (`body::before`). It stays texture — never a surface — and drops out under print, forced
+  colours and stronger contrast.
+- The recipe has three copies: `body::before` and `.graph-board` in `global.css`, plus
+  `body::before` in `public/demos/demo.css`. `tests/lib/demo-tokens.test.ts` binds all three,
+  so a cell-size or gradient edit cannot drift.
+- The tokens now serve three consumers: the page wallpaper, the OG banners and the
+  `.graph-board` dot grid.
 - Geometry is still the nav-logo hexagon (flat top/bottom, vertices left/right) at R = 14px,
   so the repeat unit is exactly `3R × √3R` = 42 × 24. A 1px error would read as a visible
   seam every 42px, so the tile is pixel-diffed against a generated reference.
 - Colour is one token per theme (`--wallpaper-line`) over one theme-independent tile
-  (`--wallpaper-tile`). Alpha stays tiny (0.10 dark, 0.08 cyberpunk, 0.07 light) —
+  (`--wallpaper-tile`). Alpha stays tiny (0.10 dark, 0.08 cyberpunk, 0.16 light) —
   texture, never a surface. The dark theme's ink changed family with the palette (One
-  Dark's foreground, not the old teal), which is why its alpha stepped up.
+  Dark's foreground, not the old teal), which is why its alpha stepped up. Light keeps the
+  teal but needs 0.16: at 0.07 its dot measured 1.09:1 on `#f4efca` and disappeared;
+  0.16 measures 1.24:1, matching the dark theme's 1.22:1 dot.
 
 ### Demos
 
@@ -1315,6 +1323,7 @@ sequence that produced it.
 | 2026-12 | AJTBD bento added to both homepages | Audience and job framing replaced the skills wall |
 | 2026-12 | Card recipe unified (`--card-padding`, `--card-radius`) | One card system across `/`, `/projects/`, `/writing/` |
 | 2026-12 | Dark theme became Zed One Dark Pro; cyberpunk became TokyoNight Moon | Two editor palettes replace indigo/near-black; the action accent is now theme-owned, only light's sienna stays brand-bound |
+| 2026-12 | Dot-grid wallpaper added back to the page ground | Honeycomb stays retired; the dot recipe is shared with boards and demos |
 
 **Open debt, named rather than hidden:** the palette classifier is not normalised, so the
 55–65% dominant row is not meaningful on the saturated theme (see §Measured area audit);

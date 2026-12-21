@@ -317,6 +317,8 @@ describe('demo token parity (public/demos/demo.css ↔ src/styles/global.css)', 
       const site = declaration(GLOBAL, '.graph-board', prop);
       expect(site).not.toBeNull();
       expect(declaration(DEMO, 'body::before', prop)).toBe(site);
+      // The page wallpaper is the third copy of the recipe, not a new texture.
+      expect(declaration(GLOBAL, 'body::before', prop)).toBe(site);
     }
   });
 
