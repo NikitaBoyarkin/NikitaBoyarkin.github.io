@@ -21,7 +21,7 @@ tools:
   - CSS custom properties
 github: https://github.com/NikitaBoyarkin/NikitaBoyarkin.github.io
 date: 2026-08-11
-updated: 2026-12-10
+updated: 2026-12-20
 demo: demos/site/index.html
 related:
   - /projects/garden/
