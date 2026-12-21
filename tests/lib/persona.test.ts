@@ -190,40 +190,32 @@ describe('wiring (PRD §6, §9, §10)', () => {
     // The three gate cards left the homepage on 2026-10-24 by the owner's call.
     // The guard moves with the surface rather than disappearing: the homepage
     // must mount the new-tab hero, and the persona landings it used to open must
-    // still be one tap away from the header. On 2026-11-13 the header's three
-    // role buttons were replaced by a single «Найм» entry point into the hiring
-    // hub, so the header assertion follows that anchor instead of the retired
-    // role-buttons component.
+    // still be one tap away. On 2026-11-13 the header's three role buttons became
+    // one «Найм» anchor; on 2026-12-21 that anchor left the bar too, so the
+    // hiring route is now owned by the homepage strip and the drawer. This test
+    // pins the removal instead of a header anchor that no longer exists.
     expect(src('src/pages/index.astro')).toMatch(/HomeNewTab[^>]*lang="ru"/);
     expect(src('src/pages/en/index.astro')).toMatch(/HomeNewTab[^>]*lang="en"/);
+    expect(src('src/components/HomeNewTab.astro'), 'the homepage hiring strip is gone').toContain(
+      'nt-hire',
+    );
 
     const base = src('src/layouts/Base.astro');
-    expect(base, 'the header lost its hiring entry point').toContain('class="nav-hire"');
-    expect(base, 'the header no longer links the RU hiring hub').toContain(
-      "withBase('hire/')",
-    );
-    expect(base, 'the header no longer links the EN hiring hub').toContain(
-      "withBase('en/hire/')",
-    );
-    expect(base, 'the hiring entry point never marks itself current').toMatch(
-      /nav-hire[\s\S]{0,400}?isNavCurrent\('hire'\)/,
-    );
+    expect(base, 'the hiring button came back to the header').not.toContain('class="nav-hire"');
 
-    // The greps above read the source, where a comment or a dead branch keeps
-    // them green with the header entry point gone. These read the built pages
-    // the browser gets: the anchor must be in the real `<header>`, and the
-    // retired three-role-buttons surface must not be. Scoping to `<header>`
-    // matters — the role landings link each other legitimately.
+    // The built pages matter here: a source grep cannot tell a rendered anchor
+    // from a comment, and scoping to `<header>` keeps the persona landings'
+    // legitimate links from satisfying the assertion.
     for (const [file, lang] of [
       ['index.html', 'ru'],
       ['en/index.html', 'en'],
     ] as const) {
       const d = built(file);
-      expect(d, `${file}: the built page has no hiring entry point`).toContain('class="nav-hire"');
-
       const header = headerOf(d);
       expect(header, `${file}: no <header> in the built page`).not.toBe('');
-      expect(header, `${file}: the header lost its hiring entry point`).toContain('class="nav-hire"');
+      expect(header, `${file}: the hiring button came back to the header`).not.toContain(
+        'class="nav-hire"',
+      );
 
       const roleHref = (role: string) => (lang === 'en' ? `/en/hire/${role}/` : `/hire/${role}/`);
       for (const role of ['hr', 'manager', 'colleague']) {

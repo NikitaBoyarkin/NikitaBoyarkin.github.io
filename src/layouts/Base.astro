@@ -230,9 +230,10 @@ const t = {
   navTelegram: isEn ? 'Message me' : 'Написать',
   // The drawer's second action. Honest about the language: the only rendering
   // is Russian, so the EN label carries the marker rather than a promise.
-  // The footer's own label. «Связаться» reads as an action and matches the
-  // /contact/ heading, while the drawer button stays the noun «Контакты».
-  footerContact: isEn ? 'Get in touch' : 'Связаться',
+  // The footer's own label now names the act and goes straight to Telegram
+  // (owner's call, 2026-12-21), the same ask as the bar's CTA above. The
+  // drawer button stays the noun «Контакты» and is the route to /contact/.
+  footerContact: isEn ? 'Message me' : 'Написать',
   navOpen: isEn ? 'Open menu' : 'Открыть меню',
   navClose: isEn ? 'Close menu' : 'Закрыть меню',
   // The theme picker's strings. The button carries the current theme's name in
@@ -544,11 +545,19 @@ const websiteLd = {
     {
       /* The navigation is an off-canvas drawer, so the trigger has to live
          outside it — a control inside a translated panel scrolls away with the
-         panel. The bar carries the brand for the closed state and the drawer
-         carries its own copy; both are visible only while the drawer is open,
-         and the drawer paints over the bar there. */
+         panel. The bar's trigger sits at the left edge; the drawer carries its
+         own close copy, visible only while open, painting over the bar. */
     }
     <header class="nav-mobile">
+      {/* Drawer trigger first in the row (owner's call, 2026-12-21): «открыть
+          меню» sits at the bar's left edge, before the brand. It stays outside
+          the panel — a control inside a translated panel scrolls with it — and
+          `body.nav-open .nav-toggle` only hides it visually, so the bar keeps
+          its width when the drawer paints over it. */}
+      <button id="nav-toggle" class="nav-toggle" type="button" aria-label={t.navOpen} aria-expanded="false" aria-controls="nav-links" data-label-open={t.navOpen} data-label-close={t.navClose}>
+        <svg class="icon-tile glyph glyph-menu" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.menu} />
+        <svg class="icon-tile glyph glyph-close" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.close} />
+      </button>
       {/* The page's one `<h1>` on `/`: the identity left the body on 2026-11-28,
           and a page without a heading is neither crawlable nor navigable by
           screen-reader heading list. Real text, visually hidden. */}
@@ -583,31 +592,9 @@ const websiteLd = {
           hero. On every other page the bar keeps its navigation groups, since
           the search there lives in the drawer (`SearchBox`). */}
       {isHome && <HeaderNewTab lang={lang} />}
-      {/* One hiring entry point in place of the three persona buttons
-          (2026-11-13, owner's call): the role landings are reached from the hub
-          and from each landing's own role switch, so the bar no longer carries
-          them. Sits where the role group was, beside the brand. */}
-      <a
-        class="nav-hire"
-        href={isEn ? withBase('en/hire/') : withBase('hire/')}
-        aria-current={isNavCurrent('hire') ? 'page' : undefined}
-      >
-        <svg
-          class="icon-tile btn-icon"
-          viewBox="0 0 24 24"
-          width="21"
-          height="21"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-          focusable="false"
-          set:html={ICON.briefcase}
-        />
-        <span class="nav-hire-label">{isEn ? 'Hiring' : 'Найм'}</span>
-      </a>
+      {/* The bar's hiring button left on the owner's call (2026-12-21): the
+          role landings stay reachable from the homepage strip, the drawer and
+          each landing's own role switch. */}
       {/* Inline site navigation, from the measured cutover (see the <style>
           block). Below that the bar has no room for links *and* the outbound
           chips, so the drawer stays the sole route and this list is
@@ -700,11 +687,6 @@ const websiteLd = {
     ))}
   </ul>
 </div>
-
-      <button id="nav-toggle" class="nav-toggle" type="button" aria-label={t.navOpen} aria-expanded="false" aria-controls="nav-links" data-label-open={t.navOpen} data-label-close={t.navClose}>
-        <svg class="icon-tile glyph glyph-menu" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.menu} />
-        <svg class="icon-tile glyph glyph-close" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.close} />
-      </button>
 
       {/* With scripting off the drawer never slides in (`body.nav-open` is set
           by the script below), so this row is the only route to ten of the
@@ -884,18 +866,19 @@ const websiteLd = {
       <slot />
     </main>
 
-    {/* The footer owns a route to contact on every page (it already carried
-        `id="contact"`). Every persona landing, project and post used to end with
-        no next step at all: the only link to /contact/ was the drawer's button,
-        behind a hamburger. A direct booking link deliberately does NOT live here
-        — the owner's call, frozen by `tests/lib/persona.test.ts`, is that it
-        fires only from /contact; see the note next to `footer p` in global.css. */}
+    {/* The footer's contact button now goes straight to Telegram (owner's call,
+        2026-12-21) — the same ask as the bar's CTA. The route to /contact/
+        survives in the drawer behind the hamburger; the `<main>` contact asks
+        on catalog pages and role landings are unchanged. A direct booking link
+        deliberately does NOT live here — the owner's call, frozen by
+        `tests/lib/persona.test.ts`, is that it fires only from /contact; see
+        the note next to `footer p` in global.css. */}
     <footer id="contact">
       {/* The five outbound links (GitHub, LinkedIn, Telegram, Hugging Face,
           the community chat) took over this row from the top bar on the
-          owner's call (2026-12-21). The two siblings — contact button and the
-          icon-chip group — centre with the copyright beneath the row; the
-          event names keep their `_footer` suffix they carried all along:
+          owner's call (2026-12-21). The two siblings — the Telegram button
+          and the icon-chip group — centre with the copyright beneath the row;
+          the event names keep their `_footer` suffix they carried all along:
           PostHog series (`github_footer` in the B3 repo-click rate) are read
           over time, and a rename would silently split them. Icon-only like
           the bar was — the five labels wrap the row on anything narrower
@@ -904,8 +887,8 @@ const websiteLd = {
       <div class="footer-actions">
         <a
           class="button button-secondary footer-contact"
-          href={contactHref}
-          data-analytics="contact_page_click"
+          href="https://t.me/lofinibo"
+          data-analytics="telegram_footer"
           data-analytics-surface="footer"
         >
           <svg
@@ -913,14 +896,10 @@ const websiteLd = {
             viewBox="0 0 24 24"
             width="16"
             height="16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            fill="currentColor"
             aria-hidden="true"
             focusable="false"
-            set:html={ICON.contact}
+            set:html={BRAND_ICON.telegram}
           />
           {t.footerContact}
         </a>
@@ -1323,74 +1302,9 @@ const websiteLd = {
            width, with or without `.nav-inline`. */
       }
 
-      /* The single hiring entry point the bar carries in place of the three
-         persona buttons (2026-11-13). Same quiet outline as those chips: it is a
-         route, not an ask, so it must not compete with the filled Telegram
-         action at the row's right edge. */
-      .nav-hire {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: var(--space-1);
-        padding: var(--space-1) var(--space-3);
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-md);
-        background: transparent;
-        color: var(--text-muted);
-        font-size: 0.8rem;
-        font-weight: 500;
-        line-height: 1.2;
-        white-space: nowrap;
-        text-decoration: none;
-        transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-      }
-
-      .nav-hire:hover {
-        color: var(--text-accent);
-        border-color: var(--text-accent);
-      }
-
-      /* Inside `/hire/`, marked the same way the header links mark theirs:
-         accent ink + `aria-current`. */
-      .nav-hire[aria-current='page'] {
-        color: var(--text-accent);
-        border-color: var(--border-active);
-      }
-
-      .nav-hire:focus-visible {
-        outline: 2px solid var(--border-active);
-        outline-offset: 2px;
-      }
-
-      /* A 26px chip is a cramped thumb target on the phone bar. */
-      @media (pointer: coarse) {
-        .nav-hire {
-          min-height: 44px;
-          min-width: 44px;
-        }
-      }
-
-      /* The smallest phones (320–360px): five 44px controls plus the brand pill
-         no longer fit on one row with the pill's label. The briefcase stays and
-         the word is clipped rather than removed, so the anchor keeps its
-         accessible name while the bar holds `--nav-mobile-h`. */
-      @media (max-width: 360px) {
-        .nav-hire {
-          padding: var(--space-1);
-        }
-
-        .nav-hire-label {
-          position: absolute;
-          width: 1px;
-          height: 1px;
-          margin: -1px;
-          padding: 0;
-          overflow: hidden;
-          clip-path: inset(50%);
-          white-space: nowrap;
-          border: 0;
-        }
-      }
+      /* The bar's hiring button left on the owner's call (2026-12-21); its CSS
+         went with it — the homepage strip (`nt-hire`) and the drawer own the
+         route now. */
 
       /* The row of outbound links, living in the footer now (the top bar gave
           its room back, 2026-12-21). A flex group with a real gap, so no ` · `
@@ -1597,7 +1511,6 @@ const websiteLd = {
          rows in the drawer — the inline pair («Главная», «Навигация») is what
          `/navigation/` exists for — so nothing becomes unreachable. Scoped to
          `.is-home .nav-mobile` so the other pages keep the bar they had. */
-      .is-home .nav-mobile .nav-hire,
       .is-home .nav-mobile .nav-inline {
         display: none;
       }
@@ -1615,7 +1528,7 @@ const websiteLd = {
         object-fit: cover;
       }
 
-      /* Phones: five controls (brand, Найм, Telegram, theme, menu) cannot sit on
+      /* Phones: four controls (brand, Telegram, theme, menu) cannot sit on
          one 390px row beside a two-line wordmark — `flex-wrap` pushed the theme
          toggle and the trigger onto a second row with a gap between them, and
          `--nav-mobile-h` (measured from this bar) grew to 129px on every page

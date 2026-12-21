@@ -1016,9 +1016,9 @@ body.nav-open .nav-scrim {
   pointer-events: auto;
 }
 
-/* Top bar — brand + drawer trigger. Visible at every width, since the nav is
-   a drawer everywhere. Full-bleed: the negative margins cancel body's padding
-   so the sticky bar has no gap above it. */
+/* Top bar — drawer trigger at the left edge, then brand and the actions.
+   Visible at every width, since the nav is a drawer everywhere. Full-bleed:
+   the negative margins cancel body's padding so the sticky bar has no gap. */
 .nav-mobile {
   display: flex;
   align-items: center;
