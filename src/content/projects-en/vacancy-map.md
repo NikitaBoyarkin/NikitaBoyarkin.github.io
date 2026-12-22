@@ -37,7 +37,7 @@ tools:
   - PostHog
   - GitHub Actions
 date: 2026-11-24
-updated: 2026-12-10
+updated: 2026-12-20
 github: https://github.com/NikitaBoyarkin/vacancy-map
 bet: "A market cannot be shown as one average: it lives in geography and in the fact that a minority states a salary, so the map, the share with a salary and the median over stated salaries have to stand next to each other rather than separately."
 failureBar: "A slice is accepted only if it reproduces from the snapshot: README statistics are checked against stats.json by test, the sitemap against built paths, and a closed vacancy never appears in the current snapshot."

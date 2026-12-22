@@ -27,7 +27,7 @@ tools:
   - Astro
   - GitHub Actions
 date: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-19
 github: https://github.com/NikitaBoyarkin/tiny-projects
 bet: "Короткий ответ становится доказательством, только если источник, снимок и гейт лежат рядом с числом: один вопрос — одна папка."
 failureBar: "Ответ не принимается, если answer.py не детерминирован, число в README не совпадает с answer.json или хаб разошёлся с manifest.json."

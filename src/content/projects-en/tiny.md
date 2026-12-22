@@ -27,7 +27,7 @@ tools:
   - Astro
   - GitHub Actions
 date: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-19
 github: https://github.com/NikitaBoyarkin/tiny-projects
 bet: "A short answer becomes evidence only when the source, snapshot and gate sit next to the number: one question — one folder."
 failureBar: "An answer is rejected if answer.py is not deterministic, the number in README disagrees with answer.json, or the hub drifts from manifest.json."

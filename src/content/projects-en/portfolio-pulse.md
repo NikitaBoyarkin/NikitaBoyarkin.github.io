@@ -36,7 +36,7 @@ tools:
   - Streamlit
   - Parquet
 date: 2026-11-18
-updated: 2026-12-10
+updated: 2026-12-21
 github: https://github.com/NikitaBoyarkin/portfolio-pulse
 bet: "A data stack does not need a server or a bill: when the source is an API and the volume is tens of thousands of rows, a DuckDB file and dbt produce the same mart layer as a cloud warehouse for 0 ₽ and with no secrets in a public dashboard."
 failureBar: "The stack is accepted only if one command reproduces the run, the dbt tests pass on fresh data, and the public dashboard contains no private repository at all."
