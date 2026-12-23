@@ -537,10 +537,11 @@ body::before {
    rail and no gutter. The full geometry lives at the end of this file, after
    the `html.bleed` rules it must out-rank; see «Opened-pages rail geometry». */
 
-/* «Найм» — the homepage's Base UI Menu trigger and its popup.
-   Moved here from HomeNewTab.astro on 2026-12-16: the bar is now a React island
-   and carries no Astro scope attribute, so component-scoped CSS cannot reach it.
-   Tokens only — no hex — so the contrast gates keep one source of truth. */
+/* «Найм» — the homepage's Base UI Menu trigger and its popup, rendered as the
+   first pill in `HomeRpgMap`'s board (owner's call, 2026-12-23). Moved here from
+   HomeNewTab.astro on 2026-12-16: the island is React and carries no Astro
+   scope attribute, so component-scoped CSS cannot reach it. Tokens only — no
+   hex — so the contrast gates keep one source of truth. */
 .nt-hire {
   display: flex;
   align-items: center;
@@ -548,21 +549,23 @@ body::before {
   block-size: 2.75rem;
   inline-size: 100%;
   justify-content: space-between;
-  padding: 0 var(--space-4) 0 var(--space-3);
-  border: 1px solid var(--border-active);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-full);
   background: var(--gradient-surface);
   color: var(--text-normal);
   text-decoration: none;
-  transition: border-color 0.18s ease;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .nt-hire:hover,
 .nt-hire:focus-visible {
   border-color: var(--border-active);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px var(--shadow-color);
 }
 
-/* The ring is the strip's own edge, so it hugs the rounded corner. */
+/* The ring is the pill's own edge, so it hugs the rounded corner. */
 .nt-hire:focus-visible {
   outline: 2px solid var(--text-accent);
   outline-offset: 2px;
@@ -570,20 +573,25 @@ body::before {
 
 .nt-hire-icon {
   flex: none;
+  color: var(--text-muted);
+  transition: color 0.18s ease;
+}
+
+.nt-hire:hover .nt-hire-icon,
+.nt-hire:focus-visible .nt-hire-icon {
   color: var(--text-accent);
 }
 
-/* `margin-inline-end: auto` keeps the glyph + eyebrow on the left edge and
-   pushes «Выбрать →» to the right one, instead of centring the eyebrow
+/* `margin-inline-end: auto` keeps the glyph + label on the left edge and
+   pushes «Выбрать →» to the right one, instead of centring the label
    between them (`space-between` with three children). */
 .nt-hire-eyebrow {
   flex: none;
   margin-inline-end: auto;
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-accent);
+  line-height: 1.3;
+  color: var(--text-normal);
 }
 
 .nt-hire-hint {
@@ -592,13 +600,13 @@ body::before {
   align-items: baseline;
   gap: var(--space-1);
   margin-inline-start: var(--space-1);
-  font-size: 0.8125rem;
-  font-weight: 500;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
 }
 
-/* The wide bar has room for the verb, so it says what it does; the 3D state
-   hides the whole hint and keeps the arrow only. */
+/* The wide pill has room for the verb, so it says what it does; the 3D state
+   hides the whole hint and keeps only the graph label. */
 .nt-hire-hint-text {
   display: inline;
 }

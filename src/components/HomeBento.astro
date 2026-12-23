@@ -237,7 +237,9 @@ const projectsHref = withBase(isEn ? 'en/projects/' : 'projects/');
      so this section puts the page gutter back itself. */
   .home-bento {
     padding-inline: var(--page-pad);
-    margin-block: var(--space-16) var(--space-12);
+    /* Raised on the owner's call (2026-12-23): «Найм» moved down into the board,
+       so the bento leads the body and needs no hero-sized gap above it. */
+    margin-block: var(--space-4) var(--space-12);
   }
 
   .hb-title {
@@ -351,7 +353,7 @@ const projectsHref = withBase(isEn ? 'en/projects/' : 'projects/');
 
   @media (max-width: 640px) {
     .home-bento {
-      margin-block: var(--space-12) var(--space-8);
+      margin-block: var(--space-4) var(--space-8);
     }
   }
 </style>

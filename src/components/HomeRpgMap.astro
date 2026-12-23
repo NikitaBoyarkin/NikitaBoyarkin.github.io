@@ -207,24 +207,18 @@ const legend = (['link', 'composition', 'navigation'] as const).map((kind) => ({
         data-key="hire"
         style={`--rpg-col:${HIRE_CELL.col};--rpg-row:${HIRE_CELL.row};--rpg-span:${HIRE_CELL.cols};${sceneVars('hire')}`}
       >
-        {/* 2026-12-01: the hire button left this board for the page body (owner's
-            call — «сначала идёт кнопка Найм, потом бенто карточки»), so the cell
-            carries its own link instead of the slot. It stays in the DOM for two
-            reasons: `homepage-gate.test.ts` requires every registry section —
-            `hire` included — to be linked inside `<nav data-rpg-map>`, and the
-            node is part of the 3D graph. In the flat board it is hidden (the
-            body button already says «Найм»); the graph state shows it again. */}
-        <a class="rpg-card" data-pixel-burst href={withBase(sectionDef('hire').href[lang])}>
-          <Icon name={sectionDef('hire').icon} size={16} class="rpg-icon" />
-          <span class="rpg-line">
-            <span class="rpg-name">{labelOf('hire')}</span>
-            <span class="rpg-name-graph">{labelOf('hire')}</span>
-          </span>
-        </a>
+        {/* 2026-12-23: «Найм» came back to the board beside the other buttons
+            (owner's call — «перенеси кнопку найм к остальным кнопкам»). The Base
+            UI Menu island is slotted from `HomeNewTab`, so its literal
+            `class="nt-hire"` and `aria-haspopup="menu"` still satisfy
+            `homepage-gate.test.ts`, and every registry section stays linked
+            inside `<nav data-rpg-map>`. */}
+        <slot />
         {/* The graph node is a bare circle, so «Найм» needs the same text label
             the other twelve carry: `.rpg-name-graph` is `display: none` in the
-            flat board (the bar already says it) and shown in the 3D state, where
-            `sceneVars('hire')` has already given this `<li>` its `--ldx`/`--ldy`. */}
+            flat board (the button already says «Найм») and shown in the 3D
+            state, where `sceneVars('hire')` has given this `<li>` its
+            `--ldx`/`--ldy`. */}
         <span class="rpg-line">
           <span class="rpg-name-graph">{labelOf('hire')}</span>
         </span>
@@ -411,13 +405,6 @@ const legend = (['link', 'composition', 'navigation'] as const).map((kind) => ({
      take the rest, so the grid closes with no holes: 2 + 14 = `MAP_COLS × MAP_ROWS`. */
   .rpg-loc-hire {
     grid-column: var(--rpg-col) / span var(--rpg-span);
-    /* The button that used to open the board now sits in the page body, so the
-       cell is only meaningful as a graph node. Hidden flat, shown in 3D. */
-    display: none;
-  }
-
-  .rpg:has(input:checked) .rpg-loc-hire {
-    display: block;
   }
 
   /* A pill, not a card: one line, icon → name → count. The two-line flavour
@@ -830,6 +817,17 @@ const legend = (['link', 'composition', 'navigation'] as const).map((kind) => ({
 
       .rpg:has(input:checked) .rpg-loc-hire {
         opacity: 1;
+      }
+
+      .rpg:has(input:checked) :global(.nt-hire):hover,
+      .rpg:has(input:checked) :global(.nt-hire):focus-visible {
+        transform: none;
+      }
+
+      /* The icon is the only thing inside the circle, so it takes the accent
+         like every other 3D node's `.rpg-icon`. */
+      .rpg:has(input:checked) :global(.nt-hire-icon) {
+        color: var(--text-accent);
       }
 
       .rpg:has(input:checked) :global(.nt-hire-headline),
