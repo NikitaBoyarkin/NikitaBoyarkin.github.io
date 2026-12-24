@@ -192,7 +192,7 @@ export function parseQuery(raw: string): QuerySpec {
  * un-queried browse list never reaches `rankEntries`.
  */
 export function localePool(records: SearchEntry[], locale: Locale): SearchEntry[] {
-  return records.filter((r) => r.locale === locale || r.type === "topic");
+  return records.filter((r) => r.locale === locale);
 }
 
 /** Apply the structural filters (`#tag`, `collection:`) to a pool. */

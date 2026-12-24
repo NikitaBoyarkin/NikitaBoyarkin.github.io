@@ -1,0 +1,42 @@
+---
+import Base from '../../../layouts/Base.astro';
+import FeedbackForm from '../../../components/FeedbackForm.astro';
+import { withBase } from '../../../lib/path';
+---
+
+<Base
+  title="Retour d’expérience | Nikita Boyarkin"
+  description="Cinq questions sur ce qui me rend utile et là où je crée des frictions. Anonyme si vous le souhaitez."
+  activeNav="hire"
+  noindex
+  canonical={withBase('fr/feedback/')}
+  lang="fr"
+  alternates={{
+    ru: withBase('feedback/'),
+    en: withBase('en/feedback/'),
+    fr: withBase('fr/feedback/'),
+  }}
+>
+  <section class="container reveal">
+    <h1>Cinq questions</h1>
+    <p>
+      Si nous avons travaillé ensemble — en tant que RH, manager ou collègue — votre réponse compte
+      davantage pour moi que n’importe quelle offre d’emploi. Trois à cinq minutes, signature
+      facultative. Les réponses ne sont jamais publiées.
+    </p>
+
+    <FeedbackForm locale="fr" />
+  </section>
+</Base>
+
+<style>
+  h1 {
+    margin-bottom: var(--space-3);
+  }
+
+  section > p {
+    max-width: 60ch;
+    margin-bottom: var(--space-6);
+    color: var(--text-muted);
+  }
+</style>

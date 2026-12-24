@@ -60,13 +60,10 @@ describe('French collections mirror the slugs of their twins', () => {
     });
   }
 
-  it('posts-fr is a subset of the RU posts (a translation, never a new post)', () => {
-    const french = filesOf('posts-fr');
+  it('posts-en and posts-fr mirror the RU posts exactly', () => {
     const russian = filesOf('posts');
-    expect(french.length).toBeGreaterThan(0);
-    for (const file of french) {
-      expect(russian).toContain(file);
-    }
+    expect(filesOf('posts-en')).toEqual(russian);
+    expect(filesOf('posts-fr')).toEqual(russian);
   });
 });
 

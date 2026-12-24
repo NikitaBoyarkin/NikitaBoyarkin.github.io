@@ -1,0 +1,94 @@
+---
+import Base from '../../../layouts/Base.astro';
+import BlogCard from '../../../components/BlogCard.astro';
+import CarouselNav from '../../../components/CarouselNav.astro';
+import { getCollection } from 'astro:content';
+import { localePrefix } from '../../../lib/i18n';
+import { withBase } from '../../../lib/path';
+import { estimateReadTime } from '../../../lib/date';
+
+// FR twin of `/notes/[...filter].astro`: the same two static slices, with the
+// FR post collection and locale-prefixed links.
+export async function getStaticPaths() {
+  return [
+    { params: { filter: undefined } },
+    { params: { filter: 'guides' } },
+  ];
+}
+
+const lang = 'fr' as const;
+const filter = Astro.params.filter;
+
+const allPosts = (await getCollection('posts-fr', (p) => !p.data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+const isGuides = filter === 'guides';
+const posts = isGuides
+  ? allPosts.filter((p) => ['guide', 'framework'].includes(p.data.category))
+  : allPosts.filter((p) => ['note', 'decision-log'].includes(p.data.category));
+
+const title = isGuides ? 'Guides | Nikita Boyarkin' : 'Notes | Nikita Boyarkin';
+const description = isGuides
+  ? 'Guides evergreen sur l’analytique produit\u00a0: analyse par cohortes, segmentation RFM, SQL, statistiques.'
+  : 'Notes courtes et journaux de décisions\u00a0: passage à l’A/B bayésien, automatisation du reporting, listes de contrôle.';
+const h1 = isGuides ? 'Guides' : 'Notes';
+const intro = isGuides
+  ? 'Guides méthodologiques qui restent pertinents\u00a0: analyse par cohortes, RFM, statistiques des expérimentations.'
+  : 'Journaux de décisions et notes courtes\u00a0: pourquoi un choix a été fait et ce qu’il a donné.';
+const emptyText = isGuides ? 'Aucun guide pour l’instant.' : 'Aucune note pour l’instant.';
+const notesHref = withBase(`${localePrefix(lang)}notes/`);
+const guidesHref = withBase(`${localePrefix(lang)}notes/guides/`);
+const canonical = isGuides ? guidesHref : notesHref;
+---
+
+<Base
+  title={title}
+  description={description}
+  canonical={canonical}
+  activeNav="writing"
+  lang={lang}
+  alternates={{
+    ru: withBase(isGuides ? 'notes/guides/' : 'notes/'),
+    en: withBase(`en/notes${isGuides ? '/guides' : ''}/`),
+    fr: withBase(`fr/notes${isGuides ? '/guides' : ''}/`),
+  }}
+>
+  <h1 class="page-title reveal">{h1}</h1>
+  <p class="reveal page-intro" style="color: var(--text-muted); margin-bottom: var(--space-8); max-width: 60ch;">
+    {intro}
+  </p>
+
+  <CarouselNav track="articles" label="Notes" lang={lang} />
+
+  <div class="blog-list reveal reveal-delay-1" data-carousel-track="articles">
+    {
+      posts.length === 0 ? (
+        <p style="color: var(--text-muted);">{emptyText}</p>
+      ) : (
+        posts.map((post) => (
+          <BlogCard
+            slug={post.id.replace(/\.md$/, '')}
+            title={post.data.title}
+            category={post.data.category}
+            date={post.data.date}
+            updated={post.data.updated}
+            excerpt={post.data.excerpt}
+            readTime={estimateReadTime(post.body ?? '')}
+            lang={lang}
+          />
+        ))
+      )
+    }
+  </div>
+
+  <p style="margin-top: var(--space-8);">
+    {isGuides ? (
+      <a href={notesHref}>Notes et journaux de décisions →</a>
+    ) : (
+      <a href={guidesHref}>Guides méthodologiques →</a>
+    )}
+    {' · '}
+    <a href={withBase('fr/writing/')}>Tous les articles →</a>
+  </p>
+</Base>

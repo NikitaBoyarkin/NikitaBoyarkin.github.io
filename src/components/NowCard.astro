@@ -16,7 +16,7 @@
 // whole value is being current.
 import { NOW } from '../lib/now';
 import type { Lang } from '../lib/now';
-import { pick } from '../lib/i18n';
+import { localePrefix, pick, type Locale } from '../lib/i18n';
 import { withBase } from '../lib/path';
 
 interface Props {
@@ -25,9 +25,8 @@ interface Props {
   variant?: 'panel' | 'cell';
 }
 const { lang = 'ru', variant = 'panel' } = Astro.props;
-const isEn = lang === 'en';
 const now = NOW[lang];
-const aboutHref = withBase(isEn ? 'en/about/#now' : 'about/#now');
+const aboutHref = withBase(`${localePrefix(lang as Locale)}about/#now`);
 ---
 
 {

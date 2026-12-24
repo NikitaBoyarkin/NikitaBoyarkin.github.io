@@ -18,9 +18,8 @@
  *
  * Shape notes:
  *   - `href` is relative and locale-aware. `home` differs between locales
- *     (`/` vs `en/`); `topics` and `repo-audit` are RU-only route pairs, so both
- *     locales carry the same string — an EN visitor crosses to the one page that
- *     exists instead of landing on a 404.
+ *     (`/` vs `en/` vs `fr/`); `repo-audit` is a static RU-only page under
+ *     `public/`, so all three locales still carry the same string.
  *   - `description` is one line, used verbatim as the card subtitle on
  *     `/navigation/`. It is NOT painted on the OG banner: `generate-section-og`
  *     draws the pixel identity block, the icon and the label only.
@@ -216,10 +215,10 @@ export const SECTIONS: readonly SectionDef[] = [
     },
     icon: 'explorer',
   },
-  // RU-only pair: no /en/topics/ exists, so both locales point at the one page.
+  // Mirrored in all three locales (`/topics/`, `/en/topics/`, `/fr/topics/`).
   {
     key: 'topics',
-    href: { ru: 'topics/', en: 'topics/', fr: 'topics/' },
+    href: { ru: 'topics/', en: 'en/topics/', fr: 'fr/topics/' },
     label: { ru: 'Темы', en: 'Topics', fr: 'Thèmes' },
     description: {
       ru: 'Тематические подборки: A/B, retention, сегментация, SQL, карьера.',
@@ -228,7 +227,8 @@ export const SECTIONS: readonly SectionDef[] = [
     },
     icon: 'topics',
   },
-  // RU-only pair, same reasoning as `topics`.
+  // Static RU-only page under `public/repo-audit/` — no locale twin exists, so
+  // all three locales point at the one page rather than at a 404.
   {
     key: 'repo-audit',
     href: { ru: 'repo-audit/', en: 'repo-audit/', fr: 'repo-audit/' },
@@ -248,11 +248,10 @@ export const SECTIONS: readonly SectionDef[] = [
  * description as text, so it is locale-specific: an EN or FR page would
  * otherwise preview RU words in a social card.
  *
- * Only RU and EN banners are generated (`scripts/generate-section-og.mjs`);
- * FR pages reuse the EN card rather than shipping a link to a 404 image.
+ * All three locales have banners generated (`scripts/generate-section-og.mjs`).
  */
 export const sectionOgPath = (key: SectionKey, lang: Locale = 'ru') =>
-  `/images/og/section-${key}${lang === 'ru' ? '' : '-en'}.png`;
+  `/images/og/section-${key}${lang === 'ru' ? '' : `-${lang}`}.png`;
 
 const stripSlashes = (path: string) => path.replace(/^\/+/, '').replace(/\/+$/, '');
 

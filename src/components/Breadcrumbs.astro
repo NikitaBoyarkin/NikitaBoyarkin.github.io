@@ -14,7 +14,7 @@
  */
 import { pick, type Locale } from '../lib/i18n';
 import { withBase } from '../lib/path';
-import { TOPICS } from '../lib/topics';
+import { TOPICS, topicLabel } from '../lib/topics';
 
 interface Props {
   lang?: Locale;
@@ -156,10 +156,7 @@ switch (section) {
     break;
   }
   case 'topics': {
-    // Topic pages exist in RU only — there is no `/en/topics/` or
-    // `/fr/topics/`, so a mirrored visitor gets no trail instead of a link
-    // that leaves the locale.
-    if (isLocalePath) break;
+    // Topics are mirrored in all three locales; `href` carries the URL prefix.
     const hub: Crumb = { label: t.topics, href: href('topics/') };
     if (!second) crumbs = [home, { label: t.topics }];
     else {
@@ -167,7 +164,7 @@ switch (section) {
       crumbs = [
         home,
         hub,
-        { label: topic ? (uiLang === 'ru' ? topic.label : topic.labelEn) : humanize(second) },
+        { label: topic ? topicLabel(topic, uiLang) : humanize(second) },
       ];
     }
     break;

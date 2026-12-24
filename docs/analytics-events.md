@@ -16,7 +16,7 @@ allowlist and retention: `docs/supabase-analytics.md`.
 |---|---|---|---|
 | `project_viewed` | `{ slug, locale, surface? }` | a project page loads, or a project link is clicked | `Analytics.astro` (page, `surface:'page'`), `ProjectCard.astro` (`surface:'card'`), `ProjectList.astro` (`surface:'list'`), `ProjectTable.astro` (`surface:'table'`), `ProjectViews.astro`'s fresh lens (`surface:'fresh'`); an unscoped `[data-analytics-project]` click falls back to `surface:'unknown'`. `surface:'headline'` is retired — see §4. **2026-11-15:** панель `hr` перешла с `ProjectList` на доску, поэтому её клики дают `surface:'card'`, а не `'list'`; `'list'` теперь только `/colleague/` |
 | `post_read` | `{ slug, locale }` | a blog post page loads | `Analytics.astro` |
-| `lang_switched` | `{ from, to, path }` | the RU/EN switch is clicked | `Analytics.astro` (special-cases `data-analytics="lang_switch_*"`) |
+| `lang_switched` | `{ from, to, path }` | any RU/EN/FR switch is clicked (`to ∈ {ru, en, fr}`) | `Analytics.astro` (special-cases `data-analytics="lang_switch_*"`) |
 | `theme_change` | `{ theme }` | the theme toggle is clicked | `Base.astro` (bundled script) |
 | `ask_me_used` | `{ matched_id, answer_matched, locale, question_source }` | a question is submitted in the Ask-me widget. `matched_id` is the corpus pair id or `null`; `question_source` is `typed` or `chip`. **No free text is sent** — the typed question stays in the browser | `AskMe.astro` |
 | `random_post_click` | `{ slug, path }` | the random-post button is clicked | `BlogFilter.astro` |
@@ -119,7 +119,7 @@ These keep their historical names (they are the slider for the "hard naming" cas
 | `project_demo_<slug>`, `project_github_<slug>` | `ProjectCard.astro`, `ProjectTable.astro` (the table's GitHub column) |
 | `projects_reset` | `ProjectBoard.astro` |
 | `game_selected`, `game_started`, `game_over`, `game_win`, `daily_completed`, `best_broken`, `sig_reached`, `experiment_started`, `milestone`, `contact_click` | `public/games/**` |
-| `lang_switch_ru`, `lang_switch_en` | `LangSwitch.astro` (mapped to `lang_switched`) |
+| `lang_switch_ru`, `lang_switch_en`, `lang_switch_fr` | `LangSwitch.astro` (mapped to `lang_switched`) |
 
 > Known debt: `project_demo_<slug>` and `project_github_<slug>` still embed the
 > slug in the event name (PRD §4.1 prefers a property). They are retained because

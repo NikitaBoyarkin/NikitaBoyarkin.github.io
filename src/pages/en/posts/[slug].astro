@@ -27,11 +27,20 @@ const prev = older ? { href: withBase(`en/posts/${older.id.replace(/\.md$/, '')}
 const next = newer ? { href: withBase(`en/posts/${newer.id.replace(/\.md$/, '')}/`), title: newer.data.title } : null;
 
 const allProjects = await getCollection('projects-en', (p) => !p.data.draft);
+const ruPosts = await getCollection('posts', (p) => !p.data.draft);
+const ruProjects = await getCollection('projects', (p) => !p.data.draft);
 const lookup = new Map<string, { kind: string; title: string }>();
 [...allPosts, ...allProjects].forEach((x) => {
   const slug = x.id.replace(/\.md$/, '');
   const kind = x.collection === 'projects-en' ? 'projects' : 'posts';
   lookup.set(slug, { kind, title: x.data.title });
+});
+// A related entry that has no EN body still resolves to the EN route of its
+// RU twin (every post and project is mirrored in all three locales).
+[...ruPosts, ...ruProjects].forEach((x) => {
+  const slug = x.id.replace(/\.md$/, '');
+  const kind = x.collection === 'projects' ? 'projects' : 'posts';
+  if (!lookup.has(slug)) lookup.set(slug, { kind, title: x.data.title });
 });
 
 const related = (post.data.related ?? [])

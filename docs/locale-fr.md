@@ -1,81 +1,43 @@
-# The French locale — what it is, and what it deliberately is not
+# The French locale — full three-locale parity
 
-The site ships three locales: RU at the root, EN under `/en/`, FR under `/fr/`.
-This note records the shape of the third one, because most of it is a decision
-about scope rather than a translation task, and the honest parts are the gaps.
+The site ships three locales with equal coverage: RU at `/`, EN under `/en/`, FR under `/fr/` (`prefixDefaultLocale: false`). Switching language translates every displayable Astro page, its chrome, internal hrefs, canonical/JSON-LD, `hreflang` and SEO metadata. Literal redirects under `src/pages/r/` and standalone static artifacts under `public/` (`repo-audit/`, `games/`, `demos/<slug>/`, `diagrams/`) are not Astro route twins.
 
-## Shape
+The decision and its trade-offs are recorded in `docs/adr/0004-three-locale-full-parity.md`.
 
-- `src/lib/i18n.ts` owns the locale model: `type Locale = 'ru' | 'en' | 'fr'`,
-  the prefix rule (`ru` is the root), the `hreflang`/`og:locale`/`Intl` tables,
-  and `pick(lang, { ru, en, fr })`.
-- Before this, every locale decision was `const isEn = lang === 'en'` — 524 call
-  sites of it. A third locale cannot be expressed that way: `isEn` alone makes a
-  French page render the English string with no error in it. `pick` is a closed
-  record, so a missing `fr` is a type error, not a silent English fallback.
-  `isEn` survives only where a branch is genuinely EN-only (the `· EN` title
-  marker, the latin-ext font subset).
-- Collections: every content collection has a `-fr` twin with the same schema and
-  the same slugs (`projects-fr`, `posts-fr`, `glossary-fr`, `library-fr`,
-  `volta-parts-fr`, `networking-fr`, `achievements-fr`), plus
-  `src/content/about/fr.mdx`.
-- Routes: `src/pages/fr/**` mirrors the EN tree — home, about, hire, contact,
-  projects (index, case, Volta part), writing, posts, glossary (index, term),
-  library (index, source), talks, graph, explorer, search (results, collection,
-  tag), networking, achievements, navigation, demos, contact, `/fr/rss.xml`.
-  Not mirrored: `feedback`, `nbxplay`, `notes`, `topics`, `repo-audit`, `games`,
-  `404` — the first three are RU/EN-only by earlier decisions, the rest are
-  RU-only pages the drawer still links to (a French visitor crosses to the one
-  page that exists rather than landing on a 404, the same rule EN follows).
+## Model
+
+- `src/lib/i18n.ts` owns `type Locale = 'ru' | 'en' | 'fr'`, `LOCALES`, `localePrefix`, `asLocale`, `pick(lang, { ru, en, fr })` and the `hreflang` / `og:locale` / `Intl` tables. A missing `fr` in `pick` is a TS error, not a silent English fallback.
+- `CONTEXT.md` defines **Locale**, **Locale variant** and **Translation fallback**. A translated target is linked in its own locale; an untranslated target keeps its source-language URL rather than fabricating a dead twin.
+- `src/lib/locale-html-links.ts` rewrites internal content hrefs in rendered `.md` prose when the target twin exists on disk; `src/lib/locale-linker.ts` does the same for `.mdx` prose in Sätteri's mdast pipeline.
+- `src/lib/fr-routes.ts` inventories `/fr/**` so RU pages with `counterpartHref` can advertise the French alternate without hand-authoring `alternates` in every template.
 
 ## Content: authored, not machine-translated
 
-268 notes: 35 project cases (5 flagship cases in full, 30 as a genuine short
-case, not a stub), 23 Volta parts, 27 glossary terms, 156 shelf notes, 2 posts,
-2 meetups, 1 certificate, the about body. French text runs 10–15 % longer than
-the English it was written from; the schema bounds (`description` 120–200,
-STAR ≤600) are enforced by `tests/lib/i18n-fr.test.ts`, which lists every
-violation instead of failing on the first one like the build does.
+Every collection has a `-fr` twin with the same schema and the same slugs (`projects-fr`, `posts-fr`, `glossary-fr`, `library-fr`, `volta-parts-fr`, `networking-fr`, `achievements-fr`), plus `src/content/about/fr.mdx`. All 24 posts, 35 project cases, 23 Volta parts, 27 glossary terms, 156 shelf notes, 9 topic pages, talks (`src/data/talks-fr.json`), the AskMe Q&A corpus (`src/lib/qa-corpus.ts`), feedback questions (`FEEDBACK_QUESTIONS_FR`), chart data labels (`DATA_LABEL_FR`) and demo hub cards are authored in French.
 
-The French H2 skeleton is a first-class contract, not an afterthought:
-`## Situation / Tâche / Actions / Résultat / Limites / Documentation` for a case,
-`… Recommandations …` for a Volta part, and a 13-heading frozen sequence for the
-Volta hub — all bound in `tests/lib/content-skeleton.test.ts`.
+The French H2 skeleton is a first-class contract, bound in `tests/lib/content-skeleton.test.ts`; slug parity, bounds and no-CJK corruption are bound in `tests/lib/i18n-fr.test.ts`.
 
-## The gaps, stated plainly
+## External titles stay in their original language
 
-These are the places a French page still shows another language. Each is a
-decision, not an oversight:
+Book/article titles in the library and Explorer records are third-party artifacts: their *labels, facets, chrome and prose* are localized, but the source titles themselves are not renamed.
 
-| Where | What a French reader sees | Why |
-|---|---|---|
-| Post titles in "related" boards and the concept graph | Russian, linking to the RU page | `posts-fr` has 2 of 24 articles; a translated post is an authoring job, and the graph convention is "untranslated content keeps its own language and its own URL" (identical to EN) |
-| `/fr/talks/` | The conference programme's own Russian talk and speaker titles, with French chrome | The programme is a third-party artifact; translating 91 talk titles would invent names that are not on the source page |
-| `/fr/explorer/` | Records in RU and EN; French chrome and facets | The explorer is a cross-locale tool. Adding a French record bucket would push the index past its payload budget for a surface that is already a lens over all three trees |
-| Chart *data* labels (x-axis categories, series legend) | French for the 32 authored labels (`src/lib/charts.ts#DATA_LABEL_FR`), Russian beyond them | Data labels are a plain string in the artifact schema — a category is often a date or a number. `tests/lib/charts-fr-labels.test.ts` fails when a Cyrillic label has no French entry |
-| Feedback form (`/feedback/`) | Not mirrored to FR | The questions were authored for RU and EN respondents; a French translation would need its own question set, not a translated one |
-| `AskMe` panel Q&A corpus | RU/EN pairs only | Same reason as the feedback form |
+## Mechanisms (what fails when a claim stops being true)
 
-## Mechanisms (what fails when a claim here stops being true)
-
-| Test | Binds |
+| Test / gate | Binds |
 |---|---|
-| `tests/lib/i18n-fr.test.ts` | slug parity of every `-fr` collection against its RU and EN twins; project/part `description` bounds; STAR bounds; no CJK corruption |
-| `tests/lib/content-skeleton.test.ts` | the French H2 sequences (case, part, Volta hub) |
+| `tests/built/locale-parity.test.ts` | RU↔EN↔FR route parity for every built Astro page, `<html lang>`, same-locale canonical, 3-way `hreflang` + menu, internal navigation hrefs inside the page locale |
+| `tests/built/fr-locale.test.ts` | every `/fr/` page declares `lang="fr"` and `og:locale fr_FR`; 3-item picker; sitemap `fr-FR` alternates |
+| `tests/built/homepage-gate.test.ts`, `seo.test.ts`, `search-page.test.ts` | RU/EN/FR drawer contract, JSON-LD, search index and sitemap |
+| `scripts/verify-lang-switch.mjs` (`bun run verify:lang-switch`) | Playwright: walks every built page, uses the picker's real links, checks destination URL, `<html lang>` and absence of Russian prose in EN/FR `<main>` |
 | `tests/lib/charts-fr-labels.test.ts` | every Cyrillic chart data label has a French entry in `DATA_LABEL_FR` |
-| `tests/built/fr-locale.test.ts` | every built `/fr/` page declares `lang="fr"` and `og:locale fr_FR`; the front page's language picker button carries all three locale options with `hreflang`; the sitemap lists the French URLs with three-way alternates |
-| `tests/lib/library.test.ts` | the shelf's locale→collection map and the one place it authors a URL prefix |
+| `scripts/check_site.py`, `.lighthouserc.json` | required RU/EN/FR pages and broken internal links; French URLs in Lighthouse |
 
-## Verification used
+## Verification
 
 ```bash
-bunx astro check                   # 0 errors, 348 files
-bun run check                      # astro check + tsc on the test project
-bun run build                       # 278 French pages, 3 languages in Pagefind
-bun test tests/lib tests/built      # 2004 pass
-bun run audit:content               # no numeric drift (snapshot re-taken once, for the -fr files)
+make check                       # build + astro check + audit:content + unit/monitoring/built tests + check_site.py
+bun run serve-dist &             # then, against the served build:
+bun run verify:lang-switch       # Playwright switcher gate over every page
 ```
 
-The sitemap integration writes the region form (`fr-FR`) — the `hreflang` in
-`<head>` uses the bare tag (`fr`). Both are correct; the built test asserts each
-in its own artifact.
+`docs/content-baseline.json` is the frozen numeric snapshot of the authored content, re-taken when the 44 post translations were added.

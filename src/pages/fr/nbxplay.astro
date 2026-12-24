@@ -1,0 +1,25 @@
+---
+// FR twin of `/nbxplay/` — see the RU page for why this route exists.
+import Base from '../../layouts/Base.astro';
+import CommunityPage from '../../components/CommunityPage.astro';
+import { withBase } from '../../lib/path';
+---
+
+<Base
+  title="NBxPlay — communauté Telegram"
+  description="La communauté NBxPlay sur Telegram\u00a0: EST. 2026 · Let’s play. Ouvrez le chat et rejoignez-nous."
+  ogTitle="NBxPlay — communauté Telegram"
+  ogImage="/images/og/community-nbxplay.png"
+  ogImageAlt="Bannière NBxPlay\u00a0: un bouton play en pixel art et la signature «\u00a0Let’s play\u00a0»."
+  canonical={withBase('fr/nbxplay/')}
+  activeNav={null}
+  lang="fr"
+  alternates={{
+    ru: withBase('nbxplay/'),
+    en: withBase('en/nbxplay/'),
+    fr: withBase('fr/nbxplay/'),
+  }}
+  preloadImage={withBase('images/og/community-nbxplay.png')}
+>
+  <CommunityPage lang="fr" />
+</Base>

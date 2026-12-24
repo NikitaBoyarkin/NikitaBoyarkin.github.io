@@ -9,7 +9,7 @@
 // src/content/about/{ru,en}.mdx — this component carries only the two things
 // that need to be computed: the proof strip and the offer cards.
 import { METRICS } from '../../lib/metrics';
-import { pick, type Locale } from '../../lib/i18n';
+import { localePrefix, pick, type Locale } from '../../lib/i18n';
 import { withBase } from '../../lib/path';
 import { formatNumber } from '../../lib/format';
 
@@ -17,7 +17,7 @@ interface Props {
   lang: Locale;
 }
 const { lang } = Astro.props;
-const isEn = lang === 'en';
+const prefix = localePrefix(lang);
 
 const proof = [
   { value: `+${formatNumber(METRICS.abKyc.deltaPp, undefined, lang)}pp`, label: pick(lang, { ru: 'A/B на KYC-шаге', en: 'A/B on the KYC step', fr: 'A/B sur l’étape KYC' }) },
@@ -68,9 +68,9 @@ const proof = [
     })}
   </p>
   <p class="value-links">
-    <a href={withBase(isEn ? 'en/projects/volta/' : 'projects/volta/')}>{pick(lang, { ru: 'Кейс Volta', en: 'Volta case', fr: 'Cas Volta' })} →</a>
+    <a href={withBase(`${prefix}projects/volta/`)}>{pick(lang, { ru: 'Кейс Volta', en: 'Volta case', fr: 'Cas Volta' })} →</a>
     {' · '}
-    <a href={withBase(isEn ? 'en/projects/volta/ab/' : 'projects/volta/ab/')}>{pick(lang, { ru: 'Кейс A/B', en: 'A/B case', fr: 'Cas A/B' })} →</a>
+    <a href={withBase(`${prefix}projects/volta/ab/`)}>{pick(lang, { ru: 'Кейс A/B', en: 'A/B case', fr: 'Cas A/B' })} →</a>
   </p>
 </div>
 
@@ -84,7 +84,7 @@ const proof = [
     })}
   </p>
   <p class="value-links">
-    <a href={withBase(isEn ? 'en/graph/' : 'graph/')}>{pick(lang, { ru: 'Граф знаний', en: 'Knowledge graph', fr: 'Graphe de connaissances' })} →</a>
+    <a href={withBase(`${prefix}graph/`)}>{pick(lang, { ru: 'Граф знаний', en: 'Knowledge graph', fr: 'Graphe de connaissances' })} →</a>
     {' · '}
     <a href={withBase('games/')}>{pick(lang, { ru: 'Игры', en: 'Games', fr: 'Jeux' })} →</a>
     {' · '}

@@ -6,28 +6,37 @@
 // wrapped with withBase here so the corpus stays base-agnostic.
 import { withBase } from "../lib/path";
 import { QA_CORPUS } from "../lib/qa-corpus";
-import { pick, type Locale } from "../lib/i18n";
+import { localePrefix, pick, type Locale } from "../lib/i18n";
 import MorphIcon from "morphicons/astro";
 
 interface Props {
   lang?: Locale;
 }
 const { lang = "ru" } = Astro.props;
-const isEn = lang === "en";
+const prefix = localePrefix(lang);
+// `/games/` ships from public/ and is locale-neutral (same rule as EN links).
+const LOCALE_NEUTRAL_HREFS = new Set(["games/"]);
 
-// Only the current locale's pairs are shipped to the client (halves the payload).
-// The corpus in src/lib/qa-corpus.ts is authored in RU and EN; a FR locale gets
-// the default set until the corpus carries a third translation.
-const pairs = QA_CORPUS.map((p) => ({
-  id: p.id,
-  keywords: p.keywords,
-  question: isEn ? p.en.question : p.ru.question,
-  answer: isEn ? p.en.answer : p.ru.answer,
-  links: (isEn ? p.en.links : p.ru.links)?.map((l) => ({
-    label: l.label,
-    href: withBase(l.href),
-  })) ?? [],
-}));
+// Only the current locale's pairs are shipped to the client (a third of the
+// payload). The corpus in src/lib/qa-corpus.ts is authored in RU, EN and FR;
+// every link is kept inside its own locale.
+const pairs = QA_CORPUS.map((p) => {
+  const loc = p[lang];
+  return {
+    id: p.id,
+    keywords: p.keywords,
+    question: loc.question,
+    answer: loc.answer,
+    links: loc.links?.map((l) => ({
+      label: l.label,
+      href: withBase(
+        l.href.startsWith(prefix) || LOCALE_NEUTRAL_HREFS.has(l.href)
+          ? l.href
+          : `${prefix}${l.href}`,
+      ),
+    })) ?? [],
+  };
+});
 
 // Questions shown as one-tap suggestions when the panel opens.
 const SUGGEST_IDS = ["who", "ab-testing", "sql", "volta", "contact"];
@@ -135,6 +144,7 @@ const X_D = "M6 6l12 12M6 18L18 6";
 <script>
   import { defineMorphIcon, type MorphIconElement } from "morphicons/element";
   import { bestPair, normalizeTokens } from "../lib/qa-corpus";
+  import { asLocale } from "../lib/i18n";
   import { track } from "../lib/analytics";
 
   defineMorphIcon();
@@ -237,7 +247,7 @@ const X_D = "M6 6l12 12M6 18L18 6";
       if (top !== root) apply(top);
     }
 
-    const locale = document.documentElement.lang === "en" ? "en" : "ru";
+    const locale = asLocale(document.documentElement.lang);
 
     function renderSuggestions(ids: string[]) {
       suggestionsEl.innerHTML = "";

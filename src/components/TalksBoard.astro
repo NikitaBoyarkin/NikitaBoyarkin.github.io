@@ -5,8 +5,9 @@
 //
 // Data comes from the sibling mm-program-page project via
 // scripts/sync-talks-data.mjs. The EN overlay only carries what the source
-// project itself translates (track names, talk titles); halls, days and blurbs
-// fall back to RU rather than disappearing.
+// project itself translates (track names, talk titles); the FR overlay adds the
+// same two maps in French. Halls, days and blurbs fall back to RU rather than
+// disappearing.
 //
 // The five sections are grouped into a dashboard (SectionTabs + SectionPanel) so
 // the page is not one 91-talk scroll. Deep links survive the regrouping —
@@ -32,6 +33,7 @@ import TalksAnalytics from './TalksAnalytics.astro';
 import { withBase } from '../lib/path';
 import rawData from '../data/talks.json';
 import rawOverlay from '../data/talks-en.json';
+import rawOverlayFr from '../data/talks-fr.json';
 import { talksCopy } from '../lib/talks-copy';
 import { buildTalkCards, programmeOrder } from '../lib/talk-cards';
 import { relatedTalks } from '../lib/talks-related';
@@ -56,7 +58,7 @@ interface Props {
 const { lang = 'ru' } = Astro.props;
 
 const data = rawData as unknown as TalksData;
-const overlay = rawOverlay as TalksOverlay;
+const overlay: TalksOverlay = { ...(rawOverlay as TalksOverlay), fr: rawOverlayFr as TalksOverlay };
 const graph = buildTalksGraph(data, lang, overlay);
 // Two levels on purpose: the full 104-node star (event → tracks → talks) is
 // beyond what ProjectGraph's force layout can place (see `overviewGraph` in

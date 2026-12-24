@@ -12,7 +12,7 @@
     type SearchEntry,
   } from '../lib/search-rank';
   import { track, whenAnalyticsReady } from '../lib/analytics';
-  import type { Locale } from '../lib/i18n';
+  import { asLocale, INTL_TAG, type Locale } from '../lib/i18n';
 
   const MAX_ROWS = 6;
 
@@ -20,7 +20,7 @@
     const root = document.querySelector<HTMLElement>('[data-nth]');
     if (!root) return;
 
-    const locale = document.documentElement.lang === 'en' ? 'en-GB' : 'ru-RU';
+    const locale = INTL_TAG[asLocale(document.documentElement.lang)];
     const clock = document.getElementById('nt-clock') as HTMLTimeElement | null;
     const dateEl = document.getElementById('nt-date');
 

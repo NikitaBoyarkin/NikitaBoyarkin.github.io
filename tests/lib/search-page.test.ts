@@ -104,13 +104,14 @@ describe("filterRecords", () => {
 });
 
 describe("localePool", () => {
-  it("keeps the RU-only topic hubs reachable from /en/ and nothing else RU", () => {
+  it("keeps only the requested locale's records, including topic hubs", () => {
     const records = [
       entry({ href: "/topics/sql/", type: "topic" }),
+      entry({ href: "/en/topics/sql/", type: "topic", locale: "en" }),
       entry({ href: "/posts/ru/", locale: "ru" }),
       entry({ href: "/en/posts/en/", locale: "en" }),
     ];
-    expect(localePool(records, "en").map((r) => r.href)).toEqual(["/topics/sql/", "/en/posts/en/"]);
+    expect(localePool(records, "en").map((r) => r.href)).toEqual(["/en/topics/sql/", "/en/posts/en/"]);
   });
 });
 

@@ -7,17 +7,15 @@
 // payload is missing the section renders nothing.
 import { loadGithubActivity } from '../lib/github-activity';
 import { localizedText } from '../lib/charts';
-import { pick, type Locale } from '../lib/i18n';
+import { INTL_TAG, pick, type Locale } from '../lib/i18n';
 import ChartCard from './charts/ChartCard.astro';
 
 interface Props {
   lang?: Locale;
 }
 const { lang = 'ru' } = Astro.props;
-const isEn = lang === 'en';
-
 const data = loadGithubActivity();
-const number = new Intl.NumberFormat(isEn ? 'en-US' : 'ru-RU');
+const number = new Intl.NumberFormat(INTL_TAG[lang]);
 
 const stats = data
   ? [

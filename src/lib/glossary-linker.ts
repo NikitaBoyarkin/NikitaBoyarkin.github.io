@@ -32,11 +32,13 @@ export interface TermMatcher {
 export interface GlossaryIndex {
   ru: TermMatcher[];
   en: TermMatcher[];
+  fr?: TermMatcher[];
 }
 
 export interface GlossaryDirs {
   ru: string;
   en: string;
+  fr?: string;
 }
 
 // Resolved against this module's own location so the index is found regardless
@@ -45,17 +47,21 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_GLOSSARY_DIRS: GlossaryDirs = {
   ru: path.resolve(HERE, "..", "content", "glossary"),
   en: path.resolve(HERE, "..", "content", "glossary-en"),
+  fr: path.resolve(HERE, "..", "content", "glossary-fr"),
 };
 
 const SCOPE_MARKERS = [
   "/src/content/glossary/",
   "/src/content/glossary-en/",
+  "/src/content/glossary-fr/",
   "/src/content/posts/",
   "/src/content/posts-en/",
+  "/src/content/posts-fr/",
   "/src/content/projects/",
   "/src/content/projects-en/",
+  "/src/content/projects-fr/",
 ];
-const EN_MARKER = /\/(?:glossary|posts|projects)-en\//;
+const LOCALE_MARKER = /\/(?:glossary|posts|projects)-(en|fr)\//;
 
 function inScope(normalized: string): boolean {
   return SCOPE_MARKERS.some((marker) => normalized.includes(marker));
@@ -117,6 +123,7 @@ export function buildGlossaryIndex(dirs: GlossaryDirs = DEFAULT_GLOSSARY_DIRS): 
   return {
     ru: readTermMatchers(path.resolve(dirs.ru)),
     en: readTermMatchers(path.resolve(dirs.en)),
+    ...(dirs.fr ? { fr: readTermMatchers(path.resolve(dirs.fr)) } : {}),
   };
 }
 
@@ -205,14 +212,14 @@ export function glossaryLinker(options: GlossaryLinkerOptions = {}): GlossaryPlu
     const normalized = filePath.split("\\").join("/");
     if (!inScope(normalized)) return false;
 
-    const isEn = EN_MARKER.test(normalized);
+    const locale = LOCALE_MARKER.exec(normalized)?.[1];
     const fileSlug = path.basename(normalized).replace(/\.mdx?$/, "");
-    const basePrefix = isEn ? "/en/glossary" : "/glossary";
+    const basePrefix = locale ? `/${locale}/glossary` : "/glossary";
 
     // Read inside the factory (per document) so newly authored notes are seen
     // without a Vite restart.
     const index = options.index ?? buildGlossaryIndex(options.dirs);
-    const matchers = isEn ? index.en : index.ru;
+    const matchers = locale === 'fr' ? (index.fr ?? index.en) : locale === 'en' ? index.en : index.ru;
     // Document scope: one link per term, no matter how many text nodes mention it.
     const linkedTerms = new Set<string>();
 

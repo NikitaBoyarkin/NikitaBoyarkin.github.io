@@ -102,6 +102,7 @@ const alphaLabel = pick(lang, { ru: 'Перейти к букве', en: 'Jump to
 <script>
   import { track } from '../lib/analytics';
   import { ALL_CATEGORY, decodeFacets, facetHref, isDefaultFacets } from '../lib/facet-url';
+  import { asLocale } from '../lib/i18n';
 
   type Term = {
     slug: string;
@@ -140,7 +141,8 @@ const alphaLabel = pick(lang, { ru: 'Перейти к букве', en: 'Jump to
     const resultsEl = document.getElementById('glossary-results');
     const searchInput = document.getElementById('glossary-search') as HTMLInputElement | null;
     const alphaEl = document.getElementById('glossary-alpha');
-    const isEn = document.documentElement.lang === 'en';
+    const locale = asLocale(document.documentElement.lang);
+    const isLatin = locale !== 'ru';
 
     let allTerms: Term[] = [];
     if (dataEl) {
@@ -151,9 +153,9 @@ const alphaLabel = pick(lang, { ru: 'Перейти к букве', en: 'Jump to
       }
     }
 
-    const alphabet = isEn ? LATIN : CYRILLIC + LATIN;
+    const alphabet = isLatin ? LATIN : CYRILLIC + LATIN;
     // No folding in the Latin-only strip.
-    const fold: Record<string, string> = isEn ? {} : HOMOGLYPH;
+    const fold: Record<string, string> = isLatin ? {} : HOMOGLYPH;
 
     /** Strip bucket for a title — the canonical homoglyph glyph, or null when
         the first letter is off-alphabet. */
@@ -301,7 +303,6 @@ const alphaLabel = pick(lang, { ru: 'Перейти к букве', en: 'Jump to
       window.clearTimeout(searchTimer);
       searchTimer = window.setTimeout(() => {
         if (pendingQuery !== activeQuery.trim()) return;
-        const locale = isEn ? ('en' as const) : ('ru' as const);
         const props = {
           query: query.slice(0, 100),
           results_count: resultsCount,

@@ -9,7 +9,7 @@
 //
 // Decoupled from astro:content via minimal structural interfaces so it stays
 // portable and testable (same pattern as lib/topics.ts).
-import { TOPICS, type Topic } from "./topics";
+import { TOPICS, topicLabel, type Topic } from "./topics";
 import type { Locale } from "./i18n";
 
 export interface GraphNode {
@@ -683,16 +683,12 @@ export function buildGraph(opts: {
   for (const t of topics) {
     addNode({
       id: `topic:${t.key}`,
-      // Topics have RU-only pages: every non-RU graph shows the topic key,
-      // which is the English word a reader will find on the target page.
-      label: lang === "ru" ? t.label : t.key,
+      label: topicLabel(t, lang),
       group: "topic",
       section: "topic",
-      // Topics have no EN pages (they are RU-only, src/pages/topics/[tag].astro),
-      // so the EN graph links to the RU topic page — the same graceful fallback
-      // posts use for untranslated entries. A locale-prefixed EN url here would
-      // be a dead link the moment a node is rendered as a real anchor.
-      url: `topics/${t.key}/`,
+      // Topics are mirrored in all three locales (src/pages/{,en/,fr/}topics/),
+      // so the graph follows its own locale's topic page.
+      url: `${localePrefix}topics/${t.key}/`,
     });
   }
 

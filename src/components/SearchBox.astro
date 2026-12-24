@@ -5,14 +5,14 @@
 // import.meta.env. Styles live in global.css (.search-*).
 import { withBase } from "../lib/path";
 import { TOPICS } from "../lib/topics";
-import { pick, type Locale } from "../lib/i18n";
+import { localePrefix, pick, type Locale } from "../lib/i18n";
 import Icon from "./Icon.astro";
 
 interface Props {
   lang?: Locale;
 }
 const { lang = "ru" } = Astro.props;
-const isEn = lang === "en";
+const prefix = localePrefix(lang);
 
 const indexUrl = withBase("search-index.json");
 // Pagefind runtime + index live under `<base>/pagefind/`. Stamped like
@@ -21,8 +21,8 @@ const pagefindUrl = withBase("pagefind/");
 // The addressable Explorer surface the "show all" row hands off to (see
 // design-plans/explorer-surface.md §4). Stamped server-side like `indexUrl`, so
 // the client never resolves the locale itself.
-const explorerUrl = withBase(isEn ? "en/explorer/" : "explorer/");
-const topicLinks = TOPICS.map((t) => ({ l: isEn ? t.labelEn : t.label, h: withBase(`topics/${t.key}/`) }));
+const explorerUrl = withBase(`${prefix}explorer/`);
+const topicLinks = TOPICS.map((t) => ({ l: lang === 'ru' ? t.label : t.labelEn, h: withBase(`${prefix}topics/${t.key}/`) }));
 
 const i18n = {
   placeholder: pick(lang, {
@@ -549,30 +549,28 @@ const X_D = "M6 6l12 12M6 18L18 6";
           .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))
           .slice(0, MAX_ROWS);
       } else {
-        // Only `type` is a Pagefind filter; the locale is enforced on the URLs
-        // below (the `lang` filter indexed empty for content pages).
+        // `lang` selects the Pagefind index built per `<html lang>`, and the URL
+        // prefix is a second defence so a cross-locale result never leaks in.
         const filters: Record<string, string[]> = {};
         if (facet !== "all") filters.type = facet === "project" ? ["project", "part"] : [facet];
         try {
           const engine = await getPagefind();
-          const found = await engine.search(rawQuery, { filters });
-          // Pagefind's own `lang` filter is not honoured through the JS API
-          // here, so the locale is enforced on the returned URLs (it is the
-          // same signal the index was split by). Pagefind returns the whole
-          // result set, so load a wide 120-row window before that split: at 60,
-          // a RU-heavy query pushed every `/en/` row past the cut and the
-          // English results vanished.
+          const found = await engine.search(rawQuery, { filters, lang });
+          // Pagefind returns the whole result set, so load a wide 120-row window
+          // before that split: at 60, a RU-heavy query pushed every `/en/` row
+          // past the cut and the English results vanished.
           const total = found.results.length;
           const data = await Promise.all(found.results.slice(0, 120).map((r) => r.data()));
-          const wantedEn = lang === "en";
-          const local = data.filter((d) => /\/en\//.test(d.url) === wantedEn);
+          const localeOfHref = (href: string) =>
+            /\/fr(?:\/|$)/.test(href) ? "fr" : /\/en(?:\/|$)/.test(href) ? "en" : "ru";
+          const local = data.filter((d) => localeOfHref(d.url) === lang);
           // `more` means rows were actually dropped: either the fetch window cut
           // the set or the dropdown cap did. Deriving it from `local.length`
           // alone hid the handoff row in exactly the starving-locale case.
           more = total > data.length || local.length > MAX_ROWS;
           rows = local.slice(0, MAX_ROWS).map((d) => ({
             type: d.filters?.type?.[0] ?? "project",
-            locale: /\/en\//.test(d.url) ? "en" : "ru",
+            locale: localeOfHref(d.url),
             title: d.meta?.title ?? d.url,
             desc: (d.excerpt ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(),
             html: d.excerpt ?? "",

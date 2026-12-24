@@ -17,7 +17,7 @@
  */
 import { getCollection } from "astro:content";
 import { withBase } from "./path";
-import { TOPICS } from "./topics";
+import { TOPICS, topicBlurb, topicLabel } from "./topics";
 import { translitRu } from "./translit";
 import type { Locale } from "./i18n";
 
@@ -285,25 +285,28 @@ export async function buildSearchIndex(): Promise<SearchIndexEntry[]> {
   ]);
 
   const entries: SearchIndexEntry[] = [
-    // Topic hubs. Ten indexable pages whose whole purpose is to collect content
-    // by subject — and search could not find them, so a reader who typed
-    // "retention" never saw the page built for exactly that query. RU-only
-    // route: one set of records, tagged with the EN label as well so an English
-    // query still reaches them.
-    ...TOPICS.map<SearchIndexEntry>((t) => ({
-      type: "topic",
-      locale: "ru",
-      title: t.label,
-      desc: t.blurb,
-      tags: [...t.tags, t.labelEn],
-      tools: [],
-      href: withBase(`topics/${t.key}/`),
-      date: null,
-      image: null,
-      translit: translitOf(t.label, t.blurb, [...t.tags, t.labelEn], []),
-      // A topic hub has no body of its own — it collects links.
-      body: "",
-    })),
+    // Topic hubs, one record per locale: all three trees now mirror
+    // `topics/<key>/`, so each locale's search results land on its own page.
+    ...(["ru", "en", "fr"] as const).flatMap((locale) =>
+      TOPICS.map<SearchIndexEntry>((t) => {
+        const title = topicLabel(t, locale);
+        const desc = topicBlurb(t, locale);
+        return {
+          type: "topic",
+          locale,
+          title,
+          desc,
+          tags: [...t.tags, t.labelEn],
+          tools: [],
+          href: withBase(`${prefixOf(locale)}topics/${t.key}/`),
+          date: null,
+          image: null,
+          translit: translitOf(title, desc, [...t.tags, t.labelEn], []),
+          // A topic hub has no body of its own — it collects links.
+          body: "",
+        };
+      }),
+    ),
     ...projectEntries(ruProjects, "ru"),
     ...projectEntries(enProjects, "en"),
     ...projectEntries(frProjects, "fr"),

@@ -35,10 +35,15 @@
 // the bitmap font lacks fails here instead of shipping a hole.
 //
 // Font gap, composed not patched: lib/pixel-font.mjs carries OVER rows for Й/Ё
-// but no base glyph for either (the font is owned elsewhere and is not edited
-// here). `drawText` therefore paints Й/Ё as И/Е plus the OVER row the font
-// already ships. When the font gains the glyphs, the `ch in GLYPHS` branch
-// takes over automatically.
+// but no base glyph for either, and no French accented capitals at all (the
+// font is owned elsewhere and is not edited here). `drawText` therefore paints
+// Й/Ё as И/Е plus the OVER row the font already ships, and French accents as
+// their unaccented base plus a one-row accent mark. When the font gains the
+// glyphs, the `ch in GLYPHS` branch takes over automatically.
+//
+// Run generates RU, EN and FR banners. `sectionOgPath` (src/lib/sections.ts)
+// still maps FR to the EN card, so FR pages reuse the EN banner until that
+// registry is pointed at `-fr.png`.
 //
 // Run: bun run og:sections
 // Not wired into the build — run manually when the registry changes; commit the PNGs.
@@ -115,8 +120,32 @@ const SECTION_RAMP = {
   'repo-audit': INK,
 };
 
-// --- Bitmap text with the Й/Ё composition described in the header -----------
-const COMPOSED = { Й: 'И', Ё: 'Е' };
+// --- Bitmap text with the Й/Ё + French accent composition -------------------
+// `overRow` is relative to the glyph box: -1 above capitals, +1 above the
+// lowercase body (rows 2..6), +7 below for a cedilla.
+const accent = (base, over, overRow = -1) => ({ base, over, overRow });
+const COMPOSED = {
+  Й: accent('И', OVER_ROWS['Й'], -1),
+  Ё: accent('Е', OVER_ROWS['Ё'], -1),
+  À: accent('A', '#....'),
+  É: accent('E', '...#.'),
+  È: accent('E', '#....'),
+  Ê: accent('E', '.###.'),
+  Î: accent('I', '.###.'),
+  Ô: accent('O', '.###.'),
+  Ù: accent('U', '#....'),
+  Û: accent('U', '.###.'),
+  Ç: accent('C', '..#..', 7),
+  à: accent('a', '#....', 1),
+  é: accent('e', '...#.', 1),
+  è: accent('e', '#....', 1),
+  ê: accent('e', '.###.', 1),
+  î: accent('i', '.###.', 1),
+  ô: accent('o', '.###.', 1),
+  ù: accent('u', '#....', 1),
+  û: accent('u', '.###.', 1),
+  ç: accent('c', '..#..', 7),
+};
 
 /** One 5-cell row of the OVER table as merged `<rect>` runs. */
 function rowRects(bits, x, y, scale, fill) {
@@ -141,7 +170,7 @@ function assertPaintable(text) {
   }
 }
 
-/** Same advance rules as pixel-font's glyphRects, plus the Й/Ё composition. */
+/** Same advance rules as pixel-font's glyphRects, plus composed accents. */
 function drawText(text, x0, y0, { scale, fill, advanceGap = 0 } = {}) {
   const out = [];
   let pen = x0;
@@ -149,9 +178,9 @@ function drawText(text, x0, y0, { scale, fill, advanceGap = 0 } = {}) {
     if (ch in GLYPHS) {
       out.push(...glyphRects(ch, pen, y0, { scale, fill, advanceGap }));
     } else {
-      out.push(...glyphRects(COMPOSED[ch], pen, y0, { scale, fill, advanceGap }));
-      const over = OVER_ROWS[ch];
-      if (over) out.push(...rowRects(over, pen, y0 - scale, scale, fill));
+      const { base, over, overRow } = COMPOSED[ch];
+      out.push(...glyphRects(base, pen, y0, { scale, fill, advanceGap }));
+      if (over) out.push(...rowRects(over, pen, y0 + overRow * scale, scale, fill));
     }
     pen += (measure(ch) + (ch === ' ' ? 0 : advanceGap)) * scale;
   }
@@ -198,10 +227,15 @@ function buildSvg(section, locale, accent) {
 }
 
 let made = 0;
-for (const locale of ['ru', 'en']) {
+for (const locale of ['ru', 'en', 'fr']) {
   for (const section of SECTIONS) {
     const accent = SECTION_RAMP[section.key] ?? ACCENT;
-    const rel = sectionOgPath(section.key, locale);
+    // sectionOgPath maps FR to the EN card until sections.ts gains a `-fr`
+    // branch; derive the FR path here so the generator still ships real FR art.
+    const rel =
+      locale === 'fr'
+        ? sectionOgPath(section.key, 'en').replace(/-en\.png$/, '-fr.png')
+        : sectionOgPath(section.key, locale);
     const { bytes } = renderPixelBanner(buildSvg(section, locale, accent), GRID, join(ROOT, 'public', rel));
     made++;
     console.log(`  OK  ${rel.split('/').pop()} — ${(bytes / 1024).toFixed(0)} KB`);

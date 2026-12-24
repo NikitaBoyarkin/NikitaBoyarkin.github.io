@@ -74,8 +74,7 @@ const nextUrl = page < totalPages ? `${siteUrl}${withBase(pageHref(page + 1))}` 
   <h1 class="page-title reveal">Articles</h1>
 
   <p class="reveal" style="color: var(--text-muted); margin-bottom: var(--space-4); max-width: 60ch;">
-    Articles en français (les archives russes en comptent davantage). Filtrer par type :
-    <a href={withBase('writing/')}>tous les articles (RU)</a>.
+    Articles en français. Filtrer par type :
   </p>
 
   <BlogFilter lang="fr" tags={tags} />

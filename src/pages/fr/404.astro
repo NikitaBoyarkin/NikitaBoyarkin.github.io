@@ -1,0 +1,95 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { withBase } from '../../lib/path';
+import { getCollection } from 'astro:content';
+
+const projects = (await getCollection('projects-fr', (p) => !p.data.draft)).map((p) => ({
+  title: p.data.title,
+  href: withBase(`fr/projects/${p.id.replace(/\.md$/, '')}/`),
+  kind: 'projet',
+}));
+const posts = (await getCollection('posts-fr', (p) => !p.data.draft)).map((p) => ({
+  title: p.data.title,
+  href: withBase(`fr/posts/${p.id.replace(/\.md$/, '')}/`),
+  kind: 'article',
+}));
+const index = [...projects, ...posts];
+---
+
+<Base
+  title="404 | Nikita Boyarkin"
+  description="Page introuvable."
+  activeNav="home"
+  lang="fr"
+  alternates={{
+    ru: withBase('404.html'),
+    en: withBase('en/404/'),
+    fr: withBase('fr/404/'),
+  }}
+  noindex
+>
+  <script is:inline>
+    // Legacy base path from before the repo rename (PRD v6 S1.1). GitHub Pages
+    // serves this 404 page for every unknown path, so one prefix test covers
+    // the whole old tree — Astro's static `redirects` can only name exact
+    // routes, and a `[...slug]` wildcard is rejected at build time. Cost: the
+    // hop is a client redirect off a 404 (no 301), which GitHub Pages cannot
+    // issue for a static site. Remove once the prefix stops appearing in
+    // PostHog `$pathname`.
+    (function () {
+      var prefix = '/Personal_Projects.github.io';
+      var path = location.pathname;
+      if (path !== prefix && path.indexOf(prefix + '/') !== 0) return;
+      location.replace((path.slice(prefix.length) || '/') + location.search + location.hash);
+    })();
+  </script>
+
+  <section class="container reveal" style="text-align: center; padding-top: 4rem;">
+    <h1 style="font-size: clamp(3rem, 2rem + 8vw, 6rem); margin: 0; line-height: 1; letter-spacing: -0.03em;">
+      404
+    </h1>
+    <p id="nf-sub" style="font-size: 1.2rem; color: var(--text-muted); margin: 1rem 0 2rem;">
+      {'Page introuvable. Recherchez un projet ou un article\u00a0:'}
+    </p>
+    <input
+      id="search404"
+      type="search"
+      placeholder="Rechercher…"
+      autocomplete="off"
+      aria-label="Rechercher parmi les projets et les articles"
+      aria-controls="search-results-404"
+      style="width: 100%; max-width: 480px; padding: 0.75rem 1rem; font-size: 1rem; background: var(--background-secondary); color: var(--text-normal); border: 1px solid var(--border-color); border-radius: var(--radius-md);"
+    />
+    <!-- Own id, not "search-results": Base.astro renders SearchBox.astro, whose
+         #search-results panel comes earlier in the DOM, so getElementById here
+         used to resolve to the nav's hidden listbox and this page's results were
+         written into an invisible panel. -->
+    <ul
+      id="search-results-404"
+      style="list-style: none; padding: 0; margin: 1.5rem auto 0; max-width: 600px; text-align: left;"
+    ></ul>
+    <p style="margin-top: 2.5rem;">
+      <a id="nf-home" class="button" href={withBase('fr/')}>
+        <Icon name="home" size={16} class="btn-icon" />
+        Accueil
+      </a>
+      &nbsp;·&nbsp;
+      <a id="nf-writing" href={withBase('fr/writing/')} style="color: var(--text-accent);">Tous les articles</a>
+    </p>
+  </section>
+
+  <script is:inline set:html={`const INDEX=${JSON.stringify(index).replace(/</g, '\\u003c')};
+(function(){
+  var input=document.getElementById('search404');
+  var out=document.getElementById('search-results-404');
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function render(q){
+    var ql=q.trim().toLowerCase();
+    var hits=ql?INDEX.filter(function(i){return i.title.toLowerCase().indexOf(ql)>=0;}).slice(0,8):INDEX.slice(0,6);
+    out.innerHTML=hits.length?hits.map(function(i){return '<li style="padding:0.5rem 0; border-bottom:1px solid var(--border-color);"><a href="'+esc(i.href)+'" style="color:var(--text-normal);font-weight:500;">'+esc(i.title)+' <span style="color:var(--text-muted);font-size:0.78rem;text-transform:uppercase;letter-spacing:0.05em;">'+esc(i.kind)+'</span></a></li>';}).join(''):'<li style="color:var(--text-muted);padding:0.5rem 0;">Aucun résultat</li>';
+  }
+  input.addEventListener('input',function(){render(input.value);});
+  render('');
+})();`} />
+</Base>

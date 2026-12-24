@@ -46,6 +46,7 @@ const canonical = isGuides ? withBase('notes/guides/') : withBase('notes/');
   canonical={canonical}
   activeNav="writing"
   lang="ru"
+  counterpartHref={withBase(`en/${canonical.replace(/^\//, '')}`)}
 >
   <h1 class="page-title reveal">{h1}</h1>
   <p class="reveal page-intro" style="color: var(--text-muted); margin-bottom: var(--space-8); max-width: 60ch;">

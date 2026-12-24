@@ -105,10 +105,8 @@ describe('served /search/ with a query string', () => {
     const hrefs = resultHrefs(body);
     expect(hrefs.length).toBeGreaterThanOrEqual(3);
     expect(hrefs.every(hrefBuilds)).toBe(true);
-    // EN pool = EN records + the RU-only topic hubs; nothing else RU.
-    expect(hrefs.every((href) => href.startsWith("/en/") || href.startsWith("/topics/"))).toBe(
-      true,
-    );
+    // EN pool contains only EN records, including EN topic hubs.
+    expect(hrefs.every((href) => href.startsWith("/en/"))).toBe(true);
   });
 
   it("does not mark the page noindex (it is meant to be shared and crawled)", async () => {
@@ -126,7 +124,7 @@ describe('prerendered filters are applied on the server', () => {
     const hrefs = resultHrefs(body);
 
     const expected = entries
-      .filter((entry) => entry.locale === "ru" || entry.type === "topic")
+      .filter((entry) => entry.locale === "ru")
       .filter((entry) => (entry.tags ?? []).some((tag) => tagKey(tagSlug(tag)) === "cohortanalysis"))
       .map((entry) => entry.href);
 
@@ -149,9 +147,7 @@ describe('prerendered filters are applied on the server', () => {
     expect(status).toBe(200);
     const hrefs = resultHrefs(body);
     expect(hrefs.length).toBeGreaterThanOrEqual(3);
-    expect(hrefs.every((href) => href.startsWith("/en/") || href.startsWith("/topics/"))).toBe(
-      true,
-    );
+    expect(hrefs.every((href) => href.startsWith("/en/"))).toBe(true);
   });
 });
 
@@ -199,5 +195,6 @@ describe('head, sitemap and structured data', () => {
     ]);
     expect(alternates).toContainEqual(["ru", "https://nikitaboyarkin.github.io/search/"]);
     expect(alternates).toContainEqual(["en", "https://nikitaboyarkin.github.io/en/search/"]);
+    expect(alternates).toContainEqual(["fr", "https://nikitaboyarkin.github.io/fr/search/"]);
   });
 });

@@ -23,6 +23,7 @@
     "verify:talks-analytics": "bun run scripts/verify-talks-analytics.mjs",
     "verify:volta-board": "bun run scripts/verify-volta-board.mjs",
     "verify:home-graph": "bun run scripts/verify-home-graph.mjs",
+    "verify:lang-switch": "bun run scripts/verify-lang-switch.mjs",
     "board:volta": "bun run scripts/build-volta-board.mjs --board ../volta-banking/charts/volta-core.yml",
     "og": "bun run scripts/generate-og.mjs",
     "og:watch": "bun run --watch scripts/generate-og.mjs",

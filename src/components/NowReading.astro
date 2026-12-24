@@ -6,6 +6,7 @@
 //
 // Rendered via the `components` map on AboutPage: MDX imports nothing.
 import { sourceHref, loadSources } from "../lib/library";
+import { pick } from "../lib/i18n";
 import type { Lang } from "../lib/library";
 
 interface Props {
@@ -14,7 +15,7 @@ interface Props {
 const { lang = "ru" } = Astro.props;
 const current = (await loadSources(lang)).find((s) => s.data.status === "reading");
 
-const label = lang === "en" ? "Reading:" : "Читаю:";
+const label = pick(lang, { ru: "Читаю:", en: "Reading:", fr: "Lecture\u00a0:" });
 ---
 
 {

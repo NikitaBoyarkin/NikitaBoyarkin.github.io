@@ -13,21 +13,21 @@
 import { METRICS } from '../lib/metrics';
 import { formatNumber } from '../lib/format';
 import { withBase } from '../lib/path';
-import { pick, type Locale } from '../lib/i18n';
+import { localePrefix, pick, type Locale } from '../lib/i18n';
 
 interface Props {
   lang?: Locale;
 }
 const { lang = 'ru' } = Astro.props;
-const isEn = lang === 'en';
+const prefix = localePrefix(lang);
 
 // The ROI multiple comes from `METRICS` like every other figure here. It used to
 // be a local constant with a note saying it had no home in metrics.ts — true at
 // the time, but it meant the hero block carried a second copy of `13.9`.
 const ROI_X = METRICS.abKyc.roiX;
 
-const caseHref = withBase(isEn ? 'en/projects/volta/' : 'projects/volta/');
-const allHref = withBase(isEn ? 'en/projects/' : 'projects/');
+const caseHref = withBase(`${prefix}projects/volta/`);
+const allHref = withBase(`${prefix}projects/`);
 
 const t = pick(lang, {
   ru: {

@@ -22,6 +22,11 @@ const index = [...projects, ...posts];
   description="Страница не найдена."
   activeNav="home"
   lang="ru"
+  alternates={{
+    ru: withBase('404.html'),
+    en: withBase('en/404/'),
+    fr: withBase('fr/404/'),
+  }}
   noindex
 >
   <script is:inline>

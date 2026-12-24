@@ -153,7 +153,7 @@ describe('buildGraph', () => {
     expect(g.nodes.find((n) => n.id === 'topic:ab-testing')?.label).toBe('A/B-тестирование');
   });
 
-  it('uses english topic keys as labels in en mode', () => {
+  it('uses the locale topic label in en mode', () => {
     const g = buildGraph({
       projects: [project('volta', { description: 'ab testing methodology' })],
       posts: [],
@@ -161,7 +161,7 @@ describe('buildGraph', () => {
       topics: TOPICS,
       lang: 'en',
     });
-    expect(g.nodes.find((n) => n.id === 'topic:ab-testing')?.label).toBe('ab-testing');
+    expect(g.nodes.find((n) => n.id === 'topic:ab-testing')?.label).toBe('A/B testing');
   });
 
   it('drops topic nodes that have no edges in a locale', () => {

@@ -33,12 +33,20 @@ const older = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null;
 const prev = older ? { href: withBase(`fr/posts/${older.id.replace(/\.md$/, '')}/`), title: older.data.title } : null;
 const next = newer ? { href: withBase(`fr/posts/${newer.id.replace(/\.md$/, '')}/`), title: newer.data.title } : null;
 
+const ruPosts = await getCollection('posts', (p) => !p.data.draft);
 const allProjects = await getCollection('projects-fr', (p) => !p.data.draft);
 const lookup = new Map<string, { kind: string; title: string }>();
 [...allPosts, ...allProjects].forEach((x) => {
   const projectSlug = x.id.replace(/\.md$/, '');
   const kind = x.collection === 'projects-fr' ? 'projects' : 'posts';
   lookup.set(projectSlug, { kind, title: x.data.title });
+});
+// A related entry that has no FR body still resolves to the FR route of its RU
+// twin (every post and project is mirrored in all three locales).
+[...ruPosts, ...(await getCollection('projects', (p) => !p.data.draft))].forEach((x) => {
+  const projectSlug = x.id.replace(/\.md$/, '');
+  const kind = x.collection === 'projects' ? 'projects' : 'posts';
+  if (!lookup.has(projectSlug)) lookup.set(projectSlug, { kind, title: x.data.title });
 });
 
 const related = (post.data.related ?? [])

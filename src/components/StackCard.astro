@@ -29,12 +29,11 @@ interface Props {
   lang?: Locale;
 }
 const { lang = 'ru' } = Astro.props;
-const isEn = lang === 'en';
 ---
 
 <div class="bento-grid bento-spaced bento-mosaic">
   {
-    isEn ? (
+    lang === 'en' ? (
       <>
         {/* stack:en:start */}
         <div class="bento-cell bento-cell-wide bento-cell-compact">

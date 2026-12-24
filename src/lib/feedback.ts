@@ -39,6 +39,14 @@ export const FEEDBACK_QUESTIONS_EN: readonly FeedbackQuestion[] = [
   { key: 'more', label: 'Anything else — optional', cap: 1000, required: false },
 ];
 
+export const FEEDBACK_QUESTIONS_FR: readonly FeedbackQuestion[] = [
+  { key: 'task', label: 'Pour quelle tâche m’appelleriez-vous demain\u00a0?', cap: 600, required: true },
+  { key: 'helps', label: 'Qu’est-ce qui, dans mon travail, vous aide le plus\u00a0?', cap: 600, required: true },
+  { key: 'friction', label: 'Qu’est-ce qui vous gêne ou crée des frictions\u00a0?', cap: 600, required: true },
+  { key: 'gap', label: 'Que me manque-t-il en tant qu’analyste produit\u00a0?', cap: 600, required: true },
+  { key: 'more', label: 'Autre chose — facultatif', cap: 1000, required: false },
+];
+
 export const FEEDBACK_ROLES = ['hr', 'manager', 'colleague', 'other'] as const;
 export type FeedbackRole = (typeof FEEDBACK_ROLES)[number];
 

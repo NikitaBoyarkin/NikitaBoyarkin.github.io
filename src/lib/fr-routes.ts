@@ -11,6 +11,7 @@ import { loadAchievements, slugOf as achievementSlug } from './achievements';
 import { loadSources, slugOf as sourceSlug } from './library';
 import { loadPosts, PER_PAGE } from './posts';
 import { withBase } from './path';
+import { TOPICS } from './topics';
 
 const STATIC_FR_ROUTES = Object.keys(import.meta.glob('/src/pages/fr/**/*.astro'))
   .filter((key) => !key.includes('['))
@@ -60,6 +61,17 @@ async function buildFrRoutes(): Promise<Set<string>> {
   const writingPages = Math.ceil((await loadPosts('posts-fr')).length / PER_PAGE);
   for (let page = 1; page <= writingPages; page++) {
     routes.add(page === 1 ? 'fr/writing/' : `fr/writing/${page}/`);
+  }
+  // Dynamic FR page families whose getStaticPaths do not come from a content
+  // collection. `STATIC_FR_ROUTES` above covers every .astro file without a
+  // bracket, so only these parameterised routes need naming here.
+  routes.add('fr/notes/');
+  routes.add('fr/notes/guides/');
+  routes.add('fr/topics/');
+  for (const topic of TOPICS) routes.add(`fr/topics/${topic.key}/`);
+  routes.add('fr/dev/break-catalogue/');
+  for (const state of ['worst', 'empty', 'one', 'many']) {
+    routes.add(`fr/dev/break-catalogue/${state}/`);
   }
 
   return routes;

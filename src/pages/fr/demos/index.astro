@@ -9,10 +9,10 @@ import Base from '../../../layouts/Base.astro';
 import DemoTabs from '../../../components/DemoTabs.astro';
 import { withBase } from '../../../lib/path';
 import { getCollection } from 'astro:content';
-import { attachCases, demoCaseMap, groupDemos, scanDemos } from '../../../lib/demos';
+import { attachCases, demoCaseMap, groupDemos, localizeDemos, scanDemos } from '../../../lib/demos';
 
 const projects = await getCollection('projects-fr', (p) => !p.data.draft);
-const demos = attachCases(scanDemos(), demoCaseMap(projects));
+const demos = localizeDemos(attachCases(scanDemos(), demoCaseMap(projects)), 'fr');
 const groups = groupDemos(demos, 'fr');
 
 // Fail the build rather than ship an empty catalogue if the scan reads nothing.

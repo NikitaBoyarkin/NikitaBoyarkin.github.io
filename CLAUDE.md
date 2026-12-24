@@ -8,7 +8,7 @@ An Astro-powered static portfolio site deployed to GitHub Pages. Source lives in
 
 The site is published at `https://nikitaboyarkin.github.io/` (user Pages site, repository `NikitaBoyarkin.github.io`), so it is served from the domain root — `astro.config.mjs` sets no `base` (`base: '/'`).
 
-The site is **bilingual (RU / EN)**. Russian is the default; an `en/` page tree mirrors the main pages and renders the `projects-en` collection.
+The site is **trilingual (RU / EN / FR)**. Russian is the default at `/` (`prefixDefaultLocale: false`); `en/` and `fr/` trees mirror every displayable page and render the `-en`/`-fr` collections. Only literal redirects under `r/` are untranslated.
 
 ## Development Commands
 

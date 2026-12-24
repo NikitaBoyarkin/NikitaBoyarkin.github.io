@@ -64,9 +64,9 @@ describe("rankEntries", () => {
     expect(hrefs("учёт")).toEqual(["/posts/ru"]);
   });
 
-  it("drops the other locale but keeps RU-only topic hubs", () => {
+  it("drops the other locale, including topic hubs", () => {
     expect(hrefs("analysis", "ru")).not.toContain("/en/posts/en");
-    expect(hrefs("analysis", "en")).toEqual(["/en/posts/en", "/topics/retention"]);
+    expect(hrefs("analysis", "en")).toEqual(["/en/posts/en"]);
   });
 
   it("falls back to a partial match when one token misses", () => {

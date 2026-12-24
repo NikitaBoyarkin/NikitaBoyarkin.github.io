@@ -28,6 +28,7 @@ const DIST = resolve(__dirname, '../../dist');
 const PAGES = [
   { file: 'index.html', lang: 'ru', h1: 'Продуктовый аналитик' },
   { file: 'en/index.html', lang: 'en', h1: 'Product Analyst' },
+  { file: 'fr/index.html', lang: 'fr', h1: 'Analyste produit' },
 ] as const;
 
 const html = new Map<string, string>();
@@ -53,16 +54,15 @@ beforeAll(() => {
  * it instead of going red on a stale copy. What stays asserted is the equality
  * itself — the built drawer must carry exactly the registry's rows, in order.
  *
- * `/topics/` and `/repo-audit/` are RU-only route pairs: no `/en/` twin exists,
- * so both locales point at the one page rather than at a 404 — that falls out
- * of each section's own `href`.
+ * `/topics/` is mirrored in all three locales; `/repo-audit/` is a shared
+ * standalone static page, so all three drawers point at the one RU URL.
  */
 const asPath = (href: string) => {
   const rel = href.replace(/^\/+|\/+$/g, '');
   return rel ? `/${rel}/` : '/';
 };
 
-const drawerFor = (lang: 'ru' | 'en') =>
+const drawerFor = (lang: 'ru' | 'en' | 'fr') =>
   SECTIONS.map((section) => ({ href: asPath(section.href[lang]), label: section.label[lang] }));
 
 const NAV = {
@@ -79,6 +79,13 @@ const NAV = {
       { href: '/en/navigation/', label: 'Navigation' },
     ],
     drawer: drawerFor('en'),
+  },
+  fr: {
+    inline: [
+      { href: '/fr/', label: 'Accueil' },
+      { href: '/fr/navigation/', label: 'Navigation' },
+    ],
+    drawer: drawerFor('fr'),
   },
 } as const;
 
@@ -185,10 +192,12 @@ describe('homepage new tab (built HTML)', () => {
 
       const block = d.slice(bento, d.indexOf('</section>', bento));
       expect(block, `${lang}: proposition lost the identity`).toContain(
-        lang === 'en' ? 'Nikita Boyarkin — product analyst' : 'Никита Бояркин — продуктовый аналитик',
+        lang === 'en' ? 'Nikita Boyarkin — product analyst'
+          : lang === 'fr' ? 'Nikita Boyarkin — analyste produit'
+          : 'Никита Бояркин — продуктовый аналитик',
       );
       expect(block, `${lang}: proposition has no receipt`).toContain(
-        `href="${lang === 'en' ? '/en/about/' : '/about/'}"`,
+        `href="${lang === 'ru' ? '/about/' : `/${lang}/about/`}"`,
       );
     });
 
@@ -207,7 +216,7 @@ describe('homepage new tab (built HTML)', () => {
       // view. Pinned so a later pass cannot rename it back by accident.
       const switchOn = d.match(/class="rpg-switch-on"[^>]*>([^<]*)</);
       expect(switchOn, `${lang}: the switch has no label`).not.toBeNull();
-      expect(switchOn![1].trim()).toBe(lang === 'en' ? 'Graph' : 'Граф');
+      expect(switchOn![1].trim()).toBe(lang === 'en' ? 'Graph' : lang === 'fr' ? 'Graphe' : 'Граф');
 
       const block = d.slice(from, d.indexOf('</nav>', from));
       const hrefs = new Set([...block.matchAll(/href="([^"]+)"/g)].map((m) => m[1]));
@@ -228,8 +237,8 @@ describe('homepage new tab (built HTML)', () => {
 
     it(`${file}: carries the hiring route in the markup, not injected by script`, () => {
       const d = doc();
-      const hireHref = lang === 'en' ? '/en/hire/' : '/hire/';
-      const eyebrow = lang === 'en' ? 'Hiring' : 'Найм';
+      const hireHref = lang === 'ru' ? '/hire/' : `/${lang}/hire/`;
+      const eyebrow = lang === 'en' ? 'Hiring' : lang === 'fr' ? 'Recrutement' : 'Найм';
       // Scoped to the strip itself: «Найм» is also the drawer's label for the
       // same page, so a page-wide `toContain` would pass with the strip gone.
       // 2026-12-16: the bar is a Base UI Menu island now. Its server HTML still
@@ -247,7 +256,7 @@ describe('homepage new tab (built HTML)', () => {
       // the test still passed on the header's role links alone, so it greps for a
       // link that leaves `/hire/` entirely rather than for the presence of the suffix.
       expect(d, `${lang}: a retired top-level persona route is linked`).not.toMatch(
-        /href="\/(?:en\/)?(?:hr|manager|colleague)\//,
+        /href="\/(?:en\/|fr\/)?(?:hr|manager|colleague)\//,
       );
       expect(d, `${lang}: the retired booking button is back on the homepage`).not.toContain(
         'data-analytics="booking_click"',

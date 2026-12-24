@@ -64,11 +64,16 @@ describe('chart data labels carry a French wording', () => {
     expect(missing).toEqual([]);
   });
 
-  it('a mapped label really changes under fr and stays put under ru/en', () => {
+  it('every Cyrillic data label has an en entry too', () => {
+    const missing = cyrillicLabels().filter((label) => dataLabel(label, 'en') === label);
+    expect(missing).toEqual([]);
+  });
+
+  it('a mapped label really changes under fr and en and stays put under ru', () => {
     const sample = cyrillicLabels()[0];
     expect(sample).toBeDefined();
     expect(dataLabel(sample, 'fr')).not.toBe(sample);
+    expect(dataLabel(sample, 'en')).not.toBe(sample);
     expect(dataLabel(sample, 'ru')).toBe(sample);
-    expect(dataLabel(sample, 'en')).toBe(sample);
   });
 });

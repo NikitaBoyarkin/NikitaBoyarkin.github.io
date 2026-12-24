@@ -449,8 +449,16 @@ const toSortedValues = (
  * not have to know about; labels arrive already localized on the records.
  */
 export function buildFacets(records: readonly ExplorerRecord[], lang: Locale): ExplorerFacet[] {
+  // The index carries all three locales; a group key shared across them must
+  // resolve to the label in `lang`, not to the last (RU) record that happened
+  // to mention it.
   const groupLabels = new Map<string, string>();
-  for (const rec of records) if (rec.group) groupLabels.set(rec.group, rec.groupLabel);
+  for (const rec of records) {
+    if (!rec.group) continue;
+    if (!groupLabels.has(rec.group) || rec.locale === lang) {
+      groupLabels.set(rec.group, rec.groupLabel);
+    }
+  }
 
   const maps: Record<FacetKey, Map<string, ExplorerFacetValue>> = {
     locale: countMap(records, picks.locale),

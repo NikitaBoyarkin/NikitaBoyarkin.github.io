@@ -11,7 +11,7 @@
 // What this writes, per book:
 //   src/content/library/<slug>.mdx       RU note — frontmatter only. The page
 //   src/content/library-en/<slug>.mdx    EN mirror, same slug.   renders the
-//                                        edition's cover, author and section;
+//   src/content/library-fr/<slug>.mdx    FR mirror, same slug.   edition's cover, author and section;
 //                                        prose is added by hand when a book
 //                                        earns a note.
 //   public/images/library/<slug>.webp    the cover, ~10 KB, lazy-loaded.
@@ -37,6 +37,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT_RU = join(ROOT, 'src', 'content', 'library');
 const CONTENT_EN = join(ROOT, 'src', 'content', 'library-en');
+const CONTENT_FR = join(ROOT, 'src', 'content', 'library-fr');
 const COVER_DIR = join(ROOT, 'public', 'images', 'library');
 const SECTIONS_OUT = join(ROOT, 'src', 'data', 'library-sections.json');
 
@@ -149,7 +150,7 @@ for (const book of books) {
 }
 
 mkdirSync(COVER_DIR, { recursive: true });
-for (const dir of [CONTENT_RU, CONTENT_EN]) mkdirSync(dir, { recursive: true });
+for (const dir of [CONTENT_RU, CONTENT_EN, CONTENT_FR]) mkdirSync(dir, { recursive: true });
 
 /** JSON.stringify emits a double-quoted scalar with escapes, which is valid
  *  YAML — so a title carrying `:` or `"` cannot break the frontmatter. */
@@ -215,14 +216,17 @@ const entries = books.map((book, index) => {
   };
   const ruPath = join(CONTENT_RU, `${slug}.mdx`);
   const enPath = join(CONTENT_EN, `${slug}.mdx`);
+  const frPath = join(CONTENT_FR, `${slug}.mdx`);
   const ruBody = keepBody(ruPath);
   const enBody = keepBody(enPath);
+  const frBody = keepBody(frPath);
 
   writeFileSync(ruPath, `${frontmatter}${ruBody}`, 'utf8');
-  // The EN mirror carries the same frontmatter: these are the editions on the
-  // shelf, so a title does not change with the reader's language. Only the
-  // page chrome and the blurb do.
+  // The EN and FR mirrors carry the same frontmatter: these are the editions
+  // on the shelf, so a title does not change with the reader's language (Q12=A).
+  // Only the page chrome and the blurb do.
   writeFileSync(enPath, `${frontmatter}${enBody}`, 'utf8');
+  writeFileSync(frPath, `${frontmatter}${frBody}`, 'utf8');
 
   return { slug, section: book.s, title: book.t.trim(), author: book.a.trim() };
 });
@@ -242,7 +246,7 @@ writeFileSync(SECTIONS_OUT, `${JSON.stringify(payload, null, 2)}\n`);
 // what is stale instead of guessing.
 const generated = new Set(entries.map((e) => e.slug));
 const stale = [];
-for (const dir of [CONTENT_RU, CONTENT_EN]) {
+for (const dir of [CONTENT_RU, CONTENT_EN, CONTENT_FR]) {
   for (const file of readdirSync(dir).filter((f) => /\.mdx?$/.test(f))) {
     const slug = file.replace(/\.mdx?$/, '');
     const head = readFileSync(join(dir, file), 'utf8').slice(0, 600);
@@ -257,6 +261,6 @@ if (stale.length) {
 }
 
 console.log(
-  `library catalogue: ${entries.length} books → ${entries.length * 2} MDX pages, ` +
+  `library catalogue: ${entries.length} books → ${entries.length * 3} MDX pages, ` +
     `${generated.size} covers, ${payload.sections.length} sections`,
 );

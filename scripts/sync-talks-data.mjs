@@ -3,7 +3,7 @@
 // `mm-program-page` project) into the small shape this site's talks graph
 // needs: tracks/halls/days as slugs + per-talk theme tags.
 //
-// Read-only against the source project; writes only src/data/talks{,-en}.json.
+// Read-only against the source project; writes only src/data/talks{,-en,-fr}.json.
 // Usage: node scripts/sync-talks-data.mjs [path-to-program.json]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -152,6 +152,31 @@ function main() {
       console.warn(`no ${enPath} — EN overlay skipped`);
     } else {
       console.error(`EN overlay not written: ${err.message}`);
+      process.exitCode = 1;
+    }
+  }
+
+  // FR overlay: same two maps, authored in French. A missing `program.fr.json`
+  // leaves the committed `talks-fr.json` intact rather than blanking French
+  // titles, and matches the EN overlay's own missing-file convention.
+  const frPath = join(dirname(srcPath), 'program.fr.json');
+  try {
+    const fr = JSON.parse(readFileSync(frPath, 'utf-8'));
+    const overlay = {
+      tracks: fr.tracks ?? {},
+      talkTitles: Object.fromEntries(
+        Object.entries(fr.talks ?? {}).map(([id, v]) => [id, v.title]),
+      ),
+    };
+    writeFileSync(
+      join(ROOT, 'src', 'data', 'talks-fr.json'),
+      `${JSON.stringify(overlay, null, 2)}\n`,
+    );
+  } catch (err) {
+    if (err.code === 'ENOENT') {
+      console.warn(`no ${frPath} — FR overlay skipped`);
+    } else {
+      console.error(`FR overlay not written: ${err.message}`);
       process.exitCode = 1;
     }
   }

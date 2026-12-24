@@ -1,0 +1,174 @@
+---
+import Base from '../../../layouts/Base.astro';
+import BlogCard from '../../../components/BlogCard.astro';
+import ProjectCard from '../../../components/ProjectCard.astro';
+import CarouselNav from '../../../components/CarouselNav.astro';
+import { getCollection } from 'astro:content';
+import { localePrefix } from '../../../lib/i18n';
+import { withBase } from '../../../lib/path';
+import {
+  TOPICS,
+  postMatchesTopic,
+  projectMatchesTopic,
+  topicBlurb,
+  topicHref,
+  topicLabel,
+} from '../../../lib/topics';
+
+const lang = 'en' as const;
+const prefix = localePrefix(lang);
+
+export async function getStaticPaths() {
+  return TOPICS.map((t) => ({ params: { tag: t.key } }));
+}
+
+const { tag } = Astro.params;
+const topic = TOPICS.find((t) => t.key === tag);
+if (!topic) {
+  return Astro.redirect(withBase('en/topics/'));
+}
+
+const posts = (await getCollection('posts-en', (p) => !p.data.draft))
+  .filter((p) => postMatchesTopic(topic, p.data.tags))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const projects = (await getCollection('projects-en', (p) => !p.data.draft)).filter((p) =>
+  projectMatchesTopic(topic, p),
+);
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const postCount = plural(posts.length, 'post', 'posts');
+const projectCount = plural(projects.length, 'project', 'projects');
+const label = topicLabel(topic, lang);
+const blurb = topicBlurb(topic, lang);
+const pageTitle = `${label} — topic | Nikita Boyarkin`;
+
+const siteUrl = (Astro.site?.toString() || 'https://nikitaboyarkin.github.io').replace(/\/$/, '');
+const topicUrl = `${siteUrl}${topicHref(topic, lang)}`;
+const topicItems = [
+  ...projects.map((p) => ({
+    name: p.data.title,
+    path: `${prefix}projects/${p.id.replace(/\.md$/, '')}/`,
+  })),
+  ...posts.map((p) => ({
+    name: p.data.title,
+    path: `${prefix}posts/${p.id.replace(/\.md$/, '')}/`,
+  })),
+];
+
+const topicDescription =
+  topicItems.length > 0
+    ? `Materials on ${label}: ${postCount} and ${projectCount} in one list — with descriptions and links.`
+    : `${label}: materials are being collected — posts and projects will appear here later.`;
+
+const topicJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: pageTitle,
+  description: topicDescription,
+  url: topicUrl,
+  inLanguage: 'en',
+  isPartOf: { '@type': 'WebSite', '@id': `${siteUrl}${withBase('/')}#website` },
+  ...(topicItems.length > 0
+    ? {
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: topicItems.length,
+          itemListElement: topicItems.map((item, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            name: item.name,
+            url: `${siteUrl}${withBase(item.path)}`,
+          })),
+        },
+      }
+    : {}),
+};
+---
+
+<Base
+  title={pageTitle}
+  description={topicDescription}
+  canonical={withBase(`${prefix}topics/${tag}/`)}
+  activeNav="topics"
+  lang={lang}
+  searchType="topic"
+  alternates={{
+    ru: withBase(`topics/${tag}/`),
+    en: withBase(`en/topics/${tag}/`),
+    fr: withBase(`fr/topics/${tag}/`),
+  }}
+  jsonLd={topicJsonLd}
+>
+  <section class="container reveal">
+    <a class="back" href={withBase('en/topics/')}>← All topics</a>
+    <h1 class="page-title">{label}</h1>
+    <p style="color: var(--text-muted); margin-bottom: var(--space-4);">{blurb}</p>
+    <p style="color: var(--text-muted); margin-bottom: var(--space-8);">
+      {postCount} · {projectCount}
+    </p>
+
+    {
+      projects.length > 0 && (
+        <>
+          <h2 class="topic-section-title">Projects</h2>
+          <div id="project-list" style="margin-bottom: var(--space-12);">
+            {projects.map((project) => (
+              <ProjectCard
+                slug={project.id.replace(/\.md$/, '')}
+                title={project.data.title}
+                description={project.data.description}
+                image={project.data.hero}
+                star={project.data.star}
+                impact={project.data.impact}
+                tools={project.data.tools}
+                github={project.data.github}
+                dataset={project.data.dataset}
+                linkPrefix={prefix}
+                lang={lang}
+              />
+            ))}
+          </div>
+        </>
+      )
+    }
+
+    {
+      posts.length > 0 && (
+        <>
+          <h2 class="topic-section-title">Posts</h2>
+          <CarouselNav track="articles" label="Posts" lang={lang} />
+          <div class="blog-list" data-carousel-track="articles">
+            {posts.map((post) => (
+              <BlogCard
+                slug={post.id.replace(/\.md$/, '')}
+                title={post.data.title}
+                category={post.data.category}
+                date={post.data.date}
+                updated={post.data.updated}
+                excerpt={post.data.excerpt}
+                lang={lang}
+              />
+            ))}
+          </div>
+        </>
+      )
+    }
+
+    {
+      posts.length === 0 && projects.length === 0 && (
+        <p style="color: var(--text-muted);">No materials for this topic yet.</p>
+      )
+    }
+  </section>
+</Base>
+
+<style>
+  .topic-section-title {
+    color: var(--text-accent);
+    font-size: 1.3rem;
+    margin-bottom: var(--space-5);
+    padding-bottom: var(--space-2);
+    border-bottom: 2px solid var(--border-color);
+  }
+</style>

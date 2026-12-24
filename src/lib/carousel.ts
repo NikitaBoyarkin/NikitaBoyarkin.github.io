@@ -1,3 +1,5 @@
+import { asLocale } from './i18n';
+
 /** Arrow + dot controls for the horizontal snap tracks.
  *
  *  CSS owns the track itself (`overflow-x`, `scroll-snap-type`, card width) and
@@ -35,8 +37,10 @@ function pickTrack(name: string): HTMLElement | null {
 }
 
 function label(page: number, pages: number): string {
-  const lang = document.documentElement.lang;
-  return lang === 'en' ? `Page ${page} of ${pages}` : `Страница ${page} из ${pages}`;
+  const lang = asLocale(document.documentElement.lang);
+  if (lang === 'en') return `Page ${page} of ${pages}`;
+  if (lang === 'fr') return `Page ${page} sur ${pages}`;
+  return `Страница ${page} из ${pages}`;
 }
 
 /** `aria-disabled`, never `disabled`: a focused button that turns `disabled` is

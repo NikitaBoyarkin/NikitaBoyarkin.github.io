@@ -83,7 +83,10 @@ function init(host: HTMLElement): void {
   // only on keyboard travel — hover would flood the queue.
   const live = host.querySelector<HTMLElement>('[data-chart-live]');
   const hintId = host.id.replace(/^chart-/, 'chart-kbd-');
-  const isEn = meta.lang === 'en';
+  const outOf = (n: number, total: number): string =>
+    meta.lang === 'en' ? `${n} of ${total}`
+      : meta.lang === 'fr' ? `${n} sur ${total}`
+      : `${n} из ${total}`;
 
   // Re-applied after every re-render: `apply()` replaces the whole <svg>.
   function decorate(svg: SVGSVGElement | null): void {
@@ -209,13 +212,10 @@ function init(host: HTMLElement): void {
       swapped?.setAttribute('data-count', String(keep));
       decorate(swapped);
       // "12" alone is meaningless to a screen reader; say what it counts.
-      range.setAttribute('aria-valuetext', isEn ? `${keep} of ${total}` : `${keep} из ${total}`);
+      range.setAttribute('aria-valuetext', outOf(keep, total));
       hide();
     };
-    range.setAttribute(
-      'aria-valuetext',
-      isEn ? `${Number(range.value)} of ${total}` : `${Number(range.value)} из ${total}`,
-    );
+    range.setAttribute('aria-valuetext', outOf(Number(range.value), total));
     range.addEventListener('input', apply);
     host.querySelector('[data-chart-window-reset]')?.addEventListener('click', () => {
       range.value = range.max;

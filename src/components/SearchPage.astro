@@ -45,7 +45,6 @@ interface Props {
 }
 
 const { locale, filter } = Astro.props;
-const isEn = locale === "en";
 
 const records = await buildSearchIndex();
 

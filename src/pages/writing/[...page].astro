@@ -65,12 +65,21 @@ const pageHref = (n: number) => (n === 1 ? 'writing/' : `writing/${n}/`);
 const prevUrl = page > 1 ? `${siteUrl}${withBase(pageHref(page - 1))}` : undefined;
 const nextUrl = page < totalPages ? `${siteUrl}${withBase(pageHref(page + 1))}` : undefined;
 const canonical = withBase(pageHref(page));
-// hreflang must be reciprocal or Google discards the pair. /en/writing/ links
-// back to the RU index (its single page == RU page 1), so only page 1 may claim
-// that counterpart: pages 2..N have no EN equivalent, and pointing them at
-// /en/writing/ would be a false annotation. Same optional-counterpart pattern
-// as en/posts/[slug].astro.
-const counterpartHref = page === 1 ? withBase('en/writing/') : undefined;
+// Every pagination page needs `alternates`, not only page 1: Base.astro hides
+// the language switcher whenever `altMap` has a single locale, so pages 2..N
+// used to leave RU readers with no way to switch language. Where a mirror has
+// fewer pages than RU, its index stands in as the alternate so the picker still
+// offers the language rather than disappearing.
+const enPages = Math.max(1, Math.ceil((await loadPosts('posts-en')).length / PER_PAGE));
+const frPages = Math.max(1, Math.ceil((await loadPosts('posts-fr')).length / PER_PAGE));
+const mirroredHref = (l: 'en' | 'fr', total: number) =>
+  withBase(page <= total ? (page === 1 ? `${l}/writing/` : `${l}/writing/${page}/`) : `${l}/writing/`);
+// For the page itself the alternate is always its own canonical URL.
+const alternates = {
+  ru: canonical,
+  en: mirroredHref('en', enPages),
+  fr: mirroredHref('fr', frPages),
+};
 ---
 
 <Base
@@ -78,7 +87,7 @@ const counterpartHref = page === 1 ? withBase('en/writing/') : undefined;
   description="Статьи о продуктовой аналитике, A/B-тестировании и работе с данными от Никиты Бояркина."
   activeNav="writing"
   lang="ru"
-  counterpartHref={counterpartHref}
+  alternates={alternates}
   canonical={canonical}
   relPrev={prevUrl}
   relNext={nextUrl}

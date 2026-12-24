@@ -10,6 +10,7 @@ import { parse as parseYaml } from "yaml";
 import { caseSections } from "./src/lib/case-sections-hast.ts";
 import { figures } from "./src/lib/figures-mdast.ts";
 import { glossaryLinker } from "./src/lib/glossary-linker.ts";
+import { localeLinker } from "./src/lib/locale-linker.ts";
 import { katexMath } from "./src/lib/katex-math.ts";
 import { wikilinks } from "./src/lib/wikilink.ts";
 
@@ -138,7 +139,7 @@ export default defineConfig({
     //    child, and the figure span skips anything inside a link — a link must
     //    never turn orange.
     processor: satteri({
-      mdastPlugins: [katexMath(), wikilinks(), glossaryLinker(), figures()],
+      mdastPlugins: [katexMath(), wikilinks(), glossaryLinker(), localeLinker(), figures()],
       // Wraps a project case body's H2 runs into the panels of the nested
       // dashboard on the project page; a no-op on every other collection.
       // Posts stay one continuous scroll with a TOC, so the post-body panel

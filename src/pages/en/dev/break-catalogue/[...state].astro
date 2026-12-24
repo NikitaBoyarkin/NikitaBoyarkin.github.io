@@ -1,0 +1,297 @@
+---
+// EN mirror of `/dev/break-catalogue/[...state].astro` — dev-only worst-case
+// card harness. `lang="en"` so ProjectCard and its track labels render in EN.
+if (!import.meta.env.DEV) return Astro.rewrite('/en/404');
+
+import Base from '../../../../layouts/Base.astro';
+import ProjectBoard from '../../../../components/ProjectBoard.astro';
+import ProjectCard from '../../../../components/ProjectCard.astro';
+import { DEMO_CARDS, WORST_CARDS, ONE_CARD, manyCards } from '../../../../dev/break-catalogue';
+import type { BreakCard } from '../../../../dev/break-catalogue';
+import { projectTrackLabels } from '../../../../lib/projects';
+import { withBase } from '../../../../lib/path';
+
+export function getStaticPaths() {
+  return [
+    { params: { state: undefined } },
+    { params: { state: 'worst' } },
+    { params: { state: 'empty' } },
+    { params: { state: 'one' } },
+    { params: { state: 'many' } },
+  ];
+}
+
+const lang = 'en' as const;
+const labels = projectTrackLabels(lang);
+const prefix = 'en/dev/break-catalogue/';
+
+const STATES = [
+  { key: 'demo', label: 'Demo data', blurb: 'Kind data: what the card was designed against.' },
+  { key: 'worst', label: 'Worst case', blurb: 'Every realistic break, spread across eight cards.' },
+  { key: 'empty', label: 'Empty', blurb: 'Zero cards — the grid nobody authored a state for.' },
+  { key: 'one', label: 'One', blurb: 'A single card in a grid built for two.' },
+  { key: 'many', label: '1 000 rows', blurb: 'The unpaginated ceiling of the catalogue.' },
+] as const;
+
+type StateKey = (typeof STATES)[number]['key'];
+const requested = Astro.params.state ?? 'demo';
+const active: StateKey = STATES.some((s) => s.key === requested) ? (requested as StateKey) : 'demo';
+
+const cards: Record<StateKey, BreakCard[]> = {
+  demo: DEMO_CARDS,
+  worst: WORST_CARDS,
+  empty: [],
+  one: ONE_CARD,
+  many: active === 'many' ? manyCards(1000) : [],
+};
+const rendered = (key: StateKey) => (key === 'many' && active !== 'many' ? null : cards[key]);
+const href = (key: StateKey) => withBase(key === 'demo' ? prefix : `${prefix}${key}/`);
+
+const cardProps = (
+  card: BreakCard,
+  index: number,
+  compact: boolean,
+  starPreview: 'result' | 'none',
+  withTrack: boolean,
+) => ({
+  slug: card.slug,
+  title: card.title,
+  description: card.description,
+  image: card.image,
+  star: card.star,
+  impact: card.impact,
+  tools: card.tools,
+  github: card.github,
+  demo: card.demo,
+  private: card.private,
+  lang,
+  track: card.track,
+  trackLabel: withTrack ? (labels[card.track ?? 'analytics'] ?? card.trackLabel) : undefined,
+  dataset: card.dataset,
+  compact,
+  starPreview,
+  priority: index === 0,
+});
+
+const SURFACES = [
+  {
+    key: 'catalogue',
+    title: 'Grouped catalogue — /projects/',
+    note: '.project-grid in .project-group: compact, no track badge, starPreview="none"',
+  },
+  {
+    key: 'board',
+    title: 'Role board — /hire/',
+    note: '.project-track-grid: compact, track badge printed, starPreview="result"',
+  },
+  {
+    key: 'stacked',
+    title: 'Stacked list — topic pages',
+    note: 'full-width column: not compact, description unclamped, all four STAR rows',
+  },
+  {
+    key: 'board-empty',
+    title: 'Board empty state — ProjectBoard with no cards',
+    note: 'the real component, handed an empty slug list: it owns the message, the card does not',
+  },
+] as const;
+---
+
+<Base
+  title="break-ui · catalogue card"
+  description="Dev-only worst-case harness."
+  noindex
+  lang={lang}
+  activeNav={null}
+  alternates={{
+    ru: withBase('dev/break-catalogue/'),
+    en: withBase('en/dev/break-catalogue/'),
+    fr: withBase('fr/dev/break-catalogue/'),
+  }}
+>
+  <div class="bx-main">
+    <p class="bx-lede">
+      Same component, different fixture. Toggle bottom-centre — the path keeps the choice.
+    </p>
+
+    {
+      STATES.map((state) => {
+        const list = rendered(state.key);
+        if (!list) {
+          return <section class="bx-panel" data-panel={state.key} hidden />;
+        }
+        return (
+          <section class="bx-panel" data-panel={state.key} hidden={state.key !== active}>
+            <h2 class="bx-h2">
+              {state.label} <span class="bx-count">{list.length} cards</span>
+            </h2>
+            <p class="bx-blurb">{state.blurb}</p>
+
+            {SURFACES.filter((surface) =>
+              state.key === 'many'
+                ? surface.key === 'catalogue'
+                : state.key === 'empty'
+                  ? surface.key !== 'board' && surface.key !== 'stacked'
+                  : surface.key !== 'board-empty',
+            ).map((surface) => (
+              <section class="bx-surface">
+                <h3 class="bx-h3">{surface.title}</h3>
+                <p class="bx-note">{surface.note}</p>
+
+                {surface.key === 'catalogue' && (
+                  <div class="project-catalog">
+                    <div class="project-group" data-group="analytics">
+                      <div class="project-grid">
+                        {list.map((card, i) => (
+                          <ProjectCard {...cardProps(card, i, true, 'none', false)} />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {surface.key === 'board' && (
+                  <div class="project-track-grid">
+                    {list.map((card, i) => (
+                      <ProjectCard {...cardProps(card, i, true, 'result', true)} />
+                    ))}
+                  </div>
+                )}
+
+                {surface.key === 'stacked' && (
+                  <div class="bx-stack">
+                    {list.map((card, i) => (
+                      <ProjectCard {...cardProps(card, i, false, 'result', true)} />
+                    ))}
+                  </div>
+                )}
+
+                {surface.key === 'board-empty' && <ProjectBoard slugs={[]} starPreview="result" />}
+              </section>
+            ))}
+          </section>
+        );
+      })
+    }
+  </div>
+
+  <div class="bx-toggle" role="group" aria-label="Dataset">
+    {
+      STATES.map((state) => (
+        <button
+          type="button"
+          data-bx-state={state.key}
+          data-bx-href={href(state.key)}
+          aria-pressed={state.key === active ? 'true' : 'false'}
+        >
+          {state.label}
+        </button>
+      ))
+    }
+  </div>
+</Base>
+
+<script>
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-bx-state]')];
+  const panels = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const key = button.dataset.bxState ?? 'demo';
+      const target = panels.find((panel) => panel.dataset.panel === key);
+      if (!target || target.childElementCount === 0) {
+        location.href = button.dataset.bxHref ?? location.href;
+        return;
+      }
+      for (const panel of panels) panel.hidden = panel !== target;
+      for (const other of buttons) {
+        other.setAttribute('aria-pressed', String(other === button));
+      }
+      history.replaceState(null, '', button.dataset.bxHref ?? location.href);
+    });
+  }
+</script>
+
+<style>
+  .bx-main {
+    padding: var(--space-10) var(--space-6) 120px;
+    max-width: 1180px;
+    margin-inline: auto;
+  }
+  .bx-lede {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: var(--space-8);
+  }
+  .bx-h2 {
+    font-size: 1.5rem;
+    margin: 0 0 var(--space-2);
+  }
+  .bx-count {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+  .bx-blurb {
+    color: var(--text-muted);
+    margin: 0 0 var(--space-8);
+  }
+  .bx-surface {
+    margin-bottom: var(--space-12);
+    padding-top: var(--space-5);
+    border-top: 1px dashed var(--border-color);
+  }
+  .bx-h3 {
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 0 0 var(--space-1);
+  }
+  .bx-note {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin: 0 0 var(--space-5);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .bx-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-10);
+  }
+  .bx-toggle {
+    position: fixed;
+    inset-block-end: 76px;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+    background: #d4d4d8;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 30%);
+    font-family:
+      -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    font-size: 12px;
+    line-height: 1;
+  }
+  .bx-toggle button {
+    border: 0;
+    border-radius: 999px;
+    padding: 7px 12px;
+    background: transparent;
+    color: #27272a;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .bx-toggle button[aria-pressed="true"] {
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 20%);
+  }
+  .bx-toggle button:focus-visible {
+    outline: 2px solid #27272a;
+    outline-offset: 1px;
+  }
+</style>

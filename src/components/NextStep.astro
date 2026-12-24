@@ -15,7 +15,7 @@
 // `surface` is what makes the event readable: «дочитал кейс и ушёл в контакт»
 // must stay separable from a click in the header or the footer.
 import { withBase } from '../lib/path';
-import { pick, type Locale } from '../lib/i18n';
+import { localePrefix, pick, type Locale } from '../lib/i18n';
 import Icon from './Icon.astro';
 
 export interface Props {
@@ -56,8 +56,7 @@ const {
   text: textProp,
   cta: ctaProp,
 } = Astro.props;
-const isEn = lang === 'en';
-const href = withBase(isEn ? 'en/contact/' : 'contact/');
+const href = withBase(`${localePrefix(lang)}contact/`);
 
 const copy = pick(lang, {
   ru: {

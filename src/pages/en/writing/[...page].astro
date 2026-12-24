@@ -73,8 +73,7 @@ const nextUrl = page < totalPages ? `${siteUrl}${withBase(pageHref(page + 1))}` 
   <h1 class="page-title reveal">Writing</h1>
 
   <p class="reveal" style="color: var(--text-muted); margin-bottom: var(--space-4); max-width: 60ch;">
-    Articles in English (the Russian archive has more). Filter by type:
-    <a href={withBase('writing/')}>all posts (RU)</a>.
+    Articles in English. Filter by type:
   </p>
 
   <BlogFilter lang="en" tags={tags} />

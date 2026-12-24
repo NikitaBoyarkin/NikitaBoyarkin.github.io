@@ -192,7 +192,7 @@ export function rankEntries(
 ): SearchEntry[] {
   const pool = index.filter(
     // Topic hubs are RU-only pages, so they must stay reachable from `/en/`.
-    (p) => p.e.locale === locale || p.e.type === "topic",
+    (p) => p.e.locale === locale,
   );
   const scored = pool.map((p) => ({ p, ...scoreEntry(p, tokens) }));
   // AND first; only when it comes back empty does a partial match count.

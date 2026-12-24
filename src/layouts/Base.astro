@@ -186,13 +186,9 @@ const metaDescription = (() => {
 
 // i18n: locale-aware nav hrefs + hreflang alternates.
 //
-// `isEn` survives because a handful of branches are genuinely EN-only (the
-// `· EN` title marker, the latin-ext font subset). Everything that picks a
-// *string* goes through `pick`, so a French page cannot silently render the
-// English copy: omitting `fr` from a `pick` is a type error, while omitting
-// it from a two-way ternary was invisible.
-const isEn = lang === 'en';
-const isFr = lang === 'fr';
+// Everything that picks a *string* goes through `pick`, so a French page cannot
+// silently render the English copy: omitting `fr` from a `pick` is a type error,
+// while omitting it from a two-way ternary was invisible.
 
 // RU/EN twins ship the same content title: every one of the 27 project and 27
 // glossary pairs emitted a byte-identical `<title>` (32 duplicate groups,
@@ -239,7 +235,7 @@ const isNavCurrent = (key: string) =>
 // `<h1>` sits in the first screen at every width the site ships (measured at
 // 390×844 and 1440×900), so no width-dependent branch is needed; the drawer
 // keeps its copy because it covers the page when open.
-const isHome = /^\/(?:en\/)?$/.test(Astro.url.pathname);
+const isHome = /^\/(?:(?:en|fr)\/)?$/.test(Astro.url.pathname);
 
 // i18n: header / footer chrome labels.
 const t = {
@@ -302,9 +298,8 @@ const t = {
 // there; the drawer, `/navigation/`, the section's OG banner and the drawer
 // contract in `tests/built/homepage-gate.test.ts` all follow from it.
 //
-// Both locales carry every destination, `/topics/` and `/repo-audit/` included.
-// Those two are RU-only route pairs with no `/en/` twin, so an EN visitor
-// crosses to the one page that exists instead of landing on a 404.
+// All three locales carry every destination, `/topics/` included; `/repo-audit/`
+// is a shared standalone static page without locale twins.
 const navLinks = SECTIONS.map((section) => ({
   key: section.key,
   href: withBase(section.href[lang]),
@@ -362,6 +357,17 @@ const altUrls: [Locale, string][] = LOCALES.flatMap((l) => {
   return href ? [[l, href] as [Locale, string]] : [];
 });
 const ruAltUrl = altMap.ru ?? null;
+/* The switcher navigates inside whatever origin currently serves the page
+   (dev, preview or production), so its hrefs are paths: hreflang/og take the
+   absolute map above, the menu takes the same targets with the origin
+   stripped. An absolute production href in the menu sent a click on
+   `localhost/fr/` to nikitaboyarkin.github.io, where an undeployed locale is a
+   404 — the link must stay on the server the reader is actually using. */
+const switchAltMap: Alternates = {};
+for (const l of LOCALES) {
+  const href = altMap[l];
+  if (href) switchAltMap[l] = href.replace(/^https?:\/\/[^/]+/i, '') || '/';
+}
 
 // Site-level JSON-LD, emitted on every page.
 //
@@ -500,9 +506,9 @@ const websiteLd = {
          crossorigin is required for font preloads. */
       [
         'rubik-latin-wght-normal.woff2',
-        ...(isEn || isFr
-          ? ['rubik-latin-ext-wght-normal.woff2']
-          : ['rubik-cyrillic-wght-normal.woff2']),
+        ...(lang === 'ru'
+          ? ['rubik-cyrillic-wght-normal.woff2']
+          : ['rubik-latin-ext-wght-normal.woff2']),
       ].map(
         (f) => (
           <link
@@ -855,7 +861,7 @@ const websiteLd = {
       <div class="nav-aux">
         <div class="nav-tools">
           {Object.keys(altMap).length > 1 && (
-            <LangSwitch locale={lang} alternates={altMap} />
+            <LangSwitch locale={lang} alternates={switchAltMap} />
           )}
           <SearchBox lang={lang} />
           {/* Without a visible trigger the sheet is reachable only by guessing

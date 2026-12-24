@@ -77,10 +77,11 @@ const HINTS: Record<Audience, string> = {
 <script>
   import { track, readAudience, writeAudience } from '../lib/analytics';
   import { AUDIENCES, DEFAULT_AUDIENCE, type Audience } from '../lib/projects';
+  import { asLocale } from '../lib/i18n';
 
   const bar = document.querySelector<HTMLElement>('[data-role-tabs]');
   if (bar) {
-    const lang: 'ru' | 'en' = document.documentElement.lang === 'en' ? 'en' : 'ru';
+    const lang = asLocale(document.documentElement.lang);
     const tabs = Array.from(bar.querySelectorAll<HTMLButtonElement>('[data-role-tab]'));
     const isRole = (value: string | null): value is Audience =>
       value !== null && (AUDIENCES as readonly string[]).includes(value);

@@ -1,9 +1,9 @@
 #!/usr/bin/env bun
 // GitHub ↔ portfolio metadata sync.
 //
-// Reads the `github:` URL from every project file (RU + EN), queries the GitHub
-// API for live metadata, and reports drift between the repo state and the
-// frontmatter. In `--apply` mode it writes the authoritative fields back:
+// Reads the `github:` URL from every project file (RU + EN + FR), queries the
+// GitHub API for live metadata, and reports drift between the repo state and
+// the frontmatter. In `--apply` mode it writes the authoritative fields back:
 //   - `private: true|false`  (repo visibility)
 //   - `updated: YYYY-MM-DD`  (last push date; the `date` field is the authored
 //                             publication date and is intentionally untouched)
@@ -21,11 +21,11 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const COLLECTIONS = ['src/content/projects', 'src/content/projects-en'];
+const COLLECTIONS = ['src/content/projects', 'src/content/projects-en', 'src/content/projects-fr'];
 // Read-only counterparts: referenced for candidate detection, never written.
 // `volta-parts` files carry `github:` but no `updated:` field, so stamping a
 // date there would write a field their schema does not declare.
-const READONLY_COLLECTIONS = ['src/content/volta-parts', 'src/content/volta-parts-en'];
+const READONLY_COLLECTIONS = ['src/content/volta-parts', 'src/content/volta-parts-en', 'src/content/volta-parts-fr'];
 const OWNER = 'NikitaBoyarkin';
 const API = 'https://api.github.com';
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
@@ -132,7 +132,7 @@ function editFrontmatter(text, updates) {
   return text.replace(m[1], newBlock);
 }
 
-// --- check / apply per repo (updates RU + EN twin files together) -----------
+// --- check / apply per repo (updates RU + EN + FR twin files together) -----
 async function processRepo(repoKey, group, dry) {
   const { owner, repo } = extractRepo(group[0].fm.github) ?? {};
   if (!owner || !repo) {

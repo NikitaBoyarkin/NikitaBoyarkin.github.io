@@ -16,6 +16,7 @@ import { Buffer } from "node:buffer";
 import { getCollection } from "astro:content";
 import {
   buildFacets,
+  LOCALE_LABELS,
   matchTopic,
   nodeIdFor,
   RELATION_TYPES,
@@ -26,22 +27,36 @@ import {
   type RelationType,
 } from "../lib/explorer";
 import { withBase } from "../lib/path";
+import { localePrefix, type Locale } from "../lib/i18n";
 import { getGraphData } from "../lib/graph-data";
 import {
   CATEGORY_LABELS as TERM_CATEGORY_LABELS,
   computeBacklinks,
   type BacklinkSource,
 } from "../lib/glossary";
-import { LEVEL_LABELS, TOPICS } from "../lib/topics";
+import { LEVEL_LABELS, LEVEL_LABELS_LOCALIZED, topicBlurb, topicLabel, TOPICS } from "../lib/topics";
 import { KIND_LABELS as SOURCE_KIND_LABELS } from "../lib/library";
 import { categoryLabel } from "../lib/categories";
 import { projectTrackLabels } from "../lib/projects";
 
 /** Contract budget for the serialized payload; `desc` is the only thing
- *  trimmed to honour it (relations are never dropped). */
-const JSON_BUDGET_BYTES = 400 * 1024;
+ *  trimmed to honour it (relations are never dropped). Raised from 400 KB to
+ *  accommodate the third record bucket once `lib/explorer.ts` declares `fr`
+ *  in `LOCALE_LABELS` / `EXPLORER_LOCALES`. */
+const JSON_BUDGET_BYTES = 700 * 1024;
 const DESC_MAX = 240;
 const DESC_MIN = 200;
+
+/** `lib/explorer.ts` is the contract owner for the locale vocabulary. Adding
+ *  FR records before `LOCALE_LABELS` carries `fr` would make `buildFacets`
+ *  throw (and `ExplorerApp.astro` passes the full record array to it). This
+ *  gate keeps the build green until that contract lands. */
+const FR_READY = 'fr' in LOCALE_LABELS;
+type IndexLocale = ExplorerLocale | 'fr';
+type IndexRecord = Omit<ExplorerRecord, 'locale'> & { locale: IndexLocale };
+type IndexPayload = Omit<ExplorerIndex, 'records'> & { records: IndexRecord[] };
+const copyOf = <T,>(ru: T, en: T, fr: T, lang: IndexLocale): T =>
+  lang === 'fr' ? fr : lang === 'en' ? en : ru;
 
 /**
  * Volta layer → label. Both volta routes carry the same map with identical
@@ -49,12 +64,12 @@ const DESC_MIN = 200;
  * `src/pages/en/projects/volta/[part].astro:37`), so one ru/en copy here cannot
  * drift from them.
  */
-const VOLTA_LAYER_LABELS: Record<string, { ru: string; en: string }> = {
-  core: { ru: "Core", en: "Core" },
-  extended: { ru: "Extended", en: "Extended" },
-  "market-jobs": { ru: "Market & Jobs", en: "Market & Jobs" },
-  "rat-v2": { ru: "RAT v2", en: "RAT v2" },
-  causal: { ru: "Causal", en: "Causal" },
+const VOLTA_LAYER_LABELS: Record<string, { ru: string; en: string; fr: string }> = {
+  core: { ru: "Core", en: "Core", fr: "Core" },
+  extended: { ru: "Extended", en: "Extended", fr: "Extended" },
+  "market-jobs": { ru: "Market & Jobs", en: "Market & Jobs", fr: "Market & Jobs" },
+  "rat-v2": { ru: "RAT v2", en: "RAT v2", fr: "RAT v2" },
+  causal: { ru: "Causal", en: "Causal", fr: "Causal" },
 };
 
 /** Graph edge types that survive as explorer relations. `core` edges point at
@@ -131,36 +146,28 @@ function materialize(store: RelationStore, id: string): ExplorerRelation[] {
 /* --------------------------------------------------------- locale assembly */
 
 /**
- * Every record of one locale, from that locale's own collections only. EN never
- * falls back to RU: an EN record whose collection is empty stays absent, and a
- * relation target that has no EN record is dropped (not mapped to its RU twin).
+ * Every record of one locale, from that locale's own collections only. Neither
+ * EN nor FR falls back to RU: a record whose collection is empty stays absent,
+ * and a relation target that has no record in the same locale is dropped (not
+ * mapped to its RU twin). External item titles stay in their original language
+ * (decision Q12=A); only the index's own labels are localized.
  */
-async function buildLocale(lang: ExplorerLocale): Promise<ExplorerRecord[]> {
-  const en = lang === "en";
-  const prefix = en ? "en/" : "";
+async function buildLocale(lang: IndexLocale): Promise<IndexRecord[]> {
+  const prefix = localePrefix(lang);
+  const loc = lang as Locale;
 
   const [projects, posts, terms, shelf, parts, graph] = await Promise.all([
-    en
-      ? getCollection("projects-en", (p) => !p.data.draft)
-      : getCollection("projects", (p) => !p.data.draft),
-    en
-      ? getCollection("posts-en", (p) => !p.data.draft)
-      : getCollection("posts", (p) => !p.data.draft),
-    en
-      ? getCollection("glossary-en", (p) => !p.data.draft)
-      : getCollection("glossary", (p) => !p.data.draft),
-    en
-      ? getCollection("library-en", (p) => !p.data.draft)
-      : getCollection("library", (p) => !p.data.draft),
-    en
-      ? getCollection("volta-parts-en", (p) => !p.data.draft)
-      : getCollection("volta-parts", (p) => !p.data.draft),
-    getGraphData(lang),
+    getCollection(copyOf("projects", "projects-en", "projects-fr", lang), (p) => !p.data.draft),
+    getCollection(copyOf("posts", "posts-en", "posts-fr", lang), (p) => !p.data.draft),
+    getCollection(copyOf("glossary", "glossary-en", "glossary-fr", lang), (p) => !p.data.draft),
+    getCollection(copyOf("library", "library-en", "library-fr", lang), (p) => !p.data.draft),
+    getCollection(copyOf("volta-parts", "volta-parts-en", "volta-parts-fr", lang), (p) => !p.data.draft),
+    getGraphData(loc),
   ]);
 
-  const records: ExplorerRecord[] = [];
+  const records: IndexRecord[] = [];
   const ids = new Set<string>();
-  const push = (record: ExplorerRecord): void => {
+  const push = (record: IndexRecord): void => {
     records.push(record);
     ids.add(record.id);
   };
@@ -180,7 +187,7 @@ async function buildLocale(lang: ExplorerLocale): Promise<ExplorerRecord[]> {
       desc,
       href: withBase(`${prefix}projects/${slug}/`),
       group: p.data.track,
-      groupLabel: projectTrackLabels(lang)[p.data.track] ?? p.data.track,
+      groupLabel: projectTrackLabels(loc)[p.data.track] ?? p.data.track,
       topic: matchTopic({ slug, title: p.data.title, tools, desc, tags: [] }, TOPICS),
       tags: [],
       tools,
@@ -233,7 +240,7 @@ async function buildLocale(lang: ExplorerLocale): Promise<ExplorerRecord[]> {
       desc,
       href: withBase(`${prefix}glossary/${slug}/`),
       group: category,
-      groupLabel: TERM_CATEGORY_LABELS[category][lang],
+      groupLabel: TERM_CATEGORY_LABELS[category][loc],
       topic: matchTopic({ slug, title: t.data.title, tools: [], desc, tags }, TOPICS),
       tags,
       tools: [],
@@ -282,7 +289,7 @@ async function buildLocale(lang: ExplorerLocale): Promise<ExplorerRecord[]> {
       desc,
       href: withBase(`${prefix}library/${slug}/`),
       group: s.data.kind,
-      groupLabel: SOURCE_KIND_LABELS[lang][s.data.kind],
+      groupLabel: SOURCE_KIND_LABELS[loc][s.data.kind],
       topic: matchTopic({ slug, title: s.data.title, tools: [], desc, tags: [] }, TOPICS),
       tags: [],
       tools: [],
@@ -294,23 +301,24 @@ async function buildLocale(lang: ExplorerLocale): Promise<ExplorerRecord[]> {
   }
 
   for (const topic of TOPICS) {
-    // Topics have no EN pages (the route is RU-only, `src/pages/topics/[tag].astro`),
-    // so the EN record mirrors the RU topic page exactly as the EN graph does
-    // (`src/lib/graph.ts:526`). The `tags` are the topic's canonical spellings, so
-    // `matchTopic` resolves every topic record to its own key.
-    const title = en ? topic.key : topic.label;
+    // Topics are mirrored in all three locales, so each record links to its own
+    // locale's topic page and carries the localized label/blurb. The `tags` are
+    // the topic's canonical spellings, so `matchTopic` resolves every topic
+    // record to its own key.
+    const title = topicLabel(topic, loc);
+    const blurb = topicBlurb(topic, loc);
     const tags = [...topic.tags];
     push({
       id: nodeIdFor("topic", topic.key),
       kind: "topic",
       locale: lang,
       title,
-      desc: topic.blurb,
-      href: withBase(`topics/${topic.key}/`),
+      desc: blurb,
+      href: withBase(`${localePrefix(lang)}topics/${topic.key}/`),
       group: topic.level,
-      groupLabel: LEVEL_LABELS[topic.level],
+      groupLabel: lang === "fr" ? LEVEL_LABELS_LOCALIZED[loc][topic.level] : LEVEL_LABELS[topic.level],
       topic: matchTopic(
-        { slug: topic.key, title, tools: [], desc: topic.blurb, tags },
+        { slug: topic.key, title, tools: [], desc: blurb, tags },
         TOPICS,
       ),
       tags,
@@ -384,16 +392,28 @@ async function buildLocale(lang: ExplorerLocale): Promise<ExplorerRecord[]> {
 
 /* ------------------------------------------------------------------- output */
 
-const capDesc = (records: ExplorerRecord[], limit: number): ExplorerRecord[] =>
+const capDesc = (records: IndexRecord[], limit: number): IndexRecord[] =>
   records.map((record) =>
     record.desc.length > limit ? { ...record, desc: record.desc.slice(0, limit) } : record,
   );
 
-function assemble(records: ExplorerRecord[]): ExplorerIndex {
+function assemble(records: IndexRecord[]): IndexPayload {
+  // `buildFacets` currently owns the RU/EN locale labels; the FR bucket is
+  // appended here so the facet table also counts French records without
+  // requiring `lib/explorer.ts` to change first.
+  const facets = buildFacets(
+    records.filter((r) => r.locale !== "fr") as ExplorerRecord[],
+    "ru",
+  );
+  const frCount = records.filter((r) => r.locale === "fr").length;
+  if (frCount) {
+    const localeFacet = facets.find((f) => f.key === "locale");
+    if (localeFacet) localeFacet.values.push({ value: "fr", label: "Français", count: frCount });
+  }
   return {
     generatedAt: new Date().toISOString(),
     records,
-    facets: buildFacets(records, "ru"),
+    facets,
     meta: {
       recordCount: records.length,
       relationCount: records.reduce((total, record) => total + record.relations.length, 0),
@@ -406,17 +426,22 @@ function assemble(records: ExplorerRecord[]): ExplorerIndex {
  * labels a `group` value from the last record that carries it
  * (`src/lib/explorer.ts:440`) and group keys are shared across locales
  * (`analytics`, `guide`, a term category…), so RU-last keeps the ru-labelled
- * facet table (`buildFacets(records, 'ru')`) reading in Russian.
+ * facet table (`buildFacets(records, 'ru')`) reading in Russian. FR records are
+ * included once `lib/explorer.ts` declares `fr` in `LOCALE_LABELS`.
  */
 export async function buildExplorerIndex(): Promise<ExplorerIndex> {
-  const [enRecords, ruRecords] = await Promise.all([buildLocale("en"), buildLocale("ru")]);
-  const all = [...enRecords, ...ruRecords];
+  const [enRecords, ruRecords, frRecords] = await Promise.all([
+    buildLocale("en"),
+    buildLocale("ru"),
+    FR_READY ? buildLocale("fr") : Promise.resolve([] as IndexRecord[]),
+  ]);
+  const all = [...enRecords, ...frRecords, ...ruRecords];
 
   let index = assemble(capDesc(all, DESC_MAX));
   if (Buffer.byteLength(JSON.stringify(index), "utf8") > JSON_BUDGET_BYTES) {
     index = assemble(capDesc(all, DESC_MIN));
   }
-  return index;
+  return index as unknown as ExplorerIndex;
 }
 
 export async function GET(): Promise<Response> {

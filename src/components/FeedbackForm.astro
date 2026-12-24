@@ -11,6 +11,7 @@ import {
   FEEDBACK_ENDPOINT,
   FEEDBACK_HONEYPOT_FIELD,
   FEEDBACK_QUESTIONS_EN,
+  FEEDBACK_QUESTIONS_FR,
   FEEDBACK_QUESTIONS_RU,
   FEEDBACK_ROLES,
   FEEDBACK_SIGNATURE_MAX,
@@ -23,11 +24,12 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const isEn = locale === 'en';
-// The question set is authored in src/lib/feedback.ts, which carries RU and EN
-// only; there is no FR question list to pick, so the default locale's set is the
-// fallback until one exists.
-const questions = isEn ? FEEDBACK_QUESTIONS_EN : FEEDBACK_QUESTIONS_RU;
+const QUESTIONS = {
+  ru: FEEDBACK_QUESTIONS_RU,
+  en: FEEDBACK_QUESTIONS_EN,
+  fr: FEEDBACK_QUESTIONS_FR,
+} as const;
+const questions = QUESTIONS[locale];
 
 const t = {
   role: pick(locale, {

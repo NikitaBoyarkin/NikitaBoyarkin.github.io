@@ -258,3 +258,330 @@ export function groupDemos(demos: readonly DemoEntry[], lang: Locale = "ru"): De
 
   return groups;
 }
+
+/**
+ * Card copy for the EN and FR mirrors of `/demos/`, keyed by the exact slug
+ * returned by `scanDemos()`. The RU hub keeps the board's own `<title>` and
+ * `<meta name="description">` verbatim, as described at the top of this module;
+ * the two translated hubs cannot read Russian prose off the boards, so their
+ * equivalents live here next to the scan that owns the slug list.
+ *
+ * Every figure, tool name and acronym matches the board's own copy. Boards
+ * whose title/description is already English stay as-is (`\u202f` in French
+ * copy is the narrow no-break space before `:`, `?` and `!`).
+ */
+export interface DemoLocaleCopy {
+  title: string;
+  description: string;
+}
+
+export const DEMO_COPY: Record<string, { en: DemoLocaleCopy; fr: DemoLocaleCopy }> = {
+  ab: {
+    en: {
+      title: "A/B Test: SRM, Effect and Power",
+      description:
+        "Interactive A/B test breakdown: SRM against the 50/50 split, effect with confidence interval, and power at different α.",
+    },
+    fr: {
+      title: "Test A/B\u202f: SRM, effet et puissance",
+      description:
+        "Décomposition interactive d’un test A/B\u202f: SRM par rapport au partage 50/50, effet avec intervalle de confiance et puissance pour différents α.",
+    },
+  },
+  airflow: {
+    en: {
+      title: "Airflow: DAGs, Runs and DQ Gate",
+      description:
+        "Reporting platform DAG on Airflow 3: the daily_sales_report run through fetch → validate → write → record_metrics and the DQ gate.",
+    },
+    fr: {
+      title: "Airflow\u202f: DAG, exécutions et contrôle DQ",
+      description:
+        "DAG de la plateforme de rapports sur Airflow 3\u202f: l’exécution daily_sales_report étape par étape fetch → validate → write → record_metrics et le contrôle DQ.",
+    },
+  },
+  bayesian: {
+    en: {
+      title: "Peeking at p-value vs Bayesian Posterior",
+      description:
+        "Peeking in an A/B test: p-value catches false significance at every look, while the Bayesian PoD posterior converges smoothly.",
+    },
+    fr: {
+      title: "Peeking de la p-value vs posterior bayésien",
+      description:
+        "Peeking dans un test A/B\u202f: la p-value saisit une fausse significativité à chaque regard, tandis que le posterior bayésien PoD converge en douceur.",
+    },
+  },
+  causal: {
+    en: {
+      title: "Uplift: Who to Target and What Is Being Estimated",
+      description:
+        "Uplift on 20,000 users: how the choice of scorer and reach threshold changes who gets targeted and which effect is estimated.",
+    },
+    fr: {
+      title: "Uplift\u202f: qui cibler et ce qui est estimé",
+      description:
+        "Uplift sur 20 000 utilisateurs\u202f: comment le choix du scoreur et du seuil de couverture change qui est ciblé et quel effet est estimé.",
+    },
+  },
+  churn: {
+    en: {
+      title: "Churn Scoring: Contact Threshold",
+      description:
+        "LightGBM churn scoring: the contact threshold slider shows campaign reach, share of churners caught, and the cost of an error.",
+    },
+    fr: {
+      title: "Scoring du churn\u202f: seuil de contact",
+      description:
+        "Scoring du churn avec LightGBM\u202f: le curseur du seuil de contact montre la couverture de la campagne, la part des partants rattrapés et le coût d’une erreur.",
+    },
+  },
+  cohort: {
+    en: {
+      title: "Cohort Retention Matrix",
+      description:
+        "Cohort retention matrix: monthly cohorts as rows, M0–M6 as columns, empty cells on the right are the future.",
+    },
+    fr: {
+      title: "Matrice de rétention par cohorte",
+      description:
+        "Matrice de rétention par cohorte\u202f: cohortes mensuelles en lignes, M0–M6 en colonnes, les cellules vides à droite représentent le futur.",
+    },
+  },
+  garden: {
+    en: {
+      title: "Garden Structure: Notes, Glossary and Links — Digital Garden",
+      description:
+        "This site's structure as a knowledge graph: notes, glossary terms and their links, computed from the repository's content.",
+    },
+    fr: {
+      title: "Structure du jardin\u202f: notes, glossaire et liens — digital garden",
+      description:
+        "La structure de ce site comme graphe de connaissances\u202f: notes, termes du glossaire et leurs liens, calculés à partir du contenu du dépôt.",
+    },
+  },
+  linkedin: {
+    en: {
+      title: "Posts, Formats and What Follows — LinkedIn",
+      description:
+        "A year of LinkedIn content: 49 posts, 50,101 impressions, ER 1.71% — post formats and what follows from them.",
+    },
+    fr: {
+      title: "Posts, formats et ce qui en découle — LinkedIn",
+      description:
+        "Une année de contenu LinkedIn\u202f: 49 posts, 50 101 impressions, ER 1,71 % — formats de posts et ce qui en découle.",
+    },
+  },
+  ml: {
+    en: {
+      title: "Churn Model Comparison and Customer Clusters",
+      description:
+        "Churn model comparison on 800 customers and customer clusters: model metrics alongside segment profiles.",
+    },
+    fr: {
+      title: "Comparaison des modèles de churn et clusters de clients",
+      description:
+        "Comparaison des modèles de churn sur 800 clients et clusters de clients\u202f: métriques des modèles à côté des profils de segments.",
+    },
+  },
+  posthog: {
+    en: {
+      title: "PostHog: Funnel, Retention, A/B Test — TaskFlow",
+      description:
+        "PostHog on the TaskFlow snapshot: activation funnel by signup method, retention of 14 cohorts, and an onboarding A/B test.",
+    },
+    fr: {
+      title: "PostHog\u202f: entonnoir, rétention, test A/B — TaskFlow",
+      description:
+        "PostHog sur l’instantané TaskFlow\u202f: entonnoir d’activation par méthode d’inscription, rétention de 14 cohortes et test A/B d’onboarding.",
+    },
+  },
+  promo: {
+    en: {
+      title: "Promo Margin Lab — dashboard (static render)",
+      description:
+        "Offline retail promo economics: lift, cannibalization, margin, and the discount depth ceiling — static dashboard render.",
+    },
+    fr: {
+      title: "Promo Margin Lab — tableau de bord (rendu statique)",
+      description:
+        "Économie des promos en retail physique\u202f: lift, cannibalisation, marge et plafond de profondeur de remise — rendu statique du tableau de bord.",
+    },
+  },
+  python: {
+    en: {
+      title: "Dataset Profile, Missing Values, Distributions, Segments — Python Analytics",
+      description:
+        "EDA on a synthetic dataset: column profile, missing values, distributions, and segments — what is visible before modeling.",
+    },
+    fr: {
+      title: "Profil du jeu de données, valeurs manquantes, distributions, segments — python analytics",
+      description:
+        "EDA sur un jeu de données synthétique\u202f: profil des colonnes, valeurs manquantes, distributions et segments — ce qui se voit avant la modélisation.",
+    },
+  },
+  rag: {
+    en: {
+      title: "RAG Evaluation: Retrieval and Generation",
+      description:
+        "Two-layer RAG evaluation: retrieval recall@k and answer faithfulness on 20 labeled questions over a 12-document corpus.",
+    },
+    fr: {
+      title: "Évaluation RAG\u202f: recherche et génération",
+      description:
+        "Évaluation RAG en deux couches\u202f: recall@k de la recherche et fidélité des réponses sur 20 questions annotées portant sur un corpus de 12 documents.",
+    },
+  },
+  rfm: {
+    en: {
+      title: "RFM Segment Map",
+      description:
+        "5×5 RFM segment map by recency and frequency: each cell holds a segment, an action, and a monetary refinement.",
+    },
+    fr: {
+      title: "Carte des segments RFM",
+      description:
+        "Carte des segments RFM 5×5 par récence et fréquence\u202f: chaque cellule contient un segment, une action et un complément sur le montant des achats.",
+    },
+  },
+  "sales-calls": {
+    en: {
+      title: "AI Calling Funnel by Bot Step",
+      description:
+        "AI calling funnel across 11,486 records: four bot script steps and the point where contact with the customer is lost.",
+    },
+    fr: {
+      title: "Entonnoir des appels par IA selon les étapes du bot",
+      description:
+        "Entonnoir des appels par IA sur 11 486 enregistrements\u202f: quatre étapes du script du bot et le point où le contact avec le client est perdu.",
+    },
+  },
+  scrolly: {
+    en: {
+      title: "Scrollytelling: 10 Story Chapters and Their Figures",
+      description:
+        "Structural map of a scrollytelling story: 10 chapters and the figure each one reveals — not a numeric report.",
+    },
+    fr: {
+      title: "Scrollytelling\u202f: 10 chapitres de l’histoire et leurs figures",
+      description:
+        "Carte structurelle d’une histoire en scrollytelling\u202f: 10 chapitres et la figure que chacun révèle — pas un rapport numérique.",
+    },
+  },
+  "serp-rank": {
+    en: {
+      title: "Position Bias: Naive and Unbiased CTR",
+      description:
+        "Position bias in search: naive CTR vs CTR recovered via IPW, and the divergence between relevance and revenue.",
+    },
+    fr: {
+      title: "Biais de position\u202f: CTR naïf et CTR corrigé",
+      description:
+        "Biais de position dans la recherche\u202f: CTR naïf contre CTR reconstruit par IPW et divergence entre pertinence et chiffre d’affaires.",
+    },
+  },
+  site: {
+    en: {
+      title: "Site Engineering Health: Pages, Weight, Lighthouse, Tests",
+      description:
+        "Engineering health of this site: pages in dist, bundle weight, Lighthouse history, and test coverage — all local.",
+    },
+    fr: {
+      title: "Santé technique du site\u202f: pages, poids, Lighthouse, tests",
+      description:
+        "Santé technique de ce site\u202f: pages dans dist, poids du bundle, historique Lighthouse et couverture des tests — tout en local.",
+    },
+  },
+  sql: {
+    en: {
+      title: "MRR, Funnel and Retention",
+      description:
+        "Three dbt models on 2024 data: MRR movement, an 80,000-session funnel with step-by-step drop-off, and retention of six cohorts.",
+    },
+    fr: {
+      title: "MRR, entonnoir et rétention",
+      description:
+        "Trois modèles dbt sur les données 2024\u202f: évolution du MRR, entonnoir de 80 000 sessions avec drop-off par étape et rétention de six cohortes.",
+    },
+  },
+  streamlit: {
+    en: {
+      title: "Streamlit App: Product Analytics KPI Board",
+      description:
+        "Snapshot of the Streamlit app: product analytics KPI board on 8,000 users — MRR, growth, retention, conversion.",
+    },
+    fr: {
+      title: "Application Streamlit\u202f: tableau de bord KPI d’analytique produit",
+      description:
+        "Instantané de l’application Streamlit\u202f: tableau de bord KPI d’analytique produit sur 8 000 utilisateurs — MRR, croissance, rétention, conversion.",
+    },
+  },
+  supabase: {
+    en: {
+      title: "Marts, Metrics and Funnel",
+      description:
+        "Analytics on Supabase Postgres: eight views in the analytics schema compute funnel, retention, MRR and DAU — the dashboard only reshapes them.",
+    },
+    fr: {
+      title: "Marts, métriques et entonnoir",
+      description:
+        "Analytique sur Supabase Postgres\u202f: huit vues du schéma analytics calculent entonnoir, rétention, MRR et DAU — le tableau de bord ne fait que les remettre en forme.",
+    },
+  },
+  telegram: {
+    en: {
+      title: "Telegram Report Pipeline",
+      description:
+        "Weekly Telegram report pipeline: five stages from schedule to delivery, with details on block hover.",
+    },
+    fr: {
+      title: "Pipeline de rapport Telegram",
+      description:
+        "Pipeline du rapport hebdomadaire Telegram\u202f: cinq étapes, de la planification à la livraison, avec détails au survol de chaque bloc.",
+    },
+  },
+  "trino-federation": {
+    en: {
+      title: "Trino federation / two DuckDB marts",
+      description: "Two DuckDB marts joined by a single federated Trino query.",
+    },
+    fr: {
+      title: "Trino federation / two DuckDB marts",
+      description: "Deux marts DuckDB reliés par une seule requête fédérée Trino.",
+    },
+  },
+  volta: {
+    en: {
+      title: "Volta Neobank — Product Analytics Portfolio",
+      description:
+        "Zero-install product analytics board for the Volta neobank portfolio: funnel, A/B, retention, causal DiD, segmentation, JTBD.",
+    },
+    fr: {
+      title: "Volta Neobank — Product Analytics Portfolio",
+      description:
+        "Tableau d’analytique produit sans installation pour le portfolio de la néobanque Volta\u202f: entonnoir, A/B, rétention, DiD causal, segmentation, JTBD.",
+    },
+  },
+  "volta-board": {
+    en: {
+      title: "Volta Neobank — core analytics",
+      description:
+        "Volta Neobank core analytics board: onboarding funnel, KYC A/B test, retention, DiD causal check and segmentation, built with dbt Charts.",
+    },
+    fr: {
+      title: "Volta Neobank — analytique de base",
+      description:
+        "Tableau d’analytique de base de Volta Neobank\u202f: entonnoir d’onboarding, test A/B KYC, rétention, vérification causale DiD et segmentation, construit avec dbt Charts.",
+    },
+  },
+};
+
+/** Replace the board's Russian card copy on EN/FR hubs; RU keeps the scan verbatim. */
+export function localizeDemos(demos: readonly DemoEntry[], lang: Locale): DemoEntry[] {
+  if (lang === "ru") return demos as DemoEntry[];
+
+  return demos.map((demo) => {
+    const copy = DEMO_COPY[demo.slug]?.[lang];
+    return copy ? { ...demo, title: copy.title, description: copy.description } : demo;
+  });
+}

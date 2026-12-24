@@ -1,0 +1,88 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { withBase } from '../../../lib/path';
+import { getCollection } from 'astro:content';
+import {
+  computeLocalizedTopicRows,
+  groupRowsByLevel,
+  LEVEL_BLURBS,
+  LEVEL_LABELS_LOCALIZED,
+} from '../../../lib/topics';
+
+const lang = 'fr' as const;
+const posts = await getCollection('posts-fr', (p) => !p.data.draft);
+const projects = await getCollection('projects-fr', (p) => !p.data.draft);
+const rows = computeLocalizedTopicRows(posts, projects, lang);
+const groups = groupRowsByLevel(rows);
+---
+
+<Base
+  title="Thèmes | Nikita Boyarkin"
+  description="Thèmes de l’analytique produit\u00a0: tests A/B, rétention, segmentation, SQL, Python, automatisation, carrière."
+  canonical={withBase('fr/topics/')}
+  activeNav="topics"
+  lang={lang}
+  alternates={{
+    ru: withBase('topics/'),
+    en: withBase('en/topics/'),
+    fr: withBase('fr/topics/'),
+  }}
+>
+  <section class="container reveal">
+    <h1 class="page-title">Thèmes</h1>
+    <p style="color: var(--text-muted); margin-bottom: var(--space-8); max-width: 60ch;">
+      {'Carte des liens\u00a0: chaque thème mène aux projets et aux articles où il est traité. '}
+      {'Regroupés par niveau\u00a0; le nombre indique combien de documents s’y rattachent.'}
+    </p>
+    {
+      groups.map((g) => (
+        <div class="level-group">
+          <div class="level-heading">
+            <h2 class="level-name">{LEVEL_LABELS_LOCALIZED[lang][g.level]}</h2>
+            <span class="level-blurb">{LEVEL_BLURBS[lang][g.level]}</span>
+          </div>
+          <div class="topic-grid">
+            {g.rows.map((r) => (
+              <a class="topic-card" href={r.href}>
+                <span class="topic-card-inner">
+                  <span class="topic-label">{r.label}</span>
+                  <span class="topic-blurb">{r.blurb}</span>
+                </span>
+                <span class="topic-count">{r.count}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      ))
+    }
+  </section>
+</Base>
+
+<style>
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--space-3);
+  }
+  .topic-card-inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+  .topic-label {
+    font-weight: 500;
+  }
+  .topic-blurb {
+    font-size: var(--text-body);
+    color: var(--text-normal);
+  }
+  .topic-count {
+    flex-shrink: 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-accent);
+    background: color-mix(in srgb, var(--text-accent) 10%, transparent);
+    padding: 0.1rem 0.5rem;
+    border-radius: var(--radius-full);
+  }
+</style>

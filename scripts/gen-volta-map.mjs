@@ -3,9 +3,10 @@
  * gen-volta-map.mjs — derives the Volta hub "Project map" section from the
  * volta-parts collections, so the map can never drift from the parts.
  *
- * The hub (src/content/projects/volta.md + projects-en/volta.md) keeps
- * `<!-- volta-map:start -->` / `<!-- volta-map:end -->` markers; this script
- * replaces everything between them with a layer-grouped list of all parts.
+ * The hub (src/content/projects/volta.md + projects-en/volta.md +
+ * projects-fr/volta.md) keeps `<!-- volta-map:start -->` /
+ * `<!-- volta-map:end -->` markers; this script replaces everything between
+ * them with a layer-grouped list of all parts.
  *
  *   bun run volta:map
  */
@@ -21,26 +22,31 @@ const LAYERS = [
     key: 'core',
     ru: 'Core — петля discover → validate → measure → optimize',
     en: 'Core — the discover → validate → measure → optimize loop',
+    fr: 'Core — la boucle discover → validate → measure → optimize',
   },
   {
     key: 'extended',
     ru: 'Extended — расширенное портфолио',
     en: 'Extended — expanded portfolio',
+    fr: 'Extended — portfolio étendu',
   },
   {
     key: 'market-jobs',
     ru: 'Market & Jobs — JTBD-сегменты',
     en: 'Market & Jobs — JTBD segments',
+    fr: 'Market & Jobs — segments JTBD',
   },
   {
     key: 'rat-v2',
     ru: 'RAT v2 — валидация аудита деньгами',
     en: 'RAT v2 — pricing the audit in money',
+    fr: 'RAT v2 — valoriser l’audit en argent',
   },
   {
     key: 'causal',
     ru: 'Causal — причинная проверка',
     en: 'Causal — causal validation',
+    fr: 'Causal — vérification causale',
   },
 ];
 
@@ -86,6 +92,8 @@ function inject(file, block) {
 
 const ruParts = readParts(path.join(CONTENT, 'volta-parts'));
 const enParts = readParts(path.join(CONTENT, 'volta-parts-en'));
+const frParts = readParts(path.join(CONTENT, 'volta-parts-fr'));
 
 inject(path.join(CONTENT, 'projects', 'volta.md'), buildBlock(ruParts, 'ru'));
 inject(path.join(CONTENT, 'projects-en', 'volta.md'), buildBlock(enParts, 'en'));
+inject(path.join(CONTENT, 'projects-fr', 'volta.md'), buildBlock(frParts, 'fr'));

@@ -63,7 +63,9 @@ function httpGet(path: string): Promise<{ status: number; body: string }> {
 }
 
 async function topRoutes(q: string, n = 3, opts?: Record<string, unknown>): Promise<string[]> {
-  const found = await pf.search(q, opts);
+  // Golden queries target the RU Pagefind index explicitly: without `lang`,
+  // the WASM picks whichever language was indexed first.
+  const found = await pf.search(q, { lang: 'ru', ...opts });
   const slice = found.results.slice(0, n);
   return (await Promise.all(slice.map((r) => r.data()))).map((d) => route(d.url));
 }
@@ -72,6 +74,10 @@ beforeAll(async () => {
   if (!existsSync(resolve(DIST, 'pagefind/pagefind.js'))) {
     throw new Error('dist/pagefind missing — run `bun run build` first');
   }
+  // Pagefind picks its index language from `<html lang>` at init; happy-dom's
+  // default has none, so without this it picks whichever language has the most
+  // pages (now EN) and RU golden queries search the wrong index.
+  document.documentElement.lang = 'ru';
   pf = (await import(pathToFileURL(resolve(DIST, 'pagefind/pagefind.js')).href)) as Pagefind;
   await pf.init?.();
 });

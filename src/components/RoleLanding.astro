@@ -26,7 +26,6 @@ interface Props {
 const { role, lang = 'ru', idPrefix = '', headingLevel = 1 } = Astro.props;
 const p = idPrefix ? `${idPrefix}-` : '';
 const Heading = headingLevel === 2 ? 'h2' : 'h1';
-const isEn = lang === 'en';
 const copy = ROLE_COPY[lang][role];
 
 // Only the colleague version carries the avatar. HR and the manager get the

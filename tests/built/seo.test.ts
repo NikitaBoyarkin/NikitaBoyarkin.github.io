@@ -99,7 +99,7 @@ describe('built search index', () => {
 
     const topics = searchIndex.filter((entry) => entry.type === 'topic');
     expect(topics.length).toBeGreaterThan(0);
-    expect(topics.every((entry) => entry.href.startsWith('/topics/'))).toBe(true);
+    expect(topics.every((entry) => entry.href.startsWith(`/${entry.locale === 'ru' ? '' : `${entry.locale}/`}topics/`))).toBe(true);
   });
 });
 
@@ -154,6 +154,7 @@ describe('built projects index', () => {
   const cases: Array<[string, number]> = [
     ['projects', cardsIn('projects')],
     ['en/projects', cardsIn('projects-en')],
+    ['fr/projects', cardsIn('projects-fr')],
   ];
 
   it('emits CollectionPage + ItemList for the catalog', () => {
@@ -203,6 +204,7 @@ describe('built project FAQ', () => {
       for (const [dir, content] of [
         ['projects', `src/content/projects/${slug}.md`],
         ['en/projects', `src/content/projects-en/${slug}.md`],
+        ['fr/projects', `src/content/projects-fr/${slug}.md`],
       ] as Array<[string, string]>) {
         const expected = sourceFaq(content);
         expect(expected.length).toBeGreaterThan(0);

@@ -52,7 +52,7 @@ const WIRING_SITES: Array<[file: string, markup: string]> = [
   ['src/pages/en/projects/[slug].astro', '<article id="project-content" class="prose">'],
   ['src/pages/projects/volta/[part].astro', '<article id="project-content" class="prose">'],
   ['src/pages/en/projects/volta/[part].astro', '<article id="project-content" class="prose">'],
-  ['src/layouts/Post.astro', '<div class="post-body prose" id="post-content">'],
+  ['src/layouts/Post.astro', '<div class="post-body prose" id="post-content" set:html={rendered} />'],
 ];
 
 describe('prose layer', () => {

@@ -11,6 +11,7 @@
 // visitor can cause.
 
 import { getSessionId } from './beacon';
+import { asLocale } from './i18n';
 
 export const INGEST_ENDPOINT = 'https://geojpakugqlcwyhtnjvv.supabase.co/functions/v1/ingest';
 
@@ -116,7 +117,7 @@ export function buildIngestEvent(
     // no window: tests and non-DOM callers
   }
   try {
-    locale = document.documentElement.lang === 'en' ? 'en' : 'ru';
+    locale = asLocale(document.documentElement.lang);
   } catch {
     // no document
   }

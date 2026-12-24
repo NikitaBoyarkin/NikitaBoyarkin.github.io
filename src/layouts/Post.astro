@@ -11,7 +11,8 @@ import '../styles/blog.css';
 import '../styles/prose.css';
 import '../styles/term-preview.css';
 import { withBase } from '../lib/path';
-import { pick, type Alternates, type Locale } from '../lib/i18n';
+import { localePrefix, pick, type Alternates, type Locale } from '../lib/i18n';
+import { localizeContentLinks } from '../lib/locale-html-links';
 import { categoryLabel } from '../lib/categories';
 import { getCollection } from 'astro:content';
 import { collectGlossarySlugs, buildTermPreviewPayload, serializeTermPreviewPayload } from '../lib/term-preview';
@@ -38,7 +39,7 @@ interface Props {
 }
 
 const { title, date, updated, category, excerpt, slug, image, related = [], backlinks = [], keywords = [], prev = null, next = null, lang = 'ru', counterpartHref, alternates } = Astro.props;
-const rendered = await Astro.slots.render('default');
+const rendered = localizeContentLinks(await Astro.slots.render('default'), lang);
 const readTime = estimateReadTime(rendered.replace(/<[^>]*>/g, ' '));
 
 // Glossary term preview: the linker (`src/lib/glossary-linker.ts`) turned each
@@ -46,10 +47,16 @@ const readTime = estimateReadTime(rendered.replace(/<[^>]*>/g, ' '));
 // actually produced and inlines only their titles + descriptions, so the card
 // never fetches and never ships a term the article does not mention. With JS
 // off the link is unchanged; the card is enhancement, not a dependency.
-const glossaryHrefPrefix = lang === 'en' ? '/en/glossary/' : '/glossary/';
+const glossaryCollections = {
+  ru: 'glossary',
+  en: 'glossary-en',
+  fr: 'glossary-fr',
+} as const;
+const langPrefix = localePrefix(lang);
+const glossaryHrefPrefix = `/${langPrefix}glossary/`;
 const glossarySlugs = collectGlossarySlugs(rendered, glossaryHrefPrefix);
 const glossaryTerms = glossarySlugs.length
-  ? await getCollection(lang === 'en' ? 'glossary-en' : 'glossary', (term) => !term.data.draft)
+  ? await getCollection(glossaryCollections[lang], (term) => !term.data.draft)
   : [];
 const termPreviewPayload = buildTermPreviewPayload(
   glossarySlugs,
@@ -80,7 +87,6 @@ const prevLabel = pick(lang, { ru: '← Предыдущая', en: '← Previous
 const nextLabel = pick(lang, { ru: 'Следующая →', en: 'Next →', fr: 'Suivant →' });
 
 const siteUrl = (Astro.site?.toString() || 'https://nikitaboyarkin.github.io').replace(/\/$/, '');
-const langPrefix = lang === 'en' ? 'en/' : '';
 const articleJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
@@ -111,8 +117,8 @@ const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}${withBase('/')}` },
-    { '@type': 'ListItem', position: 2, name: 'Writing', item: `${siteUrl}${withBase(`${langPrefix}writing/`)}` },
+    { '@type': 'ListItem', position: 1, name: pick(lang, { ru: 'Главная', en: 'Home', fr: 'Accueil' }), item: `${siteUrl}${withBase('/')}` },
+    { '@type': 'ListItem', position: 2, name: pick(lang, { ru: 'Статьи', en: 'Writing', fr: 'Articles' }), item: `${siteUrl}${withBase(`${langPrefix}writing/`)}` },
     { '@type': 'ListItem', position: 3, name: title, item: `${siteUrl}${withBase(`${langPrefix}posts/${slug}/`)}` },
   ],
 };
@@ -165,9 +171,7 @@ const articleJsonLdGraph = { '@context': 'https://schema.org', '@graph': [articl
 
     <InlineTOC lang={lang} html={rendered} />
 
-    <div class="post-body prose" id="post-content">
-      <slot />
-    </div>
+    <div class="post-body prose" id="post-content" set:html={rendered} />
 
     {related.length > 0 && (
       <section class="post-related reveal reveal-delay-2" aria-label={relatedLabel}>
@@ -211,7 +215,7 @@ const articleJsonLdGraph = { '@context': 'https://schema.org', '@graph': [articl
       </nav>
     )}
 
-    <a href={withBase(`${lang === 'en' ? 'en/' : ''}writing/`)} class="post-back">{backLabel}</a>
+    <a href={withBase(`${langPrefix}writing/`)} class="post-back">{backLabel}</a>
 
     <NextStep lang={lang} surface="post_next_step" />
   </article>

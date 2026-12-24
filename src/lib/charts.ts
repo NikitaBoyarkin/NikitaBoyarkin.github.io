@@ -16,7 +16,8 @@ export type ChartType = (typeof CHART_TYPES)[number];
  * A chart label, in every locale the site ships. `fr` is optional on purpose:
  * a chart added for a RU/EN page still renders on a French project page, and
  * `localizedText` falls back to the EN wording rather than to an empty string.
- * The five flagship cases carry an authored `fr`; the rest fall back.
+ * Data labels (categories, series, stages, points) get French wording from
+ * `DATA_LABEL_FR` in `chartForLocale`.
  */
 const localized = z.object({
   ru: z.string().min(1),
@@ -75,18 +76,135 @@ const DATA_LABEL_FR: Record<string, string> = {
   закуски: 'entrées',
   напитки: 'boissons',
   пицца: 'pizzas',
+  // Authored English prose labels (RFM segments, sales-call outcomes, A/B
+  // arms) — a French page should not print English category names either.
+  // Proper nouns, acronyms, model names and snake_case column identifiers stay
+  // as authored.
+  'Accept rate': 'Taux d’acceptation',
+  'Aggregator X': 'Agrégateur X',
+  Anomaly: 'Anomalie',
+  'App Install': 'Installation de l’application',
+  'Assisted': 'Assisté',
+  'At Risk': 'À risque',
+  'Avg sample size vs fixed': 'Taille d’échantillon moyenne vs fixe',
+  'Best effective cost': 'Meilleur coût effectif',
+  'Blended LTV/CAC': 'LTV/CAC global',
+  'Card Ordered': 'Carte commandée',
+  'Card ordered': 'Carte commandée',
+  'Card ordered → First TX': 'Carte commandée → Première TX',
+  'Casual': 'Occasionnels',
+  'Casual Users': 'Utilisateurs occasionnels',
+  'Churn rate': 'Taux de churn',
+  'Control': 'Contrôle',
+  'Control (automated)': 'Contrôle (automatisé)',
+  'Control (generic)': 'Contrôle (générique)',
+  'Cumulative revenue': 'Revenu cumulé',
+  'Digital Newcomers 45+': 'Nouveaux arrivants numériques 45+',
+  'Dormant': 'Endormis',
+  'Dormant Users': 'Utilisateurs endormis',
+  'False-positive rate': 'Taux de faux positifs',
+  'Family Budgeters': 'Budgets familiaux',
+  'Fintech Liquidity': 'Liquidité fintech',
+  'First TX': 'Première TX',
+  'First-touch': 'Premier contact',
+  'Free post-fix': 'Gratuit après correctif',
+  'Free pre-fix': 'Gratuit avant correctif',
+  'Free→Premium': 'Gratuit→Premium',
+  'Global FX Desk': 'Desk FX mondial',
+  'Growth': 'Croissance',
+  'Growth Users': 'Utilisateurs en croissance',
+  'Human-assisted': 'Assistance humaine',
+  'Injected (truth)': 'Injecté (vérité)',
+  'Install → Registration': 'Installation → Inscription',
+  'Interbank Prime': 'Prime interbancaire',
+  'KYC Complete': 'KYC terminé',
+  'KYC Start': 'Début du KYC',
+  'KYC complete': 'KYC terminé',
+  'KYC complete → Card ordered': 'KYC terminé → Carte commandée',
+  'KYC start': 'Début du KYC',
+  'KYC start → KYC complete': 'Début du KYC → KYC terminé',
+  'Last-touch': 'Dernier contact',
+  'Light-touch': 'Contact léger',
+  'Lost': 'Perdus',
+  'Loyal': 'Fidèles',
+  'Naive': 'Naïf',
+  'Needs Attention': 'À surveiller',
+  'Net margin': 'Marge nette',
+  'New': 'Nouveaux',
+  'Overall conversion': 'Conversion globale',
+  'Paid Social': 'Réseaux sociaux payants',
+  'Paid social': 'Réseaux sociaux payants',
+  'Potential': 'Potentiels',
+  'Post-fix': 'Après correctif',
+  'Pre-fix': 'Avant correctif',
+  'Premium Status': 'Statut Premium',
+  'Premium post-fix': 'Premium après correctif',
+  'Premium pre-fix': 'Premium avant correctif',
+  'Processing / support': 'Traitement / support',
+  'Quoted': 'Devis émis',
+  'Recovered (DiD)': 'Récupéré (DiD)',
+  'Regional Bank': 'Banque régionale',
+  'Registration': 'Inscription',
+  'Registration → KYC start': 'Inscription → Début du KYC',
+  'Retention-curve': 'Courbe de rétention',
+  'Revenue': 'Revenu',
+  'Treatment': 'Traitement',
+  'Treatment (segment)': 'Traitement (segment)',
+  'Travelers': 'Voyageurs',
+  'Truth': 'Vérité terrain',
+  'Users': 'Utilisateurs',
+  'Users lost': 'Utilisateurs perdus',
+  'Young Professionals': 'Jeunes professionnels',
+  'naive': 'naïf',
 };
 
-/** A chart's data label in the reader's language (FR from the map, RU/EN as authored). */
+/** Authored Russian data labels in English, for the /en/ chart tree. */
+const DATA_LABEL_EN: Record<string, string> = {
+  '0 · Без приветствия': '0 · No greeting',
+  '1 · Приветствие + согласие': '1 · Greeting + consent',
+  '2 · Оффер': '2 · Offer',
+  '3 · Встреча': '3 · Meeting',
+  '4 · Квалификация': '4 · Qualification',
+  'Шаг 1 · Приветствие + согласие': 'Step 1 · Greeting + consent',
+  'Шаг 2 · Оффер': 'Step 2 · Offer',
+  'Шаг 3 · Встреча': 'Step 3 · Meeting',
+  'Шаг 4 · Квалификация': 'Step 4 · Qualification',
+  Активация: 'Activation',
+  'В зоне риска': 'At risk',
+  'Доля выручки, %': 'Revenue share, %',
+  'Дошёл до оффера и дальше': 'Reached the offer and beyond',
+  Звонки: 'Calls',
+  'Звонков в час': 'Calls per hour',
+  Клиенты: 'Customers',
+  Лояльные: 'Loyal',
+  'Молчание (user: ...)': 'Silence (user: …)',
+  Набрано: 'Dialled',
+  'Нет диалога (мгновенный сброс/автоответчик)': 'No dialogue (instant hang-up/voicemail)',
+  'Нужно внимание': 'Needs attention',
+  'Ответил, но сорвался на шаге 1': 'Answered but dropped at step 1',
+  'Потенциально лояльные': 'Potentially loyal',
+  'Сброс на приветствии (клиент не ответил)': 'Hung up at greeting (no answer)',
+  Спящие: 'Dormant',
+  'Средняя длительность, сек': 'Average duration, s',
+  'Средняя ценность': 'Average value',
+  Чемпионы: 'Champions',
+  десерты: 'desserts',
+  закуски: 'starters',
+  напитки: 'drinks',
+  пицца: 'pizzas',
+};
+
+/** A chart's data label in the reader's language. */
 export function dataLabel(value: string, lang: Locale): string {
-  if (lang !== 'fr') return value;
-  return DATA_LABEL_FR[value] ?? value;
+  if (lang === 'fr') return DATA_LABEL_FR[value] ?? value;
+  if (lang === 'en') return DATA_LABEL_EN[value] ?? value;
+  return value;
 }
 
 /** The chart with its data labels in `lang`. Shallow: titles and descriptions
  *  are already `LocalizedText` and stay untouched. */
 export function chartForLocale(chart: ChartObject, lang: Locale): ChartObject {
-  if (lang !== 'fr') return chart;
+  if (lang === 'ru') return chart;
   const data = chart.data as Record<string, unknown>;
   const localize = (list: unknown) =>
     Array.isArray(list) ? list.map((v) => (typeof v === 'string' ? dataLabel(v, lang) : v)) : list;

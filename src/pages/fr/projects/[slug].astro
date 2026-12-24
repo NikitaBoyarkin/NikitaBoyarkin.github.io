@@ -75,7 +75,7 @@ const allLibrary = await getCollection('library-fr', (l) => !l.data.draft);
 
 const SEGMENT = {
   projects: 'fr/projects',
-  posts: 'posts',
+  posts: 'fr/posts',
   glossary: 'fr/glossary',
   library: 'fr/library',
 } as const;
@@ -109,7 +109,7 @@ const register = (
   }
 };
 register(allProjects, 'projects', (d) => d.description);
-register(allPosts, 'posts', (d) => d.excerpt);
+register(postsFr, 'posts', (d) => d.excerpt);
 register(allGlossary, 'glossary', (d) => d.description);
 register(allLibrary, 'library', (d) => d.author);
 

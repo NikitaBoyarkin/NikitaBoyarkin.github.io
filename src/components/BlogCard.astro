@@ -3,7 +3,7 @@ import '../styles/blog.css';
 import { withBase } from '../lib/path';
 import { formatDate } from '../lib/date';
 import { categoryLabel } from '../lib/categories';
-import { pick, type Locale } from '../lib/i18n';
+import { localePrefix, pick, type Locale } from '../lib/i18n';
 
 interface Props {
   slug: string;
@@ -36,8 +36,8 @@ const {
   filterableTag = false,
 } = Astro.props;
 const minLabel = pick(lang, { ru: 'мин', en: 'min', fr: 'min' });
-// EN posts live at /en/posts/<slug>/ (their own collection); RU at /posts/<slug>/.
-const postHref = lang === 'en' ? withBase(`en/posts/${slug}/`) : withBase(`posts/${slug}/`);
+// Each locale's posts live under its own prefix (`/posts/`, `/en/posts/`, `/fr/posts/`).
+const postHref = withBase(`${localePrefix(lang)}posts/${slug}/`);
 const updatedText = updated
   ? pick(lang, {
       ru: `обновлено ${formatDate(updated, lang)}`,
