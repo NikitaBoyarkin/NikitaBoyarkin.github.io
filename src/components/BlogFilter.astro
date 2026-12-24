@@ -1,24 +1,26 @@
 ---
-// Writing-page toolbar: category filter (existing) + tag filter with counts
+// Writing-page toolbar: category select + text search + tag filter with counts
 // (REQ-034) + 🎲 random post (REQ-035) + keyboard nav (REQ-036).
 //
 // Filtering is client-side over the full post list embedded by the page as
-// <script type="application/json" id="writing-posts-data"> — so a tag click
-// shows ALL matching posts across pagination pages, not just the current page.
-// When no filter is active the static (paginated) list is shown as-is, keeping
-// zero-JS-by-default intact.
+// <script type="application/json" id="writing-posts-data"> — so a pick or a
+// typed query matches ALL posts across pagination pages, not just this page.
+// The category row used to be five buttons; it is one native <select> now,
+// sitting beside a search input in the same pill recipe as the tag select.
+// With no filter active the static (paginated) list stays as-is, so the page
+// is still zero-JS-by-default; the search input ships hidden and JS reveals it.
 import '../styles/blog.css';
 import '../styles/filter-bar.css';
 import { categoryLabel } from '../lib/categories';
+import { pick, type Locale } from '../lib/i18n';
 import Icon from './Icon.astro';
 
 interface Props {
-  lang?: 'ru' | 'en';
+  lang?: Locale;
   tags: { tag: string; count: number }[];
 }
 const { lang = 'ru', tags } = Astro.props;
-const isEn = lang === 'en';
-const allLabel = isEn ? 'All' : 'Все';
+const allLabel = pick(lang, { ru: 'Все', en: 'All', fr: 'Tous' });
 const categoryKeys = ['all', 'decision-log', 'framework', 'guide', 'note'];
 const categories = categoryKeys.map((key) => ({
   key,
@@ -28,25 +30,45 @@ const categories = categoryKeys.map((key) => ({
 // filled two rows of pills, and the phone cap showed a different subset than
 // desktop. A single native <select> holds the whole taxonomy — the OS picker on
 // a phone, a real list on desktop, no focus trap to build.
-const tagsLabel = isEn ? 'Topics' : 'Темы';
-const allTopicsLabel = isEn ? 'All topics' : 'Все темы';
-const randomLabel = isEn ? 'Random post' : 'Случайный пост';
+const tagsLabel = pick(lang, { ru: 'Темы', en: 'Topics', fr: 'Thèmes' });
+const allTopicsLabel = pick(lang, { ru: 'Все темы', en: 'All topics', fr: 'Tous les thèmes' });
+const categorySelectLabel = pick(lang, { ru: 'Тип записи', en: 'Post type', fr: 'Type d’article' });
+const searchLabel = pick(lang, { ru: 'Поиск по статьям', en: 'Search articles', fr: 'Rechercher un article' });
+const searchPlaceholder = pick(lang, {
+  ru: 'Поиск по статьям…',
+  en: 'Search articles…',
+  fr: 'Rechercher un article…',
+});
+const randomLabel = pick(lang, { ru: 'Случайный пост', en: 'Random post', fr: 'Article au hasard' });
 ---
 
-<div class="filter-row reveal reveal-delay-1">
-  {
-    categories.map((cat) => (
-      <button
-        class={`filter-tag ${cat.key === 'all' ? 'active' : ''}`}
-        data-filter={cat.key}
-        aria-pressed={cat.key === 'all' ? 'true' : 'false'}
-        type="button"
-      >
-        <Icon name="filter" size={14} class="pill-icon" />
-        {cat.label}
-      </button>
-    ))
-  }
+<div class="filter-row writing-toolbar reveal reveal-delay-1">
+  <span class="tag-select category-select">
+    <label class="visually-hidden" for="category-filter">{categorySelectLabel}</label>
+    <Icon name="filter" size={14} class="pill-icon" />
+    <select id="category-filter" class="tag-select-input" data-category-select>
+      {
+        categories.map((cat) => (
+          <option value={cat.key} selected={cat.key === 'all'}>
+            {cat.label}
+          </option>
+        ))
+      }
+    </select>
+  </span>
+  <span class="tag-select writing-search" hidden>
+    <label class="visually-hidden" for="writing-search">{searchLabel}</label>
+    <Icon name="search" size={14} class="pill-icon" />
+    <input
+      id="writing-search"
+      class="writing-search-input"
+      type="search"
+      data-search-input
+      placeholder={searchPlaceholder}
+      autocomplete="off"
+      spellcheck="false"
+    />
+  </span>
   <button id="random-post" class="random-post" type="button" hidden>
     🎲 {randomLabel}
   </button>
@@ -91,14 +113,15 @@ const randomLabel = isEn ? 'Random post' : 'Случайный пост';
   };
 
   function init() {
-    const filterTags = document.querySelectorAll<HTMLButtonElement>('.filter-tag[data-filter]');
+    const categorySelect = document.querySelector<HTMLSelectElement>('[data-category-select]');
+    const searchInput = document.querySelector<HTMLInputElement>('[data-search-input]');
+    const searchWrap = document.querySelector<HTMLElement>('.writing-search');
     const tagSelect = document.querySelector<HTMLSelectElement>('[data-tag-select]');
     const statusEl = document.getElementById('blog-filter-status');
     const dataEl = document.getElementById('writing-posts-data');
     const listEl = document.getElementById('blog-list');
     const paginationEl = document.querySelector<HTMLElement>('.pagination');
     const randomBtn = document.getElementById('random-post');
-    const isEn = document.documentElement.lang === 'en';
 
     let allPosts: Post[] = [];
     if (dataEl) {
@@ -111,11 +134,13 @@ const randomLabel = isEn ? 'Random post' : 'Случайный пост';
 
     let activeCategory = 'all';
     let activeTag: string | null = null;
+    let activeQuery = '';
 
-    /** The list's state in the shape the URL module reads and writes. The blog
-        has no text search and no A–Z strip, so those two axes stay empty. */
+    /** The list's state in the shape the URL module reads and writes. Category
+        lives in the hash, the typed query in `?q=` — one writer for both. The
+        blog has no A–Z strip, so that axis stays empty. */
     function currentFacets() {
-      return { category: activeCategory, tag: activeTag, letter: null, query: '' };
+      return { category: activeCategory, tag: activeTag, letter: null, query: activeQuery };
     }
 
     /** Mirror the state into the URL with `replaceState`: a chip refines the
@@ -126,8 +151,12 @@ const randomLabel = isEn ? 'Random post' : 'Случайный пост';
       if (next !== now) history.replaceState(null, '', next);
     }
 
+    // The select owns the taxonomy, so "does this category exist" is a question
+    // about its options — the same list the reader can pick from.
     const categoryExists = (key: string): boolean =>
-      key === ALL_CATEGORY || Array.from(filterTags).some((t) => t.dataset.filter === key);
+      key === ALL_CATEGORY ||
+      (categorySelect !== null &&
+        Array.from(categorySelect.options).some((o) => o.value === key));
     // The select owns the taxonomy, so "does this tag exist" is a question about
     // its options — the same list the reader can pick from.
     const tagExists = (tag: string): boolean =>
@@ -155,34 +184,53 @@ const randomLabel = isEn ? 'Random post' : 'Случайный пост';
     }
 
     function statusText(n: number, filter: string): string {
-      if (isEn) {
+      // `<html lang>` is the only locale signal available to a bundled script.
+      const htmlLang = document.documentElement.lang;
+      if (htmlLang === 'fr') {
+        return filter === 'all' ? `${n} articles affichés` : `${n} articles dans ${filter}`;
+      }
+      if (htmlLang === 'en') {
         return filter === 'all' ? `${n} posts shown` : `${n} posts in ${filter}`;
       }
       return filter === 'all' ? `Показано записей: ${n}` : `Показано записей в «${filter}»: ${n}`;
     }
 
     function applyFilter() {
+      const query = activeQuery.trim().toLowerCase();
       const filtered = allPosts.filter(
         (p) =>
           (activeCategory === 'all' || p.category === activeCategory) &&
-          (activeTag === null || p.tags.includes(activeTag)),
+          (activeTag === null || p.tags.includes(activeTag)) &&
+          // Title, excerpt, badge and tags: the fields a reader can actually
+          // see on a card. A query refines the current category/tag instead of
+          // resetting them — the three axes compose.
+          (!query ||
+            [p.title, p.excerpt, p.categoryLabel, ...p.tags]
+              .join(' ')
+              .toLowerCase()
+              .includes(query)),
       );
 
-      filterTags.forEach((t) => {
-        const isActive = t.dataset.filter === activeCategory;
-        t.classList.toggle('active', isActive);
-        t.setAttribute('aria-pressed', String(isActive));
-      });
-      // The select shows the state instead of carrying it: a category click
-      // clears the tag, so the control must fall back to "all topics". The
-      // wrapper also takes the accent border while a tag is live, the same cue
-      // the category row uses.
+      // The select shows the state instead of carrying it: a tag or search pick
+      // leaves the category at "all", so the control must follow. Its wrapper
+      // takes the accent border while a coarse facet is live, like the tag pill.
+      if (categorySelect && categorySelect.value !== activeCategory) {
+        categorySelect.value = activeCategory;
+      }
+      categorySelect
+        ?.closest('.category-select')
+        ?.classList.toggle('is-active', activeCategory !== 'all');
+      // Same for the tag pill: a category pick clears the tag, so the control
+      // falls back to "all topics"; its wrapper takes the accent border while
+      // a tag is live, the cue the category select uses too.
       if (tagSelect && tagSelect.value !== (activeTag ?? '')) {
         tagSelect.value = activeTag ?? '';
       }
       tagSelect?.closest('.tag-select')?.classList.toggle('is-active', activeTag !== null);
+      searchWrap?.classList.toggle('is-active', activeQuery.trim() !== '');
 
-      const isFiltered = activeCategory !== 'all' || activeTag !== null;
+      const isFiltered =
+        activeCategory !== 'all' || activeTag !== null || activeQuery.trim() !== '';
       if (listEl) listEl.hidden = isFiltered;
       if (paginationEl) paginationEl.hidden = isFiltered;
 
@@ -198,7 +246,12 @@ const randomLabel = isEn ? 'Random post' : 'Случайный пост';
           listEl?.insertAdjacentElement('afterend', results);
         }
         results.innerHTML = filtered.map(cardHtml).join('');
-        if (statusEl) statusEl.textContent = statusText(filtered.length, activeTag ?? activeCategory);
+        if (statusEl) {
+          statusEl.textContent = statusText(
+            filtered.length,
+            activeQuery.trim() || activeTag || activeCategory,
+          );
+        }
       } else {
         if (results) results.remove();
         const n = listEl ? listEl.querySelectorAll('.blog-card').length : 0;
@@ -208,19 +261,30 @@ const randomLabel = isEn ? 'Random post' : 'Случайный пост';
       if (isFiltered) {
         track('filter_applied', {
           tag: activeTag ?? activeCategory,
+          query: activeQuery.trim().slice(0, 100),
           results_count: filtered.length,
           surface: 'writing',
         });
       }
     }
 
-    filterTags.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        activeCategory = btn.dataset.filter || 'all';
-        activeTag = null;
-        applyFilter();
-        syncUrl();
-      });
+    // Category: one select instead of five buttons. It clears the tag (the two
+    // coarse facets were always mutually exclusive) but keeps the typed query —
+    // a query refines whatever the reader has already narrowed down.
+    categorySelect?.addEventListener('change', () => {
+      activeCategory = categorySelect.value || 'all';
+      activeTag = null;
+      applyFilter();
+      syncUrl();
+    });
+
+    // Text search over the same embedded post list. No debounce: the set is
+    // ~26 records, so filtering on each keystroke is cheaper than a timer and
+    // the result count tracks the field exactly (same as GlossaryFilter).
+    searchInput?.addEventListener('input', () => {
+      activeQuery = searchInput.value;
+      applyFilter();
+      syncUrl();
     });
 
     tagSelect?.addEventListener('change', () => {
@@ -242,13 +306,15 @@ const randomLabel = isEn ? 'Random post' : 'Случайный пост';
       activeTag = null;
       applyFilter();
       // The badge lives inside the list `applyFilter()` hides, so the clicked
-      // control is gone by now and focus fell to <body>. Hand it to the chip
+      // control is gone by now and focus fell to <body>. Hand it to the select
       // that carries the filter the visitor just applied.
-      document
-        .querySelector<HTMLElement>(`.filter-tag[data-filter="${category}"]`)
-        ?.focus();
+      categorySelect?.focus();
       syncUrl();
     });
+
+    // Search ships hidden so a no-JS visitor never meets a field that cannot
+    // answer; the same progressive-enhancement rule as the 🎲 button below.
+    if (searchWrap) searchWrap.hidden = false;
 
     // 🎲 Random post (REQ-035). Hidden until JS runs — a no-JS visitor sees a
     // clean static list, not a dead button (progressive enhancement).
@@ -291,9 +357,11 @@ const randomLabel = isEn ? 'Random post' : 'Случайный пост';
           e.preventDefault();
           activeCategory = 'all';
           activeTag = null;
+          activeQuery = '';
+          if (searchInput) searchInput.value = '';
           applyFilter();
           syncUrl();
-          document.querySelector<HTMLElement>('.filter-tag[data-filter="all"]')?.focus();
+          categorySelect?.focus();
         }
       }
     });
@@ -307,10 +375,14 @@ const randomLabel = isEn ? 'Random post' : 'Случайный пост';
       const next = {
         category: categoryExists(url.category) ? url.category : 'all',
         tag: url.tag !== null && tagExists(url.tag) ? url.tag : null,
+        query: url.query,
       };
-      const changed = next.category !== activeCategory || next.tag !== activeTag;
+      const changed =
+        next.category !== activeCategory || next.tag !== activeTag || next.query !== activeQuery;
       activeCategory = next.category;
       activeTag = next.tag;
+      activeQuery = next.query;
+      if (searchInput && searchInput.value !== activeQuery) searchInput.value = activeQuery;
       if (changed) applyFilter();
     }
 

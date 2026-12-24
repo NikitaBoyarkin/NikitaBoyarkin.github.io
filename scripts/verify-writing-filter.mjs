@@ -134,6 +134,40 @@ try {
     .evaluate((el) => Math.round(el.getBoundingClientRect().top));
   check('first result sits at the top of the list, not below the fold', firstTop < 1500, `top=${firstTop}px`);
 
+  // ---- Category select + text search: one control per axis ----------------
+  await page.goto(`${baseUrl}${path}`, { waitUntil: 'networkidle', timeout: 30000 });
+  const categorySelect = page.locator('[data-category-select]');
+  check('one category select on the page', (await categorySelect.count()) === 1);
+  check(
+    'no category chip buttons left',
+    (await page.locator('.filter-row .filter-tag[data-filter]').count()) === 0,
+  );
+  const searchInput = page.locator('[data-search-input]');
+  check('one search field on the page', (await searchInput.count()) === 1);
+  check('search field is live after JS', await searchInput.isVisible());
+
+  // A real word from the embedded list, so the query cannot be a fixture that
+  // silently matches nothing.
+  const needle = await page.locator('#writing-posts-data').evaluate((el) => {
+    const posts = JSON.parse(el.textContent || '[]');
+    return String(posts[0]?.title || '').split(/\s+/)[0] || '';
+  });
+  if (needle) {
+    await searchInput.fill(needle);
+    await page.waitForTimeout(200);
+    const searchCards = await page.locator('#blog-filter-results .blog-card').count();
+    check('typed query filters the archive', searchCards > 0, `${needle} → ${searchCards} cards`);
+    const q = new URL(page.url()).searchParams.get('q');
+    check('query is mirrored into ?q=', q === needle, JSON.stringify(q));
+    await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForTimeout(200);
+    check(
+      'reload restores the typed query',
+      (await page.locator('#blog-filter-results .blog-card').count()) === searchCards &&
+        (await page.locator('[data-search-input]').inputValue()) === needle,
+    );
+  }
+
   // Category badge on a card: must filter, not navigate.
   await page.goto(`${baseUrl}${path}`, { waitUntil: 'networkidle', timeout: 30000 });
   const badge = page.locator('.blog-card [data-card-category]').first();
@@ -147,9 +181,8 @@ try {
   const badgeStatus = (await page.locator('#blog-filter-status').textContent())?.trim() ?? '';
   check('badge status reflects the category', category ? badgeStatus.includes(category) : true, JSON.stringify(badgeStatus));
 
-  // URL state: the blog has no text search (`BlogFilter.astro` `currentFacets`
-  // keeps `query` empty), so its only URL channel is the hash. A reload of the
-  // URL the reader is on must rebuild the filtered view, not the full list.
+  // URL state: category in the hash, typed text in `?q=`. A reload of the URL
+  // the reader is on must rebuild the filtered view, not the full list.
   const hashNow = await page.evaluate(() => location.hash);
   await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
   await page.waitForTimeout(300);

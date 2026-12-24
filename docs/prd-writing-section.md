@@ -25,12 +25,13 @@
 
 Route `/writing/` (RU, `src/pages/writing/[...page].astro`), paginated 10/page (`PER_PAGE`, `src/lib/posts.ts:9`). 24 RU posts → 3 pages; 2 EN posts → 1 page (`/en/writing/`).
 
-`BlogFilter.astro` renders two surfaces above the card grid:
+`BlogFilter.astro` renders three surfaces above the card grid:
 
 | Surface | Markup | Status |
 |---|---|---|
-| Category row | `.filter-tag[data-filter]` — Все / Журнал решений / Фреймворки / Гайды / Заметки | `[V]` filters correctly |
-| Topic ("Темы:") row | `.filter-tag.tag-chip[data-tag]` — 16 recurring chips + 31 single-use behind "Все теги" | `[V]` filter *logic* correct; was **visually broken** |
+| Category control | `[data-category-select]` — one native select for Все / Журнал решений / Фреймворки / Гайды / Заметки | `[V]` filters correctly |
+| Search field | `[data-search-input]` — title/excerpt/category/tags, mirrored into `?q=` | `[V]` filters correctly |
+| Topic ("Темы:") row | one native `[data-tag-select]` holding the whole taxonomy with counts | `[V]` filters correctly (was a wall of chips) |
 
 Client-side filtering runs over the full post list embedded as JSON (`#writing-posts-data`, `writing/[...page].astro:113`). Results render into `#blog-filter-results`, inserted after `#blog-list` (`BlogFilter.astro:175–189`). URL hash syncs and is restored on load (`BlogFilter.astro:285–299`).
 

@@ -106,6 +106,54 @@
   }
 }
 
+/* Writing toolbar: the five category buttons became one native select in the
+   same pill, and a text search sits beside it. `.tag-select` above supplies the
+   border, hover/focus cue and (for the select) the caret. Because it sets an
+   author `display`, the hidden search field needs its own rule — UA `[hidden]`
+   would lose the cascade the same way `.blog-list[hidden]` did. */
+.tag-select[hidden] {
+  display: none;
+}
+
+/* No list behind a search field, so no caret. It grows to fill the row and
+   leaves the 🎲 button at the right edge. */
+.writing-search {
+  flex: 1 1 12rem;
+}
+
+.writing-search::after {
+  display: none;
+}
+
+.writing-search-input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-normal);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: text;
+}
+
+.writing-search-input::placeholder {
+  color: var(--text-muted);
+}
+
+/* Same live-filter cue as a chosen tag: accent border, body ink. */
+.writing-search.is-active {
+  border-color: var(--text-accent);
+}
+
+@media (max-width: 599px) {
+  .writing-search-input {
+    font-size: 1rem;
+  }
+}
+
 /* Glossary search + A–Z strip. Both are progressive enhancement: the input is
    inert without JS (the static grouped list is still complete) and the strip
    ships `hidden`, filled in by GlossaryFilter from the letters actually

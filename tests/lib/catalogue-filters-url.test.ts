@@ -51,7 +51,7 @@ for (const [name, source] of [
   });
 }
 
-describe('glossary filters — the two axes the blog does not have', () => {
+describe('glossary filters — the letter axis the blog does not have', () => {
   it('carries the search text and the letter into the URL', () => {
     // `?q=` for the typed term, `#letter-…` for the strip.
     expect(GLOSSARY).toMatch(/query: activeQuery/);
@@ -59,8 +59,14 @@ describe('glossary filters — the two axes the blog does not have', () => {
     expect(GLOSSARY).toMatch(/searchInput\.value = activeQuery/);
   });
 
-  it('leaves the blog without a search or letter axis', () => {
-    expect(BLOG).toMatch(/letter: null, query: ''/);
-    expect(BLOG).not.toMatch(/type="search"/);
+  it('gives the blog a search axis, but no letter strip and no category chips', () => {
+    // The five category buttons became one select; search is the second axis
+    // on this toolbar, and both channels go through the shared URL module.
+    expect(BLOG).toMatch(/letter: null, query: activeQuery/);
+    expect(BLOG).toMatch(/data-category-select/);
+    expect(BLOG).toMatch(/data-search-input/);
+    expect(BLOG).toMatch(/type="search"/);
+    expect(BLOG).not.toMatch(/data-filter=/);
+    expect(BLOG).not.toMatch(/letter: activeLetter/);
   });
 });
