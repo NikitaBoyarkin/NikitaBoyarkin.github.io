@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { projectRank, projectTracks } from "./projects";
+import type { Locale } from "./i18n";
 
 /**
  * The /demos/ hub's data layer.
@@ -58,7 +59,7 @@ export const DEMO_DESCRIPTION_OVERRIDES: Record<string, string> = {
   "trino-federation": "Две витрины DuckDB, соединённые одним federated-запросом Trino.",
 };
 
-const OTHER_LABELS = { ru: "Прочее", en: "Other" } as const;
+const OTHER_LABELS = { ru: "Прочее", en: "Other", fr: "Autres" } as const;
 
 /** A demo found on disk. `href` is site-relative and has NOT been through `withBase()`. */
 export interface ScannedDemo {
@@ -240,7 +241,7 @@ export function attachCases(
  * Within a track the portfolio's own `PROJECT_ORDER` wins, so the hub reads in
  * the same sequence as `/projects/`; unassigned boards sort by slug.
  */
-export function groupDemos(demos: readonly DemoEntry[], lang: "ru" | "en" = "ru"): DemoGroup[] {
+export function groupDemos(demos: readonly DemoEntry[], lang: Locale = "ru"): DemoGroup[] {
   const rank = (demo: DemoEntry) =>
     demo.caseSlug ? projectRank(demo.caseSlug) : Number.MAX_SAFE_INTEGER;
   const inGroup = (track: string | null) =>

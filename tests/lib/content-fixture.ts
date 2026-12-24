@@ -22,8 +22,9 @@ export const CONTENT_ROOT = join(__dirname, "..", "..", "src", "content");
 export const COLLECTIONS: Record<Locale, CollectionName[]> = {
   ru: ["projects", "posts", "glossary", "volta-parts", "library"],
   en: ["projects-en", "posts-en", "glossary-en", "volta-parts-en", "library-en"],
+  fr: ["projects-fr", "posts-fr", "glossary-fr", "volta-parts-fr", "library-fr"],
 };
-const FALLBACK: Record<Locale, Locale> = { ru: "en", en: "ru" };
+const FALLBACK: Record<Locale, Locale> = { ru: "en", en: "ru", fr: "ru" };
 
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
 

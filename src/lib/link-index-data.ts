@@ -19,12 +19,13 @@ import {
 const COLLECTIONS: Record<Locale, CollectionName[]> = {
   ru: ["projects", "posts", "glossary", "volta-parts", "library"],
   en: ["projects-en", "posts-en", "glossary-en", "volta-parts-en", "library-en"],
+  fr: ["projects-fr", "posts-fr", "glossary-fr", "volta-parts-fr", "library-fr"],
 };
 
 // The other locale is loaded too: an EN note that names a RU-only post must
 // resolve to that post's page rather than vanish (the documented `related`
 // convention). Those nodes never enter the EN orphan set.
-const FALLBACK: Record<Locale, Locale> = { ru: "en", en: "ru" };
+const FALLBACK: Record<Locale, Locale> = { ru: "en", en: "ru", fr: "ru" };
 
 const cache = new Map<Locale, Promise<LinkIndex>>();
 

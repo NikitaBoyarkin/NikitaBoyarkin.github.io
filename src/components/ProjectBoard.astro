@@ -17,9 +17,10 @@ import {
   trackCounts,
 } from '../lib/projects';
 import type { StarPreview } from '../lib/projects';
+import { asLocale, pick, type Locale } from '../lib/i18n';
 
 interface Props {
-  collection?: 'projects' | 'projects-en';
+  collection?: 'projects' | 'projects-en' | 'projects-fr';
   linkPrefix?: string;
   /** Role-landing subset: render only these slugs, in this order. */
   slugs?: readonly string[];
@@ -52,7 +53,7 @@ interface Props {
 }
 const { collection = 'projects', linkPrefix = '', slugs, ordered = false, starPreview = 'result', grouped = false, groupByYear: yearGrouped = false, sphereFilter = false, idPrefix = '' } = Astro.props;
 const p = idPrefix ? `${idPrefix}-` : '';
-const lang: 'ru' | 'en' = linkPrefix.startsWith('en/') ? 'en' : 'ru';
+const lang: Locale = asLocale(linkPrefix.replace(/\/$/, ''));
 
 const all = sortByProjectOrder(await getCollection(collection, (p) => !p.data.draft));
 // `slugs` picks the membership, not the rendering order: the grid below is
@@ -160,7 +161,7 @@ const sphereChips = sphereFilter ? projectSphereFilters(projects.map(({ id }) =>
       and say the same thing twice. */}
   {!sectioned && (
     <h2 id={`${p}projects-heading`} class="visually-hidden">
-      {lang === 'en' ? 'All projects' : 'Все проекты'}
+      {pick(lang, { ru: 'Все проекты', en: 'All projects', fr: 'Tous les projets' })}
     </h2>
   )}
 
@@ -184,17 +185,17 @@ const sphereChips = sphereFilter ? projectSphereFilters(projects.map(({ id }) =>
             <>
               <span class="board-sort">
                 <label class="visually-hidden" for={`${p}board-sort`}>
-                  {lang === 'en' ? 'Project order' : 'Порядок проектов'}
+                  {pick(lang, { ru: 'Порядок проектов', en: 'Project order', fr: 'Ordre des projets' })}
                 </label>
                 <select id={`${p}board-sort`} class="board-sort-select" data-board-sort>
                   <option value="curated">
-                    {lang === 'en' ? 'Curated order' : 'Кураторский порядок'}
+                    {pick(lang, { ru: 'Кураторский порядок', en: 'Curated order', fr: 'Ordre éditorial' })}
                   </option>
-                  <option value="new">{lang === 'en' ? 'Newest first' : 'Сначала новые'}</option>
+                  <option value="new">{pick(lang, { ru: 'Сначала новые', en: 'Newest first', fr: 'Plus récents d\u2019abord' })}</option>
                 </select>
               </span>
               <button class="filter-tag" id={`${p}board-reset`} data-board-reset data-analytics="projects_reset" type="button">
-                {lang === 'en' ? 'Reset order' : 'Сбросить порядок'}
+                {pick(lang, { ru: 'Сбросить порядок', en: 'Reset order', fr: 'Réinitialiser l\u2019ordre' })}
               </button>
             </>
           )
@@ -205,8 +206,8 @@ const sphereChips = sphereFilter ? projectSphereFilters(projects.map(({ id }) =>
           role="status"
           aria-live="polite"
           data-board-hint
-          data-saved={lang === 'en' ? 'Order saved' : 'Порядок сохранён'}
-          data-reset={lang === 'en' ? 'Reset to default' : 'Порядок сброшен'}></span>
+          data-saved={pick(lang, { ru: 'Порядок сохранён', en: 'Order saved', fr: 'Ordre enregistré' })}
+          data-reset={pick(lang, { ru: 'Порядок сброшен', en: 'Reset to default', fr: 'Ordre réinitialisé' })}></span>
       </span>
     </ProjectFilter>
   </div>
@@ -220,13 +221,17 @@ const sphereChips = sphereFilter ? projectSphereFilters(projects.map(({ id }) =>
       because there is nothing to reset to. */}
   {projects.length === 0 ? (
     <p id={`${p}project-empty`} class="project-empty" data-project-empty>
-      {lang === 'en' ? 'No projects yet.' : 'Проектов пока нет.'}
+      {pick(lang, { ru: 'Проектов пока нет.', en: 'No projects yet.', fr: 'Aucun projet pour l\u2019instant.' })}
     </p>
   ) : (
     <p id={`${p}project-empty`} class="project-empty" data-project-empty hidden>
-      {lang === 'en' ? 'No projects match these filters.' : 'Под выбранные фильтры нет проектов.'}{' '}
+      {pick(lang, {
+        ru: 'Под выбранные фильтры нет проектов.',
+        en: 'No projects match these filters.',
+        fr: 'Aucun projet ne correspond à ces filtres.',
+      })}{' '}
       <button class="filter-tag" id={`${p}project-empty-reset`} data-empty-reset type="button">
-        {lang === 'en' ? 'Reset filters' : 'Сбросить фильтры'}
+        {pick(lang, { ru: 'Сбросить фильтры', en: 'Reset filters', fr: 'Réinitialiser les filtres' })}
       </button>
     </p>
   )}
@@ -236,7 +241,7 @@ const sphereChips = sphereFilter ? projectSphereFilters(projects.map(({ id }) =>
       nav at all. A short row that fits needs none either: the module measures
       the overflow and keeps itself `hidden`. Rendered *before* the list, or the
       controls sit behind every card's tab stops. */}
-  {!sectioned && <CarouselNav track="projects" label={lang === 'en' ? 'Projects' : 'Проекты'} lang={lang} />}
+  {!sectioned && <CarouselNav track="projects" label={pick(lang, { ru: 'Проекты', en: 'Projects', fr: 'Projets' })} lang={lang} />}
 
   {
     /* The grid id is namespaced. `/hire/` renders two boards (the HR lane's
@@ -278,6 +283,7 @@ const sphereChips = sphereFilter ? projectSphereFilters(projects.map(({ id }) =>
 
 <script>
   import { track } from '../lib/analytics';
+  import { asLocale, pick, type Locale } from '../lib/i18n';
   import {
     ALL_SPHERES,
     ALL_TOOLS,
@@ -312,11 +318,12 @@ const sphereChips = sphereFilter ? projectSphereFilters(projects.map(({ id }) =>
     // Arrow-key movement over this board's visible grid. Bound per board so
     // `/hire/`'s three boards never hand focus to each other's cards.
     initBoardNav(root);
-    const lang: 'ru' | 'en' = document.documentElement.lang === 'en' ? 'en' : 'ru';
-    const noToolInTrack =
-      lang === 'en'
-        ? 'No projects use this tool in this category'
-        : 'Нет проектов с этим инструментом в этой категории';
+    const lang: Locale = asLocale(document.documentElement.lang);
+    const noToolInTrack = pick(lang, {
+      ru: 'Нет проектов с этим инструментом в этой категории',
+      en: 'No projects use this tool in this category',
+      fr: 'Aucun projet de cette catégorie n\u2019utilise cet outil',
+    });
     const hintEl = root.querySelector<HTMLElement>('[data-board-hint]');
     const resetBtn = root.querySelector<HTMLElement>('[data-board-reset]');
     const emptyEl = root.querySelector<HTMLElement>('[data-project-empty]');
@@ -363,7 +370,11 @@ const sphereChips = sphereFilter ? projectSphereFilters(projects.map(({ id }) =>
     let activeSort: string = CURATED;
 
     function statusText(n: number): string {
-      return lang === 'en' ? `${n} projects shown` : `Показано проектов: ${n}`;
+      return pick(lang, {
+        ru: `Показано проектов: ${n}`,
+        en: `${n} projects shown`,
+        fr: `Projets affichés\u00a0: ${n}`,
+      });
     }
 
     // Apply all three facets; returns the number of visible cards.

@@ -14,13 +14,15 @@
 // `g h` / `g p` / `g w` sequences were considered and left out: the header rail
 // and the search field already reach every section in one action, so a second
 // hidden path would only add a shortcut nobody discovers.
+import type { Locale } from './i18n';
+
 export interface ShortcutRow {
   /** The key or key group, rendered in a `<kbd>`. */
   keys: string;
   label: string;
 }
 
-const ROWS: Record<'ru' | 'en', ShortcutRow[]> = {
+const ROWS: Record<Locale, ShortcutRow[]> = {
   ru: [
     { keys: '?', label: 'Этот список' },
     { keys: '/', label: 'Поиск по сайту' },
@@ -37,11 +39,19 @@ const ROWS: Record<'ru' | 'en', ShortcutRow[]> = {
     { keys: 'Esc', label: 'Close a panel or clear a filter' },
     { keys: '⌥⌘W', label: 'Close every tab but this one' },
   ],
+  fr: [
+    { keys: '?', label: 'Cette liste' },
+    { keys: '/', label: 'Rechercher sur le site' },
+    { keys: '← → ↑ ↓', label: 'Se déplacer entre les cartes de projets' },
+    { keys: 'Enter', label: 'Ouvrir la carte sélectionnée' },
+    { keys: 'Esc', label: 'Fermer un panneau ou réinitialiser un filtre' },
+    { keys: '⌥⌘W', label: 'Fermer tous les onglets sauf celui-ci' },
+  ],
 };
 
 /** The rows the dialog renders. Pure, so the test can hold the localised copy
  *  without a DOM. */
-export function shortcutRows(lang: 'ru' | 'en'): ShortcutRow[] {
+export function shortcutRows(lang: Locale): ShortcutRow[] {
   return ROWS[lang];
 }
 

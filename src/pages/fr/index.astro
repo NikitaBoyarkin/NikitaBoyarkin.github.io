@@ -1,0 +1,50 @@
+---
+// `/fr/` — the gate, see `src/pages/index.astro`.
+import Base from '../../layouts/Base.astro';
+import HomeNewTab from '../../components/HomeNewTab.astro';
+import { withBase } from '../../lib/path';
+
+// Person only: the `ItemList` of all projects would no longer describe this
+// page (the gate lists no projects), and each role version now owns its own
+// canonical URL and its own structured data.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Nikita Boyarkin',
+  url: 'https://nikitaboyarkin.github.io/fr/',
+  jobTitle: 'Analyste produit',
+  sameAs: [
+    'https://github.com/NikitaBoyarkin',
+    'https://www.linkedin.com/in/nikita-boyarkin',
+  ],
+  hasOccupation: { '@type': 'Occupation', name: 'Analyste produit' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'UMC' },
+  knowsAbout: [
+    'A/B testing',
+    'Product analytics',
+    'Retention analysis',
+    'Customer segmentation (RFM)',
+    'SQL',
+    'Python',
+    'Data visualization',
+  ],
+  speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1'] },
+};
+
+/** See `src/pages/index.astro` — `/fr/` is the same new-tab surface. */
+---
+
+<Base
+  title="Nikita Boyarkin | Analyste produit"
+  description="Portfolio de Nikita Boyarkin — analyste produit. Trois versions pour trois lecteurs : tri rapide, résultat, méthodologie."
+  ogImage="/images/og/portfolio-graph-v2.png"
+  ogImageAlt="Graphe du contenu du portfolio : projets, articles et thèmes reliés par de vrais liens. Nikita Boyarkin — analyste produit et données."
+  canonical={withBase('fr/')}
+  activeNav="home"
+  lang="fr"
+  alternates={{ ru: withBase('/'), en: withBase('en/'), fr: withBase('fr/') }}
+  bleed
+  jsonLd={jsonLd}
+>
+  <HomeNewTab lang="fr" />
+</Base>

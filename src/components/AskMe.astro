@@ -6,15 +6,18 @@
 // wrapped with withBase here so the corpus stays base-agnostic.
 import { withBase } from "../lib/path";
 import { QA_CORPUS } from "../lib/qa-corpus";
+import { pick, type Locale } from "../lib/i18n";
 import MorphIcon from "morphicons/astro";
 
 interface Props {
-  lang?: "ru" | "en";
+  lang?: Locale;
 }
 const { lang = "ru" } = Astro.props;
 const isEn = lang === "en";
 
 // Only the current locale's pairs are shipped to the client (halves the payload).
+// The corpus in src/lib/qa-corpus.ts is authored in RU and EN; a FR locale gets
+// the default set until the corpus carries a third translation.
 const pairs = QA_CORPUS.map((p) => ({
   id: p.id,
   keywords: p.keywords,
@@ -30,26 +33,46 @@ const pairs = QA_CORPUS.map((p) => ({
 const SUGGEST_IDS = ["who", "ab-testing", "sql", "volta", "contact"];
 
 const i18n = {
-  title: isEn ? "Ask me" : "Спроси меня",
-  subtitle: isEn
-    ? "Answers about my skills, projects and experience."
-    : "Отвечаю о навыках, проектах и опыте.",
-  placeholder: isEn ? "e.g. A/B testing, SQL, contact…" : "напр. A/B-тесты, SQL, контакты…",
-  hint: isEn ? "Type a question and press Enter · Esc to close" : "Введите вопрос и нажмите Enter · Esc — закрыть",
-  suggestionsLabel: isEn ? "Try:" : "Попробуйте:",
-  fallbackTitle: isEn ? "No exact match" : "Точного совпадения нет",
-  fallbackText: isEn
-    ? "Try one of the topics below, or write to me directly."
-    : "Попробуйте одну из тем ниже или напишите мне напрямую.",
-  openLabel: isEn ? "Open ask-me panel" : "Открыть панель «Спроси меня»",
+  title: pick(lang, { ru: "Спроси меня", en: "Ask me", fr: "Demandez-moi" }),
+  subtitle: pick(lang, {
+    ru: "Отвечаю о навыках, проектах и опыте.",
+    en: "Answers about my skills, projects and experience.",
+    fr: "Je réponds sur mes compétences, mes projets et mon parcours.",
+  }),
+  placeholder: pick(lang, {
+    ru: "напр. A/B-тесты, SQL, контакты…",
+    en: "e.g. A/B testing, SQL, contact…",
+    fr: "ex. tests A/B, SQL, contacts…",
+  }),
+  hint: pick(lang, {
+    ru: "Введите вопрос и нажмите Enter · Esc — закрыть",
+    en: "Type a question and press Enter · Esc to close",
+    fr: "Tapez une question puis Entrée · Échap pour fermer",
+  }),
+  suggestionsLabel: pick(lang, { ru: "Попробуйте:", en: "Try:", fr: "Essayez\u00a0:" }),
+  fallbackTitle: pick(lang, {
+    ru: "Точного совпадения нет",
+    en: "No exact match",
+    fr: "Aucune correspondance exacte",
+  }),
+  fallbackText: pick(lang, {
+    ru: "Попробуйте одну из тем ниже или напишите мне напрямую.",
+    en: "Try one of the topics below, or write to me directly.",
+    fr: "Essayez l’un des sujets ci-dessous, ou écrivez-moi directement.",
+  }),
+  openLabel: pick(lang, {
+    ru: "Открыть панель «Спроси меня»",
+    en: "Open ask-me panel",
+    fr: "Ouvrir le panneau «\u00a0Demandez-moi\u00a0»",
+  }),
   // Visible label on the toggle (≥640px). Kept inside `openLabel` so the
   // accessible name still contains the visible text (WCAG 2.5.3).
-  ctaOpen: isEn ? "Ask me" : "Спроси меня",
-  closeLabel: isEn ? "Close" : "Закрыть",
-  answerLabel: isEn ? "Answer" : "Ответ",
+  ctaOpen: pick(lang, { ru: "Спроси меня", en: "Ask me", fr: "Demandez-moi" }),
+  closeLabel: pick(lang, { ru: "Закрыть", en: "Close", fr: "Fermer" }),
+  answerLabel: pick(lang, { ru: "Ответ", en: "Answer", fr: "Réponse" }),
   // The field's accessible name. It used to be the placeholder, which reads
   // as example content ("напр. A/B-тесты…") rather than as the field's job.
-  inputLabel: isEn ? "Your question" : "Ваш вопрос",
+  inputLabel: pick(lang, { ru: "Ваш вопрос", en: "Your question", fr: "Votre question" }),
 };
 
 // Chat-bubble ↔ close icons (stroke, 24×24), raw `d` strings for MorphIcon.

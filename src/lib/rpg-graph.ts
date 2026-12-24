@@ -16,6 +16,7 @@
  *     entries, or a page that is built from another section's collection;
  *   · every edge carries a one-line `why`, printed in the node's hover card.
  */
+import type { Locale } from './i18n';
 import { NODE_RADIUS_PCT } from './rpg-labels';
 import { SECTIONS, type SectionKey } from './sections';
 
@@ -29,7 +30,7 @@ export interface SectionEdge {
   kind: GraphEdgeKind;
   /** 0..1 — line thickness. */
   weight: number;
-  why: { ru: string; en: string };
+  why: Record<Locale, string>;
 }
 
 export interface SectionPoint {
@@ -126,7 +127,11 @@ export function structuralEdges(): SectionEdge[] {
       // all twelve nodes carry it, so a heavy spoke would say nothing while
       // out-weighing the four counted cross-links. Kept below every other kind.
       weight: 0.12,
-      why: { ru: 'перечислен на /navigation/', en: 'listed on /navigation/' },
+      why: {
+        ru: 'перечислен на /navigation/',
+        en: 'listed on /navigation/',
+        fr: 'listé sur /navigation/',
+      },
     });
   }
 
@@ -134,22 +139,38 @@ export function structuralEdges(): SectionEdge[] {
     [
       'graph',
       ['projects', 'writing', 'glossary'],
-      { ru: 'граф собран из этих коллекций', en: 'the graph is built from these collections' },
+      {
+        ru: 'граф собран из этих коллекций',
+        en: 'the graph is built from these collections',
+        fr: 'le graphe est construit à partir de ces collections',
+      },
     ],
     [
       'explorer',
       ['projects', 'writing', 'glossary', 'library'],
-      { ru: 'фасеты по этим коллекциям', en: 'facets over these collections' },
+      {
+        ru: 'фасеты по этим коллекциям',
+        en: 'facets over these collections',
+        fr: 'facettes sur ces collections',
+      },
     ],
     [
       'topics',
       ['projects', 'writing'],
-      { ru: 'подборки группируют эти коллекции', en: 'collections grouped into topics' },
+      {
+        ru: 'подборки группируют эти коллекции',
+        en: 'collections grouped into topics',
+        fr: 'les collections sont regroupées en thèmes',
+      },
     ],
     [
       'demos',
       ['projects'],
-      { ru: 'доски на данных проектов', en: 'boards on project data' },
+      {
+        ru: 'доски на данных проектов',
+        en: 'boards on project data',
+        fr: 'tableaux sur les données des projets',
+      },
     ],
     [
       'talks',
@@ -157,6 +178,7 @@ export function structuralEdges(): SectionEdge[] {
       {
         ru: 'программу собирает кейс mm-program-page',
         en: 'the programme is assembled by the mm-program-page case',
+        fr: 'le programme est assemblé par le cas mm-program-page',
       },
     ],
   ];

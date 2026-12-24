@@ -5,10 +5,11 @@
 // import.meta.env. Styles live in global.css (.search-*).
 import { withBase } from "../lib/path";
 import { TOPICS } from "../lib/topics";
+import { pick, type Locale } from "../lib/i18n";
 import Icon from "./Icon.astro";
 
 interface Props {
-  lang?: "ru" | "en";
+  lang?: Locale;
 }
 const { lang = "ru" } = Astro.props;
 const isEn = lang === "en";
@@ -24,20 +25,36 @@ const explorerUrl = withBase(isEn ? "en/explorer/" : "explorer/");
 const topicLinks = TOPICS.map((t) => ({ l: isEn ? t.labelEn : t.label, h: withBase(`topics/${t.key}/`) }));
 
 const i18n = {
-  placeholder: isEn ? "Search projects & writing…" : "Поиск по проектам и записям…",
-  hint: isEn ? "↑↓ navigate · Enter open · Esc close" : "↑↓ навигация · Enter перейти · Esc закрыть",
-  all: isEn ? "All" : "Все",
-  projects: isEn ? "Projects" : "Проекты",
-  posts: isEn ? "Posts" : "Записи",
-  terms: isEn ? "Glossary" : "Словарь",
-  sources: isEn ? "Library" : "Библиотека",
-  empty: isEn ? "Nothing found" : "Ничего не найдено",
-  topicsLabel: isEn ? "Browse topics:" : "Смотрите темы:",
-  allResults: isEn ? "All results →" : "Все результаты →",
-  toggleLabel: isEn ? "Open search" : "Открыть поиск",
-  closeLabel: isEn ? "Close search" : "Закрыть поиск",
-  facetsLabel: isEn ? "Filter by type" : "Фильтр по типу",
-  resultsLabel: isEn ? "Search results" : "Результаты поиска",
+  placeholder: pick(lang, {
+    ru: "Поиск по проектам и записям…",
+    en: "Search projects & writing…",
+    fr: "Rechercher projets et articles…",
+  }),
+  hint: pick(lang, {
+    ru: "↑↓ навигация · Enter перейти · Esc закрыть",
+    en: "↑↓ navigate · Enter open · Esc close",
+    fr: "↑↓ naviguer · Entrée ouvrir · Échap fermer",
+  }),
+  all: pick(lang, { ru: "Все", en: "All", fr: "Tout" }),
+  projects: pick(lang, { ru: "Проекты", en: "Projects", fr: "Projets" }),
+  posts: pick(lang, { ru: "Записи", en: "Posts", fr: "Articles" }),
+  terms: pick(lang, { ru: "Словарь", en: "Glossary", fr: "Glossaire" }),
+  sources: pick(lang, { ru: "Библиотека", en: "Library", fr: "Bibliothèque" }),
+  empty: pick(lang, { ru: "Ничего не найдено", en: "Nothing found", fr: "Rien trouvé" }),
+  topicsLabel: pick(lang, {
+    ru: "Смотрите темы:",
+    en: "Browse topics:",
+    fr: "Voir les thèmes\u00A0:",
+  }),
+  allResults: pick(lang, { ru: "Все результаты →", en: "All results →", fr: "Tous les résultats →" }),
+  toggleLabel: pick(lang, { ru: "Открыть поиск", en: "Open search", fr: "Ouvrir la recherche" }),
+  closeLabel: pick(lang, { ru: "Закрыть поиск", en: "Close search", fr: "Fermer la recherche" }),
+  facetsLabel: pick(lang, { ru: "Фильтр по типу", en: "Filter by type", fr: "Filtrer par type" }),
+  resultsLabel: pick(lang, {
+    ru: "Результаты поиска",
+    en: "Search results",
+    fr: "Résultats de recherche",
+  }),
 };
 
 // Search toggle icons (stroke, 24×24): magnifier ↔ close. Raw `d` strings so
@@ -159,14 +176,17 @@ const X_D = "M6 6l12 12M6 18L18 6";
     const input = inputEl;
     const resultsEl = resultsElEl;
 
-    const lang = document.documentElement.lang === "en" ? "en" : "ru";
+    // `<html lang>` is the only locale signal a bundled script has; a French
+    // page must not fall through to the Russian chip labels.
+    const htmlLang = document.documentElement.lang;
+    const lang = htmlLang === "en" || htmlLang === "fr" ? htmlLang : "ru";
     const typeLabel = (tp: string) => {
-      if (tp === "post") return lang === "en" ? "Post" : "Запись";
-      if (tp === "term") return lang === "en" ? "Glossary" : "Словарь";
-      if (tp === "source") return lang === "en" ? "Library" : "Библиотека";
-      if (tp === "part") return lang === "en" ? "Module" : "Модуль";
-      if (tp === "topic") return lang === "en" ? "Topic" : "Тема";
-      return lang === "en" ? "Project" : "Проект";
+      if (tp === "post") return lang === "en" ? "Post" : lang === "fr" ? "Article" : "Запись";
+      if (tp === "term") return lang === "en" ? "Glossary" : lang === "fr" ? "Glossaire" : "Словарь";
+      if (tp === "source") return lang === "en" ? "Library" : lang === "fr" ? "Bibliothèque" : "Библиотека";
+      if (tp === "part") return lang === "en" ? "Module" : lang === "fr" ? "Module" : "Модуль";
+      if (tp === "topic") return lang === "en" ? "Topic" : lang === "fr" ? "Thème" : "Тема";
+      return lang === "en" ? "Project" : lang === "fr" ? "Projet" : "Проект";
     };
 
     /** A facet matches a record type. Volta sub-parts are project pages, so the

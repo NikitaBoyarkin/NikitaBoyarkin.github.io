@@ -24,6 +24,7 @@
 import Base from "../layouts/Base.astro";
 import Icon from "./Icon.astro";
 import { withBase } from "../lib/path";
+import { LOCALES, pick, type Alternates } from "../lib/i18n";
 import { buildSearchIndex } from "../lib/search-index";
 import {
   COLLECTION_ORDER,
@@ -48,31 +49,44 @@ const isEn = locale === "en";
 
 const records = await buildSearchIndex();
 
-const copy = isEn
-  ? {
-      h1: "Search",
-      lede: "Everything the site publishes — projects, case parts, posts, glossary terms and shelf notes — in one list. Type a query below, or narrow the list with a filter; every filter has its own link, so it can be shared and read without JavaScript.",
-      label: "Search the site",
-      placeholder: "cohorts, retention, A/B test…",
-      submit: "Search",
-      hint: "Filters: #retention or tag:retention, collection:projects (project, post, term, part, source, topic, achievement). Combine with words.",
-      facets: "Filters",
-      empty: "Nothing matched that query. Try a shorter word, or a filter link below.",
-      error: "The search index could not be loaded. The full list below still works.",
-      indexNote: "in the index",
-    }
-  : {
-      h1: "Поиск",
-      lede: "Всё, что опубликовано на сайте — проекты, разделы кейса, статьи, термины словаря и заметки полки — одним списком. Введите запрос ниже или сузьте список фильтром; у каждого фильтра есть свой адрес, поэтому им можно поделиться и прочитать его без JavaScript.",
-      label: "Поиск по сайту",
-      placeholder: "когорты, retention, A/B-тест…",
-      submit: "Найти",
-      hint: "Фильтры: #retention или tag:retention, collection:projects (project, post, term, part, source, topic, achievement). Складываются со словами.",
-      facets: "Фильтры",
-      empty: "По этому запросу ничего не нашлось. Попробуйте слово короче или фильтр из списка ниже.",
-      error: "Не удалось загрузить индекс поиска. Полный список ниже всё равно работает.",
-      indexNote: "в индексе",
-    };
+const copy = pick(locale, {
+  ru: {
+    h1: "Поиск",
+    lede: "Всё, что опубликовано на сайте — проекты, разделы кейса, статьи, термины словаря и заметки полки — одним списком. Введите запрос ниже или сузьте список фильтром; у каждого фильтра есть свой адрес, поэтому им можно поделиться и прочитать его без JavaScript.",
+    label: "Поиск по сайту",
+    placeholder: "когорты, retention, A/B-тест…",
+    submit: "Найти",
+    hint: "Фильтры: #retention или tag:retention, collection:projects (project, post, term, part, source, topic, achievement). Складываются со словами.",
+    facets: "Фильтры",
+    empty: "По этому запросу ничего не нашлось. Попробуйте слово короче или фильтр из списка ниже.",
+    error: "Не удалось загрузить индекс поиска. Полный список ниже всё равно работает.",
+    indexNote: "в индексе",
+  },
+  en: {
+    h1: "Search",
+    lede: "Everything the site publishes — projects, case parts, posts, glossary terms and shelf notes — in one list. Type a query below, or narrow the list with a filter; every filter has its own link, so it can be shared and read without JavaScript.",
+    label: "Search the site",
+    placeholder: "cohorts, retention, A/B test…",
+    submit: "Search",
+    hint: "Filters: #retention or tag:retention, collection:projects (project, post, term, part, source, topic, achievement). Combine with words.",
+    facets: "Filters",
+    empty: "Nothing matched that query. Try a shorter word, or a filter link below.",
+    error: "The search index could not be loaded. The full list below still works.",
+    indexNote: "in the index",
+  },
+  fr: {
+    h1: "Recherche",
+    lede: "Tout ce que le site publie — projets, sections d’étude de cas, articles, termes du glossaire et notes de la bibliothèque — en une seule liste. Saisissez une requête ci-dessous ou affinez la liste avec un filtre\u00A0: chaque filtre a sa propre adresse, il peut donc être partagé et lu sans JavaScript.",
+    label: "Rechercher sur le site",
+    placeholder: "cohortes, rétention, test A/B…",
+    submit: "Rechercher",
+    hint: "Filtres\u00A0: #retention ou tag:retention, collection:projects (project, post, term, part, source, topic, achievement). Se combinent avec des mots.",
+    facets: "Filtres",
+    empty: "Aucun résultat pour cette requête. Essayez un mot plus court, ou un filtre ci-dessous.",
+    error: "L’index de recherche n’a pas pu être chargé. La liste complète ci-dessous reste utilisable.",
+    indexNote: "dans l’index",
+  },
+});
 
 // --- filter resolution -------------------------------------------------------
 // A filter variant is generated from the same facet list the links come from,
@@ -115,49 +129,68 @@ const groups = COLLECTION_ORDER.map((type) => ({
 
 // --- head --------------------------------------------------------------------
 const routePath = `search/${filterKind ? `${filterKind}/${filterValue}/` : ""}`;
-const canonical = withBase(`${isEn ? "en/" : ""}${routePath}`);
+const localePath = (l: Locale) => withBase(`${l === "ru" ? "" : `${l}/`}${routePath}`);
+const canonical = localePath(locale);
 const siteUrl = (Astro.site?.toString() || "https://nikitaboyarkin.github.io").replace(/\/$/, "");
 
-// Tag pages are generated per locale, so the twin only exists on the other side
-// of the language switch when that locale's facet list carries the same slug.
-const twinFacetSlugs = new Set(tagFacets(records, isEn ? "ru" : "en").map((f) => f.slug));
-const counterpartHref =
-  filterKind === "tag" && !twinFacetSlugs.has(filterValue)
-    ? undefined
-    : withBase(`${isEn ? "" : "en/"}${routePath}`);
+/**
+ * The same query page in every locale that actually has it. A collection page
+ * (`/search/collection/<type>/`) exists in all three; a tag page is generated
+ * per locale from that locale's own facet list, so a tag that only the RU index
+ * carries must not be advertised as an `fr` alternate.
+ */
+const alternates: Alternates = { [locale]: canonical };
+for (const l of LOCALES) {
+  if (l === locale) continue;
+  const twinTags = filterKind === "tag" ? new Set(tagFacets(records, l).map((f) => f.slug)) : null;
+  if (!twinTags || twinTags.has(filterValue)) alternates[l] = localePath(l);
+}
 
 const count = `${run.total} ${pluralResults(run.total, locale)}`;
-const heading = collectionType
-  ? collectionLabel(collectionType, locale)
-  : tagFacet
-    ? isEn
-      ? `Tag “${tagFacet.label}”`
-      : `Тег «${tagFacet.label}»`
-    : copy.h1;
+const tagHeading = tagFacet
+  ? pick(locale, {
+      ru: `Тег «${tagFacet.label}»`,
+      en: `Tag “${tagFacet.label}”`,
+      fr: `Mot-clé «\u00A0${tagFacet.label}\u00A0»`,
+    })
+  : null;
+const heading = collectionType ? collectionLabel(collectionType, locale) : (tagHeading ?? copy.h1);
 
 const title = collectionType
-  ? isEn
-    ? `${heading} — search | Nikita Boyarkin`
-    : `${heading} — поиск | Nikita Boyarkin`
+  ? pick(locale, {
+      ru: `${heading} — поиск | Nikita Boyarkin`,
+      en: `${heading} — search | Nikita Boyarkin`,
+      fr: `${heading} — recherche | Nikita Boyarkin`,
+    })
   : tagFacet
-    ? isEn
-      ? `Tag “${tagFacet.label}” — search | Nikita Boyarkin`
-      : `Тег «${tagFacet.label}» — поиск | Nikita Boyarkin`
-    : isEn
-      ? "Search — projects, posts, terms | Nikita Boyarkin"
-      : "Поиск по сайту — проекты, статьи, термины | Nikita Boyarkin";
+    ? pick(locale, {
+        ru: `Тег «${tagFacet.label}» — поиск | Nikita Boyarkin`,
+        en: `Tag “${tagFacet.label}” — search | Nikita Boyarkin`,
+        fr: `Mot-clé «\u00A0${tagFacet.label}\u00A0» — recherche | Nikita Boyarkin`,
+      })
+    : pick(locale, {
+        ru: "Поиск по сайту — проекты, статьи, термины | Nikita Boyarkin",
+        en: "Search — projects, posts, terms | Nikita Boyarkin",
+        fr: "Recherche — projets, articles, termes | Nikita Boyarkin",
+      });
 
 const description = collectionType
-  ? isEn
-    ? `${heading}: ${count} from the site index, each with a direct link. Filter pages are prerendered, so they load without JavaScript.`
-    : `${heading}: ${count} из индекса сайта, со ссылками на каждую страницу. Страницы фильтров собираются статически — работают без JavaScript.`
+  ? pick(locale, {
+      ru: `${heading}: ${count} из индекса сайта, со ссылками на каждую страницу. Страницы фильтров собираются статически — работают без JavaScript.`,
+      en: `${heading}: ${count} from the site index, each with a direct link. Filter pages are prerendered, so they load without JavaScript.`,
+      fr: `${heading}\u00A0: ${count} dans l’index du site, chacune avec un lien direct. Les pages de filtre sont générées à l’avance\u00A0: elles se chargent sans JavaScript.`,
+    })
   : tagFacet
-    ? isEn
-      ? `Everything tagged “${tagFacet.label}”: ${count}, prerendered from the site index — projects, posts, case parts and terms.`
-      : `Всё с тегом «${tagFacet.label}»: ${count} — проекты, статьи, разделы кейса и термины, собранные из индекса статически.`
-    : isEn
-      ? `Addressable search over the whole site: ${count} — projects, case parts, posts, glossary terms and notes, each with a direct link.`
-      : `Адресуемый поиск по всему сайту: ${count} — проекты, разделы кейса, статьи, термины словаря и заметки, со ссылками на каждую страницу.`;
+    ? pick(locale, {
+        ru: `Всё с тегом «${tagFacet.label}»: ${count} — проекты, статьи, разделы кейса и термины, собранные из индекса статически.`,
+        en: `Everything tagged “${tagFacet.label}”: ${count}, prerendered from the site index — projects, posts, case parts and terms.`,
+        fr: `Tout ce qui porte le mot-clé «\u00A0${tagFacet.label}\u00A0»\u00A0: ${count} — projets, articles, sections d’étude de cas et termes, générés à l’avance depuis l’index du site.`,
+      })
+    : pick(locale, {
+        ru: `Адресуемый поиск по всему сайту: ${count} — проекты, разделы кейса, статьи, термины словаря и заметки, со ссылками на каждую страницу.`,
+        en: `Addressable search over the whole site: ${count} — projects, case parts, posts, glossary terms and notes, each with a direct link.`,
+        fr: `Recherche adressable sur tout le site\u00A0: ${count} — projets, sections d’étude de cas, articles, termes du glossaire et notes, chacune avec un lien direct.`,
+      });
 
 // `SearchResultsPage` is the type built for exactly this; the ItemList mirrors
 // what the server actually renders, so the markup can never claim an item the
@@ -168,7 +201,7 @@ const jsonLd = {
   name: title,
   description,
   url: `${siteUrl}${canonical}`,
-  inLanguage: isEn ? "en" : "ru",
+  inLanguage: locale,
   isPartOf: { "@type": "WebSite", "@id": `${siteUrl}${withBase("/")}#website` },
   mainEntity: {
     "@type": "ItemList",
@@ -187,7 +220,7 @@ const jsonLd = {
   title={title}
   description={description}
   canonical={canonical}
-  counterpartHref={counterpartHref}
+  alternates={alternates}
   activeNav="home"
   lang={locale}
   jsonLd={jsonLd}
@@ -207,7 +240,7 @@ const jsonLd = {
       class="srch-form reveal"
       role="search"
       method="get"
-      action={withBase(`${isEn ? "en/" : ""}search/`)}
+      action={withBase(locale === "ru" ? "search/" : `${locale}/search/`)}
     >
       <label class="srch-label" for="search-page-q">{copy.label}</label>
       <div class="srch-form-row">
@@ -286,13 +319,7 @@ const jsonLd = {
     </div>
 
     <p class="srch-foot">
-      {
-        isEn ? (
-          <a href={withBase("en/navigation/")}>All sections →</a>
-        ) : (
-          <a href={withBase("navigation/")}>Все разделы →</a>
-        )
-      }
+      <a href={withBase(locale === "ru" ? "navigation/" : `${locale}/navigation/`)}>{pick(locale, { ru: "Все разделы →", en: "All sections →", fr: "Toutes les sections →" })}</a>
     </p>
   </section>
 </Base>

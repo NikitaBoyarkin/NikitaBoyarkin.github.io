@@ -7,6 +7,7 @@
  */
 import SkillIcon from './SkillIcon.astro';
 import { formatDate } from '../lib/date';
+import { pick } from '../lib/i18n';
 import { achievementHref, loadAchievements, slugOf, type Lang } from '../lib/achievements';
 
 interface Props {
@@ -14,18 +15,21 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const isEn = lang === 'en';
 const certificates = await loadAchievements(lang);
 const CARD_BADGES = 6;
 ---
 
 <section class="container achievements-board">
-  <h1 class="achievements-h1">{isEn ? 'Achievements' : 'Достижения'}</h1>
+  <h1 class="achievements-h1">
+    {pick(lang, { ru: 'Достижения', en: 'Achievements', fr: 'Distinctions' })}
+  </h1>
   <p class="achievements-lead">
     {
-      isEn
-        ? 'Certificates from intensives and courses. Each one has its own page with what I did and the skills I used.'
-        : 'Сертификаты с интенсивов и курсов. У каждого своя страница: что я делал и какие навыки применял.'
+      pick(lang, {
+        ru: 'Сертификаты с интенсивов и курсов. У каждого своя страница: что я делал и какие навыки применял.',
+        en: 'Certificates from intensives and courses. Each one has its own page with what I did and the skills I used.',
+        fr: 'Certificats de programmes intensifs et de cours. Chacun a sa page : ce que j’ai fait et les compétences mobilisées.',
+      })
     }
   </p>
   <ul class="achievements-grid">
@@ -46,7 +50,14 @@ const CARD_BADGES = 6;
               </span>
               <span class="achievement-title">{certificate.data.title}</span>
               <span class="achievement-desc">{certificate.data.description}</span>
-              <span class="achievement-skills" aria-label={isEn ? 'Skills used' : 'Использованные навыки'}>
+              <span
+                class="achievement-skills"
+                aria-label={pick(lang, {
+                  ru: 'Использованные навыки',
+                  en: 'Skills used',
+                  fr: 'Compétences mobilisées',
+                })}
+              >
                 {shown.map((skill) => (
                   <span class="skill-badge skill-badge--chip">
                     <SkillIcon name={skill} />
@@ -55,7 +66,9 @@ const CARD_BADGES = 6;
                 ))}
                 {rest > 0 && <span class="skill-badge skill-badge--chip">+{rest}</span>}
               </span>
-              <span class="achievement-more">{isEn ? 'Open →' : 'Открыть →'}</span>
+              <span class="achievement-more">
+                {pick(lang, { ru: 'Открыть →', en: 'Open →', fr: 'Ouvrir →' })}
+              </span>
             </a>
           </li>
         );

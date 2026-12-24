@@ -25,6 +25,7 @@ import AboutTabs from './about/AboutTabs.astro';
 import TabPanel from './about/TabPanel.astro';
 import TelegramCta from './about/TelegramCta.astro';
 import ValueOffers from './about/ValueOffers.astro';
+import { pick } from '../lib/i18n';
 import { withBase } from '../lib/path';
 
 interface Props {
@@ -32,7 +33,6 @@ interface Props {
 }
 const { entry } = Astro.props;
 const lang = entry.data.lang;
-const isEn = lang === 'en';
 
 // Rendered here, not in the pages: `components` resolves the MDX tags
 // (<CareerSnapshot /> etc.) so the .mdx files import nothing.
@@ -44,14 +44,14 @@ const { Content } = await render(entry);
     <img
       class="about-portrait"
       src={withBase('images/00_profile.webp')}
-      alt={isEn ? 'Nikita Boyarkin' : 'Никита Бояркин'}
+      alt={pick(lang, { ru: 'Никита Бояркин', en: 'Nikita Boyarkin', fr: 'Nikita Boyarkin' })}
       width="96"
       height="115"
       loading="lazy"
       decoding="async"
     />
     <div>
-      <h1>{isEn ? 'About Me' : 'Обо мне'}</h1>
+      <h1>{pick(lang, { ru: 'Обо мне', en: 'About Me', fr: 'À propos' })}</h1>
       <p class="about-sub">Data Analyst / Product Analyst</p>
     </div>
   </header>

@@ -11,19 +11,24 @@
 // their right is the usable, crawlable route (islands enhance, they do not
 // gate).
 import type { ExplorerFacet, FacetKey } from '../lib/explorer';
+import { pick, type Locale } from '../lib/i18n';
 import Icon from './Icon.astro';
 
 interface Props {
   facets: ExplorerFacet[];
-  lang?: 'ru' | 'en';
+  lang?: Locale;
   /** Active values, mirrored from the page's canonical state (SSR paint). */
   active?: Partial<Record<FacetKey, string[]>>;
 }
 
 const { facets, lang = 'ru', active = {} } = Astro.props;
 const isActive = (key: FacetKey, value: string): boolean => (active[key] ?? []).includes(value);
-const panelLabel = lang === 'en' ? 'Filters' : 'Фильтры';
-const emptyLabel = lang === 'en' ? 'No facets available yet.' : 'Фильтры пока недоступны.';
+const panelLabel = pick(lang, { ru: 'Фильтры', en: 'Filters', fr: 'Filtres' });
+const emptyLabel = pick(lang, {
+  ru: 'Фильтры пока недоступны.',
+  en: 'No facets available yet.',
+  fr: 'Aucun filtre disponible pour le moment.',
+});
 ---
 
 <aside class="xp-panel">

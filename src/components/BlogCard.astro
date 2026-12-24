@@ -3,6 +3,7 @@ import '../styles/blog.css';
 import { withBase } from '../lib/path';
 import { formatDate } from '../lib/date';
 import { categoryLabel } from '../lib/categories';
+import { pick, type Locale } from '../lib/i18n';
 
 interface Props {
   slug: string;
@@ -12,7 +13,7 @@ interface Props {
   excerpt: string;
   updated?: Date;
   readTime?: number;
-  lang?: 'ru' | 'en';
+  lang?: Locale;
   /**
    * On the writing index the category badge is a filter control: it renders as
    * a real <button> wired to BlogFilter's `[data-card-category]` handler. The
@@ -34,13 +35,15 @@ const {
   lang = 'ru',
   filterableTag = false,
 } = Astro.props;
-const minLabel = lang === 'en' ? 'min' : 'мин';
+const minLabel = pick(lang, { ru: 'мин', en: 'min', fr: 'min' });
 // EN posts live at /en/posts/<slug>/ (their own collection); RU at /posts/<slug>/.
 const postHref = lang === 'en' ? withBase(`en/posts/${slug}/`) : withBase(`posts/${slug}/`);
 const updatedText = updated
-  ? lang === 'en'
-    ? `updated ${formatDate(updated, lang)}`
-    : `обновлено ${formatDate(updated, lang)}`
+  ? pick(lang, {
+      ru: `обновлено ${formatDate(updated, lang)}`,
+      en: `updated ${formatDate(updated, lang)}`,
+      fr: `mis à jour le ${formatDate(updated, lang)}`,
+    })
   : null;
 const tagLabel = categoryLabel(category, lang);
 ---

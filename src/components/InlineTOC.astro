@@ -1,4 +1,6 @@
 ---
+import { pick, type Locale } from '../lib/i18n';
+
 // In-flow counterpart to `InnerTOC`'s fixed rail. The rail is `display: none`
 // below 1100px, so on a laptop or a phone this block is the only table of
 // contents a page has.
@@ -31,7 +33,7 @@ interface TocHeading {
 }
 
 interface Props {
-  lang?: 'ru' | 'en';
+  lang?: Locale;
   html?: string;
   headings?: TocHeading[];
   /** Opt in to an open block. No template does today. */
@@ -39,7 +41,6 @@ interface Props {
 }
 
 const { lang = 'ru', html = '', headings: given = [], open = false } = Astro.props;
-const isEn = lang === 'en';
 
 // Ids are read out of the rendered HTML rather than recomputed, so the anchors
 // are the ones the reader's browser can actually jump to.
@@ -53,7 +54,7 @@ const headings = (given.length ? given : parsed).filter((h) => h.level === 2 || 
 ---
 
 <details class="inline-toc" id="inline-toc" open={open}>
-  <summary>{isEn ? 'On this page' : 'Содержание'}</summary>
+  <summary>{pick(lang, { ru: 'Содержание', en: 'On this page', fr: 'Sur cette page' })}</summary>
   <ol id="inline-toc-list">
     {headings.map((h) => (
       <li class={h.level === 3 ? 'toc-h3' : 'toc-h2'}>

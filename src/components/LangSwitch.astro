@@ -1,78 +1,264 @@
 ---
-// Inline language switcher. Renders only when a counterpart URL is provided.
-// `counterpartHref` must already be base-path-aware (withBase'd) and point to
-// the same page in the OTHER locale.
+// Language picker — one button that opens a menu of the locales this page exists
+// in. Replaces the inline RU / EN (/ FR) chip row: with a third locale, a
+// "switch to the other language" toggle has no single counterpart, and three
+// bare chips in a 320px drawer are one thumb-width apiece.
+//
+// The menu follows the same ARIA pattern as the theme picker in `Base.astro`
+// (`aria-haspopup="menu"` + `menuitemradio` + `aria-checked`), and reuses its
+// `.theme-menu` / `.theme-menu-item` classes so it inherits the same tokens,
+// check mark and contrast treatment instead of introducing a second popup skin.
+//
+// `alternates` must already be absolute (`Base.astro` applies `siteUrl`) and
+// contain the page's own locale — that is what makes the button name the
+// current language and the check mark land on it.
+import { ICON } from '../lib/icons';
+import type { Alternates, Locale } from '../lib/i18n';
+import { HREFLANG, LOCALES, pick } from '../lib/i18n';
+
 interface Props {
-  locale: 'ru' | 'en';
-  counterpartHref: string;
+  locale: Locale;
+  alternates: Alternates;
 }
-const { locale, counterpartHref } = Astro.props;
-const ruActive = locale === 'ru';
-const ariaLabel = ruActive ? 'Переключатель языка' : 'Language switcher';
+const { locale, alternates } = Astro.props;
+
+const languageNames: Record<Locale, string> = {
+  ru: 'Русский',
+  en: 'English',
+  fr: 'Français',
+};
+const currentCode = HREFLANG[locale].toUpperCase();
+
+const ariaLabel = pick(locale, {
+  ru: 'Выбрать язык',
+  en: 'Select language',
+  fr: 'Choisir la langue',
+});
+const title = pick(locale, {
+  ru: 'Язык страницы',
+  en: 'Page language',
+  fr: 'Langue de la page',
+});
+// The button's accessible name states the current language; the visible chip
+// alone ("FR") would not tell a screen-reader user what is selected.
+const buttonLabel = pick(locale, {
+  ru: `Язык сайта: ${languageNames.ru}`,
+  en: `Site language: ${languageNames.en}`,
+  fr: `Langue du site\u00a0: ${languageNames.fr}`,
+});
+
+const options = LOCALES.filter((code) => alternates[code]).map((code) => ({
+  code,
+  href: alternates[code] as string,
+  current: code === locale,
+  short: HREFLANG[code].toUpperCase(),
+  name: languageNames[code],
+}));
 ---
 
-<span class="lang-switch" role="group" aria-label={ariaLabel}>
-  {ruActive ? <b aria-current="true">RU</b> : <a href={counterpartHref} hreflang="ru" data-analytics="lang_switch_ru">RU</a>}
-  <span class="lang-switch-sep" aria-hidden="true">/</span>
-  {ruActive ? <a href={counterpartHref} hreflang="en" data-analytics="lang_switch_en">EN</a> : <b aria-current="true">EN</b>}
-</span>
+<div class="lang-picker">
+  <button
+    id="lang-toggle"
+    class="lang-toggle"
+    type="button"
+    aria-label={buttonLabel}
+    title={title}
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-controls="lang-menu"
+  >
+    <svg class="icon-tile" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.globe} />
+    <span class="lang-toggle-code">{currentCode}</span>
+    <svg class="icon-tile lang-toggle-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON['chevron-down']} />
+  </button>
+
+  <ul id="lang-menu" class="theme-menu" role="menu" aria-label={ariaLabel} hidden>
+    {
+      options.map((option) => (
+        <li role="none">
+          <a
+            role="menuitemradio"
+            class="theme-menu-item"
+            href={option.href}
+            hreflang={HREFLANG[option.code]}
+            lang={HREFLANG[option.code]}
+            aria-checked={option.current ? 'true' : 'false'}
+            data-analytics={`lang_switch_${option.code}`}
+          >
+            <span class="lang-menu-code">{option.short}</span>
+            <span class="theme-menu-name">{option.name}</span>
+            <svg class="icon-tile theme-menu-check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.check} />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  {/* With scripting off the menu stays collapsed, so the same destinations are
+      available as ordinary links. Links only, never a <button> with an onclick:
+      language lives in the URL, so it needs no JS to work. */}
+  <noscript>
+    <nav class="lang-switch-noscript" aria-label={ariaLabel}>
+      {
+        options
+          .filter((option) => !option.current)
+          .map((option) => (
+            <a
+              href={option.href}
+              hreflang={HREFLANG[option.code]}
+              lang={HREFLANG[option.code]}
+              data-analytics={`lang_switch_${option.code}`}
+            >
+              {option.short}
+            </a>
+          ))
+      }
+    </nav>
+  </noscript>
+</div>
 
 <style>
-  .lang-switch {
+  .lang-picker {
+    position: relative;
+    flex: none;
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
-    font-size: 0.85rem;
-    letter-spacing: 0.02em;
-    color: var(--text-muted);
   }
-  .lang-switch a {
+
+  /* Same 44×44 shape as the adjacent search and shortcut controls in the
+     drawer's `.nav-tools` row, so the three icons line up on a phone. */
+  .lang-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    padding: 0 0.55rem;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-normal);
+    background: var(--background-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+  .lang-toggle:hover {
+    border-color: var(--border-active);
+  }
+  .lang-toggle:focus-visible {
+    outline: 2px solid var(--text-accent);
+    outline-offset: 2px;
+  }
+  .lang-toggle-code {
+    line-height: 1;
+  }
+  .lang-toggle-chevron {
+    opacity: 0.65;
+    transition: transform 0.15s ease;
+  }
+  .lang-toggle[aria-expanded='true'] .lang-toggle-chevron {
+    transform: rotate(180deg);
+  }
+
+  /* The menu itself uses global `.theme-menu` and `.theme-menu-item` for its
+     surface, hover, focus and checked state — one popup skin for both pickers. */
+  .lang-menu-code {
+    flex: none;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    opacity: 0.8;
+  }
+
+  .lang-switch-noscript {
+    display: inline-flex;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+  }
+  .lang-switch-noscript a {
     color: var(--text-muted);
     text-decoration: none;
     padding: 0.1rem 0.2rem;
-    border-radius: 4px;
   }
-  .lang-switch a:hover {
+  .lang-switch-noscript a:hover {
     color: var(--text-normal);
-    background: var(--background-secondary);
-  }
-  .lang-switch b {
-    color: var(--text-normal);
-    padding: 0.1rem 0.2rem;
-  }
-  .lang-switch-sep {
-    opacity: 0.5;
-  }
-  /* RU and EN sit 25×24 apart; on a phone the two are one thumb-width and the
-     inactive one is the only target, so a tap that misses does nothing at all. */
-  @media (pointer: coarse) {
-    .lang-switch a {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 44px;
-      min-height: 44px;
-    }
   }
 </style>
 
 <script>
-  // Language on this site is URL-based (/ vs /en/), so a page outside the paired
-  // routes — public/repo-audit/ — has nothing to read the choice from. Record it
-  // on the switch itself; the audit pages read `siteLang` and fall back to
-  // `navigator.language`. Written on click only: landing on a shared link is not
-  // a choice.
-  for (const link of document.querySelectorAll<HTMLAnchorElement>(
-    '.lang-switch a[hreflang]',
-  )) {
-    link.addEventListener('click', () => {
-      const lang = link.getAttribute('hreflang');
-      if (lang !== 'ru' && lang !== 'en') return;
-      try {
-        localStorage.setItem('siteLang', lang);
-      } catch {
-        // Storage blocked (private mode / quota): the audit page falls back to
-        // the browser language, which is the same answer for most visitors.
+  // Language on this site is URL-based (/ · /en/ · /fr/), so a page outside the
+  // paired routes — public/repo-audit/ — has nothing to read the choice from.
+  // Record it on click; landing on a shared link is not a choice.
+  const pickers = document.querySelectorAll<HTMLElement>('.lang-picker');
+
+  for (const picker of pickers) {
+    const toggle = picker.querySelector<HTMLButtonElement>('#lang-toggle');
+    const menu = picker.querySelector<HTMLElement>('#lang-menu');
+    if (!toggle || !menu) continue;
+    const items = () =>
+      Array.from(menu.querySelectorAll<HTMLAnchorElement>('[role="menuitemradio"]'));
+
+    const close = (refocus = false) => {
+      menu.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+      if (refocus) toggle.focus();
+    };
+
+    const open = () => {
+      menu.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+      const current = menu.querySelector<HTMLAnchorElement>('[aria-checked="true"]');
+      (current ?? items()[0])?.focus();
+    };
+
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+
+    toggle.addEventListener('click', () => {
+      if (isOpen()) close(false);
+      else open();
+    });
+
+    for (const item of items()) {
+      item.addEventListener('click', () => {
+        const lang = item.getAttribute('hreflang');
+        if (lang !== 'ru' && lang !== 'en' && lang !== 'fr') return;
+        try {
+          localStorage.setItem('siteLang', lang);
+        } catch {
+          // Storage blocked (private mode / quota): the audit page falls back to
+          // the browser language, which is the same answer for most visitors.
+        }
+      });
+    }
+
+    document.addEventListener('click', (event) => {
+      if (!isOpen()) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (target && !picker.contains(target)) close(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (!isOpen()) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close(true);
+        return;
+      }
+      const list = items();
+      const index = list.indexOf(document.activeElement as HTMLAnchorElement);
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        list[(index + step + list.length) % list.length]?.focus();
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        list[0]?.focus();
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        list[list.length - 1]?.focus();
       }
     });
   }

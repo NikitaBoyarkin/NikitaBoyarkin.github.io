@@ -14,6 +14,7 @@
  * the outside.
  */
 import type { StarPreview } from '../lib/projects';
+import { pick, type Locale } from '../lib/i18n';
 import FigureText from './FigureText.astro';
 
 interface Star {
@@ -25,7 +26,7 @@ interface Star {
 
 interface Props {
   star?: Star;
-  lang?: 'ru' | 'en';
+  lang?: Locale;
   /** Card preview: renders a subset of the rows, not all four. */
   compact?: boolean;
   /** Which rows the card preview keeps, or `none` to suppress the block on a
@@ -34,11 +35,12 @@ interface Props {
 }
 
 const { star, lang = 'ru', compact = false, preview = 'result' } = Astro.props;
-const isEn = lang === 'en';
 
-const labels = isEn
-  ? { situation: 'Situation', task: 'Task', action: 'Action', result: 'Result' }
-  : { situation: 'Ситуация', task: 'Задача', action: 'Действия', result: 'Результат' };
+const labels = pick(lang, {
+  ru: { situation: 'Ситуация', task: 'Задача', action: 'Действия', result: 'Результат' },
+  en: { situation: 'Situation', task: 'Task', action: 'Action', result: 'Result' },
+  fr: { situation: 'Situation', task: 'Tâche', action: 'Actions', result: 'Résultat' },
+});
 
 const KEYS = ['situation', 'task', 'action', 'result'] as const;
 

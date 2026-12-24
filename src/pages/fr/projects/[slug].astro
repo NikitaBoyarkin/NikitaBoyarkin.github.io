@@ -1,0 +1,507 @@
+---
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { getCollection, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import InnerTOC from '../../../components/InnerTOC.astro';
+import CaseLead from '../../../components/CaseLead.astro';
+import { caseTabs } from '../../../lib/case-sections';
+import StarBlock from '../../../components/StarBlock.astro';
+import DecisionBlock from '../../../components/DecisionBlock.astro';
+import ProofStrip from '../../../components/ProofStrip.astro';
+import ProjectDemo from '../../../components/ProjectDemo.astro';
+import ProjectDiagram from '../../../components/ProjectDiagram.astro';
+import FigureText from '../../../components/FigureText.astro';
+import RelatedBoard from '../../../components/RelatedBoard.astro';
+import ProjectGraph from '../../../components/ProjectGraph.astro';
+import ChartsSection from '../../../components/charts/ChartsSection.astro';
+import SectionTabs from '../../../components/SectionTabs.astro';
+import SectionPanel from '../../../components/SectionPanel.astro';
+import Backlinks from '../../../components/Backlinks.astro';
+import NextStep from '../../../components/NextStep.astro';
+import '../../../styles/prose.css';
+import { withBase } from '../../../lib/path';
+import { getBacklinks } from '../../../lib/link-index-data';
+import { loadChartFile } from '../../../lib/charts';
+import { formatDate } from '../../../lib/date';
+import { buildGraph, mergePostsForLocale, subgraphAround } from '../../../lib/graph';
+import { programHub } from '../../../lib/graph-data';
+import { TOPICS } from '../../../lib/topics';
+import { PROJECT_ORDER } from '../../../lib/projects';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects-fr', (p) => !p.data.draft);
+  const allPosts = await getCollection('posts', (p) => !p.data.draft);
+  const postsFr = await getCollection('posts-fr', (p) => !p.data.draft);
+  const allParts = await getCollection('volta-parts-fr', (p) => !p.data.draft);
+  return projects.map((project) => ({
+    params: { slug: project.id.replace(/\.md$/, '') },
+    props: { project, allPosts, allProjects: projects, allParts, postsFr },
+  }));
+}
+
+const { project, allPosts, allProjects, allParts, postsFr } = Astro.props;
+const { Content, headings } = await render(project);
+const slug = project.id.replace(/\.md$/, '');
+
+// Next / prev within the ordered project list. Order comes from the shared
+// PROJECT_ORDER so it can never drift from the home board / headline list.
+const rank = (id: string) => {
+  const i = PROJECT_ORDER.indexOf(id.replace(/\.md$/, ''));
+  return i === -1 ? PROJECT_ORDER.length : i;
+};
+const ordered = [...allProjects].sort((a, b) => rank(a.id) - rank(b.id));
+const idx = ordered.findIndex((p) => p.id === project.id);
+const prev = idx > 0 ? ordered[idx - 1] : null;
+const next = idx >= 0 && idx < ordered.length - 1 ? ordered[idx + 1] : null;
+
+// Curated evidence set on the flagship hub (see prd-volta-structure D10).
+const HUB_CHART_IDS = [
+  'onboarding-funnel',
+  'kyc-ab-conversion',
+  'cohort-retention-heatmap',
+  'retention-pre-post',
+  'segmentation-size-vs-revenue',
+  'segmentation-pareto-cumulative',
+];
+
+// Resolve related paths like /posts/<slug>/, /projects/<slug>/, /glossary/<slug>/
+// and /library/<slug>/ into { href, title }. Posts stay RU-only (root); project,
+// glossary and library links carry the FR prefix. Keyed by kind so a term and a
+// post sharing a slug cannot shadow each other.
+const allGlossary = await getCollection('glossary-fr', (g) => !g.data.draft);
+const allLibrary = await getCollection('library-fr', (l) => !l.data.draft);
+
+const SEGMENT = {
+  projects: 'fr/projects',
+  posts: 'posts',
+  glossary: 'fr/glossary',
+  library: 'fr/library',
+} as const;
+type Relatable = keyof typeof SEGMENT;
+
+const lookup = new Map<string, { kind: Relatable; title: string; brief?: string }>();
+
+// Relations render as board cards, so each one carries the target's own brief
+// line: a bare title makes the reader open the page to check whether it is the
+// same thread. The line lives in a different field per collection — posts keep
+// it in `excerpt`, a library entry has only its author.
+type Brief = { description?: string; excerpt?: string; author?: string };
+const KIND_LABELS: Record<Relatable, string> = {
+  projects: 'Projets',
+  posts: 'Articles',
+  glossary: 'Glossaire',
+  library: 'Bibliothèque',
+};
+
+const register = (
+  items: { id: string; data: Brief & { title: string } }[],
+  kind: Relatable,
+  pick: (data: Brief) => string | undefined,
+) => {
+  for (const x of items) {
+    lookup.set(`${kind}:${x.id.replace(/\.mdx?$/, '')}`, {
+      kind,
+      title: x.data.title,
+      brief: pick(x.data),
+    });
+  }
+};
+register(allProjects, 'projects', (d) => d.description);
+register(allPosts, 'posts', (d) => d.excerpt);
+register(allGlossary, 'glossary', (d) => d.description);
+register(allLibrary, 'library', (d) => d.author);
+
+const related = (project.data.related ?? [])
+  .map((p) => {
+    const cleaned = p.replace(/^\//, '').replace(/\/$/, '');
+    const match = /^(projects|posts|glossary|library)\/(.+)$/.exec(cleaned);
+    const slugPart = match ? match[2] : cleaned;
+    const kind = match
+      ? (match[1] as Relatable)
+      : (Object.keys(SEGMENT) as Relatable[]).find((k) => lookup.has(`${k}:${slugPart}`));
+    if (!kind) return null;
+    const found = lookup.get(`${kind}:${slugPart}`);
+    return found
+      ? {
+          href: withBase(`${SEGMENT[kind]}/${slugPart}/`),
+          title: found.title,
+          kind,
+          brief: found.brief,
+        }
+      : null;
+  })
+  .filter(
+    (x): x is { href: string; title: string; kind: Relatable; brief: string | undefined } =>
+      x !== null,
+  );
+
+// One column per material kind, in the order a reader is likeliest to want:
+// cases, then articles, then the definition, then the source.
+const relatedGroups = (Object.keys(SEGMENT) as Relatable[])
+  .map((kind) => ({
+    label: KIND_LABELS[kind],
+    items: related.filter((r) => r.kind === kind),
+  }))
+  .filter((group) => group.items.length > 0);
+
+const backlinks = await getBacklinks('fr', 'project', slug);
+
+// Mini-graph: the 1-hop neighborhood of this project in the full FR graph.
+// Posts are merged with a RU fallback so untranslated posts still appear
+// (RU title, link to the RU page) — same convention as the FR graph page.
+const posts = mergePostsForLocale(allPosts, postsFr);
+const graph = buildGraph({ projects: allProjects, posts, parts: allParts, topics: TOPICS, lang: 'fr', externalHubs: [programHub()] });
+const sub = subgraphAround(graph, `p:${slug}`);
+
+// Dashboard tabs are derived from what actually renders: a tab that opens onto
+// nothing is worse than no tab. `loadChartFile` is the same loader ChartsSection
+// uses, so the "Analytique" tab and the section under it can never disagree; the
+// "Connexions" tab mirrors the two `post-related` blocks below.
+const chartIds = slug === 'volta' ? HUB_CHART_IDS : undefined;
+const chartPayload = loadChartFile(slug);
+const hasCharts = Boolean(
+  chartPayload &&
+    chartPayload.charts.length > 0 &&
+    (chartIds ? chartIds.some((id) => chartPayload.charts.some((c) => c.id === id)) : true),
+);
+const hasConnections = related.length > 0 || sub.nodes.length > 1 || backlinks.length > 0;
+
+// `demo:` is either an in-repo board path or an absolute third-party URL. Only
+// the former earns a panel: an external page would not follow the site's three
+// themes, and one sending X-Frame-Options: DENY renders as an empty box. The
+// link works for both, so the meta row shows it either way.
+const demoRaw = project.data.demo;
+const demoExternal = Boolean(demoRaw && /^https?:/.test(demoRaw));
+const demoHref = demoRaw ? (demoExternal ? demoRaw : withBase(demoRaw)) : null;
+const hasDemo = Boolean(demoHref);
+// Mirrors the RU page: a frameable board replaces the hero art in the lead and
+// needs no second copy in a "Tableau de bord" tab.
+const hasInlineDemo = hasDemo && !demoExternal;
+const showHero = Boolean(project.data.hero) && !hasInlineDemo;
+// A diagram is a build-time artifact, not a second board: it gets its own
+// component and its own honest copy, and it does NOT open a tab. Adding a tab
+// would flip every diagram case into the tabbed layout for one static image.
+const diagramRaw = project.data.diagram;
+const hasDiagram = Boolean(diagramRaw);
+
+const projectTabs = [
+  { id: 'case', label: 'Étude de cas' },
+  ...(hasDemo && demoExternal ? [{ id: 'demo', label: 'Tableau de bord' }] : []),
+  ...(hasCharts ? [{ id: 'charts', label: 'Analytique' }] : []),
+  ...(hasConnections ? [{ id: 'connections', label: 'Connexions' }] : []),
+];
+const tabbed = projectTabs.length > 1;
+
+// Second level inside "Étude de cas" — same groups as the RU page, French labels
+// (`lib/case-sections`); the markdown plugin cuts the matching panels.
+const caseTabList = caseTabs(
+  headings.filter((h) => h.depth === 2).map((h) => ({ text: h.text })),
+  'fr',
+);
+const caseTabbed = caseTabList.length > 1;
+
+// Mirrors the RU template: the authored `faq:` block is what the FAQPage
+// JSON-LD advertises, so it renders below the case tabs rather than living only
+// in the graph.
+const faqHeading = { id: 'project-faq', text: 'Questions fréquentes', level: 2 };
+
+const siteUrl = (Astro.site?.toString() || 'https://nikitaboyarkin.github.io').replace(/\/$/, '');
+const pageUrl = `${siteUrl}${withBase(`fr/projects/${slug}/`)}`;
+// Dates: most projects carry `updated` but not an authored `date`. Gating both
+// fields on `date` left Article nodes dateless, and copying `date` into
+// `dateModified` claimed a modification that never happened. Publish prefers
+// the authored `date` and falls back to `updated`; modification prefers
+// `updated`. A project with neither emits no date fields (guarded —
+// `undefined.toISOString()` would throw at build time). Mirrors the RU template.
+const publishedDate = project.data.date ?? project.data.updated;
+const modifiedDate = project.data.updated ?? project.data.date;
+// `Article.image` must be the absolute URL `<meta property="og:image">` already
+// advertises. Base builds that URL from this same frontmatter and appends a
+// content-hash query so a redrawn banner gets a fresh social-cache key; the hash
+// is recomputed here because Base does not export it. A remote `ogImage` skips
+// both the local read and the query, and a project without one emits no `image`
+// (`ogImage` is optional in the schema, though all 27 entries set it).
+// Mirrors the RU template.
+const ogImageRaw = project.data.ogImage;
+const ogImageUrl = !ogImageRaw
+  ? undefined
+  : ogImageRaw.startsWith('http')
+    ? ogImageRaw
+    : `${siteUrl}${withBase(ogImageRaw)}?v=${createHash('sha1')
+        .update(readFileSync(path.join(process.cwd(), 'public', ogImageRaw)))
+        .digest('hex')
+        .slice(0, 8)}`;
+const projectJsonLd = {
+  '@type': 'Article',
+  headline: project.data.title,
+  description: project.data.description,
+  inLanguage: 'fr',
+  image: ogImageUrl,
+  ...(publishedDate ? { datePublished: publishedDate.toISOString() } : {}),
+  ...(modifiedDate ? { dateModified: modifiedDate.toISOString() } : {}),
+  author: { '@type': 'Person', name: 'Nikita Boyarkin', url: `${siteUrl}${withBase('/')}` },
+  // Organization + logo, not Person: Google's Article rich-result eligibility
+  // requires an Organization publisher carrying a logo — and specifically a
+  // raster one at least 112×112, which the 707-byte `favicon.svg` is not. The
+  // apple-touch-icon is that same mark rendered at 180×180.
+  publisher: {
+    '@type': 'Organization',
+    name: 'Nikita Boyarkin',
+    logo: {
+      '@type': 'ImageObject',
+      url: `${siteUrl}${withBase('apple-touch-icon.png')}`,
+      width: 180,
+      height: 180,
+    },
+  },
+  mainEntityOfPage: pageUrl,
+  url: pageUrl,
+  keywords: project.data.tools?.join(', '),
+};
+const faqJsonLd =
+  project.data.faq.length > 0
+    ? {
+        '@type': 'FAQPage',
+        mainEntity: project.data.faq.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      }
+    : null;
+const breadcrumbJsonLd = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Accueil', item: `${siteUrl}${withBase('fr/')}` },
+    { '@type': 'ListItem', position: 2, name: 'Projets', item: `${siteUrl}${withBase('fr/projects/')}` },
+    { '@type': 'ListItem', position: 3, name: project.data.title, item: pageUrl },
+  ],
+};
+const pageJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': faqJsonLd ? [projectJsonLd, faqJsonLd, breadcrumbJsonLd] : [projectJsonLd, breadcrumbJsonLd],
+};
+---
+
+<Base
+  title={`${project.data.title} | Nikita Boyarkin`}
+  description={project.data.description}
+  ogType="article"
+  activeNav="home"
+  canonical={withBase(`fr/projects/${slug}/`)}
+  lang="fr"
+  searchType="project"
+  alternates={{
+    ru: withBase(`projects/${slug}/`),
+    en: withBase(`en/projects/${slug}/`),
+    fr: withBase(`fr/projects/${slug}/`),
+  }}
+  preloadImage={showHero ? withBase(project.data.hero!) : undefined}
+  jsonLd={pageJsonLd}
+>
+  <InnerTOC lang="fr" defaultHidden />
+
+  <div class="container reveal">
+    {
+      /* Mirrors the RU page: the breadcrumb is the only route back. */
+    }
+
+    <CaseLead
+      title={project.data.title}
+      hero={showHero ? withBase(project.data.hero!) : undefined}
+      insight={project.data.insight ?? project.data.star?.result}
+      recommendation={project.data.recommendation ?? project.data.bet}
+      lang="fr"
+    />
+
+    {/* Mirrors the RU page: the frameable board takes the lead's media slot. */}
+    {hasInlineDemo && <ProjectDemo href={demoHref!} lang="fr" />}
+
+    {
+      hasDiagram && (
+        <ProjectDiagram
+          href={diagramRaw!}
+          label={project.data.diagramLabel}
+          lang="fr"
+        />
+      )
+    }
+
+    <ProofStrip
+      proof={project.data.proof}
+      dataset={project.data.dataset}
+      demo={hasDemo ? demoRaw : undefined}
+      repo={project.data.github}
+      tools={project.data.tools}
+      lang="fr"
+    />
+
+    <DecisionBlock
+      bet={project.data.bet}
+      failureBar={project.data.failureBar}
+      rejected={project.data.rejected}
+      retro={project.data.retro}
+      lang="fr"
+    />
+
+    <div class="project-meta">{project.data.star && (
+        <div class="project-meta-group project-meta-star">
+          <StarBlock star={project.data.star} lang="fr" />
+        </div>
+      )}
+
+      {
+        project.data.tools && project.data.tools.length > 0 && (
+          <div class="project-meta-group">
+            <span class="project-meta-label">Technologies</span>
+            <div class="project-tools project-tools-inline">
+              {project.data.tools.map((tool) => (
+                <span class="project-tool">{tool}</span>
+              ))}
+            </div>
+          </div>
+        )
+      }
+
+      {
+        !project.data.star && project.data.impact && project.data.impact.length > 0 && (
+          <div class="project-meta-group">
+            <span class="project-meta-label">Impact</span>
+            <ul class="project-meta-list">
+              {project.data.impact.map((item) => (
+                <li><FigureText text={item} /></li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+
+      {
+        demoHref && (
+          <div class="project-meta-group">
+            <span class="project-meta-label">Démo</span>
+            <a
+              class="project-meta-link"
+              href={demoHref}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Ouvrir le tableau de bord →
+            </a>
+          </div>
+        )
+      }
+
+      {
+        project.data.github && (
+          <div class="project-meta-group">
+            <span class="project-meta-label">Source</span>
+            <a
+              class="project-meta-link"
+              href={project.data.github}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Voir sur GitHub →
+            </a>
+            {project.data.private && (
+              <span class="repo-private-note" style="display:block;font-size:.875rem;color:var(--text-muted);margin-top:.25rem;">Dépôt privé — disponible sur demande</span>
+            )}
+            {project.data.updated && (
+              <span class="repo-updated-note" style="display:block;font-size:.875rem;color:var(--text-muted);margin-top:.25rem;">Mis à jour : {formatDate(project.data.updated, 'fr')}</span>
+            )}
+          </div>
+        )
+      }
+    </div>
+
+    <SectionTabs tabs={projectTabs} label="Sections" railId="inner-toc" single={!tabbed} layout="rail">
+      <SectionPanel id="case" active ownsRail tabbed={tabbed}>
+        <article id="project-content" class="prose">
+          {/* One vertical column inside each tab; the panels are cut by
+              `lib/case-sections-hast.ts`, so `<Content />` stays the only child
+              of this dashboard. */}
+          <SectionTabs tabs={caseTabList} label="Sections de l’étude" size="sm" single={!caseTabbed}>
+            <Content />
+          </SectionTabs>
+
+          {
+            project.data.faq.length > 0 && (
+              <section class="project-faq" aria-labelledby="project-faq">
+                <h2 id="project-faq">{faqHeading.text}</h2>
+                {project.data.faq.map((item) => (
+                  <details>
+                    <summary>{item.question}</summary>
+                    <p>{item.answer}</p>
+                  </details>
+                ))}
+              </section>
+            )
+          }
+        </article>
+      </SectionPanel>
+
+      {
+        hasDemo && demoExternal && (
+          <SectionPanel id="demo" tabbed={tabbed}>
+            <ProjectDemo href={demoHref!} external={demoExternal} lang="fr" />
+          </SectionPanel>
+        )
+      }
+
+      {
+        hasCharts && (
+          <SectionPanel id="charts" tabbed={tabbed}>
+            <ChartsSection slug={slug} ids={chartIds} lang="fr" />
+          </SectionPanel>
+        )
+      }
+
+      {
+        hasConnections && (
+          <SectionPanel id="connections" tabbed={tabbed}>
+            {related.length > 0 && (
+              <RelatedBoard
+                heading="Voir aussi"
+                lead="Le matériel du site avec lequel cette étude partage ses données, sa méthode ou sa conclusion."
+                groups={relatedGroups}
+              />
+            )}
+
+            <Backlinks items={backlinks} label="Liens entrants" lang="fr" />
+
+            {sub.nodes.length > 1 && (
+              <section class="post-related reveal reveal-delay-3" aria-label="Carte des connexions">
+                <h2>Carte des connexions</h2>
+                <ProjectGraph nodes={sub.nodes} links={sub.links} centerId={`p:${slug}`} lang="fr" />
+              </section>
+            )}
+          </SectionPanel>
+        )
+      }
+    </SectionTabs>
+
+    {
+      (prev || next) && (
+        <nav class="prev-next" aria-label="Autres projets">
+          {prev && (
+            <a class="pn-link pn-prev" href={withBase(`fr/projects/${prev.id.replace(/\.md$/, '')}/`)}>
+              <span class="pn-dir">← Précédent</span>
+              <span class="pn-title">{prev.data.title}</span>
+            </a>
+          )}
+          {next && (
+            <a class="pn-link pn-next" href={withBase(`fr/projects/${next.id.replace(/\.md$/, '')}/`)}>
+              <span class="pn-dir">Suivant →</span>
+              <span class="pn-title">{next.data.title}</span>
+            </a>
+          )}
+        </nav>
+      )
+    }
+
+    <NextStep lang="fr" surface="case_next_step" />
+  </div>
+</Base>

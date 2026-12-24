@@ -43,18 +43,18 @@ import {
   stripExt,
 } from '../lib/projects';
 import { withBase } from '../lib/path';
+import { pick, type Locale } from '../lib/i18n';
 import ProjectCard from './ProjectCard.astro';
 import ProjectTable from './ProjectTable.astro';
 
 interface Props {
-  collection?: 'projects' | 'projects-en';
+  collection?: 'projects' | 'projects-en' | 'projects-fr';
   /** Locale prefix for case links — `''` (RU) or `'en/'` (EN). */
   linkPrefix?: string;
-  lang?: 'ru' | 'en';
+  lang?: Locale;
 }
 
 const { collection = 'projects', linkPrefix = '', lang = 'ru' } = Astro.props;
-const isEn = lang === 'en';
 
 const projects = sortByProjectOrder(await getCollection(collection, (p) => !p.data.draft));
 const views = projectViews(lang);
@@ -84,28 +84,42 @@ const rows = projectTableRows(
     private: project.data.private,
     tools: project.data.tools,
   })),
+  // The helper's `opts.lang` is still annotated `'ru' | 'en'` while every table
+  // it reads from (tracks, dates, dataset labels) is already a `Locale` table,
+  // so 'fr' renders French through it unchanged; the cast only relaxes the stale
+  // annotation at this one call site.
   { lang, linkPrefix },
 );
 
 const t = {
-  label: isEn ? 'Project catalogue view' : 'Вид каталога проектов',
-  real: isEn ? 'Projects on real data' : 'Проекты на реальных данных',
-  realLead: isEn
-    ? 'Cases whose numbers come from real rows rather than a simulated generator — the strongest evidence in the catalogue.'
-    : 'Кейсы, чьи числа посчитаны на реальных строках, а не на генераторе — самая сильная доказательная база каталога.',
-  fresh: isEn ? 'Fresh cases' : 'Свежие кейсы',
+  label: pick(lang, { ru: 'Вид каталога проектов', en: 'Project catalogue view', fr: 'Vue du catalogue' }),
+  real: pick(lang, {
+    ru: 'Проекты на реальных данных',
+    en: 'Projects on real data',
+    fr: 'Projets sur données réelles',
+  }),
+  realLead: pick(lang, {
+    ru: 'Кейсы, чьи числа посчитаны на реальных строках, а не на генераторе — самая сильная доказательная база каталога.',
+    en: 'Cases whose numbers come from real rows rather than a simulated generator — the strongest evidence in the catalogue.',
+    fr: 'Des cas dont les chiffres viennent de lignes réelles et non d\u2019un générateur — la preuve la plus solide du catalogue.',
+  }),
+  fresh: pick(lang, { ru: 'Свежие кейсы', en: 'Fresh cases', fr: 'Cas récents' }),
   // «12 последних обновлений» rather than «Последние 12 обновления»: the list is
   // `updated ?? date`, so it holds freshly published cases too, and the count is
   // interpolated — a numeral inside the phrase is what forces a plural form.
-  freshLead: isEn
-    ? `${fresh.length} newest cases by last change, newest first.`
-    : `${fresh.length} последних обновлённых кейсов, сначала новые.`,
-  table: isEn ? 'Catalogue as a table' : 'Каталог таблицей',
-  tableLead: isEn
-    ? 'Same cases as columns: track, provenance, dates, repository, stack.'
-    : 'Те же кейсы в колонках: трек, данные, даты, репозиторий, стек.',
-  updated: isEn ? 'updated' : 'обновлено',
-  empty: isEn ? 'No cases in this view.' : 'В этом виде пока нет кейсов.',
+  freshLead: pick(lang, {
+    ru: `${fresh.length} последних обновлённых кейсов, сначала новые.`,
+    en: `${fresh.length} newest cases by last change, newest first.`,
+    fr: `${fresh.length} cas les plus récemment modifiés, du plus récent au plus ancien.`,
+  }),
+  table: pick(lang, { ru: 'Каталог таблицей', en: 'Catalogue as a table', fr: 'Catalogue en tableau' }),
+  tableLead: pick(lang, {
+    ru: 'Те же кейсы в колонках: трек, данные, даты, репозиторий, стек.',
+    en: 'Same cases as columns: track, provenance, dates, repository, stack.',
+    fr: 'Les mêmes cas en colonnes\u00a0: parcours, provenance, dates, dépôt, stack.',
+  }),
+  updated: pick(lang, { ru: 'обновлено', en: 'updated', fr: 'mis à jour' }),
+  empty: pick(lang, { ru: 'В этом виде пока нет кейсов.', en: 'No cases in this view.', fr: 'Aucun cas dans cette vue.' }),
 };
 
 // The panel a statically-built page can ship. `?view=` is read by the script

@@ -1,0 +1,23 @@
+---
+import Base from '../../../layouts/Base.astro';
+import AchievementsBoard from '../../../components/AchievementsBoard.astro';
+import { achievementsHref } from '../../../lib/achievements';
+
+const lang = 'fr' as const;
+---
+
+<Base
+  title="Distinctions : certificats | Nikita Boyarkin"
+  description="Certificats de programmes intensifs et de cours : chacun avec sa page, le récit du travail réalisé et les compétences que j'ai utilisées."
+  canonical={achievementsHref(lang)}
+  alternates={{
+    ru: achievementsHref('ru'),
+    en: achievementsHref('en'),
+    fr: achievementsHref('fr'),
+  }}
+  activeNav="achievements"
+  lang={lang}
+  searchType="page"
+>
+  <AchievementsBoard lang={lang} />
+</Base>

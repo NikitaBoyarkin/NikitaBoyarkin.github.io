@@ -13,7 +13,10 @@
 //   consumer chunks (theme toggle, search, filters) stay free of the PostHog
 //   bundle and off the critical path.
 
-export type Locale = 'ru' | 'en';
+/* The locale type lives in `src/lib/i18n.ts` — one union for the whole site,
+   re-exported here because every analytics event carries it. */
+import type { Locale } from './i18n';
+export type { Locale };
 
 /**
  * Признак сайта в общем проекте PostHog (`site` супер-свойство).

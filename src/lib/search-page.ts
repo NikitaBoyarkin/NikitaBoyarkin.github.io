@@ -14,7 +14,8 @@
 import { withBase } from "./path";
 import { prepareIndex, rankEntries, type SearchEntry } from "./search-rank";
 
-export type Locale = "ru" | "en";
+import type { Locale } from "./i18n";
+export type { Locale };
 
 export type CollectionType =
   | "topic"
@@ -70,16 +71,36 @@ const COLLECTION_ALIASES: Record<string, CollectionType> = {
   certificate: "achievement",
 };
 
-const LABELS: Record<CollectionType, { section: { ru: string; en: string }; badge: { ru: string; en: string } }> = {
-  topic: { section: { ru: "Темы", en: "Topics" }, badge: { ru: "Тема", en: "Topic" } },
-  project: { section: { ru: "Проекты", en: "Projects" }, badge: { ru: "Проект", en: "Project" } },
-  part: { section: { ru: "Разделы кейса", en: "Case parts" }, badge: { ru: "Кейс", en: "Case" } },
-  post: { section: { ru: "Статьи", en: "Posts" }, badge: { ru: "Статья", en: "Post" } },
-  term: { section: { ru: "Словарь", en: "Glossary" }, badge: { ru: "Термин", en: "Term" } },
-  source: { section: { ru: "Библиотека", en: "Library" }, badge: { ru: "Источник", en: "Source" } },
+type Label = Record<Locale, string>;
+
+const LABELS: Record<CollectionType, { section: Label; badge: Label }> = {
+  topic: {
+    section: { ru: "Темы", en: "Topics", fr: "Thèmes" },
+    badge: { ru: "Тема", en: "Topic", fr: "Thème" },
+  },
+  project: {
+    section: { ru: "Проекты", en: "Projects", fr: "Projets" },
+    badge: { ru: "Проект", en: "Project", fr: "Projet" },
+  },
+  part: {
+    section: { ru: "Разделы кейса", en: "Case parts", fr: "Sections de l'étude" },
+    badge: { ru: "Кейс", en: "Case", fr: "Étude" },
+  },
+  post: {
+    section: { ru: "Статьи", en: "Posts", fr: "Articles" },
+    badge: { ru: "Статья", en: "Post", fr: "Article" },
+  },
+  term: {
+    section: { ru: "Словарь", en: "Glossary", fr: "Glossaire" },
+    badge: { ru: "Термин", en: "Term", fr: "Terme" },
+  },
+  source: {
+    section: { ru: "Библиотека", en: "Library", fr: "Bibliothèque" },
+    badge: { ru: "Источник", en: "Source", fr: "Source" },
+  },
   achievement: {
-    section: { ru: "Достижения", en: "Achievements" },
-    badge: { ru: "Сертификат", en: "Certificate" },
+    section: { ru: "Достижения", en: "Achievements", fr: "Distinctions" },
+    badge: { ru: "Сертификат", en: "Certificate", fr: "Certificat" },
   },
 };
 
@@ -267,12 +288,14 @@ export function filterHref(
   filter: { kind: "tag" | "collection"; value: string },
   locale: Locale,
 ): string {
-  const prefix = locale === "en" ? "en/search" : "search";
+  const prefix = locale === "ru" ? "search" : `${locale}/search`;
   return withBase(`${prefix}/${filter.kind}/${filter.value}/`);
 }
 
-/** RU needs three forms; EN needs two. Both are rendered next to a count. */
+/** RU needs three forms, EN and FR two (French keeps the singular below two).
+ *  Every form is rendered next to a count. */
 export function pluralResults(n: number, locale: Locale): string {
+  if (locale === "fr") return n < 2 ? "résultat" : "résultats";
   if (locale === "en") return n === 1 ? "result" : "results";
   const mod10 = n % 10;
   const mod100 = n % 100;

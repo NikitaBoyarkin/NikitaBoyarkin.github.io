@@ -10,13 +10,22 @@
 // tokens supply every colour. Menu.Portal keeps the popup above the page, which
 // is why the homepage wraps its content in `.root { isolation: isolate }`.
 import { Menu } from '@base-ui/react/menu';
+import { localePrefix, type Locale } from '../lib/i18n';
 import { withBase } from '../lib/path';
 
 interface Props {
-  lang?: 'ru' | 'en';
+  lang?: Locale;
 }
 
-const COPY = {
+interface HireCopy {
+  eyebrow: string;
+  hint: string;
+  group: string;
+  all: string;
+  roles: { label: string; hint: string; hash: string }[];
+}
+
+const COPY: Record<Locale, HireCopy> = {
   ru: {
     eyebrow: 'Найм',
     hint: 'Выбрать',
@@ -39,11 +48,22 @@ const COPY = {
       { label: 'Colleague', hint: 'take the method and code', hash: '#colleague' },
     ],
   },
-} as const;
+  fr: {
+    eyebrow: 'Recrutement',
+    hint: 'Choisir',
+    group: 'Entrées dans le portfolio',
+    all: 'Toutes les options',
+    roles: [
+      { label: 'RH', hint: 'vérifier les chiffres', hash: '#hr' },
+      { label: 'Responsable', hint: 'combler le manque d’analyse', hash: '#manager' },
+      { label: 'Collègue', hint: 'reprendre la méthode et le code', hash: '#colleague' },
+    ],
+  },
+};
 
 export default function HireMenu({ lang = 'ru' }: Props) {
   const t = COPY[lang];
-  const hub = withBase(lang === 'en' ? 'en/hire/' : 'hire/');
+  const hub = withBase(`${localePrefix(lang)}hire/`);
 
   return (
     <Menu.Root modal={false}>

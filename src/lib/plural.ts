@@ -10,6 +10,8 @@
 // one place where `<n> книг` looks correct in a code review and reads wrong to a
 // Russian speaker: 1 книга, 2–4 книги, 5–20 книг, and the teens (11–14) take
 // «книг» even though they end in 1–4.
+import type { Locale } from './i18n';
+
 export type RuPluralForms = 'книга' | 'книги' | 'книг';
 
 export function pluralRu(n: number): RuPluralForms {
@@ -22,7 +24,10 @@ export function pluralRu(n: number): RuPluralForms {
   return 'книг';
 }
 
-/** «24 книги» / «24 books» — the count line under a section heading. */
-export function countLabel(n: number, lang: 'ru' | 'en'): string {
+/** «24 книги» / «24 books» / «24 livres» — the count line under a heading.
+ *  French takes the singular below two and the plural from two up, so `0 livre`
+ *  is correct and `0 livres` is not. */
+export function countLabel(n: number, lang: Locale): string {
+  if (lang === 'fr') return `${n} ${n < 2 ? 'livre' : 'livres'}`;
   return lang === 'en' ? `${n} ${n === 1 ? 'book' : 'books'}` : `${n} ${pluralRu(n)}`;
 }

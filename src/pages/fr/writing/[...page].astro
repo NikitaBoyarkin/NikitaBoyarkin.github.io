@@ -1,0 +1,118 @@
+---
+// FR writing index — the French twin of /en/writing/ (REQ-033): the same
+// paginated structure and the same vertical archive list (`blog-list--rows`).
+// With only 2 FR posts and PER_PAGE=10 this resolves to a single page at
+// /fr/writing/.
+import Base from '../../../layouts/Base.astro';
+import BlogCard from '../../../components/BlogCard.astro';
+import BlogFilter from '../../../components/BlogFilter.astro';
+import NextStep from '../../../components/NextStep.astro';
+import { estimateReadTime, formatDate } from '../../../lib/date';
+import { categoryLabel } from '../../../lib/categories';
+import { withBase } from '../../../lib/path';
+import { loadPosts, PER_PAGE } from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  const allPosts = await loadPosts('posts-fr');
+  const totalPages = Math.ceil(allPosts.length / PER_PAGE);
+  return Array.from({ length: totalPages }, (_, i) => ({
+    params: { page: i === 0 ? undefined : String(i + 1) },
+    props: { page: i + 1, totalPages },
+  }));
+}
+
+const { page, totalPages } = Astro.props;
+const allPosts = await loadPosts('posts-fr');
+const pagePosts = allPosts.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+
+const tagCounts = new Map<string, number>();
+for (const post of allPosts) {
+  for (const tag of post.data.tags ?? []) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
+const tags = [...tagCounts.entries()]
+  .map(([tag, count]) => ({ tag, count }))
+  .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'fr'));
+
+const postsJson = allPosts.map((post) => {
+  const slug = post.id.replace(/\.md$/, '');
+  const readTime = estimateReadTime(post.body ?? '');
+  return {
+    slug,
+    href: withBase(`fr/posts/${slug}/`),
+    title: post.data.title,
+    category: post.data.category,
+    categoryLabel: categoryLabel(post.data.category, 'fr'),
+    dateLabel: formatDate(post.data.date, 'fr'),
+    readTimeLabel: readTime ? ` · ${readTime} min` : '',
+    excerpt: post.data.excerpt,
+    tags: post.data.tags ?? [],
+  };
+});
+
+const siteUrl = (Astro.site?.toString() || 'https://nikitaboyarkin.github.io').replace(/\/$/, '');
+const pageHref = (n: number) => (n === 1 ? 'fr/writing/' : `fr/writing/${n}/`);
+const prevUrl = page > 1 ? `${siteUrl}${withBase(pageHref(page - 1))}` : undefined;
+const nextUrl = page < totalPages ? `${siteUrl}${withBase(pageHref(page + 1))}` : undefined;
+---
+
+<Base
+  title="Articles | Nikita Boyarkin"
+  description="Articles de Nikita Boyarkin sur l'analyse produit, les tests A/B et le travail avec les données."
+  canonical={withBase('fr/writing/')}
+  activeNav="writing"
+  lang="fr"
+  alternates={{
+    ru: withBase('writing/'),
+    en: withBase('en/writing/'),
+    fr: withBase('fr/writing/'),
+  }}
+  relPrev={prevUrl}
+  relNext={nextUrl}
+>
+  <h1 class="page-title reveal">Articles</h1>
+
+  <p class="reveal" style="color: var(--text-muted); margin-bottom: var(--space-4); max-width: 60ch;">
+    Articles en français (les archives russes en comptent davantage). Filtrer par type :
+    <a href={withBase('writing/')}>tous les articles (RU)</a>.
+  </p>
+
+  <BlogFilter lang="fr" tags={tags} />
+
+  <div class="blog-list blog-list--rows reveal reveal-delay-2" id="blog-list">
+    {
+      pagePosts.length === 0 ? (
+        <p style="color: var(--text-muted);">Aucun article en français pour l'instant.</p>
+      ) : (
+        pagePosts.map((post) => (
+          <BlogCard
+            slug={post.id.replace(/\.md$/, '')}
+            title={post.data.title}
+            category={post.data.category}
+            date={post.data.date}
+            updated={post.data.updated}
+            excerpt={post.data.excerpt}
+            readTime={estimateReadTime(post.body ?? '')}
+            lang="fr"
+            filterableTag
+          />
+        ))
+      )
+    }
+  </div>
+
+  {
+    totalPages > 1 && (
+      <nav class="pagination reveal" aria-label={page === 1 ? 'Pagination' : `Pagination, page ${page}`}>
+        {page > 1 && <a href={withBase(pageHref(page - 1))} rel="prev">← Plus récents</a>}
+        <span class="pagination-info">Page {page} sur {totalPages}</span>
+        {page < totalPages && <a href={withBase(pageHref(page + 1))} rel="next">Plus anciens →</a>}
+      </nav>
+    )
+  }
+
+  <NextStep lang="fr" surface="writing_index" variant="writing" />
+
+  <script is:inline type="application/json" id="writing-posts-data" set:html={JSON.stringify(postsJson).replace(/</g, '\\u003c')} />
+</Base>

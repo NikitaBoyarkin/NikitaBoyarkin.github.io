@@ -17,21 +17,29 @@
 // page-scoped. Without the import the whole toolbar rendered as UA buttons.
 import '../styles/blog.css';
 import '../styles/filter-bar.css';
+import { pick, type Locale } from '../lib/i18n';
 import Icon from './Icon.astro';
 
 interface Props {
-  lang?: 'ru' | 'en';
+  lang?: Locale;
   categories: { key: string; label: string }[];
   tags: { tag: string; count: number }[];
 }
 const { lang = 'ru', categories, tags } = Astro.props;
-const isEn = lang === 'en';
-const allLabel = isEn ? 'All' : 'Все';
-const tagsLabel = isEn ? 'Topics' : 'Темы';
-const allTopicsLabel = isEn ? 'All topics' : 'Все темы';
-const searchLabel = isEn ? 'Search the glossary' : 'Поиск по словарю';
-const searchPlaceholder = isEn ? 'Search terms…' : 'Поиск по терминам…';
-const alphaLabel = isEn ? 'Jump to letter' : 'Перейти к букве';
+const allLabel = pick(lang, { ru: 'Все', en: 'All', fr: 'Tous' });
+const tagsLabel = pick(lang, { ru: 'Темы', en: 'Topics', fr: 'Thèmes' });
+const allTopicsLabel = pick(lang, { ru: 'Все темы', en: 'All topics', fr: 'Tous les thèmes' });
+const searchLabel = pick(lang, {
+  ru: 'Поиск по словарю',
+  en: 'Search the glossary',
+  fr: 'Rechercher dans le glossaire',
+});
+const searchPlaceholder = pick(lang, {
+  ru: 'Поиск по терминам…',
+  en: 'Search terms…',
+  fr: 'Rechercher un terme…',
+});
+const alphaLabel = pick(lang, { ru: 'Перейти к букве', en: 'Jump to letter', fr: 'Aller à une lettre' });
 ---
 
 <div class="glossary-search reveal reveal-delay-1">
@@ -269,7 +277,12 @@ const alphaLabel = isEn ? 'Jump to letter' : 'Перейти к букве';
     }
 
     function statusText(n: number): string {
-      return isEn ? `${n} terms shown` : `Показано терминов: ${n}`;
+      // Client-side: the string lives here because it is rewritten on every
+      // keystroke, and `<html lang>` is the only locale signal a bundled script
+      // has. FR must not fall through to the Russian form.
+      const htmlLang = document.documentElement.lang;
+      if (htmlLang === 'fr') return `${n} termes affichés`;
+      return htmlLang === 'en' ? `${n} terms shown` : `Показано терминов: ${n}`;
     }
 
     function matchesQuery(t: Term, q: string): boolean {

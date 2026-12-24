@@ -57,7 +57,7 @@ const jsonLd = {
   activeNav="about"
   lang="en"
   searchType="page"
-  counterpartHref={withBase('about/')}
+  alternates={{ ru: withBase('about/'), en: withBase('en/about/'), fr: withBase('fr/about/') }}
   jsonLd={jsonLd}
 >
   <AboutPage entry={entry} />

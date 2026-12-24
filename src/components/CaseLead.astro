@@ -3,28 +3,38 @@
 // lines that say what the data shows and what it argues to do. Text is resolved
 // by the page (it owns the `star.result` / `bet` fallback), so the component
 // renders what it is given and nothing when given nothing.
+import { pick, type Locale } from '../lib/i18n';
+
 interface Props {
   title: string;
   hero?: string;
   insight?: string;
   recommendation?: string;
-  lang?: 'ru' | 'en';
+  lang?: Locale;
 }
 
 const { title, hero, insight, recommendation, lang = 'ru' } = Astro.props;
-const isEn = lang === 'en';
 
-const t = isEn
-  ? {
-      region: 'Case summary',
-      insight: 'Insight',
-      recommendation: 'Business recommendation',
-    }
-  : {
-      region: 'Кратко о кейсе',
-      insight: 'Инсайт',
-      recommendation: 'Рекомендация бизнесу',
-    };
+const t = pick(lang, {
+  ru: {
+    region: 'Кратко о кейсе',
+    insight: 'Инсайт',
+    recommendation: 'Рекомендация бизнесу',
+    alt: `${title} — превью кейса`,
+  },
+  en: {
+    region: 'Case summary',
+    insight: 'Insight',
+    recommendation: 'Business recommendation',
+    alt: `${title} preview`,
+  },
+  fr: {
+    region: 'Résumé du cas',
+    insight: 'Constat',
+    recommendation: 'Recommandation business',
+    alt: `${title} — aperçu du cas`,
+  },
+});
 
 const notes = [
   insight ? { label: t.insight, text: insight } : null,
@@ -44,7 +54,7 @@ const split = Boolean(hero) && notes.length > 0;
             id="project-image"
             class="hero-image"
             src={hero}
-            alt={isEn ? `${title} preview` : `${title} — превью кейса`}
+            alt={t.alt}
             width="1200"
             height="600"
             fetchpriority="high"

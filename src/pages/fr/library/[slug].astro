@@ -1,0 +1,368 @@
+---
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import BookRelated from '../../../components/BookRelated.astro';
+import {
+  KIND_LABELS,
+  STATUS_LABELS,
+  loadAppliedIn,
+  loadCatalogue,
+  loadRelatedIndex,
+  loadSources,
+  shelfHref,
+  slugOf,
+  sourceHref,
+} from '../../../lib/library';
+import { sectionTitle } from '../../../lib/library-catalog';
+import { withBase } from '../../../lib/path';
+
+// Routes come from the loader, never from frontmatter: getStaticPaths is compiled
+// into a module where the page's own bindings are out of scope.
+export async function getStaticPaths() {
+  const sources = await loadSources('fr');
+  return sources.map((entry) => ({
+    params: { slug: slugOf(entry.id) },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { data } = entry;
+const slug = slugOf(entry.id);
+
+// The relation lives on the project (`sources: [slug]`); this is the computed
+// reverse.
+const appliedIn = await loadAppliedIn('fr', slug);
+
+// A catalogue book is one of the shelf in shelf order, so its page carries the
+// same «← →» paging the index used to put in a modal — now every step is a real
+// URL. Methodology sources are outside that list and get no paging.
+const shelf = await loadCatalogue('fr');
+const position = shelf.findIndex((book) => book.slug === slug);
+const previous = position > 0 ? shelf[position - 1] : null;
+const next = position >= 0 && position < shelf.length - 1 ? shelf[position + 1] : null;
+
+// The same neighbourhood the RU page prints: the index is computed once from the
+// RU corpus (lib/library.ts), and this page only localises the titles. A relation
+// is a property of the book, not of the page.
+const related = (await loadRelatedIndex()).get(slug);
+
+const cover = data.cover ? withBase(data.cover) : null;
+const sectionLabel = data.section ? sectionTitle(data.section, 'fr') : null;
+// A catalogue page now carries a blurb, so `hasBody` is true for it; the
+// methodology shelf keeps its longer note. Rendering an empty `.source-body`
+// still left two horizontal rules 30px apart and a second back link stacked
+// under the paging, hence the guard.
+const hasBody = Boolean(entry.body?.trim());
+const hasPaging = Boolean(previous || next);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': data.kind === 'book' ? 'Book' : 'CreativeWork',
+  name: data.title,
+  author: { '@type': 'Person', name: data.author },
+  ...(data.url ? { sameAs: data.url } : {}),
+  ...(cover ? { image: cover } : {}),
+  inLanguage: 'fr',
+};
+---
+
+<Base
+  title={`${data.title} | Nikita Boyarkin`}
+  description={`Source de la bibliothèque : ${data.title} — ${data.author}.`}
+  crumbTitle={data.title}
+  canonical={sourceHref('fr', entry.id)}
+  alternates={{
+    ru: sourceHref('ru', entry.id),
+    en: sourceHref('en', entry.id),
+    fr: sourceHref('fr', entry.id),
+  }}
+  activeNav="library"
+  lang="fr"
+  searchType="source"
+  jsonLd={jsonLd}
+>
+  <article class="container source">
+    <p class="source-back"><a href={shelfHref('fr')}>← Bibliothèque</a></p>
+
+    <header class:list={['source-head', cover && 'source-head--cover']}>
+      {
+        cover ? (
+          <img
+            class="source-cover"
+            src={cover}
+            width={data.coverW}
+            height={data.coverH}
+            loading="eager"
+            decoding="async"
+            alt=""
+          />
+        ) : (
+          <span class="source-mono" aria-hidden="true">
+            {data.mono}
+          </span>
+        )
+      }
+      <div class="source-meta">
+        <p class="source-kind">
+          {KIND_LABELS.fr[data.kind]} · {STATUS_LABELS.fr[data.status]}
+          {sectionLabel && <> · {sectionLabel}</>}
+        </p>
+        <h1 class="source-title">{data.title}</h1>
+        <p class="source-author">{data.author}</p>
+      </div>
+    </header>
+
+    {
+      data.url && (
+        <p class="source-url">
+          <a href={data.url} target="_blank" rel="noopener noreferrer" data-analytics="source_external">
+            Source ↗
+          </a>
+        </p>
+      )
+    }
+
+    {hasBody && (
+      <div class="source-body">
+        <Content />
+      </div>
+    )}
+
+    {
+      appliedIn.length > 0 && (
+        <section class="source-applied" aria-labelledby="applied-in">
+          <h2 class="source-applied-title" id="applied-in">
+            Mobilisé dans
+          </h2>
+          <ul class="source-applied-list">
+            {appliedIn.map((project) => (
+              <li>
+                <a class="source-applied-link" href={project.href}>
+                  {project.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <BookRelated bundle={related} books={shelf} lang="fr" />
+
+    {
+      hasPaging && (
+        <nav
+          class:list={['source-paging', !hasBody && 'source-paging--flush']}
+          aria-label="Livres adjacents"
+        >
+          {previous ? (
+            <a class="source-paging-link source-paging-prev" href={sourceHref('fr', previous.slug)}>
+              <span class="source-paging-label">← Précédent</span>
+              <span class="source-paging-title">{previous.title}</span>
+            </a>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <a class="source-paging-link source-paging-next" href={sourceHref('fr', next.slug)}>
+              <span class="source-paging-label">Suivant →</span>
+              <span class="source-paging-title">{next.title}</span>
+            </a>
+          ) : (
+            <span />
+          )}
+        </nav>
+      )
+    }
+
+    {hasBody && !hasPaging && (
+      <p class="source-back"><a href={shelfHref('fr')}>← Bibliothèque</a></p>
+    )}
+  </article>
+</Base>
+
+<style>
+  /* HTML produced by <Content /> carries no data-astro-cid-*, so every rule that
+     targets rendered markdown has to go through `:global()`. */
+  .source-back {
+    margin: 0 0 var(--space-4);
+    font-size: 0.85rem;
+  }
+  .source-back a {
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+  .source-back a:hover {
+    color: var(--text-accent);
+  }
+
+  .source-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    padding-bottom: var(--space-5);
+    margin-bottom: var(--space-5);
+    border-bottom: 1px solid var(--border-color);
+  }
+  /* A catalogue page opens on the edition itself: cover left, meta right. */
+  .source-head--cover {
+    align-items: flex-start;
+    gap: var(--space-6);
+  }
+  .source-cover {
+    flex: 0 0 clamp(120px, 22vw, 190px);
+    width: clamp(120px, 22vw, 190px);
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 1px 2px var(--shadow-color);
+  }
+  .source-meta {
+    min-width: 0;
+  }
+  .source-mono {
+    flex: 0 0 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--accent-ink);
+    background: var(--text-accent);
+    border-radius: var(--radius-md, 8px);
+  }
+  .source-kind {
+    margin: 0;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-accent);
+  }
+  .source-title {
+    margin: var(--space-1) 0 0;
+    font-family: var(--font-display);
+    font-size: var(--type-page-title);
+    line-height: 1.15;
+    text-wrap: balance;
+    /* A long edition title at the page-title level is wider than a phone's text
+       column. Hyphenation breaks it at a syllable; `overflow-wrap` is the
+       backstop for a language the browser has no dictionary for. The size stays
+       the registered page-title level — shrinking it would put the <h1> below
+       a section <h2> on the same viewport (REQ-008). */
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+  .source-author {
+    margin: var(--space-2) 0 0;
+    color: var(--text-muted);
+  }
+  /* On a phone the cover takes the width the title needs, so the two stack. */
+  @media (max-width: 600px) {
+    .source-head--cover {
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+    .source-cover {
+      width: 140px;
+      flex-basis: auto;
+    }
+  }
+  .source-url {
+    margin: 0 0 var(--space-5);
+  }
+  .source-url a {
+    color: var(--text-accent);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .source-url a:hover {
+    color: var(--text-accent-hover);
+    text-decoration: underline;
+  }
+
+  /* Authored here, not rendered from markdown — so no `:global()` wrapper. */
+  .source-applied {
+    margin: var(--space-8) 0 0;
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border-color);
+  }
+  .source-applied-title {
+    margin: 0 0 var(--space-3);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .source-applied-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .source-applied-link {
+    color: var(--text-accent);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .source-applied-link:hover {
+    color: var(--text-accent-hover);
+    text-decoration: underline;
+  }
+
+  /* Two columns: the previous title on the left, the next one on the right.
+     An empty `<span />` keeps the surviving side on its own edge. */
+  .source-paging {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+    margin: var(--space-8) 0 0;
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border-color);
+  }
+  .source-paging-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    text-decoration: none;
+    min-width: 0;
+  }
+  .source-paging-next {
+    text-align: end;
+    align-items: flex-end;
+  }
+  /* With no body above it the header's own border is the separator, and a
+     second rule 30px later reads as a broken table. */
+  .source-paging--flush {
+    margin-top: var(--space-6);
+    padding-top: 0;
+    border-top: 0;
+  }
+  .source-paging-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .source-paging-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-accent);
+    text-wrap: balance;
+  }
+  .source-paging-link:hover .source-paging-title {
+    text-decoration: underline;
+  }
+
+  .source-body :global(p) {
+    max-width: 65ch;
+    font-size: 1.05rem;
+    line-height: 1.5;
+  }
+  .source-body :global(h2) {
+    margin: var(--space-8) 0 var(--space-3);
+  }
+</style>

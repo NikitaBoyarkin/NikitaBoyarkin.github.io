@@ -21,7 +21,9 @@
  */
 export type CaseGroup = 'context' | 'actions' | 'result' | 'review' | 'docs' | 'more';
 
-export type CaseLang = 'ru' | 'en';
+import type { Locale } from './i18n';
+
+export type CaseLang = Locale;
 
 export const CASE_GROUP_ORDER: readonly CaseGroup[] = [
   'context',
@@ -48,6 +50,14 @@ export const CASE_GROUP_LABELS: Record<CaseLang, Record<CaseGroup, string>> = {
     review: 'Review',
     docs: 'Documentation',
     more: 'More',
+  },
+  fr: {
+    context: 'Contexte',
+    actions: 'Actions',
+    result: 'Résultat',
+    review: 'Analyse',
+    docs: 'Documentation',
+    more: 'Plus',
   },
 };
 
@@ -99,6 +109,25 @@ const CASE_GROUP_BY_HEADING: Record<CaseLang, Record<string, CaseGroup>> = {
     documentation: 'docs',
     'interactive board': 'more',
     'other projects': 'more',
+  },
+  fr: {
+    'la version en 30 secondes': 'context',
+    situation: 'context',
+    tâche: 'context',
+    actions: 'actions',
+    'plan du projet': 'actions',
+    'preuves n°1-4': 'actions',
+    'la couche rat v2 - valider l’audit lui-même': 'actions',
+    'recommandations et garde-fous': 'actions',
+    résultat: 'result',
+    verdict: 'result',
+    'le verdict': 'result',
+    'ce que j’ai compris': 'review',
+    'points de discussion': 'review',
+    limites: 'docs',
+    documentation: 'docs',
+    'tableau de bord interactif': 'more',
+    'les autres projets': 'more',
   },
 };
 

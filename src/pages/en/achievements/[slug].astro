@@ -46,11 +46,15 @@ const jsonLd = {
 ---
 
 <Base
-  title={`${data.title}: certificate | Nikita Boyarkin · EN`}
+  title={`${data.title}: certificate | Nikita Boyarkin`}
   description={data.description}
   crumbTitle={data.title}
   canonical={achievementHref('en', slug)}
-  counterpartHref={ruSlugs.has(slug) ? achievementHref('ru', slug) : undefined}
+  alternates={{
+    ru: ruSlugs.has(slug) ? achievementHref('ru', slug) : undefined,
+    en: achievementHref('en', slug),
+    fr: achievementHref('fr', slug),
+  }}
   activeNav="achievements"
   lang="en"
   searchType="page"

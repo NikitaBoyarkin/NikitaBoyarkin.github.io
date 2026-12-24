@@ -11,6 +11,7 @@ import '../styles/blog.css';
 import '../styles/prose.css';
 import '../styles/term-preview.css';
 import { withBase } from '../lib/path';
+import { pick, type Alternates, type Locale } from '../lib/i18n';
 import { categoryLabel } from '../lib/categories';
 import { getCollection } from 'astro:content';
 import { collectGlossarySlugs, buildTermPreviewPayload, serializeTermPreviewPayload } from '../lib/term-preview';
@@ -28,11 +29,15 @@ interface Props {
   keywords?: string[];
   prev?: { href: string; title: string } | null;
   next?: { href: string; title: string } | null;
-  lang?: 'ru' | 'en';
+  lang?: Locale;
   counterpartHref?: string;
+  /** The same article in the other locales. A post has fewer twins than a page:
+   *  only translated slugs exist, so the map is partial by design and `Base`
+   *  emits one `hreflang` tag per key it finds. */
+  alternates?: Alternates;
 }
 
-const { title, date, updated, category, excerpt, slug, image, related = [], backlinks = [], keywords = [], prev = null, next = null, lang = 'ru', counterpartHref } = Astro.props;
+const { title, date, updated, category, excerpt, slug, image, related = [], backlinks = [], keywords = [], prev = null, next = null, lang = 'ru', counterpartHref, alternates } = Astro.props;
 const rendered = await Astro.slots.render('default');
 const readTime = estimateReadTime(rendered.replace(/<[^>]*>/g, ' '));
 
@@ -57,18 +62,22 @@ const termPreviewPayload = buildTermPreviewPayload(
 const termPreviewJson = Object.keys(termPreviewPayload).length > 0
   ? serializeTermPreviewPayload(termPreviewPayload)
   : '';
-const termHint = lang === 'en' ? 'Click to open the term' : 'Клик — открыть термин';
+const termHint = pick(lang, {
+  ru: 'Клик — открыть термин',
+  en: 'Click to open the term',
+  fr: 'Cliquez pour ouvrir le terme',
+});
 const categoryDisplay = categoryLabel(category, lang);
 const dateModified = updated?.toISOString() ?? date.toISOString();
-const minLabel = lang === 'en' ? 'min read' : 'мин чтения';
-const backLabel = lang === 'en' ? '← All writing' : '← К статьям';
-const relatedLabel = lang === 'en' ? 'See also' : 'Смотрите также';
+const minLabel = pick(lang, { ru: 'мин чтения', en: 'min read', fr: 'min de lecture' });
+const backLabel = pick(lang, { ru: '← К статьям', en: '← All writing', fr: '← Tous les articles' });
+const relatedLabel = pick(lang, { ru: 'Смотрите также', en: 'See also', fr: 'Voir aussi' });
 // The prev/next rail is its own landmark: reusing `relatedLabel` here would give
 // two different `<nav>`/`<section>`s the same accessible name. Hardcoded Russian
 // shipped this label onto /en/posts/* until 2026-10-14.
-const prevNextLabel = lang === 'en' ? 'More posts' : 'Другие записи';
-const prevLabel = lang === 'en' ? '← Previous' : '← Предыдущая';
-const nextLabel = lang === 'en' ? 'Next →' : 'Следующая →';
+const prevNextLabel = pick(lang, { ru: 'Другие записи', en: 'More posts', fr: "Plus d'articles" });
+const prevLabel = pick(lang, { ru: '← Предыдущая', en: '← Previous', fr: '← Précédent' });
+const nextLabel = pick(lang, { ru: 'Следующая →', en: 'Next →', fr: 'Suivant →' });
 
 const siteUrl = (Astro.site?.toString() || 'https://nikitaboyarkin.github.io').replace(/\/$/, '');
 const langPrefix = lang === 'en' ? 'en/' : '';
@@ -121,6 +130,7 @@ const articleJsonLdGraph = { '@context': 'https://schema.org', '@graph': [articl
   canonical={withBase(`${langPrefix}posts/${slug}/`)}
   lang={lang}
   counterpartHref={counterpartHref}
+  alternates={alternates}
   jsonLd={articleJsonLdGraph}
   searchType="post"
 >
@@ -180,7 +190,7 @@ const articleJsonLdGraph = { '@context': 'https://schema.org', '@graph': [articl
 
     <Backlinks
       items={backlinks}
-      label={lang === 'en' ? 'Linked from' : 'Ссылаются сюда'}
+      label={pick(lang, { ru: 'Ссылаются сюда', en: 'Linked from', fr: 'Cité sur' })}
       lang={lang}
     />
 

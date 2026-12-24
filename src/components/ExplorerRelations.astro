@@ -19,7 +19,9 @@ import {
   indexById,
   relationsOf,
   type ExplorerRecord,
+  type RelationType,
 } from '../lib/explorer';
+import { pick, type Locale } from '../lib/i18n';
 
 interface Props {
   record: ExplorerRecord;
@@ -28,7 +30,7 @@ interface Props {
   /** Id index for THIS record's locale (the island keeps one per locale; the
    *  build-time shell reuses one for all 50 rows). */
   byId?: ReadonlyMap<string, ExplorerRecord>;
-  lang?: 'ru' | 'en';
+  lang?: Locale;
   /** Start collapsed — the island reveals the active row's block. */
   hidden?: boolean;
 }
@@ -36,7 +38,22 @@ interface Props {
 const { record, records = [], byId, lang = 'ru', hidden = false } = Astro.props;
 const map = byId ?? indexById(records);
 const groups = relationsOf(record, map);
-const heading = lang === 'en' ? 'Connections' : 'Связи';
+const heading = pick(lang, { ru: 'Связи', en: 'Connections', fr: 'Connexions' });
+/** `lib/explorer.ts` types its relation vocabulary as ru|en only, so the FR
+ *  word lives here (the same shape `pick` wants) rather than in `src/lib`. */
+const RELATION_FR: Record<RelationType, string> = {
+  related: 'Liés',
+  children: 'Parties',
+  topic: 'Même thème',
+  shared: 'Similaires',
+  backlinks: 'Mentionnent le terme',
+};
+const relationLabel = (type: RelationType): string =>
+  pick(lang, {
+    ru: RELATION_LABELS[type].ru,
+    en: RELATION_LABELS[type].en,
+    fr: RELATION_FR[type],
+  });
 ---
 
 {
@@ -50,7 +67,7 @@ const heading = lang === 'en' ? 'Connections' : 'Связи';
       </h3>
       {groups.map((group) => (
         <div class="xp-rel-group">
-          <span class="xp-rel-type">{RELATION_LABELS[group.type][lang]}</span>
+          <span class="xp-rel-type">{relationLabel(group.type)}</span>
           <ul>
             {group.records.map((target) => (
               <li>

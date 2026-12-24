@@ -40,6 +40,12 @@ describe('hiring lanes — stack mosaic only on HR', () => {
   it('keeps the catalogue exit on the lane that still shows the stack', () => {
     const card = read('src/components/StackCard.astro');
     expect(card).toMatch(/data-analytics="bento_stack"/);
-    expect(card).toMatch(/\{isEn \? 'All projects →' : 'Все проекты →'\}/);
+    // The exit label is locale-copy, not a two-way switch: the pinned claim is
+    // that it carries a French form and a locale-derived href, which is what
+    // keeps a `/fr/hire/` reader inside the French tree.
+    expect(card).toContain(
+      "{pick(lang, { ru: 'Все проекты →', en: 'All projects →', fr: 'Tous les projets →' })}",
+    );
+    expect(card).toContain("href={withBase(lang === 'ru' ? 'projects/' : `${lang}/projects/`)}");
   });
 });

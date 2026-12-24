@@ -20,6 +20,10 @@ const CONTENT = path.resolve(import.meta.dir, '../../src/content');
 
 const PROJECT_RU = ['Ситуация', 'Задача', 'Действия', 'Результат', 'Ограничения', 'Документация'];
 const PROJECT_EN = ['Situation', 'Task', 'Actions', 'Result', 'Limitations', 'Documentation'];
+// The French branch keeps the same six sections. `Résultat` is the letter the
+// card prints (the hoisted Result), `Limites` the honest closing section, so a
+// French case is navigable in the same order as its RU/EN twin.
+const PROJECT_FR = ['Situation', 'Tâche', 'Actions', 'Résultat', 'Limites', 'Documentation'];
 
 // Optional H2s, admitted only in the slot between `Результат` and `Ограничения`
 // (`Result` / `Limitations`), contiguously and in the declared order. Extending these
@@ -28,9 +32,11 @@ const PROJECT_EN = ['Situation', 'Task', 'Actions', 'Result', 'Limitations', 'Do
 // mandatory sequence is still compared exactly.
 const PROJECT_OPTIONAL_RU = ['Что я понял', 'Точки обсуждения'];
 const PROJECT_OPTIONAL_EN = ['What I learned', 'Discussion points'];
+const PROJECT_OPTIONAL_FR = ['Ce que j’ai compris', 'Points de discussion'];
 
 const PART_RU = ['Ситуация', 'Задача', 'Действия', 'Результат', 'Рекомендации', 'Документация'];
 const PART_EN = ['Situation', 'Task', 'Actions', 'Result', 'Recommendations', 'Documentation'];
+const PART_FR = ['Situation', 'Tâche', 'Actions', 'Résultat', 'Recommandations', 'Documentation'];
 
 // The hub is a dossier, not a project page. Order frozen by `docs/prd-volta-structure.md` D10
 // (13 H2; `## Интерактивный борд` / `## Interactive board` amended 2026-10-09).
@@ -63,6 +69,22 @@ const HUB_EN = [
   'Limitations',
   'Interactive board',
   'Other projects',
+  'Documentation',
+];
+
+const HUB_FR = [
+  'La version en 30 secondes',
+  'Situation',
+  'Tâche',
+  'Actions',
+  'Plan du projet',
+  'Preuves n°1–4',
+  'La couche RAT v2 — valider l’audit lui-même',
+  'Recommandations et garde-fous',
+  'Le verdict',
+  'Limites',
+  'Tableau de bord interactif',
+  'Les autres projets',
   'Documentation',
 ];
 
@@ -191,5 +213,31 @@ describe('Volta hub — D10 order', () => {
 
   it('EN hub matches the frozen D10 sequence', () => {
     expect({ h2: h2s(mdOf('projects-en', 'volta.md')) }).toEqual({ h2: HUB_EN });
+  });
+});
+
+describe('STAR skeleton — French projects', () => {
+  it('FR files follow the frozen H2 order (hub excluded)', () => {
+    expect(
+      drift('projects-fr', PROJECT_FR, ['volta.md'], PROJECT_OPTIONAL_FR, ['Résultat', 'Limites']),
+    ).toEqual([]);
+  });
+
+  it('FR hub matches the frozen sequence', () => {
+    expect({ h2: h2s(mdOf('projects-fr', 'volta.md')) }).toEqual({ h2: HUB_FR });
+  });
+
+  it('## Tâche carries no digits, hub included', () => {
+    expect(taskDigits('projects-fr', 'Tâche')).toEqual([]);
+  });
+});
+
+describe('STAR skeleton — French Volta parts', () => {
+  it('FR parts follow the frozen H2 order', () => {
+    expect(drift('volta-parts-fr', PART_FR)).toEqual([]);
+  });
+
+  it('## Tâche carries no digits', () => {
+    expect(taskDigits('volta-parts-fr', 'Tâche')).toEqual([]);
   });
 });

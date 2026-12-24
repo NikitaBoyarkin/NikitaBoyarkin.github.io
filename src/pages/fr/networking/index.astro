@@ -1,0 +1,21 @@
+---
+// Networking index (FR). Thin wrapper around the shared locale-aware board.
+import Base from '../../../layouts/Base.astro';
+import NetworkingBoard from '../../../components/NetworkingBoard.astro';
+import { withBase } from '../../../lib/path';
+---
+
+<Base
+  title="Réseau : rencontres | Nikita Boyarkin"
+  description="Photos et notes courtes prises lors de rencontres et d'événements — chaque rencontre a sa propre page."
+  canonical={withBase('fr/networking/')}
+  alternates={{
+    ru: withBase('networking/'),
+    en: withBase('en/networking/'),
+    fr: withBase('fr/networking/'),
+  }}
+  activeNav="networking"
+  lang="fr"
+>
+  <NetworkingBoard lang="fr" />
+</Base>

@@ -16,6 +16,7 @@
 // whole value is being current.
 import { NOW } from '../lib/now';
 import type { Lang } from '../lib/now';
+import { pick } from '../lib/i18n';
 import { withBase } from '../lib/path';
 
 interface Props {
@@ -41,7 +42,7 @@ const aboutHref = withBase(isEn ? 'en/about/#now' : 'about/#now');
       {/* The date is the card's honesty marker: it says how current the list is
           instead of implying "live". It sits under the list, not over it, so the
           first thing read is the work and not the timestamp. */}
-      <p class="now-updated">{isEn ? 'Updated' : 'Обновлено'} · {now.updated}</p>
+      <p class="now-updated">{pick(lang, { ru: 'Обновлено', en: 'Updated', fr: 'Mis à jour' })} · {now.updated}</p>
       <a class="bento-cell-link" href={aboutHref} data-analytics="bento_now">
         {now.more}
       </a>
@@ -49,7 +50,7 @@ const aboutHref = withBase(isEn ? 'en/about/#now' : 'about/#now');
   ) : (
     <>
       <p class="now-updated">
-        {isEn ? 'Updated' : 'Обновлено'} · {now.updated}
+        {pick(lang, { ru: 'Обновлено', en: 'Updated', fr: 'Mis à jour' })} · {now.updated}
       </p>
       <ul class="now-list">
         {now.items.map((item) => (

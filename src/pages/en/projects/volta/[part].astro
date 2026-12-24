@@ -81,7 +81,11 @@ const partJsonLd = {
   canonical={withBase(`en/projects/volta/${slug}/`)}
   lang="en"
   searchType="part"
-  counterpartHref={withBase(`projects/volta/${slug}/`)}
+  alternates={{
+    ru: withBase(`projects/volta/${slug}/`),
+    en: withBase(`en/projects/volta/${slug}/`),
+    fr: withBase(`fr/projects/volta/${slug}/`),
+  }}
   jsonLd={partJsonLd}
 >
   <InnerTOC lang="en" defaultHidden />

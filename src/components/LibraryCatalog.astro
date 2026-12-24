@@ -20,6 +20,7 @@ import Icon from './Icon.astro';
 import '../styles/filter-bar.css';
 import '../styles/library-catalog.css';
 import { withBase } from '../lib/path';
+import { pick } from '../lib/i18n';
 import type { Lang } from '../lib/library';
 import { sourceHref } from '../lib/library';
 import {
@@ -36,7 +37,6 @@ interface Props {
   lang?: Lang;
 }
 const { books, lang = 'ru' } = Astro.props;
-const isEn = lang === 'en';
 
 // Server-side view of the unfiltered shelf. The client re-derives the same
 // grouping only to hide what the filter rejects; it never rebuilds markup.
@@ -45,27 +45,47 @@ const counts = sectionCounts(books);
 const total = books.length;
 
 const COPY = {
-  kicker: isEn ? 'The shelf' : 'Полка',
+  kicker: pick(lang, { ru: 'Полка', en: 'The shelf', fr: 'La bibliothèque' }),
   // The heading is the shelf's own claim, not a section label: the number is
   // the first thing worth knowing about a 154-book list.
-  title: isEn ? 'books on how organisations work' : 'книги про то, как устроены организации',
-  lead: isEn
-    ? 'Operations management, systems thinking, product and organisational design, the psychology of leadership, cultural evolution and the philosophy of management. Each one answered a specific question.'
-    : 'Операционный менеджмент, системное мышление, продуктовый и организационный дизайн, психология лидерства, культурная эволюция и философия управления. Каждая книга была нужна для конкретного вопроса.',
-  pathLabel: isEn ? 'Reading path' : 'Путь чтения',
-  path: isEn
-    ? ['Managing tasks', 'Managing systems', 'Managing meaning']
-    : ['Управление задачами', 'Управление системами', 'Управление смыслом'],
-  searchLabel: isEn ? 'Search the book shelf' : 'Поиск по полке книг',
-  searchPlaceholder: isEn ? 'Search by title or author' : 'Поиск по названию или автору',
-  filterLabel: isEn ? 'Sections' : 'Разделы',
-  all: isEn ? 'All' : 'Все',
-  empty: isEn
-    ? 'Nothing found. Try another word, or pick another section.'
-    : 'Ничего не нашлось. Попробуйте другое слово или другой раздел.',
-  openHint: isEn
-    ? 'Every cover opens the book’s own page; it lists the author, the section and the source.'
-    : 'Каждая обложка открывает страницу книги — с автором, разделом и источником.',
+  title: pick(lang, {
+    ru: 'книги про то, как устроены организации',
+    en: 'books on how organisations work',
+    fr: 'livres sur le fonctionnement des organisations',
+  }),
+  lead: pick(lang, {
+    ru: 'Операционный менеджмент, системное мышление, продуктовый и организационный дизайн, психология лидерства, культурная эволюция и философия управления. Каждая книга была нужна для конкретного вопроса.',
+    en: 'Operations management, systems thinking, product and organisational design, the psychology of leadership, cultural evolution and the philosophy of management. Each one answered a specific question.',
+    fr: 'Gestion des opérations, pensée systémique, design produit et organisationnel, psychologie du leadership, évolution culturelle et philosophie du management. Chaque livre répondait à une question précise.',
+  }),
+  pathLabel: pick(lang, { ru: 'Путь чтения', en: 'Reading path', fr: 'Parcours de lecture' }),
+  path: pick(lang, {
+    ru: ['Управление задачами', 'Управление системами', 'Управление смыслом'],
+    en: ['Managing tasks', 'Managing systems', 'Managing meaning'],
+    fr: ['Gérer les tâches', 'Gérer les systèmes', 'Gérer le sens'],
+  }),
+  searchLabel: pick(lang, {
+    ru: 'Поиск по полке книг',
+    en: 'Search the book shelf',
+    fr: 'Rechercher dans la bibliothèque',
+  }),
+  searchPlaceholder: pick(lang, {
+    ru: 'Поиск по названию или автору',
+    en: 'Search by title or author',
+    fr: 'Rechercher par titre ou auteur',
+  }),
+  filterLabel: pick(lang, { ru: 'Разделы', en: 'Sections', fr: 'Sections' }),
+  all: pick(lang, { ru: 'Все', en: 'All', fr: 'Tous' }),
+  empty: pick(lang, {
+    ru: 'Ничего не нашлось. Попробуйте другое слово или другой раздел.',
+    en: 'Nothing found. Try another word, or pick another section.',
+    fr: 'Aucun résultat. Essayez un autre mot ou une autre section.',
+  }),
+  openHint: pick(lang, {
+    ru: 'Каждая обложка открывает страницу книги — с автором, разделом и источником.',
+    en: 'Every cover opens the book’s own page; it lists the author, the section and the source.',
+    fr: 'Chaque couverture ouvre la page du livre\u00A0: elle donne l’auteur, la section et la source.',
+  }),
 };
 
 // The first row is the LCP candidate and must not wait for the lazy observer;
@@ -194,7 +214,9 @@ const eagerSlugs = new Set(books.slice(0, 6).map((book) => book.slug));
   const root = document.querySelector<HTMLElement>('[data-library-catalog]');
 
   if (root) {
-    const lang = root.dataset.lang === 'en' ? 'en' : 'ru';
+    // The dataset carries the page locale; a French shelf must not read as RU.
+    const pageLang = root.dataset.lang;
+    const lang = pageLang === 'en' || pageLang === 'fr' ? pageLang : 'ru';
     const input = root.querySelector<HTMLInputElement>('[data-catalog-search]');
     const select = root.querySelector<HTMLSelectElement>('[data-catalog-section]');
     const groups = Array.from(root.querySelectorAll<HTMLElement>('[data-catalog-group]'));
@@ -249,10 +271,14 @@ const eagerSlugs = new Set(books.slice(0, 6).map((book) => book.slug));
           shown === 0
             ? lang === 'en'
               ? 'Nothing found'
-              : 'Ничего не найдено'
+              : lang === 'fr'
+                ? 'Aucun résultat'
+                : 'Ничего не найдено'
             : lang === 'en'
               ? `${countLabel(shown, lang)} found`
-              : `Найдено: ${countLabel(shown, lang)}`;
+              : lang === 'fr'
+                ? `${countLabel(shown, lang)} affichés`
+                : `Найдено: ${countLabel(shown, lang)}`;
       }
 
       // The control is the state: after a URL restore or a back navigation the

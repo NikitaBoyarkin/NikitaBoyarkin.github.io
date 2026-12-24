@@ -9,6 +9,7 @@
 import type { SourceEntry } from "../lib/library";
 import { KIND_LABELS, STATUS_LABELS, sourceHref, shelfHref } from "../lib/library";
 import type { Lang } from "../lib/library";
+import { pick } from "../lib/i18n";
 
 interface Props {
   sources: SourceEntry[];
@@ -19,18 +20,29 @@ interface Props {
   variant?: "page" | "cell";
 }
 const { sources, lang = "ru", standalone = false, variant = "page" } = Astro.props;
-const isEn = lang === "en";
 const Heading = standalone ? "h1" : "h2";
 const showChrome = variant === "page";
 
-const I18N = {
-  heading: isEn ? "Library" : "Библиотека",
-  lead: isEn
-    ? "Books, courses and papers the methodology here is built on — and where each one landed."
-    : "Книги, курсы и статьи, на которых стоит методология, — и где каждый источник применился.",
-  footLabel: isEn ? "All writing" : "Все записи",
-  external: isEn ? "Source" : "Источник",
-};
+const I18N = pick(lang, {
+  ru: {
+    heading: "Библиотека",
+    lead: "Книги, курсы и статьи, на которых стоит методология, — и где каждый источник применился.",
+    footLabel: "Все записи",
+    external: "Источник",
+  },
+  en: {
+    heading: "Library",
+    lead: "Books, courses and papers the methodology here is built on — and where each one landed.",
+    footLabel: "All writing",
+    external: "Source",
+  },
+  fr: {
+    heading: "Bibliothèque",
+    lead: "Livres, cours et articles sur lesquels repose la méthodologie — et où chaque source a servi.",
+    footLabel: "Tous les articles",
+    external: "Source",
+  },
+});
 ---
 
 <section

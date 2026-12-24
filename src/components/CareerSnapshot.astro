@@ -11,52 +11,72 @@
 // keeps `id="career"` — redirects and the /about anchors point at it.
 import { METRICS as SIG } from "../lib/metrics";
 import { formatNumber } from "../lib/format";
+import { pick, type Locale } from "../lib/i18n";
 
 interface Props {
-  lang?: "ru" | "en";
+  lang?: Locale;
   /** Drop the experience card and lead with education alone. */
   showExperience?: boolean;
 }
 const { lang = "ru", showExperience = true } = Astro.props;
-const isEn = lang === "en";
 
 const { abKyc, retention, rfm, bot } = SIG;
 
 const I18N = {
   heading: showExperience
-    ? isEn
-      ? "Experience & education"
-      : "Опыт и образование"
-    : isEn
-      ? "Education"
-      : "Образование",
+    ? pick(lang, {
+        ru: "Опыт и образование",
+        en: "Experience & education",
+        fr: "Expérience et formation",
+      })
+    : pick(lang, { ru: "Образование", en: "Education", fr: "Formation" }),
   lead: showExperience
-    ? isEn
-      ? "The short version: experience and measured outcomes."
-      : "Коротко: опыт и подтверждённые результаты."
-    : isEn
-      ? "The degrees behind the analyst — measurement and causal inference, not correlations."
-      : "Дипломы за спиной аналитика — измерение и причинные выводы, а не корреляции.",
-  expTitle: isEn ? "Experience" : "Опыт",
-  expHeadline: isEn ? "Data Analyst / Product Analyst" : "Аналитик данных / продуктовый аналитик",
-  expSub: isEn
-    ? "Portfolio of reproducible analytics projects — experimentation, retention, segmentation — with full methodology and code. Built from project work, not from employment."
-    : "Портфолио воспроизводимых аналитических проектов — эксперименты, retention, сегментация — с полной методологией и кодом. Создано из проектной работы, а не из найма.",
+    ? pick(lang, {
+        ru: "Коротко: опыт и подтверждённые результаты.",
+        en: "The short version: experience and measured outcomes.",
+        fr: "En bref\u00a0: l’expérience et des résultats mesurés.",
+      })
+    : pick(lang, {
+        ru: "Дипломы за спиной аналитика — измерение и причинные выводы, а не корреляции.",
+        en: "The degrees behind the analyst — measurement and causal inference, not correlations.",
+        fr: "Les diplômes derrière l’analyste — la mesure et l’inférence causale, pas les corrélations.",
+      }),
+  expTitle: pick(lang, { ru: "Опыт", en: "Experience", fr: "Expérience" }),
+  expHeadline: pick(lang, {
+    ru: "Аналитик данных / продуктовый аналитик",
+    en: "Data Analyst / Product Analyst",
+    fr: "Analyste data / analyste produit",
+  }),
+  expSub: pick(lang, {
+    ru: "Портфолио воспроизводимых аналитических проектов — эксперименты, retention, сегментация — с полной методологией и кодом. Создано из проектной работы, а не из найма.",
+    en: "Portfolio of reproducible analytics projects — experimentation, retention, segmentation — with full methodology and code. Built from project work, not from employment.",
+    fr: "Un portfolio de projets analytiques reproductibles — expérimentation, rétention, segmentation — avec la méthodologie complète et le code. Construit à partir de travaux de projet, pas d’un emploi salarié.",
+  }),
   bullets: [
     // The impact is a 12-month figure, not an annualised run-rate, so the bullet
     // says "12 mo"/"12 мес" rather than "per year"; the wording matches the Volta
     // case page description, which the metrics drift guard reads back verbatim.
-    isEn
-      ? `A/B KYC: +${formatNumber(abKyc.deltaPp, undefined, lang)}pp conversion → €${formatNumber(abKyc.annualEurK, undefined, lang)}K in 12 mo`
-      : `A/B KYC: +${formatNumber(abKyc.deltaPp, undefined, lang)}pp конверсии → €${formatNumber(abKyc.annualEurK, undefined, lang)}K за 12 мес`,
-    isEn ? `Retention: +${formatNumber(retention.deltaPp, undefined, lang)}pp → €${retention.ltvEurK}K LTV` : `Retention: +${formatNumber(retention.deltaPp, undefined, lang)}pp → €${retention.ltvEurK}K LTV`,
-    isEn ? `RFM: 4 segments concentrate ${rfm.revenueBeforePct}% → ${rfm.revenueAfterPct}% of revenue` : `RFM: 4 сегмента концентрируют ${rfm.revenueBeforePct}% → ${rfm.revenueAfterPct}% выручки`,
-    isEn ? `Telegram bot: weekly report ${bot.hoursBefore}h → ${bot.minutesAfter} min` : `Telegram-бот: еженедельный отчёт ${bot.hoursBefore}ч → ${bot.minutesAfter} мин`,
+    pick(lang, {
+      ru: `A/B KYC: +${formatNumber(abKyc.deltaPp, undefined, lang)}pp конверсии → €${formatNumber(abKyc.annualEurK, undefined, lang)}K за 12 мес`,
+      en: `A/B KYC: +${formatNumber(abKyc.deltaPp, undefined, lang)}pp conversion → €${formatNumber(abKyc.annualEurK, undefined, lang)}K in 12 mo`,
+      fr: `A/B KYC\u00a0: +${formatNumber(abKyc.deltaPp, undefined, lang)} points de conversion → ${formatNumber(abKyc.annualEurK, undefined, lang)}\u00a0k€ sur 12 mois`,
+    }),
+    `Retention: +${formatNumber(retention.deltaPp, undefined, lang)}pp → €${retention.ltvEurK}K LTV`,
+    pick(lang, {
+      ru: `RFM: 4 сегмента концентрируют ${rfm.revenueBeforePct}% → ${rfm.revenueAfterPct}% выручки`,
+      en: `RFM: 4 segments concentrate ${rfm.revenueBeforePct}% → ${rfm.revenueAfterPct}% of revenue`,
+      fr: `RFM\u00a0: 4 segments concentrent ${rfm.revenueBeforePct}\u00a0% → ${rfm.revenueAfterPct}\u00a0% du chiffre d’affaires`,
+    }),
+    pick(lang, {
+      ru: `Telegram-бот: еженедельный отчёт ${bot.hoursBefore}ч → ${bot.minutesAfter} мин`,
+      en: `Telegram bot: weekly report ${bot.hoursBefore}h → ${bot.minutesAfter} min`,
+      fr: `Bot Telegram\u00a0: rapport hebdomadaire ${bot.hoursBefore}\u00a0h → ${bot.minutesAfter}\u00a0min`,
+    }),
   ],
-  eduTitle: isEn ? "Education" : "Образование",
+  eduTitle: pick(lang, { ru: "Образование", en: "Education", fr: "Formation" }),
   eduItems: [
-    { degree: isEn ? "BSc · Business informatics" : "BSc · Бизнес-информатика", years: "2016–2020", place: isEn ? "UMC" : "UMC" },
-    { degree: isEn ? "MSc · Work psychology" : "MSc · Психология труда", years: "2020–2022", place: isEn ? "UMC" : "UMC" },
+    { degree: pick(lang, { ru: "BSc · Бизнес-информатика", en: "BSc · Business informatics", fr: "Licence · Informatique de gestion" }), years: "2016–2020", place: "UMC" },
+    { degree: pick(lang, { ru: "MSc · Психология труда", en: "MSc · Work psychology", fr: "Master · Psychologie du travail" }), years: "2020–2022", place: "UMC" },
     // The doctoral programme, named as the programme — never as a degree. The
     // dissertation is not defended, so "PhD · Психология труда" would be a claim
     // a recruiter can check and falsify; «Аспирантура» is the years actually
@@ -65,7 +85,7 @@ const I18N = {
     // doctoral work to be visible again on 2026-11-01; this line is both.
     // `PRODUCT.md` ("Учёная степень не заявляется") is the rule this obeys, and
     // `tests/built/about.test.ts` fails if a degree claim comes back.
-    { degree: isEn ? "Doctoral programme · Work psychology" : "Аспирантура · Психология труда", years: "2022–2025", place: isEn ? "UMC" : "UMC" },
+    { degree: pick(lang, { ru: "Аспирантура · Психология труда", en: "Doctoral programme · Work psychology", fr: "Doctorat (programme) · Psychologie du travail" }), years: "2022–2025", place: "UMC" },
   ],
 };
 ---

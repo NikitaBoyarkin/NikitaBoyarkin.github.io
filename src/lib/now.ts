@@ -13,7 +13,9 @@
 // cannot know when the list actually changed — so the rule is stated here and
 // the visible date makes a stale card self-evident to the reader.
 
-export type Lang = 'ru' | 'en';
+import type { Locale } from './i18n';
+
+export type Lang = Locale;
 
 export interface NowContent {
   /** Human-readable "last touched" date, shown above the list. */
@@ -49,6 +51,18 @@ export const NOW: Record<Lang, NowContent> = {
       'Preparing for BI / Data Analyst and Product Analyst interviews: SQL, pandas, algorithms, mocks.',
       'Experimenting with AI-assisted analytical workflows on Claude Code + MCP.',
       'Writing about practical data techniques: A/B testing, cohort analysis, RFM segmentation.',
+    ],
+  },
+  fr: {
+    updated: '11 octobre 2026',
+    title: 'En ce moment',
+    more: 'En savoir plus →',
+    items: [
+      'Je développe ce site : la couche personnelle, le graphe de connaissances, une arcade de 10 mini-jeux.',
+      'J’entretiens une base de connaissances Obsidian sur l’analytique produit — un Zettelkasten structuré et automatisé.',
+      'Je prépare les entretiens BI / Data Analyst et Product Analyst : SQL, pandas, algorithmes, mises en situation.',
+      'J’expérimente des workflows analytiques assistés par IA sur Claude Code + MCP.',
+      'J’écris sur les techniques de données appliquées : tests A/B, analyse par cohortes, segmentation RFM.',
     ],
   },
 };

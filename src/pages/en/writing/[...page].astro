@@ -62,7 +62,11 @@ const nextUrl = page < totalPages ? `${siteUrl}${withBase(pageHref(page + 1))}` 
   canonical={withBase('en/writing/')}
   activeNav="writing"
   lang="en"
-  counterpartHref={withBase('writing/')}
+  alternates={{
+    ru: withBase('writing/'),
+    en: withBase('en/writing/'),
+    fr: withBase('fr/writing/'),
+  }}
   relPrev={prevUrl}
   relNext={nextUrl}
 >

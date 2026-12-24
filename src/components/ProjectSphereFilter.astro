@@ -12,6 +12,7 @@
 // — a delay with nothing to explain it. The chips themselves are unchanged, so
 // the built-HTML contract (7 `data-sphere-filter` chips, `all` first) holds.
 import { ALL_SPHERES } from '../lib/projects';
+import { pick, type Locale } from '../lib/i18n';
 import Icon from './Icon.astro';
 
 interface Sphere {
@@ -21,7 +22,7 @@ interface Sphere {
 }
 
 interface Props {
-  lang?: 'ru' | 'en';
+  lang?: Locale;
   spheres: Sphere[];
 }
 
@@ -31,7 +32,7 @@ const { lang = 'ru', spheres } = Astro.props;
 <div
   class="filter-row project-sphere-filter"
   role="radiogroup"
-  aria-label={lang === 'en' ? 'Project sphere' : 'Сфера проектов'}
+  aria-label={pick(lang, { ru: 'Сфера проектов', en: 'Project sphere', fr: 'Sphère du projet' })}
 >
   {
     spheres.map((sphere) => (

@@ -10,11 +10,12 @@ import ProjectBoard from './ProjectBoard.astro';
 import SectionGrid from './SectionGrid.astro';
 import StackCard from './StackCard.astro';
 import { ROLE_COPY, ROLE_CURATION, type Audience } from '../lib/projects';
+import { pick, type Locale } from '../lib/i18n';
 import type { SectionKey } from '../lib/sections';
 
 interface Props {
   role: Audience;
-  lang?: 'ru' | 'en';
+  lang?: Locale;
   /** Namespace for every id this body writes. `/hire/` renders all three bodies
    *  as sibling tab panels, so two lists would otherwise collide on `projects`. */
   idPrefix?: string;
@@ -44,33 +45,45 @@ const COLLEAGUE_SECTIONS: readonly SectionKey[] = [
   'library',
 ];
 
-const collection = isEn ? 'projects-en' : 'projects';
-const linkPrefix = isEn ? 'en/' : '';
+// Locale-derived, not EN-derived: a French landing must read the French board
+// and link into the French tree, or `/fr/hire/` would render the Russian cases.
+const collection = lang === 'ru' ? 'projects' : `projects-${lang}`;
+const linkPrefix = lang === 'ru' ? '' : `${lang}/`;
 
 // The closing ask. Same block, three audiences: HR is asked for a vacancy, the
 // manager for a task, the colleague for a conversation. The copy is the only
 // difference, so it lives here instead of three separate sections.
 const nextStep = {
   hr: {
-    title: isEn ? 'Send the vacancy' : 'Пришлите вакансию',
-    text: isEn
-      ? "I'll match the requirements against the cases and say plainly where the experience is backed by numbers and where it needs an interview."
-      : 'Сверю требования с кейсами и скажу прямо: где опыт подтверждается цифрами, а где его нужно проверять на интервью.',
-    cta: isEn ? 'Open contacts' : 'Открыть контакты',
+    title: pick(lang, { ru: 'Пришлите вакансию', en: 'Send the vacancy', fr: 'Envoyez l’offre' }),
+    text: pick(lang, {
+      ru: 'Сверю требования с кейсами и скажу прямо: где опыт подтверждается цифрами, а где его нужно проверять на интервью.',
+      en: "I'll match the requirements against the cases and say plainly where the experience is backed by numbers and where it needs an interview.",
+      fr: 'Je confronte les exigences aux cas et je dis franchement ce qui est adossé à des chiffres et ce qui demande un entretien.',
+    }),
+    cta: pick(lang, { ru: 'Открыть контакты', en: 'Open contacts', fr: 'Ouvrir les contacts' }),
   },
   manager: {
-    title: isEn ? 'Send the task' : 'Пришлите задачу',
-    text: isEn
-      ? "Describe the product and the question — I'll come back with an analysis plan: which metrics to look at, what data it needs, and how long it takes."
-      : 'Опишите продукт и вопрос — вернусь с планом разбора: какие метрики смотреть, какие данные нужны и за какой срок.',
-    cta: isEn ? 'Discuss a task' : 'Обсудить задачу',
+    title: pick(lang, { ru: 'Пришлите задачу', en: 'Send the task', fr: 'Envoyez le problème' }),
+    text: pick(lang, {
+      ru: 'Опишите продукт и вопрос — вернусь с планом разбора: какие метрики смотреть, какие данные нужны и за какой срок.',
+      en: "Describe the product and the question — I'll come back with an analysis plan: which metrics to look at, what data it needs, and how long it takes.",
+      fr: 'Décrivez le produit et la question — je reviens avec un plan d’analyse\u00a0: quelles métriques regarder, quelles données il faut, et sous quel délai.',
+    }),
+    cta: pick(lang, { ru: 'Обсудить задачу', en: 'Discuss a task', fr: 'Discuter du problème' }),
   },
   colleague: {
-    title: isEn ? 'Working through a similar problem?' : 'Разбираете похожую задачу?',
-    text: isEn
-      ? "Tell me what you're looking at — I'll swap approach and take a look at your data, no pitch."
-      : 'Напишите, что смотрите, — обменяюсь подходом и посмотрю на ваши данные, без питча.',
-    cta: isEn ? 'Get in touch' : 'Написать',
+    title: pick(lang, {
+      ru: 'Разбираете похожую задачу?',
+      en: 'Working through a similar problem?',
+      fr: 'Vous traitez un problème similaire\u00a0?',
+    }),
+    text: pick(lang, {
+      ru: 'Напишите, что смотрите, — обменяюсь подходом и посмотрю на ваши данные, без питча.',
+      en: "Tell me what you're looking at — I'll swap approach and take a look at your data, no pitch.",
+      fr: 'Dites-moi ce que vous regardez — j’échange sur l’approche et je jette un œil à vos données, sans argumentaire.',
+    }),
+    cta: pick(lang, { ru: 'Написать', en: 'Get in touch', fr: 'Écrire' }),
   },
 }[role];
 
@@ -135,7 +148,7 @@ const nextStepSurface = {
     idPrefix={idPrefix}
   />
 ) : (
-  <section id={`${p}projects`} class="reveal" aria-label={isEn ? 'Sections' : 'Разделы'}>
+  <section id={`${p}projects`} class="reveal" aria-label={pick(lang, { ru: 'Разделы', en: 'Sections', fr: 'Sections' })}>
     <SectionGrid keys={COLLEAGUE_SECTIONS} lang={lang} />
   </section>
 )}

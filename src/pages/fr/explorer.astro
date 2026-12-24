@@ -1,0 +1,58 @@
+---
+// /fr/explorer/ — the app-like Explorer surface (FR).
+//
+// Twin of /explorer/ and /en/explorer/ (`alternates` all three ways). Same
+// build-time shell, same island, different page scope. The scope is the whole
+// portfolio rather than `['fr']`: `buildExplorerIndex` buckets records by
+// `EXPLORER_LOCALES` (`ru` and `en`), which has no French bucket yet, so a
+// French-only scope would render an empty list instead of a page.
+import Base from '../../layouts/Base.astro';
+import ExplorerApp from '../../components/ExplorerApp.astro';
+import { withBase } from '../../lib/path';
+import type { ExplorerIndex, ExplorerState } from '../../lib/explorer';
+import { buildExplorerIndex } from '../explorer-index.json.ts';
+
+/** Same defensive loader as the RU page: no data renders an empty hub. */
+const EMPTY_INDEX: ExplorerIndex = {
+  generatedAt: '',
+  records: [],
+  facets: [],
+  meta: { recordCount: 0, relationCount: 0 },
+};
+
+async function loadIndex(): Promise<ExplorerIndex> {
+  try {
+    return await buildExplorerIndex();
+  } catch (error) {
+    console.error('[explorer] index build failed', error);
+    return EMPTY_INDEX;
+  }
+}
+
+const index = await loadIndex();
+const defaults: Partial<ExplorerState> = { locales: ['ru', 'en'] };
+---
+
+<Base
+  title="Explorateur de contenu | Nikita Boyarkin"
+  description="Un explorateur pour tout le portfolio : projets, articles, glossaire, bibliothèque, Volta et thèmes dans une seule liste filtrable — filtres partageables et panneau de connexions."
+  canonical={withBase('fr/explorer/')}
+  alternates={{
+    ru: withBase('explorer/'),
+    en: withBase('en/explorer/'),
+    fr: withBase('fr/explorer/'),
+  }}
+  lang="fr"
+>
+  <section class="container reveal">
+    <h1 class="page-title">Explorateur de contenu</h1>
+    <p class="page-intro">
+      Tout le portfolio en une seule liste : projets, articles, glossaire, bibliothèque,
+      Volta et thèmes. Les filtres se cumulent et l'état vit dans l'URL, donc une vue est
+      un lien que vous pouvez partager. Les connexions de l'enregistrement actif s'ouvrent
+      dans sa propre ligne.
+    </p>
+
+    <ExplorerApp index={index} lang="fr" defaults={defaults} />
+  </section>
+</Base>

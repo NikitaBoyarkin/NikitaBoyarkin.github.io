@@ -138,6 +138,7 @@ describe('delegated [data-analytics] names are declared somewhere', () => {
       ...sectionEventNames(2),
       'lang_switch_ru',
       'lang_switch_en',
+      'lang_switch_fr',
     ]);
 
     const undeclared = unique.filter((name) => !typed.has(name) && !frozen.has(name));

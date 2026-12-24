@@ -5,7 +5,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parse } from 'yaml';
 
-export type GlossaryLang = 'ru' | 'en';
+import type { Locale } from './i18n';
+import { localePrefix } from './i18n';
+
+export type GlossaryLang = Locale;
 export type GlossaryCategory = 'statistics' | 'experiment' | 'product' | 'data' | 'business';
 
 export interface GlossaryTerm {
@@ -50,12 +53,12 @@ export const GLOSSARY_CATEGORIES: GlossaryCategory[] = [
   'business',
 ];
 
-export const CATEGORY_LABELS: Record<GlossaryCategory, { ru: string; en: string }> = {
-  statistics: { ru: 'Статистика', en: 'Statistics' },
-  experiment: { ru: 'Эксперименты', en: 'Experiments' },
-  product: { ru: 'Продукт', en: 'Product' },
-  data: { ru: 'Данные', en: 'Data' },
-  business: { ru: 'Бизнес', en: 'Business' },
+export const CATEGORY_LABELS: Record<GlossaryCategory, Record<Locale, string>> = {
+  statistics: { ru: 'Статистика', en: 'Statistics', fr: 'Statistiques' },
+  experiment: { ru: 'Эксперименты', en: 'Experiments', fr: 'Expérimentations' },
+  product: { ru: 'Продукт', en: 'Product', fr: 'Produit' },
+  data: { ru: 'Данные', en: 'Data', fr: 'Données' },
+  business: { ru: 'Бизнес', en: 'Business', fr: 'Business' },
 };
 
 /**
@@ -74,9 +77,9 @@ export function buildTagFacets(items: { tags: string[] }[]): { tag: string; coun
     .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
 }
 
-/** Locale path prefix: RU lives at the root, EN under `/en/`. */
+/** Locale path prefix: RU lives at the root, EN under `/en/`, FR under `/fr/`. */
 function langPrefix(lang: GlossaryLang): string {
-  return lang === 'en' ? '/en/' : '/';
+  return `/${localePrefix(lang)}`;
 }
 
 /** '/glossary/<slug>/' for ru, '/en/glossary/<slug>/' for en */
@@ -209,6 +212,7 @@ export function computeBacklinks(
 const GLOSSARY_DIR: Record<GlossaryLang, string> = {
   ru: 'glossary',
   en: 'glossary-en',
+  fr: 'glossary-fr',
 };
 
 function toDate(value: unknown): Date | undefined {

@@ -17,6 +17,7 @@ import { layoutGraph, layoutRadial } from "./graph-layout";
 import { TOPICS } from "./topics";
 import { EVENT_ID, PROGRAM_URL } from "./talks-graph";
 import talks from "../data/talks.json";
+import type { Locale } from "./i18n";
 
 /** The conference programme graph is a sibling graph, not content: one hub node
  *  hangs off the project card that reproduces the programme. Its url is the
@@ -32,24 +33,29 @@ export function programHub(): ExternalHub {
   };
 }
 
-async function buildGraphFor(lang: "ru" | "en"): Promise<GraphData> {
-  if (lang === "en") {
-    const [projects, postsEn, parts, postsRu, glossary] = await Promise.all([
-      getCollection("projects-en", (p) => !p.data.draft),
-      getCollection("posts-en", (p) => !p.data.draft),
-      getCollection("volta-parts-en", (p) => !p.data.draft),
+async function buildGraphFor(lang: Locale): Promise<GraphData> {
+  if (lang === "en" || lang === "fr") {
+    /* EN and FR read the same shape: the locale's own collections, with the RU
+       posts merged in as a fallback, because a post that has no translation is
+       still the concept the graph is about — its node links to the RU page
+       rather than disappearing from the French graph. */
+    const suffix = lang;
+    const [projects, postsOwn, parts, postsRu, glossary] = await Promise.all([
+      getCollection(`projects-${suffix}`, (p) => !p.data.draft),
+      getCollection(`posts-${suffix}`, (p) => !p.data.draft),
+      getCollection(`volta-parts-${suffix}`, (p) => !p.data.draft),
       getCollection("posts", (p) => !p.data.draft),
       // Glossary terms carry a `draft` flag; fetch unfiltered like the search
       // index so the graph never drifts from the built term pages.
-      getCollection("glossary-en"),
+      getCollection(`glossary-${suffix}`),
     ]);
-    const posts = mergePostsForLocale(postsRu, postsEn);
+    const posts = mergePostsForLocale(postsRu, postsOwn);
     return buildGraph({
       projects,
       posts,
       parts,
       topics: TOPICS,
-      lang: "en",
+      lang,
       glossary,
       externalHubs: [programHub()],
     });
@@ -75,7 +81,7 @@ async function buildGraphFor(lang: "ru" | "en"): Promise<GraphData> {
  *  (default, also what the JSON endpoints serve) and the community layout used
  *  by the client when the toggle switches to community mode. */
 export async function getGraphLayouts(
-  lang: "ru" | "en",
+  lang: Locale,
 ): Promise<{ group: GraphData; community: GraphData }> {
   const graph = await buildGraphFor(lang);
   return {
@@ -95,7 +101,7 @@ export async function getGraphLayouts(
   };
 }
 
-export async function getGraphData(lang: "ru" | "en"): Promise<GraphData> {
+export async function getGraphData(lang: Locale): Promise<GraphData> {
   return (await getGraphLayouts(lang)).group;
 }
 
@@ -115,13 +121,13 @@ export interface SectionGraph {
  *  without a fourth canvas. Memoised per locale: the page and the three
  *  component instances all ask for it, and each call would otherwise rebuild
  *  the whole content graph. */
-const sectionCache: Partial<Record<"ru" | "en", Promise<SectionGraph[]>>> = {};
+const sectionCache: Partial<Record<Locale, Promise<SectionGraph[]>>> = {};
 
-export function getGraphSections(lang: "ru" | "en"): Promise<SectionGraph[]> {
+export function getGraphSections(lang: Locale): Promise<SectionGraph[]> {
   return (sectionCache[lang] ??= buildSectionGraphs(lang));
 }
 
-async function buildSectionGraphs(lang: "ru" | "en"): Promise<SectionGraph[]> {
+async function buildSectionGraphs(lang: Locale): Promise<SectionGraph[]> {
   const graph = await buildGraphFor(lang);
   return GRAPH_SECTIONS.map((key) => {
     const sub = sectionSubgraph(graph, key);

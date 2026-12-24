@@ -1,0 +1,69 @@
+---
+import Base from '../../layouts/Base.astro';
+import KnowledgeGraph from '../../components/KnowledgeGraph.astro';
+import { withBase } from '../../lib/path';
+import { labelForSection } from '../../lib/graph';
+import { getGraphSections } from '../../lib/graph-data';
+
+// One graph per content section (see `src/lib/graph.ts`): the combined graph
+// mixed sections of very different density, and 30% of its edges crossed them.
+const sections = await getGraphSections('fr');
+---
+
+<Base
+  title="Graphe de connaissances | Nikita Boyarkin"
+  description="Un graphe de concepts de l'analytique produit : tests A/B, rétention, segmentation, SQL — et comment ils forment une boucle produit."
+  canonical={withBase('fr/graph/')}
+  alternates={{ ru: withBase('graph/'), en: withBase('en/graph/'), fr: withBase('fr/graph/') }}
+  activeNav="graph"
+  lang="fr"
+  bleed
+>
+  <section class="graph-board reveal">
+    <header class="graph-board-head">
+      <h1 class="page-title">Graphe du contenu</h1>
+
+      <p class="graph-note">Construit à partir des collections au build — toujours à jour.</p>
+    </header>
+
+    {sections.map((s) => (
+      <section class="graph-block" id={`graph-${s.key}`} aria-labelledby={`graph-${s.key}-title`}>
+        <h2 class="graph-block-title" id={`graph-${s.key}-title`}>
+          {labelForSection(s.key, 'fr')}
+          <span class="graph-block-count">{s.group.nodes.length}</span>
+        </h2>
+        <KnowledgeGraph section={s.key} lang="fr" bare card />
+      </section>
+    ))}
+
+    <p class="graph-board-gen">
+      Générateur — <code>src/lib/graph.ts</code> ; sources des arêtes — <code>related</code> dans
+      le frontmatter, les tags des articles et <code>children</code> du projet Volta.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .graph-block + .graph-block {
+    margin-block-start: var(--space-10);
+  }
+  .graph-block {
+    /* The graphs are cards now, so the block carries the page gutter itself —
+       otherwise the card runs edge to edge while the heading above it sits on
+       the reading measure. */
+    padding-inline: var(--page-pad);
+    scroll-margin-top: var(--space-10);
+  }
+  .graph-block-title {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin-block: 0 var(--space-4);
+    font-size: var(--text-lg);
+  }
+  .graph-block-count {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+</style>

@@ -7,14 +7,16 @@ import { getBacklinks } from '../../../lib/link-index-data';
 export async function getStaticPaths() {
   const posts = await getCollection('posts-en', (p) => !p.data.draft);
   const ruPosts = await getCollection('posts', (p) => !p.data.draft);
+  const frPosts = await getCollection('posts-fr', (p) => !p.data.draft);
   const ruSlugs = new Set(ruPosts.map((p) => p.id.replace(/\.md$/, '')));
+  const frSlugs = new Set(frPosts.map((p) => p.id.replace(/\.md$/, '')));
   return posts.map((post) => ({
     params: { slug: post.id.replace(/\.md$/, '') },
-    props: { post, allPosts: posts, ruSlugs },
+    props: { post, allPosts: posts, ruSlugs, frSlugs },
   }));
 }
 
-const { post, allPosts, ruSlugs } = Astro.props;
+const { post, allPosts, ruSlugs, frSlugs } = Astro.props;
 const { Content } = await render(post);
 
 const sorted = [...allPosts].sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
@@ -61,7 +63,11 @@ const backlinks = await getBacklinks('en', 'post', post.id.replace(/\.md$/, ''))
   prev={prev}
   next={next}
   lang="en"
-  counterpartHref={ruSlugs.has(post.id.replace(/\.md$/, '')) ? withBase(`posts/${post.id.replace(/\.md$/, '')}/`) : undefined}
+  alternates={{
+    ...(ruSlugs.has(post.id.replace(/\.md$/, '')) ? { ru: withBase(`posts/${post.id.replace(/\.md$/, '')}/`) } : {}),
+    en: withBase(`en/posts/${post.id.replace(/\.md$/, '')}/`),
+    ...(frSlugs.has(post.id.replace(/\.md$/, '')) ? { fr: withBase(`fr/posts/${post.id.replace(/\.md$/, '')}/`) } : {}),
+  }}
 >
   <Content />
 </Post>

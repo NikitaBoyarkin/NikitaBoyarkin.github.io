@@ -66,10 +66,13 @@ const publicDirIndex = () => ({
 const CONTENT_SOURCES = [
   ["src/content/posts", "posts"],
   ["src/content/posts-en", "en/posts"],
+  ["src/content/posts-fr", "fr/posts"],
   ["src/content/projects", "projects"],
   ["src/content/projects-en", "en/projects"],
+  ["src/content/projects-fr", "fr/projects"],
   ["src/content/glossary", "glossary"],
   ["src/content/glossary-en", "en/glossary"],
+  ["src/content/glossary-fr", "fr/glossary"],
 ];
 
 const lastmodByPath = new Map();
@@ -102,9 +105,13 @@ export default defineConfig({
   // v7 default is 'jsx', which strips whitespace between inline elements;
   // keep the v5/v6 boolean behaviour to avoid layout regressions.
   compressHTML: true,
+  // Three locales: RU at the root, EN and FR mirrored under their prefixes.
+  // `fr` was added as a full surface (routes, chrome, collections), not a
+  // translation of RU at request time — every French URL is a prerendered page
+  // with its own frontmatter, its own `<html lang>` and its own hreflang partner.
   i18n: {
     defaultLocale: "ru",
-    locales: ["ru", "en"],
+    locales: ["ru", "en", "fr"],
     routing: { prefixDefaultLocale: false },
   },
   build: {
@@ -246,7 +253,7 @@ export default defineConfig({
     sitemap({
       i18n: {
         defaultLocale: "ru",
-        locales: { ru: "ru-RU", en: "en-US" },
+        locales: { ru: "ru-RU", en: "en-US", fr: "fr-FR" },
       },
       changefreq: "weekly",
       priority: 0.7,

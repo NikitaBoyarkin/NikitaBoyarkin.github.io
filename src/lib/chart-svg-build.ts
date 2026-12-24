@@ -11,10 +11,12 @@
 // carries `data-i`/`data-s`/`data-v` so the controller reads values from the
 // DOM instead of a duplicated JSON payload; `<title>` stays, so with JS off
 // this is still the whole chart.
-import type { ChartObject } from './charts';
+import { localizedText, type ChartObject } from './charts';
 import { area, axisTicks, ticksFor, linearScale, fmt, round, el, text, escText, palette } from './chart-svg';
 
-export type Lang = 'ru' | 'en';
+import type { Locale } from './i18n';
+
+export type Lang = Locale;
 
 /** Inclusive index window over the x categories. Bar/line only. */
 export interface ChartWindow {
@@ -23,7 +25,7 @@ export interface ChartWindow {
 }
 
 const ariaOf = (chart: ChartObject, lang: Lang): string =>
-  `${chart.title[lang]}. ${chart.description[lang]}`;
+  `${localizedText(chart.title, lang)}. ${localizedText(chart.description, lang)}`;
 
 /** Upper bound of the range slider, or 0 when the chart cannot be windowed.
  *  Fewer than six points is not worth a control. */
@@ -443,7 +445,19 @@ function buildFunnel(chart: ChartObject & { type: 'funnel' }, lang: Lang): strin
       const yy = rowY(i);
       const pct = Math.round((s.value / top) * 1000) / 10;
       return el('g', {}, [
-        el('title', {}, escText(`${s.label}: ${fmt(s.value)} (${fmt(pct)}% от макс.)`)),
+        // The tooltip on each funnel bar. `% of max` used to be a hard-coded
+        // Russian fragment inside an otherwise localised chart, so a French
+        // funnel announced itself in Russian to a screen reader.
+        el(
+          'title',
+          {},
+          escText(
+            `${s.label}: ${fmt(s.value)} (${fmt(pct)}${localizedText(
+              { ru: '% от макс.', en: '% of max', fr: '% du max' },
+              lang,
+            )})`,
+          ),
+        ),
         el('rect', {
           x,
           y: yy,

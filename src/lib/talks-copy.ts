@@ -1,9 +1,15 @@
-// Copy for the /talks/ dashboard, RU + EN in one place.
+// Copy for the /talks/ dashboard, RU + EN + FR in one place.
 //
-// Separated from TalksBoard.astro because the two dictionaries are pure data and
+// Separated from TalksBoard.astro because the dictionaries are pure data and
 // the repo's large-file guard keeps components small. The numbers a sentence
 // quotes are passed in, never typed here, so a copy string cannot drift from
 // `talks.json` (the caller counts talks, tracks, lectors and the widest theme).
+//
+// `lang` is the site's closed `Locale` union, not a `'ru' | 'en'` pair: a third
+// locale that fell back to EN silently is exactly what `lib/i18n.ts` exists to
+// prevent, so the FR dictionary is a branch of its own.
+import type { Locale } from './i18n';
+
 export interface TalksCopy {
   h1: string;
   headNote: string;
@@ -83,8 +89,80 @@ export interface TalksStats {
   talksWithoutLector: number;
 }
 
-export function talksCopy(lang: 'ru' | 'en', s: TalksStats): TalksCopy {
+export function talksCopy(lang: Locale, s: TalksStats): TalksCopy {
   const head = `${s.event.name} · ${s.event.startDate} — ${s.event.endDate}.`;
+  if (lang === 'fr') {
+    return {
+      h1: 'Graphe des interventions Matemarketing 2026',
+      headNote: `${head} Construit à partir du programme de la conférence au moment du build.`,
+      statTalks: 'interventions',
+      statTracks: 'pistes',
+      statUntracked: 'interventions sans piste',
+      statThemes: 'thèmes',
+      statHalls: 'salles',
+      statLectors: 'intervenants',
+      statRepeat: 'intervenants avec 2 interventions ou plus',
+      methodNote: `Les liens ne sont que ceux que les données contiennent réellement, et la page les montre à deux niveaux. La carte ci-dessous est le premier : la conférence, ses ${s.tracks} pistes et un groupe « Sans piste » (${s.untracked} interventions). Le second niveau est par piste, dans la section « Pistes » — ses interventions et les thèmes qui définissent cette piste. Les étiquettes de thème (IA, métriques, A/B, BI, données, marketing, RH, inférence causale, rétention, produit, sécurité) ne sont pas un niveau de la hiérarchie : à l’échelle du programme elles ne sont pas sélectives, l’étiquette la plus large couvre ${s.widestTheme} interventions sur ${s.talks}, et comme hubs elles relieraient la moitié du graphe à tout le reste. Aucune intervention ne partage d’intervenant : les ${s.lectors} noms sont tous distincts. Un intervenant est indiqué pour ${s.talksWithLector} interventions sur ${s.talks} ; ${s.talksWithoutLector} n’en ont aucun.`,
+      graphCaption: `Au centre, la conférence ; en doré, ses ${s.tracks} pistes et un groupe « Sans piste » ; les interventions et les thèmes de chaque piste sont dans la section « Pistes ». Sur téléphone, les nœuds sont numérotés et les noms figurent sous la carte ; un appui ou un clic ouvre la section correspondante. Le nœud central mène à la page du programme.`,
+      graphAria: 'Graphe des interventions de la conférence',
+      legendLabel: 'Légende des couleurs du graphe',
+      legendEvent: 'Conférence',
+      legendTrack: 'Piste',
+      legendTalk: 'Intervention',
+      legendTheme: 'Thème',
+      tablistLabel: 'Sections du graphe des interventions',
+      tabOverview: 'Vue d’ensemble',
+      tabProgram: 'Programme',
+      tabTracks: 'Pistes',
+      tabThemes: 'Thèmes',
+      tabHalls: 'Salles et jours',
+      programH2: 'Programme par jour',
+      programNote: `Les ${s.talks} interventions par heure de début, regroupées par jour. La recherche filtre à la fois sur le titre, l’intervenant, la salle, la piste et le thème — le filtre s’exécute dans le navigateur, rien n’est envoyé nulle part.`,
+      searchLabel: 'Rechercher dans le programme',
+      searchPlaceholder: 'titre, intervenant, salle ou thème',
+      reset: 'Réinitialiser',
+      dayFilterLabel: 'Filtrer par jour',
+      allDays: 'Tous les jours',
+      foundTemplate: 'Affichage de {n} sur {total}',
+      noResults: 'Aucune intervention ne correspond à cette requête.',
+      themeOnTalk: 'Thèmes',
+      trackTablistLabel: 'Pistes du programme',
+      themeTablistLabel: 'Thèmes du programme',
+      tracksH2: 'Mini-graphes par piste',
+      tracksNote:
+        'Chaque piste est son propre sous-graphe : le hub de la piste, ses interventions et les thèmes qui définissent cette piste. « Sans piste » regroupe les interventions que le programme laisse sans piste. Les étiquettes de thème sous une intervention ouvrent ce thème.',
+      thTalk: 'Intervention',
+      thTrack: 'Piste',
+      thTime: 'Heure',
+      cardClose: 'Fermer la fiche de l’intervention',
+      cardPrev: 'Intervention précédente',
+      cardNext: 'Intervention suivante',
+      cardTime: 'Heure',
+      cardHall: 'Salle',
+      cardTrack: 'Piste',
+      cardLectors: 'Intervenants',
+      cardThemes: 'Thèmes',
+      trackCaption: (name, n, k) => `Piste « ${name} » : ${n} interventions${k > 0 ? `, ${k} thèmes` : ''}.`,
+      trackAria: (name) => `Mini-graphe de la piste : ${name}`,
+      noLector: 'sans intervenant',
+      themesH2: 'Thèmes',
+      themesNote:
+        'Les thèmes sont des étiquettes posées sur les interventions, pas un niveau de la hiérarchie : une intervention relève de plusieurs thèmes, donc les mentions ci-dessous dépassent le nombre d’interventions.',
+      relatedLabel: 'Interventions liées',
+      relatedNote: (pairs) =>
+        `Chaque intervention liste celles auxquelles elle est réellement liée, et pourquoi : thèmes partagés (une étiquette rare dit plus qu’une étiquette fréquente — la plus large couvre la moitié du programme), même piste, ou créneau voisin dans la même salle. Le lien est réciproque : si A liste B, B liste A. ${pairs} paires sur ${s.talks} interventions ; là où aucun thème ne relie deux interventions, la raison est la piste ou la salle, et elle est nommée comme telle.`,
+      relatedWhyTrack: 'même piste',
+      relatedWhyRoom: 'même salle, même jour',
+      cardRelated: 'Interventions liées',
+      hallsDaysH2: 'Salles et jours',
+      thHall: 'Salle',
+      thDay: 'Jour',
+      thDate: 'Date',
+      thTalks: 'Interventions',
+      sourceNote: 'Source du programme —',
+      generatorNote: 'générateur de graphe —',
+    };
+  }
   if (lang === 'en') {
     return {
       h1: 'Matemarketing 2026 talk graph',

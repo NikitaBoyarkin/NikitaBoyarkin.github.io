@@ -27,6 +27,8 @@
  *   - `icon` is a NAME from `src/lib/icons.ts`, never a path.
  */
 import type { IconName } from './icons';
+import type { Locale } from './i18n';
+import { LOCALES } from './i18n';
 
 export type SectionKey =
   | 'home'
@@ -48,9 +50,9 @@ export type SectionKey =
 
 export interface SectionDef {
   key: SectionKey;
-  href: { ru: string; en: string };
-  label: { ru: string; en: string };
-  description: { ru: string; en: string };
+  href: Record<Locale, string>;
+  label: Record<Locale, string>;
+  description: Record<Locale, string>;
   icon: IconName;
 }
 
@@ -58,21 +60,23 @@ export interface SectionDef {
 export const SECTIONS: readonly SectionDef[] = [
   {
     key: 'home',
-    href: { ru: '/', en: 'en/' },
-    label: { ru: 'Главная', en: 'Home' },
+    href: { ru: '/', en: 'en/', fr: 'fr/' },
+    label: { ru: 'Главная', en: 'Home', fr: 'Accueil' },
     description: {
       ru: 'Кто я и три версии портфолио под задачу читателя.',
       en: 'Who I am, and three versions of the portfolio for three readers.',
+      fr: 'Qui je suis, et trois versions du portfolio selon le lecteur.',
     },
     icon: 'home',
   },
   {
     key: 'navigation',
-    href: { ru: 'navigation/', en: 'en/navigation/' },
-    label: { ru: 'Навигация', en: 'Navigation' },
+    href: { ru: 'navigation/', en: 'en/navigation/', fr: 'fr/navigation/' },
+    label: { ru: 'Навигация', en: 'Navigation', fr: 'Navigation' },
     description: {
       ru: 'Все разделы сайта одной лентой: что где лежит.',
       en: 'Every section of the site in one row: what lives where.',
+      fr: 'Toutes les sections du site en une ligne : qui se trouve où.',
     },
     // Reuses the existing 2x2 `grid` glyph: `/navigation/` is a grid of section
     // cards, and a second near-identical drawing would only drift from it.
@@ -80,61 +84,67 @@ export const SECTIONS: readonly SectionDef[] = [
   },
   {
     key: 'projects',
-    href: { ru: 'projects/', en: 'en/projects/' },
-    label: { ru: 'Проекты', en: 'Projects' },
+    href: { ru: 'projects/', en: 'en/projects/', fr: 'fr/projects/' },
+    label: { ru: 'Проекты', en: 'Projects', fr: 'Projets' },
     description: {
       ru: 'Каталог кейсов: A/B-тесты, retention, дашборды — четыре вида.',
       en: 'Case catalogue: A/B tests, retention, dashboards — four views.',
+      fr: 'Catalogue d\'études de cas : tests A/B, rétention, tableaux de bord — quatre vues.',
     },
     icon: 'projects',
   },
   {
     key: 'demos',
-    href: { ru: 'demos/', en: 'en/demos/' },
-    label: { ru: 'Демо', en: 'Demos' },
+    href: { ru: 'demos/', en: 'en/demos/', fr: 'fr/demos/' },
+    label: { ru: 'Демо', en: 'Demos', fr: 'Démos' },
     description: {
       ru: 'Демо-доски с данными проектов: часть интерактивна, часть статична.',
       en: "Demo boards on each project's own data: some interactive, some static.",
+      fr: 'Tableaux de bord sur les données de chaque projet : certains interactifs, d\'autres statiques.',
     },
     icon: 'demos',
   },
   {
     key: 'hire',
-    href: { ru: 'hire/', en: 'en/hire/' },
-    label: { ru: 'Найм', en: 'Hire' },
+    href: { ru: 'hire/', en: 'en/hire/', fr: 'fr/hire/' },
+    label: { ru: 'Найм', en: 'Hire', fr: 'Recrutement' },
     description: {
       ru: 'Три входа в портфолио: HR, менеджер, коллега.',
       en: 'Three ways in: HR, manager, colleague.',
+      fr: 'Trois entrées dans le portfolio : RH, manager, collègue.',
     },
     icon: 'users',
   },
   {
     key: 'about',
-    href: { ru: 'about/', en: 'en/about/' },
-    label: { ru: 'Обо мне', en: 'About' },
+    href: { ru: 'about/', en: 'en/about/', fr: 'fr/about/' },
+    label: { ru: 'Обо мне', en: 'About', fr: 'À propos' },
     description: {
       ru: 'Опыт, стек, что сейчас в работе и как со мной сотрудничать.',
       en: 'Experience, stack, what I am working on, and how to collaborate.',
+      fr: 'Parcours, stack, ce sur quoi je travaille, et comment collaborer.',
     },
     icon: 'about',
   },
   {
     key: 'achievements',
-    href: { ru: 'achievements/', en: 'en/achievements/' },
-    label: { ru: 'Достижения', en: 'Achievements' },
+    href: { ru: 'achievements/', en: 'en/achievements/', fr: 'fr/achievements/' },
+    label: { ru: 'Достижения', en: 'Achievements', fr: 'Distinctions' },
     description: {
       ru: 'Сертификаты и интенсивы: у каждого свой разбор и страница.',
       en: 'Certificates and intensives: each with its own write-up and page.',
+      fr: 'Certificats et programmes intensifs : chacun avec son analyse et sa page.',
     },
     icon: 'award',
   },
   {
     key: 'networking',
-    href: { ru: 'networking/', en: 'en/networking/' },
-    label: { ru: 'Нетворкинг', en: 'Networking' },
+    href: { ru: 'networking/', en: 'en/networking/', fr: 'fr/networking/' },
+    label: { ru: 'Нетворкинг', en: 'Networking', fr: 'Réseau' },
     description: {
       ru: 'Фотографии и краткие заметки со встреч и мероприятий.',
       en: 'Photos and short notes from meetups and events.',
+      fr: 'Photos et notes courtes prises lors de rencontres et d\'événements.',
     },
     // Linked nodes, not `users` — the Hire tile already owns that drawing and
     // `tests/lib/icons.test.ts` rejects two tabs with the same glyph.
@@ -142,95 +152,107 @@ export const SECTIONS: readonly SectionDef[] = [
   },
   {
     key: 'glossary',
-    href: { ru: 'glossary/', en: 'en/glossary/' },
-    label: { ru: 'Словарь', en: 'Glossary' },
+    href: { ru: 'glossary/', en: 'en/glossary/', fr: 'fr/glossary/' },
+    label: { ru: 'Словарь', en: 'Glossary', fr: 'Glossaire' },
     description: {
       ru: 'Термины продуктовой аналитики: определения и связи между ними.',
       en: 'Product analytics terms: short definitions and their connections.',
+      fr: 'Termes de l\'analytique produit : définitions courtes et liens entre eux.',
     },
     icon: 'glossary',
   },
   {
     key: 'graph',
-    href: { ru: 'graph/', en: 'en/graph/' },
-    label: { ru: 'Граф', en: 'Graph' },
+    href: { ru: 'graph/', en: 'en/graph/', fr: 'fr/graph/' },
+    label: { ru: 'Граф', en: 'Graph', fr: 'Graphe' },
     description: {
       ru: 'Граф понятий: как A/B, retention и SQL собираются в петлю.',
       en: 'The concept graph: how A/B testing, retention and SQL compose.',
+      fr: 'Le graphe de concepts : comment A/B, rétention et SQL forment une boucle.',
     },
     icon: 'graph',
   },
   {
     key: 'talks',
-    href: { ru: 'talks/', en: 'en/talks/' },
-    label: { ru: 'Граф докладов', en: 'Talks graph' },
+    href: { ru: 'talks/', en: 'en/talks/', fr: 'fr/talks/' },
+    label: { ru: 'Граф докладов', en: 'Talks graph', fr: 'Graphe des conférences' },
     description: {
       ru: '91 доклад программы Матемаркетинг 2026 и связи между ними.',
       en: '91 talks of the Matemarketing 2026 programme, and how they connect.',
+      fr: '91 talks du programme Matemarketing 2026, et les liens entre eux.',
     },
     icon: 'talks',
   },
   {
     key: 'library',
-    href: { ru: 'library/', en: 'en/library/' },
-    label: { ru: 'Библиотека', en: 'Library' },
+    href: { ru: 'library/', en: 'en/library/', fr: 'fr/library/' },
+    label: { ru: 'Библиотека', en: 'Library', fr: 'Bibliothèque' },
     description: {
       ru: 'Книги, курсы и статьи, на которых стоит методология.',
       en: 'The books, courses and papers the methodology stands on.',
+      fr: 'Les livres, cours et articles sur lesquels repose la méthodologie.',
     },
     icon: 'library',
   },
   {
     key: 'writing',
-    href: { ru: 'writing/', en: 'en/writing/' },
-    label: { ru: 'Статьи', en: 'Writing' },
+    href: { ru: 'writing/', en: 'en/writing/', fr: 'fr/writing/' },
+    label: { ru: 'Статьи', en: 'Writing', fr: 'Articles' },
     description: {
       ru: 'Статьи о метриках, экспериментах и работе с данными.',
       en: 'Articles on metrics, experiments and working with data.',
+      fr: 'Articles sur les métriques, les expérimentations et le travail des données.',
     },
     icon: 'writing',
   },
   {
     key: 'explorer',
-    href: { ru: 'explorer/', en: 'en/explorer/' },
-    label: { ru: 'Обозреватель', en: 'Explorer' },
+    href: { ru: 'explorer/', en: 'en/explorer/', fr: 'fr/explorer/' },
+    label: { ru: 'Обозреватель', en: 'Explorer', fr: 'Explorateur' },
     description: {
       ru: 'Проекты, статьи, словарь и полка в одном фильтруемом списке.',
       en: 'Projects, articles, glossary and shelf in one filterable list.',
+      fr: 'Projets, articles, glossaire et étagère dans une seule liste filtrable.',
     },
     icon: 'explorer',
   },
   // RU-only pair: no /en/topics/ exists, so both locales point at the one page.
   {
     key: 'topics',
-    href: { ru: 'topics/', en: 'topics/' },
-    label: { ru: 'Темы', en: 'Topics' },
+    href: { ru: 'topics/', en: 'topics/', fr: 'topics/' },
+    label: { ru: 'Темы', en: 'Topics', fr: 'Thèmes' },
     description: {
       ru: 'Тематические подборки: A/B, retention, сегментация, SQL, карьера.',
       en: 'Topic collections: A/B, retention, segmentation, SQL, career.',
+      fr: 'Sélections thématiques : A/B, rétention, segmentation, SQL, carrière.',
     },
     icon: 'topics',
   },
   // RU-only pair, same reasoning as `topics`.
   {
     key: 'repo-audit',
-    href: { ru: 'repo-audit/', en: 'repo-audit/' },
-    label: { ru: 'Аудит репозиториев', en: 'Repo audit' },
+    href: { ru: 'repo-audit/', en: 'repo-audit/', fr: 'repo-audit/' },
+    label: { ru: 'Аудит репозиториев', en: 'Repo audit', fr: 'Audit de dépôts' },
     description: {
       ru: 'Разборы чужих репозиториев: что в них держится, а что ломается.',
       en: "Audits of other people's repositories: what holds, what breaks.",
+      fr: 'Analyses de dépôts d\'autres personnes : ce qui tient, ce qui casse.',
     },
     icon: 'repo-audit',
   },
 ] as const;
 
 /**
- * `public/` path of a section's OG banner; the generator writes exactly this.
- * The banner paints the label and description as text, so it is locale-specific:
- * an EN page would otherwise preview RU words in a social card.
+ * `public/` path of a section's OG banner; the generator writes exactly this,
+ * one file per locale that has a banner. The banner paints the label and
+ * description as text, so it is locale-specific: an EN or FR page would
+ * otherwise preview RU words in a social card.
+ *
+ * Only RU and EN banners are generated (`scripts/generate-section-og.mjs`);
+ * FR pages reuse the EN card rather than shipping a link to a 404 image.
  */
-export const sectionOgPath = (key: SectionKey, lang: 'ru' | 'en' = 'ru') =>
-  `/images/og/section-${key}${lang === 'en' ? '-en' : ''}.png`;
+export const sectionOgPath = (key: SectionKey, lang: Locale = 'ru') =>
+  `/images/og/section-${key}${lang === 'ru' ? '' : '-en'}.png`;
 
 const stripSlashes = (path: string) => path.replace(/^\/+/, '').replace(/\/+$/, '');
 
@@ -246,7 +268,7 @@ export function sectionForPath(pathname: string): SectionKey | null {
   const target = stripSlashes(pathname);
   let best: { key: SectionKey; length: number } | null = null;
   for (const section of SECTIONS) {
-    for (const locale of ['ru', 'en'] as const) {
+    for (const locale of LOCALES) {
       const href = stripSlashes(section.href[locale]);
       /* `home` is exact-match only, in BOTH locales. The RU href is the empty
          string and the EN one is `en`, so a prefix rule would let `en` claim

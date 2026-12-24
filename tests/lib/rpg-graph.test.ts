@@ -56,7 +56,11 @@ function derivedFixture(): SectionEdge[] {
       to: 'writing',
       kind: 'link',
       weight: 0.7,
-      why: { ru: '2 перекрёстных ссылок между записями', en: '2 cross-links between entries' },
+      why: {
+        ru: '2 перекрёстных ссылок между записями',
+        en: '2 cross-links between entries',
+        fr: '2 liens croisés entre les entrées',
+      },
     },
   ];
 }

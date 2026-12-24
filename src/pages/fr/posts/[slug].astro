@@ -1,0 +1,80 @@
+---
+// FR post page — the French twin of /en/posts/[slug].astro. The RU and EN twins
+// exist only for the slugs that were actually translated, so each alternate is
+// emitted per sibling collection instead of pointing at a page that 404s.
+import { getCollection, render } from 'astro:content';
+import Post from '../../../layouts/Post.astro';
+import { withBase } from '../../../lib/path';
+import { getBacklinks } from '../../../lib/link-index-data';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts-fr', (p) => !p.data.draft);
+  const ruPosts = await getCollection('posts', (p) => !p.data.draft);
+  const enPosts = await getCollection('posts-en', (p) => !p.data.draft);
+  const ruSlugs = new Set(ruPosts.map((p) => p.id.replace(/\.md$/, '')));
+  const enSlugs = new Set(enPosts.map((p) => p.id.replace(/\.md$/, '')));
+  return posts.map((post) => ({
+    params: { slug: post.id.replace(/\.md$/, '') },
+    props: { post, allPosts: posts, ruSlugs, enSlugs },
+  }));
+}
+
+const { post, allPosts, ruSlugs, enSlugs } = Astro.props;
+const { Content } = await render(post);
+
+const slug = post.id.replace(/\.md$/, '');
+const ruTwin = ruSlugs.has(slug);
+const enTwin = enSlugs.has(slug);
+
+const sorted = [...allPosts].sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const idx = sorted.findIndex((p) => p.id === post.id);
+const newer = idx > 0 ? sorted[idx - 1] : null;
+const older = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null;
+const prev = older ? { href: withBase(`fr/posts/${older.id.replace(/\.md$/, '')}/`), title: older.data.title } : null;
+const next = newer ? { href: withBase(`fr/posts/${newer.id.replace(/\.md$/, '')}/`), title: newer.data.title } : null;
+
+const allProjects = await getCollection('projects-fr', (p) => !p.data.draft);
+const lookup = new Map<string, { kind: string; title: string }>();
+[...allPosts, ...allProjects].forEach((x) => {
+  const projectSlug = x.id.replace(/\.md$/, '');
+  const kind = x.collection === 'projects-fr' ? 'projects' : 'posts';
+  lookup.set(projectSlug, { kind, title: x.data.title });
+});
+
+const related = (post.data.related ?? [])
+  .map((p) => {
+    if (/^https?:\/\//i.test(p)) {
+      const host = new URL(p).hostname.replace(/^www\./, '');
+      return { href: p, title: host, external: true };
+    }
+    const refSlug = p.replace(/^\//, '').replace(/\/$/, '').replace(/^(posts|projects)\//, '');
+    const found = lookup.get(refSlug);
+    return found ? { href: withBase(`fr/${found.kind}/${refSlug}/`), title: found.title, external: false } : null;
+  })
+  .filter((x): x is { href: string; title: string; external: boolean } => x !== null);
+
+const backlinks = await getBacklinks('fr', 'post', slug);
+---
+
+<Post
+  title={post.data.title}
+  date={post.data.date}
+  updated={post.data.updated}
+  category={post.data.category}
+  excerpt={post.data.excerpt}
+  image={post.data.image}
+  related={related}
+  backlinks={backlinks}
+  keywords={post.data.keywords ?? []}
+  slug={slug}
+  prev={prev}
+  next={next}
+  lang="fr"
+  alternates={{
+    ...(ruTwin ? { ru: withBase(`posts/${slug}/`) } : {}),
+    ...(enTwin ? { en: withBase(`en/posts/${slug}/`) } : {}),
+    fr: withBase(`fr/posts/${slug}/`),
+  }}
+>
+  <Content />
+</Post>

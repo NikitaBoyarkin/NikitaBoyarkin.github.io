@@ -1,0 +1,74 @@
+---
+// `/fr/navigation/` — same registry, FR labels and FR hrefs. Same snap row as
+// the RU page: every locale renders one card per section and reads as one surface.
+import Base from '../../../layouts/Base.astro';
+import CarouselNav from '../../../components/CarouselNav.astro';
+import SectionCard from '../../../components/SectionCard.astro';
+import { SECTIONS } from '../../../lib/sections';
+import { withBase } from '../../../lib/path';
+
+const lang = 'fr' as const;
+const cards = SECTIONS.filter((section) => section.key !== 'navigation');
+---
+
+<Base
+  title="Navigation | Nikita Boyarkin"
+  description="Toutes les sections du portfolio en une ligne : projets, démos, recrutement, graphe de connaissances, bibliothèque, articles, glossaire."
+  canonical={withBase('fr/navigation/')}
+  activeNav="navigation"
+  lang={lang}
+  alternates={{
+    ru: withBase('navigation/'),
+    en: withBase('en/navigation/'),
+    fr: withBase('fr/navigation/'),
+  }}
+>
+  <section class="sections-index">
+    <h1>Navigation</h1>
+    <p class="sections-lead">
+      {cards.length} sections : ce qui se trouve où, et par où commencer. Chaque carte ouvre sa section.
+    </p>
+    <CarouselNav track="sections" label="Sections" lang={lang} />
+    <ul class="sections-track" id="sections-track" data-carousel-track="sections">
+      {
+        cards.map((section) => (
+          <SectionCard section={section} lang={lang} href={withBase(section.href.fr)} />
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .sections-index {
+    max-width: var(--content-max, 72rem);
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .sections-lead {
+    max-width: 60ch;
+    color: var(--text-secondary);
+  }
+
+  .sections-track {
+    display: flex;
+    gap: var(--space-4);
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .sections-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* `:global()` because the `<li>` comes from `SectionCard.astro` — see the RU
+     page for the full note. */
+  .sections-track > :global(.section-card-item) {
+    flex: 0 0 min(22rem, 84%);
+    scroll-snap-align: start;
+  }
+</style>

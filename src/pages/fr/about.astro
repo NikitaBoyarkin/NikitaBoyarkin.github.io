@@ -1,0 +1,64 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import AboutPage from '../../components/AboutPage.astro';
+import { withBase } from '../../lib/path';
+
+// Body copy lives in src/content/about/fr.mdx — see AboutPage.astro.
+const entry = await getEntry('about', 'fr');
+if (!entry) throw new Error('missing src/content/about/fr.mdx');
+
+// Mirrors the RU ProfilePage; see src/pages/about.astro for the rationale.
+// `image` is the same file and the role is named in French, so this node and
+// Base's Person node describe one person, not two.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': 'Person',
+    name: 'Nikita Boyarkin',
+    jobTitle: 'Analyste produit',
+    url: 'https://nikitaboyarkin.github.io/fr/about/',
+    image: 'https://nikitaboyarkin.github.io/images/00_profile.jpg',
+    description:
+      'Analyste données et produit. Expérimentations, rétention, segmentation — avec du code, du SQL et une méthodologie reproductible.',
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Moscow',
+      addressCountry: 'RU',
+    },
+    knowsAbout: [
+      'A/B testing',
+      'CUPED',
+      'AA-tests',
+      'Retention analysis',
+      'Cohort analysis',
+      'RFM segmentation',
+      'SQL',
+      'Python',
+    ],
+    alumniOf: [
+      { '@type': 'EducationalOrganization', name: 'UMC', description: 'BSc, Business informatics, 2016–2020' },
+      { '@type': 'EducationalOrganization', name: 'UMC', description: 'MSc, Work psychology, 2020–2022' },
+      { '@type': 'EducationalOrganization', name: 'UMC', description: 'Doctoral programme, Work psychology, 2022–2025' },
+    ],
+    sameAs: [
+      'https://github.com/NikitaBoyarkin',
+      'https://www.linkedin.com/in/nikita-boyarkin',
+    ],
+  },
+};
+---
+
+<Base
+  title="À propos | Nikita Boyarkin"
+  description="À propos de Nikita Boyarkin — analyste données / analyste produit. Qui je suis, expérience et formation, stack, ce sur quoi je travaille maintenant et comment collaborer."
+  canonical={withBase('fr/about/')}
+  activeNav="about"
+  lang="fr"
+  searchType="page"
+  alternates={{ ru: withBase('about/'), en: withBase('en/about/'), fr: withBase('fr/about/') }}
+  jsonLd={jsonLd}
+>
+  <AboutPage entry={entry} />
+</Base>

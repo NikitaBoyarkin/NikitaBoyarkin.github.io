@@ -10,6 +10,8 @@ import '../styles/global.css';
 // which 15 render blog cards, 100 render `.prose` and 30 contain a formula.
 import { BRAND_ICON, ICON } from '../lib/icons';
 import { withBase } from '../lib/path';
+import type { Alternates, Locale } from '../lib/i18n';
+import { HREFLANG, LOCALES, OG_LOCALE, pick } from '../lib/i18n';
 import { faviconForPath } from '../lib/favicon';
 import { SECTIONS, sectionForPath, sectionOgPath } from '../lib/sections';
 import Analytics from '../components/Analytics.astro';
@@ -63,7 +65,12 @@ interface Props {
     | 'hire'
     | null;
   jsonLd?: Record<string, unknown>;
-  lang?: 'ru' | 'en';
+  lang?: Locale;
+  /** The same page in the other locales, for `hreflang`, `og:locale` and
+   *  the language switcher. `counterpartHref` stays the RU↔EN shorthand:
+   *  when `alternates` is absent it is expanded into a pair. A French page
+   *  passes all three, because a two-way switch cannot express it. */
+  alternates?: Alternates;
   counterpartHref?: string;
   /** Above-the-fold image that is the page's LCP element — preloaded in <head>. */
   preloadImage?: string;
@@ -109,6 +116,7 @@ const {
   activeNav = 'home',
   jsonLd,
   lang = 'ru',
+  alternates,
   counterpartHref,
   preloadImage,
   canvasFullBleed = false,
@@ -126,7 +134,7 @@ const pageUrl = canonical ? `${siteUrl}${canonical}` : Astro.url.toString();
    and a missing PNG would fail the build instead of degrading quietly. */
 const sectionKey = sectionForPath(Astro.url.pathname);
 const sectionBanner = sectionKey
-  ? sectionOgPath(sectionKey, lang === 'en' ? 'en' : 'ru')
+  ? sectionOgPath(sectionKey, lang)
   : null;
 const ogImage =
   ogImageProp ??
@@ -176,16 +184,32 @@ const metaDescription = (() => {
 })();
 
 // i18n: locale-aware nav hrefs + hreflang alternates.
+//
+// `isEn` survives because a handful of branches are genuinely EN-only (the
+// `· EN` title marker, the latin-ext font subset). Everything that picks a
+// *string* goes through `pick`, so a French page cannot silently render the
+// English copy: omitting `fr` from a `pick` is a type error, while omitting
+// it from a two-way ternary was invisible.
 const isEn = lang === 'en';
+const isFr = lang === 'fr';
 
 // RU/EN twins ship the same content title: every one of the 27 project and 27
 // glossary pairs emitted a byte-identical `<title>` (32 duplicate groups,
 // measured 2026-10-31). Only the EN copy carries the marker — the RU page is
 // the canonical default and keeps its SERP text unchanged.
-const displayTitle = isEn && counterpartHref ? `${title} · EN` : title;
+// The marker names the locale on every mirrored page: three pages carrying
+// one `<title>` are three duplicates in a SERP. The RU page is the canonical
+// default and keeps its text unchanged.
+const localeMarker = lang === 'ru' ? '' : ` · ${HREFLANG[lang].toUpperCase()}`;
+/* A few hand-authored titles already carry the marker (they predate it being
+   automatic). Appending it again would print «… · EN · EN» in the tab, so the
+   duplicate is the one thing guarded against here. */
+const carriesMarker = localeMarker !== '' && title.endsWith(localeMarker);
+const displayTitle =
+  (alternates || counterpartHref) && !carriesMarker ? `${title}${localeMarker}` : title;
 const ogDisplayTitle = ogTitle ?? displayTitle;
-const aboutHref = isEn ? withBase('en/about/') : withBase('about/');
-const contactHref = isEn ? withBase('en/contact/') : withBase('contact/');
+const aboutHref = withBase(`${lang === 'ru' ? '' : `${lang}/`}about/`);
+const contactHref = withBase(`${lang === 'ru' ? '' : `${lang}/`}contact/`);
 // Every other section href now comes from `src/lib/sections.ts` — see `navLinks`
 // below. Keeping a second copy here is exactly how the drawer, `/navigation/` and
 // the OG banner name drift apart.
@@ -218,32 +242,58 @@ const isHome = /^\/(?:en\/)?$/.test(Astro.url.pathname);
 
 // i18n: header / footer chrome labels.
 const t = {
-  skip: isEn ? 'Skip to content' : 'Перейти к содержимому',
-  roleTitle: isEn ? 'Product Analyst' : 'Продуктовый аналитик',
-  navContact: isEn ? 'Contact' : 'Контакты',
+  skip: pick(lang, {
+    ru: 'Перейти к содержимому',
+    en: 'Skip to content',
+    fr: 'Aller au contenu',
+  }),
+  roleTitle: pick(lang, {
+    ru: 'Продуктовый аналитик',
+    en: 'Product Analyst',
+    fr: 'Analyste produit',
+  }),
+  navContact: pick(lang, { ru: 'Контакты', en: 'Contact', fr: 'Contact' }),
   // Names the brand link on `/`, where the bar drops the wordmark below 520px
   // and the portrait is `alt=""` — without this the link has no accessible name.
-  navAbout: isEn ? 'About me' : 'Обо мне',
+  navAbout: pick(lang, { ru: 'Обо мне', en: 'About me', fr: 'À propos' }),
   // The bar's visible action. «Написать» / «Message me» names the *act* the
   // button performs, not the destination shape: the chip next to it already
   // says "Telegram", and two labels for one link would read as two actions.
-  navTelegram: isEn ? 'Message me' : 'Написать',
+  navTelegram: pick(lang, {
+    ru: 'Написать',
+    en: 'Message me',
+    fr: 'Écrire',
+  }),
   // The drawer's second action. Honest about the language: the only rendering
   // is Russian, so the EN label carries the marker rather than a promise.
   // The footer's own label now names the act and goes straight to Telegram
   // (owner's call, 2026-12-21), the same ask as the bar's CTA above. The
   // drawer button stays the noun «Контакты» and is the route to /contact/.
-  footerContact: isEn ? 'Message me' : 'Написать',
-  navOpen: isEn ? 'Open menu' : 'Открыть меню',
-  navClose: isEn ? 'Close menu' : 'Закрыть меню',
+  footerContact: pick(lang, {
+    ru: 'Написать',
+    en: 'Message me',
+    fr: 'Écrire',
+  }),
+  navOpen: pick(lang, {
+    ru: 'Открыть меню',
+    en: 'Open menu',
+    fr: 'Ouvrir le menu',
+  }),
+  navClose: pick(lang, {
+    ru: 'Закрыть меню',
+    en: 'Close menu',
+    fr: 'Fermer le menu',
+  }),
   // The theme picker's strings. The button carries the current theme's name in
   // its aria-label/title — the inline picker script rebuilds it on every pick;
   // the menu rows are named by their own visible text, and the checked state
   // is conveyed by `role="menuitemradio"` + `aria-checked`, not by aria-label.
-  themeLabel: isEn ? 'Theme: ' : 'Тема: ',
-  themeNames: isEn
-    ? { dark: 'dark', light: 'light', cyberpunk: 'cyberpunk' }
-    : { dark: 'тёмная', light: 'светлая', cyberpunk: 'киберпанк' },
+  themeLabel: pick(lang, { ru: 'Тема: ', en: 'Theme: ', fr: 'Thème : ' }),
+  themeNames: pick(lang, {
+    ru: { dark: 'тёмная', light: 'светлая', cyberpunk: 'киберпанк' },
+    en: { dark: 'dark', light: 'light', cyberpunk: 'cyberpunk' },
+    fr: { dark: 'sombre', light: 'clair', cyberpunk: 'cyberpunk' },
+  }),
 };
 
 // The drawer's links, in order, each with a 24×24 stroke glyph — straight from
@@ -256,7 +306,7 @@ const t = {
 // crosses to the one page that exists instead of landing on a 404.
 const navLinks = SECTIONS.map((section) => ({
   key: section.key,
-  href: withBase(section.href[isEn ? 'en' : 'ru']),
+  href: withBase(section.href[lang]),
   label: section.label[lang],
   icon: ICON[section.icon],
 }));
@@ -280,8 +330,29 @@ const THEME_ITEMS = [
 ] as const;
 
 const counterpartUrl = counterpartHref ? `${siteUrl}${counterpartHref}` : null;
-const ruAltUrl = isEn ? counterpartUrl : pageUrl;
-const enAltUrl = isEn ? pageUrl : counterpartUrl;
+/* The alternate map: an explicit `alternates` wins (a French page names all
+   three of its twins), otherwise the page itself plus its `counterpartHref`
+   pair — which is exactly the RU↔EN behaviour every existing page had. */
+const altMap: Alternates = alternates
+  ? { ...alternates }
+  : counterpartUrl
+    ? { [lang]: pageUrl, [lang === 'en' ? 'ru' : 'en']: counterpartUrl } as Alternates
+    : { [lang]: pageUrl };
+// A page is always its own alternate, even when the caller forgot to say so.
+altMap[lang] = altMap[lang] ?? pageUrl;
+/* `hreflang` and `og:locale:alternate` want absolute URLs; callers pass
+   `withBase`-relative paths, so the origin is added here — one place, which is
+   also what kept the pre-French `counterpartHref` behaviour identical. */
+const absUrl = (href: string) => (/^https?:/i.test(href) ? href : `${siteUrl}${href}`);
+for (const l of LOCALES) {
+  const href = altMap[l];
+  if (href) altMap[l] = absUrl(href);
+}
+const altUrls: [Locale, string][] = LOCALES.flatMap((l) => {
+  const href = altMap[l];
+  return href ? [[l, href] as [Locale, string]] : [];
+});
+const ruAltUrl = altMap.ru ?? null;
 
 // Site-level JSON-LD, emitted on every page.
 //
@@ -306,7 +377,7 @@ const websiteLd = {
   '@id': websiteId,
   name: 'Nikita Boyarkin',
   url: `${siteUrl}${withBase('/')}`,
-  inLanguage: isEn ? 'en' : 'ru',
+  inLanguage: lang,
   // The site's own search entry point, in the locale of the page it is emitted
   // on: an EN page must not advertise the RU form, or a rich result hands an
   // English reader a Russian results page.
@@ -314,7 +385,7 @@ const websiteLd = {
     '@type': 'SearchAction',
     target: {
       '@type': 'EntryPoint',
-      urlTemplate: `${siteUrl}${withBase(isEn ? 'en/search/' : 'search/')}?q={search_term_string}`,
+      urlTemplate: `${siteUrl}${withBase(lang === 'ru' ? 'search/' : `${lang}/search/`)}?q={search_term_string}`,
     },
     'query-input': 'required name=search_term_string',
   },
@@ -371,8 +442,14 @@ const websiteLd = {
     {relPrev && <link rel="prev" href={relPrev} />}
     {relNext && <link rel="next" href={relNext} />}
 
-    {ruAltUrl && <link rel="alternate" hreflang="ru" href={ruAltUrl} />}
-    {enAltUrl && <link rel="alternate" hreflang="en" href={enAltUrl} />}
+    {
+      /* One tag per locale that actually exists. A page with no French twin
+         emits no `fr` alternate, which is what tells Google it is not
+         missing a translation — the same reason `x-default` follows. */
+      altUrls.map(([l, href]) => (
+        <link rel="alternate" hreflang={HREFLANG[l]} href={href} />
+      ))
+    }
     {/* x-default falls back to the page itself: a page with no counterpart is
         still the only version of itself, and emitting nothing tells crawlers
         the page opts out of i18n entirely. */}
@@ -385,8 +462,12 @@ const websiteLd = {
     <link
       rel="alternate"
       type="application/rss+xml"
-      title={isEn ? 'Nikita Boyarkin — Writing' : 'Nikita Boyarkin — Заметки'}
-      href={withBase(isEn ? 'en/rss.xml' : 'rss.xml')}
+      title={pick(lang, {
+        ru: 'Nikita Boyarkin — Заметки',
+        en: 'Nikita Boyarkin — Writing',
+        fr: 'Nikita Boyarkin — Articles',
+      })}
+      href={withBase(lang === 'ru' ? 'rss.xml' : `${lang}/rss.xml`)}
     />
 
     {
@@ -410,7 +491,7 @@ const websiteLd = {
          crossorigin is required for font preloads. */
       [
         'rubik-latin-wght-normal.woff2',
-        ...(isEn
+        ...(isEn || isFr
           ? ['rubik-latin-ext-wght-normal.woff2']
           : ['rubik-cyrillic-wght-normal.woff2']),
       ].map(
@@ -447,11 +528,11 @@ const websiteLd = {
         `hreflang` was already correct. Facebook/LinkedIn/Telegram use
         `og:locale` to pick the preview language, so an EN page was served to
         social crawlers with no locale signal at all. */}
-    <meta property="og:locale" content={isEn ? 'en_US' : 'ru_RU'} />
+    <meta property="og:locale" content={OG_LOCALE[lang]} />
     {
-      counterpartHref && (
-        <meta property="og:locale:alternate" content={isEn ? 'ru_RU' : 'en_US'} />
-      )
+      altUrls
+        .filter(([l]) => l !== lang)
+        .map(([l]) => <meta property="og:locale:alternate" content={OG_LOCALE[l]} />)
     }
     <meta property="og:image" content={fullOgImage} />
     <meta property="og:image:width" content="1200" />
@@ -563,7 +644,11 @@ const websiteLd = {
           screen-reader heading list. Real text, visually hidden. */}
       {isHome && (
         <h1 class="visually-hidden">
-          {isEn ? 'Nikita Boyarkin' : 'Никита Бояркин'} — {t.roleTitle}
+          {pick(lang, {
+            ru: 'Никита Бояркин',
+            en: 'Nikita Boyarkin',
+            fr: 'Nikita Boyarkin',
+          })} — {t.roleTitle}
         </h1>
       )}
       <a href={aboutHref} class="nav-brand" aria-label={isHome ? t.navAbout : undefined}>
@@ -669,7 +754,13 @@ const websiteLd = {
   {/* One row per theme; `menuitemradio`'s checked state doubles as the "this
       is the current one" marker, so no separate ✓ vs ● decision. The check
       glyph is drawn but hidden for unchecked rows (global.css). */}
-  <ul id="theme-menu" class="theme-menu" role="menu" aria-label={isEn ? 'Theme' : 'Тема'} hidden>
+  <ul
+    id="theme-menu"
+    class="theme-menu"
+    role="menu"
+    aria-label={pick(lang, { ru: 'Тема', en: 'Theme', fr: 'Thème' })}
+    hidden
+  >
     {THEME_ITEMS.map((item) => (
       <li role="none">
         <button
@@ -694,7 +785,14 @@ const websiteLd = {
           labels and hrefs cannot drift, and the RU-only rows are already
           filtered out for EN above. */}
       <noscript>
-        <nav class="nav-noscript" aria-label={isEn ? 'Site sections' : 'Разделы сайта'}>
+        <nav
+          class="nav-noscript"
+          aria-label={pick(lang, {
+            ru: 'Разделы сайта',
+            en: 'Site sections',
+            fr: 'Sections du site',
+          })}
+        >
           <ul>
             {navLinks.map((item) => (
               <li>
@@ -714,7 +812,14 @@ const websiteLd = {
         their offsets out from under them. */}
     <SiteTabs lang={lang} />
 
-    <nav id="site-nav" aria-label={isEn ? 'Main navigation' : 'Основная навигация'}>
+    <nav
+      id="site-nav"
+      aria-label={pick(lang, {
+        ru: 'Основная навигация',
+        en: 'Main navigation',
+        fr: 'Navigation principale',
+      })}
+    >
       <div class="nav-drawer-head">
         <a href={aboutHref} class="nav-brand">
           <svg class="icon-tile nav-brand-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={ICON.about} />
@@ -740,7 +845,9 @@ const websiteLd = {
           lives in the top bar, so it is reachable with the drawer closed. */}
       <div class="nav-aux">
         <div class="nav-tools">
-          {counterpartHref && <LangSwitch locale={lang} counterpartHref={counterpartHref} />}
+          {Object.keys(altMap).length > 1 && (
+            <LangSwitch locale={lang} alternates={altMap} />
+          )}
           <SearchBox lang={lang} />
           {/* Without a visible trigger the sheet is reachable only by guessing
               the key: touch, screen-reader and switch users never could. Same
@@ -750,8 +857,16 @@ const websiteLd = {
             type="button"
             data-shortcut-open
             aria-keyshortcuts="?"
-            aria-label={isEn ? 'Keyboard shortcuts' : 'Горячие клавиши'}
-            title={isEn ? 'Keyboard shortcuts (?)' : 'Горячие клавиши (?)'}
+            aria-label={pick(lang, {
+              ru: 'Горячие клавиши',
+              en: 'Keyboard shortcuts',
+              fr: 'Raccourcis clavier',
+            })}
+            title={pick(lang, {
+              ru: 'Горячие клавиши (?)',
+              en: 'Keyboard shortcuts (?)',
+              fr: 'Raccourcis clavier (?)',
+            })}
             >?</button
           >
         </div>
@@ -807,7 +922,11 @@ const websiteLd = {
         >
         <a class="nav-chip" href="https://t.me/nbxplay" data-analytics="community_footer">
           <svg class="icon-tile chip-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.community} />
-          <span class="nav-chip-label">{isEn ? 'Community' : 'Комьюнити'}</span></a
+          <span class="nav-chip-label">{pick(lang, {
+              ru: 'Комьюнити',
+              en: 'Community',
+              fr: 'Communauté',
+            })}</span></a
         >
       </div>
 
@@ -922,7 +1041,11 @@ const websiteLd = {
           >
           <a class="nav-chip" href="https://t.me/nbxplay" data-analytics="community_footer">
             <svg class="icon-tile chip-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false" set:html={BRAND_ICON.community} />
-            <span class="nav-chip-label">{isEn ? 'Community' : 'Комьюнити'}</span></a
+            <span class="nav-chip-label">{pick(lang, {
+              ru: 'Комьюнити',
+              en: 'Community',
+              fr: 'Communauté',
+            })}</span></a
           >
         </div>
       </div>

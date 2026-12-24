@@ -41,7 +41,11 @@ const collectionJsonLd = {
   canonical={withBase('en/projects/')}
   activeNav="projects"
   lang="en"
-  counterpartHref={withBase('projects/')}
+  alternates={{
+    ru: withBase('projects/'),
+    en: withBase('en/projects/'),
+    fr: withBase('fr/projects/'),
+  }}
   jsonLd={collectionJsonLd}
 >
   <div class="projects-page">

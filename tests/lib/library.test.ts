@@ -110,7 +110,10 @@ contentSuite('library shelf — RU/EN parity', () => {
 contentSuite('library shelf — the tile path is derived, not authored', () => {
   it('branches the locale prefix in exactly one place', () => {
     const lib = readFileSync(join(ROOT, 'src', 'lib', 'library.ts'), 'utf8');
-    expect(lib).toContain("lang === 'en' ? 'en/' : ''");
+    // One helper, used by every shelf href: a second copy of the prefix ternary
+    // is how one link lands in the right tree and the next in the wrong one.
+    expect(lib).toContain("const shelfPrefix = (lang: Lang): string => (lang === 'ru' ? '' : `${lang}/`)");
+    expect(lib.match(/\$\{shelfPrefix\(lang\)\}/g)?.length ?? 0).toBe(3);
     expect(lib).toContain('export function sourceHref');
   });
 
@@ -204,8 +207,12 @@ describe('library wiring', () => {
   const lib = read('src/lib/library.ts');
 
   it('reads the collection that matches the requested locale', () => {
-    expect(lib).toContain("getCollection('library-en'");
-    expect(lib).toContain("getCollection('library'");
+    // The loader resolves the collection from the locale (ru → `library`,
+    // en → `library-en`, fr → `library-fr`) instead of naming one literal, so
+    // the pinned claim is the mapping itself — a `fr` that falls through to `ru`
+    // would pass a one-literal grep and serve the Russian shelf.
+    expect(lib).toContain("lang === 'ru' ? 'library' : lang === 'fr' ? 'library-fr' : 'library-en'");
+    expect(lib).toContain('await getCollection(collection');
   });
 
   it('drops drafts before rendering', () => {

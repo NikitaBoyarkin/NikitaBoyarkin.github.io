@@ -1,4 +1,5 @@
 import { z } from 'astro/zod';
+import type { Locale } from './i18n';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
@@ -11,11 +12,113 @@ import path from 'node:path';
 export const CHART_TYPES = ['bar', 'line', 'cohort-heatmap', 'funnel', 'scatter', 'histogram'] as const;
 export type ChartType = (typeof CHART_TYPES)[number];
 
+/**
+ * A chart label, in every locale the site ships. `fr` is optional on purpose:
+ * a chart added for a RU/EN page still renders on a French project page, and
+ * `localizedText` falls back to the EN wording rather than to an empty string.
+ * The five flagship cases carry an authored `fr`; the rest fall back.
+ */
 const localized = z.object({
   ru: z.string().min(1),
   en: z.string().min(1),
+  fr: z.string().min(1).optional(),
 });
 export type LocalizedText = z.infer<typeof localized>;
+
+/**
+ * French wording for the DATA labels inside a chart — the x-axis categories, the
+ * series legend, funnel stages and scatter point labels.
+ *
+ * Why a map and not a schema change: those fields are a plain `string`
+ * (`barData.categories`, `series[].name`, `funnelData.stages[].label`), because
+ * a chart's data is data — the shape a reader scans, not prose. Making every one
+ * of them a `{ru,en,fr}` object would double the artifact for 32 distinct
+ * strings across 4 of the 11 chart files, and a category that is a date or a
+ * number has nothing to translate.
+ *
+ * `chartsForLocale` applies the map for French and leaves RU and EN exactly as
+ * they were (EN pages have always shown the authored RU data labels; that is a
+ * pre-existing gap, not one this file introduces). `tests/lib/charts.test.ts`
+ * fails when a Cyrillic data label has no entry here, so the map cannot go stale
+ * while the artifacts grow.
+ */
+const DATA_LABEL_FR: Record<string, string> = {
+  '0 · Без приветствия': '0 · Sans accueil',
+  '1 · Приветствие + согласие': '1 · Accueil + consentement',
+  '2 · Оффер': '2 · Offre',
+  '3 · Встреча': '3 · Rendez-vous',
+  '4 · Квалификация': '4 · Qualification',
+  'Шаг 1 · Приветствие + согласие': 'Étape 1 · Accueil + consentement',
+  'Шаг 2 · Оффер': 'Étape 2 · Offre',
+  'Шаг 3 · Встреча': 'Étape 3 · Rendez-vous',
+  'Шаг 4 · Квалификация': 'Étape 4 · Qualification',
+  Активация: 'Activation',
+  'В зоне риска': 'À risque',
+  'Доля выручки, %': 'Part du chiffre d\'affaires, %',
+  'Дошёл до оффера и дальше': "Jusqu'à l'offre et au-delà",
+  Звонки: 'Appels',
+  'Звонков в час': 'Appels par heure',
+  Клиенты: 'Clients',
+  Лояльные: 'Fidèles',
+  'Молчание (user: ...)': 'Silence (user: …)',
+  Набрано: 'Numérotés',
+  'Нет диалога (мгновенный сброс/автоответчик)': 'Pas de dialogue (raccroché aussitôt/répondeur)',
+  'Нужно внимание': 'À surveiller',
+  'Ответил, но сорвался на шаге 1': "A répondu mais a décroché à l'étape 1",
+  'Потенциально лояльные': 'Potentiellement fidèles',
+  'Сброс на приветствии (клиент не ответил)': "Raccroché à l'accueil (client sans réponse)",
+  Спящие: 'Endormis',
+  'Средняя длительность, сек': 'Durée moyenne, s',
+  'Средняя ценность': 'Valeur moyenne',
+  Чемпионы: 'Champions',
+  десерты: 'desserts',
+  закуски: 'entrées',
+  напитки: 'boissons',
+  пицца: 'pizzas',
+};
+
+/** A chart's data label in the reader's language (FR from the map, RU/EN as authored). */
+export function dataLabel(value: string, lang: Locale): string {
+  if (lang !== 'fr') return value;
+  return DATA_LABEL_FR[value] ?? value;
+}
+
+/** The chart with its data labels in `lang`. Shallow: titles and descriptions
+ *  are already `LocalizedText` and stay untouched. */
+export function chartForLocale(chart: ChartObject, lang: Locale): ChartObject {
+  if (lang !== 'fr') return chart;
+  const data = chart.data as Record<string, unknown>;
+  const localize = (list: unknown) =>
+    Array.isArray(list) ? list.map((v) => (typeof v === 'string' ? dataLabel(v, lang) : v)) : list;
+
+  const next: Record<string, unknown> = { ...data };
+  if ('categories' in next) next.categories = localize(next.categories);
+  if ('stages' in next && Array.isArray(next.stages)) {
+    next.stages = (next.stages as { label: string; value: number }[]).map((s) => ({
+      ...s,
+      label: dataLabel(s.label, lang),
+    }));
+  }
+  if ('points' in next && Array.isArray(next.points)) {
+    next.points = (next.points as { x: number; y: number; label?: string }[]).map((p) =>
+      p.label ? { ...p, label: dataLabel(p.label, lang) } : p,
+    );
+  }
+  if ('series' in next && Array.isArray(next.series)) {
+    next.series = (next.series as { name: string; values: number[] }[]).map((s) => ({
+      ...s,
+      name: dataLabel(s.name, lang),
+    }));
+  }
+  return { ...chart, data: next } as ChartObject;
+}
+
+/** The label in `lang`, falling back to EN when a chart has no French wording. */
+export function localizedText(value: LocalizedText, lang: Locale): string {
+  if (lang === 'ru') return value.ru;
+  if (lang === 'fr') return value.fr ?? value.en;
+  return value.en;
+}
 
 const barData = z.object({
   categories: z.array(z.string()).min(1),

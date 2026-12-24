@@ -11,6 +11,7 @@
 // behind «Ещё». Before hydration and with JS off only the server chips exist,
 // so the page degrades to the board that shipped.
 import { projectToolFilters } from '../lib/projects';
+import { pick, type Locale } from '../lib/i18n';
 import Icon from './Icon.astro';
 import FacetsMenu from './FacetsMenu.tsx';
 import FilterMoreCollapsible from './FilterMoreCollapsible.tsx';
@@ -22,7 +23,7 @@ interface SphereChip {
 }
 
 interface Props {
-  lang?: 'ru' | 'en';
+  lang?: Locale;
   /** Namespace for the disclosure's two ids — three of these panels can share
    *  one document on `/hire/`. Empty on the single-bar pages. */
   idPrefix?: string;
@@ -30,17 +31,16 @@ interface Props {
 }
 const { lang = 'ru', idPrefix = '', spheres = [] } = Astro.props;
 const tools = projectToolFilters(lang);
-const moreLabel = lang === 'en' ? 'More' : 'Ещё';
-const isEn = lang === 'en';
+const moreLabel = pick(lang, { ru: 'Ещё', en: 'More', fr: 'Plus' });
 ---
 
 <div class="filter-row project-filter-row" data-filter-more>
   <FacetsMenu
     spheres={spheres.map((sphere) => ({ value: sphere.key, label: sphere.label, count: sphere.count }))}
     tools={tools.map((tool) => ({ value: tool.key, label: tool.label }))}
-    sphereGroupLabel={isEn ? 'Sphere' : 'Сфера'}
-    toolGroupLabel={isEn ? 'Tool' : 'Инструмент'}
-    buttonLabel={isEn ? 'Filters' : 'Фильтры'}
+    sphereGroupLabel={pick(lang, { ru: 'Сфера', en: 'Sphere', fr: 'Sphère' })}
+    toolGroupLabel={pick(lang, { ru: 'Инструмент', en: 'Tool', fr: 'Outil' })}
+    buttonLabel={pick(lang, { ru: 'Фильтры', en: 'Filters', fr: 'Filtres' })}
     client:load
   />
 
@@ -50,7 +50,7 @@ const isEn = lang === 'en';
     <div
       class="project-filter"
       role="group"
-      aria-label={isEn ? 'Filter by tool' : 'Фильтр по инструменту'}
+      aria-label={pick(lang, { ru: 'Фильтр по инструменту', en: 'Filter by tool', fr: 'Filtrer par outil' })}
     >
       {
         tools.map((tool) => (

@@ -1,0 +1,132 @@
+---
+// Demos hub (FR). Mirror of /demos/ over the same on-disk boards.
+//
+// The boards are authored in Russian and are not translated: this page is the
+// French chrome around them. It reads the `projects-fr` collection so the
+// "Case study" link and the group labels are the French ones — the project
+// slugs are identical in every collection, so the join is the same one.
+import Base from '../../../layouts/Base.astro';
+import DemoTabs from '../../../components/DemoTabs.astro';
+import { withBase } from '../../../lib/path';
+import { getCollection } from 'astro:content';
+import { attachCases, demoCaseMap, groupDemos, scanDemos } from '../../../lib/demos';
+
+const projects = await getCollection('projects-fr', (p) => !p.data.draft);
+const demos = attachCases(scanDemos(), demoCaseMap(projects));
+const groups = groupDemos(demos, 'fr');
+
+// Fail the build rather than ship an empty catalogue if the scan reads nothing.
+if (demos.length === 0) throw new Error('demos hub (fr): no boards found under public/demos/');
+
+// The list is a catalog of standalone pages, so it earns CollectionPage +
+// ItemList. Order follows the rendered groups, so the markup matches the page.
+const siteUrl = (Astro.site?.toString() || 'https://nikitaboyarkin.github.io').replace(/\/$/, '');
+const collectionJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Démos',
+  url: `${siteUrl}${withBase('fr/demos/')}`,
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: demos.length,
+    itemListElement: groups
+      .flatMap((group) => group.demos)
+      .map((demo, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: demo.title,
+        url: `${siteUrl}${withBase(demo.href)}`,
+      })),
+  },
+};
+---
+
+<Base
+  title="Démos | Nikita Boyarkin"
+  description="Toutes les démos en un seul endroit, chaque figure calculée sur les données du projet. Certaines sont interactives, d'autres sont des rendus statiques. Les tableaux sont en russe."
+  canonical={withBase('fr/demos/')}
+  alternates={{ ru: withBase('demos/'), en: withBase('en/demos/'), fr: withBase('fr/demos/') }}
+  activeNav="demos"
+  lang="fr"
+  jsonLd={collectionJsonLd}
+  bleed
+>
+  <div class="demos-board demos-page">
+    <h1 class="page-title reveal">Démos</h1>
+
+    <p class="demo-lead reveal">
+      Tous les tableaux de démonstration du site, groupés par piste. Chacun est une page
+      autonome construite sur les données du projet ; là où un tableau a des réglages, vous
+      pouvez les déplacer.
+    </p>
+    <p class="demo-note reveal">Les tableaux eux-mêmes sont en russe.</p>
+
+    {
+      /* One tab per track. The shared component owns the ARIA tablist, the
+         panels and the count-in-label, so the locale hubs cannot drift. */
+    }
+    <DemoTabs groups={groups} lang="fr" linkPrefix="fr/" />
+
+    <p class="demo-footer">
+      <a href={withBase('fr/projects/')}>Les études de cas derrière ces tableaux →</a>
+      <span class="demo-footer-sep" aria-hidden="true">·</span>
+      <a href={withBase('games/')}>L'arcade des mini-jeux →</a>
+    </p>
+  </div>
+</Base>
+
+<style>
+  /* Full-bleed catalogue, mirroring the RU hub: `bleed` lifts the body/main
+     cap, and this wrapper deliberately does not re-impose --content-max — the
+     grid fills the window, the copy keeps its own measure. */
+  .demos-board {
+    max-width: none;
+    padding: 2rem var(--page-pad);
+  }
+
+  .demo-lead {
+    max-width: 68ch;
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-body);
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+
+  .demo-note {
+    max-width: 68ch;
+    margin: 0 0 var(--space-10);
+    font-size: var(--text-body);
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+
+  /* The tab strip is SectionTabs' own, shared with the RU hub through
+     `DemoTabs.astro`: border, selected underline and the sticky phone strip all
+     come from there. */
+  .demo-footer {
+    margin: var(--space-10) 0 0;
+    font-size: var(--text-body);
+  }
+
+  .demo-footer a {
+    color: var(--text-accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .demo-footer a:hover {
+    color: var(--text-accent-hover);
+    text-decoration: underline;
+  }
+
+  .demo-footer a:focus-visible {
+    outline: 2px solid var(--text-accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  .demo-footer-sep {
+    margin: 0 var(--space-2);
+    color: var(--text-muted);
+  }
+</style>

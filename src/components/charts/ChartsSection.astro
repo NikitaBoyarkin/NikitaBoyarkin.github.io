@@ -1,12 +1,13 @@
 ---
 // "Аналитика / Charts" section rendered on a project page after the case study.
 // Reads src/data/charts/<slug>.json; renders nothing when the file is absent.
-import { loadChartFile } from '../../lib/charts';
+import { chartForLocale, loadChartFile } from '../../lib/charts';
+import { pick, type Locale } from '../../lib/i18n';
 import ChartCard from './ChartCard.astro';
 
 interface Props {
   slug: string;
-  lang?: 'ru' | 'en';
+  lang?: Locale;
   // Optional filter: render only these chart ids (in this order). Used by the
   // Volta sub-pages, which pull a subset of the aggregate volta.json payload.
   ids?: string[];
@@ -14,7 +15,6 @@ interface Props {
 
 const { slug, lang = 'ru', ids } = Astro.props;
 const payload = loadChartFile(slug);
-const isEn = lang === 'en';
 const charts = payload
   ? ids && ids.length > 0
     ? ids.map((id) => payload.charts.find((c) => c.id === id)).filter((c): c is NonNullable<typeof c> => Boolean(c))
@@ -24,14 +24,14 @@ const charts = payload
 
 {
   payload && charts.length > 0 && (
-    <section class="charts-section reveal" aria-label={isEn ? 'Charts' : 'Аналитика'}>
-      <h2>{isEn ? 'Charts' : 'Аналитика'}</h2>
+    <section class="charts-section reveal" aria-label={pick(lang, { ru: 'Аналитика', en: 'Charts', fr: 'Analyses' })}>
+      <h2>{pick(lang, { ru: 'Аналитика', en: 'Charts', fr: 'Analyses' })}</h2>
       <p class="charts-source">
-        {isEn ? 'Source' : 'Данные'}: {payload.source}
+        {pick(lang, { ru: 'Данные', en: 'Source', fr: 'Source' })}: {payload.source}
       </p>
 
       <div class="charts-grid">
-        {charts.map((chart) => <ChartCard chart={chart} lang={lang} />)}
+        {charts.map((chart) => <ChartCard chart={chartForLocale(chart, lang)} lang={lang} />)}
       </div>
     </section>
   )

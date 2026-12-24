@@ -11,13 +11,13 @@
 // build (the same trade-off `AskMe.astro` makes).
 import Icon from './Icon.astro';
 import { CONTACT_ENDPOINT, CONTACT_HONEYPOT_FIELD, CONTACT_LIMITS } from '../lib/contact';
+import { pick, type Locale } from '../lib/i18n';
 
 interface Props {
-  locale: 'ru' | 'en';
+  locale: Locale;
 }
 
 const { locale } = Astro.props;
-const isEn = locale === 'en';
 
 // Fallback channel offered when the request cannot leave the browser. Same
 // handle the rest of the site uses; kept local so the island has no page-level
@@ -25,15 +25,19 @@ const isEn = locale === 'en';
 const TELEGRAM_URL = 'https://t.me/lofinibo';
 
 const t = {
-  name: isEn ? 'Name' : 'Имя',
-  contact: isEn ? 'Email or Telegram' : 'Email или Telegram',
-  company: isEn ? 'Company' : 'Компания',
-  message: isEn ? 'Message' : 'Сообщение',
-  optional: isEn ? 'optional' : 'необязательно',
-  requiredMark: isEn ? 'required' : 'обязательно',
-  submit: isEn ? 'Send' : 'Отправить',
-  sending: isEn ? 'Sending…' : 'Отправляем…',
-  telegram: isEn ? 'Write on Telegram →' : 'Написать в Telegram →',
+  name: pick(locale, { ru: 'Имя', en: 'Name', fr: 'Nom' }),
+  contact: pick(locale, { ru: 'Email или Telegram', en: 'Email or Telegram', fr: 'Email ou Telegram' }),
+  company: pick(locale, { ru: 'Компания', en: 'Company', fr: 'Entreprise' }),
+  message: pick(locale, { ru: 'Сообщение', en: 'Message', fr: 'Message' }),
+  optional: pick(locale, { ru: 'необязательно', en: 'optional', fr: 'facultatif' }),
+  requiredMark: pick(locale, { ru: 'обязательно', en: 'required', fr: 'obligatoire' }),
+  submit: pick(locale, { ru: 'Отправить', en: 'Send', fr: 'Envoyer' }),
+  sending: pick(locale, { ru: 'Отправляем…', en: 'Sending…', fr: 'Envoi…' }),
+  telegram: pick(locale, {
+    ru: 'Написать в Telegram →',
+    en: 'Write on Telegram →',
+    fr: 'Écrire sur Telegram →',
+  }),
 };
 
 // Strings the script needs at runtime. Serialised once into `data-i18n` rather
@@ -42,22 +46,36 @@ const t = {
 const clientI18n = {
   submit: t.submit,
   sending: t.sending,
-  errContact: isEn
-    ? 'Enter an email or a Telegram handle (at least 3 characters).'
-    : 'Укажите email или Telegram (минимум 3 символа).',
-  errMessage: isEn
-    ? 'Describe your request (at least 5 characters).'
-    : 'Опишите запрос (минимум 5 символов).',
-  errValidation: isEn ? 'Please check the highlighted fields.' : 'Проверьте выделенные поля.',
-  errRate: isEn
-    ? 'Too many messages — please try again later.'
-    : 'Слишком много сообщений, попробуйте позже.',
-  errServer: isEn
-    ? 'Something went wrong on my side — please try again.'
-    : 'Что-то сломалось на моей стороне — попробуйте ещё раз.',
-  errNetwork: isEn
-    ? 'No connection. Check your network, or write to me on Telegram:'
-    : 'Нет связи. Проверьте сеть или напишите в Telegram:',
+  errContact: pick(locale, {
+    ru: 'Укажите email или Telegram (минимум 3 символа).',
+    en: 'Enter an email or a Telegram handle (at least 3 characters).',
+    fr: 'Indiquez un email ou un identifiant Telegram (3 caractères minimum).',
+  }),
+  errMessage: pick(locale, {
+    ru: 'Опишите запрос (минимум 5 символов).',
+    en: 'Describe your request (at least 5 characters).',
+    fr: 'Décrivez votre demande (5 caractères minimum).',
+  }),
+  errValidation: pick(locale, {
+    ru: 'Проверьте выделенные поля.',
+    en: 'Please check the highlighted fields.',
+    fr: 'Vérifiez les champs en surbrillance.',
+  }),
+  errRate: pick(locale, {
+    ru: 'Слишком много сообщений, попробуйте позже.',
+    en: 'Too many messages — please try again later.',
+    fr: 'Trop de messages — réessayez plus tard.',
+  }),
+  errServer: pick(locale, {
+    ru: 'Что-то сломалось на моей стороне — попробуйте ещё раз.',
+    en: 'Something went wrong on my side — please try again.',
+    fr: 'Quelque chose a cassé de mon côté — réessayez.',
+  }),
+  errNetwork: pick(locale, {
+    ru: 'Нет связи. Проверьте сеть или напишите в Telegram:',
+    en: 'No connection. Check your network, or write to me on Telegram:',
+    fr: 'Pas de connexion. Vérifiez votre réseau ou écrivez-moi sur Telegram\u00a0:',
+  }),
 };
 ---
 
@@ -169,7 +187,11 @@ const clientI18n = {
   </form>
 
   <p class="contact-success" id="contact-success" role="status" tabindex="-1" hidden>
-    {isEn ? "Thanks — I'll reply within a day." : 'Спасибо — я отвечу в течение дня.'}
+    {pick(locale, {
+      ru: 'Спасибо — я отвечу в течение дня.',
+      en: "Thanks — I'll reply within a day.",
+      fr: 'Merci — je réponds dans la journée.',
+    })}
   </p>
 </div>
 

@@ -10,34 +10,42 @@
 // panel never paints. Without JS the tab bar is hidden (`noscript`) and the three
 // bodies read as one stacked page.
 import { AUDIENCES, DEFAULT_AUDIENCE, type Audience } from '../lib/projects';
+import { pick, type Locale } from '../lib/i18n';
 
 interface Props {
-  lang?: 'ru' | 'en';
+  lang?: Locale;
 }
 const { lang = 'ru' } = Astro.props;
-const isEn = lang === 'en';
 
-const LABELS: Record<Audience, string> = isEn
-  ? { hr: 'HR', manager: 'Manager', colleague: 'Colleague' }
-  : { hr: 'HR', manager: 'Менеджер', colleague: 'Коллега' };
+const LABELS: Record<Audience, string> = {
+  hr: pick(lang, { ru: 'HR', en: 'HR', fr: 'RH' }),
+  manager: pick(lang, { ru: 'Менеджер', en: 'Manager', fr: 'Manager' }),
+  colleague: pick(lang, { ru: 'Коллега', en: 'Colleague', fr: 'Collègue' }),
+};
 
 // The tab's own one-liner: a tab strip that says only "HR" asks the reader to
 // know what the lane contains.
-const HINTS: Record<Audience, string> = isEn
-  ? {
-      hr: 'Role, stack and metrics — to match a vacancy',
-      manager: 'Cases with a result: what changed, and why',
-      colleague: 'Code, data, method and the knowledge graph',
-    }
-  : {
-      hr: 'Роль, стек и метрики — сверить с вакансией',
-      manager: 'Кейсы с результатом: что изменилось и почему',
-      colleague: 'Код, данные, метод и граф знаний',
-    };
+const HINTS: Record<Audience, string> = {
+  hr: pick(lang, {
+    ru: 'Роль, стек и метрики — сверить с вакансией',
+    en: 'Role, stack and metrics — to match a vacancy',
+    fr: 'Rôle, stack et métriques — à confronter à une offre',
+  }),
+  manager: pick(lang, {
+    ru: 'Кейсы с результатом: что изменилось и почему',
+    en: 'Cases with a result: what changed, and why',
+    fr: 'Des cas avec un résultat\u00a0: ce qui a changé, et pourquoi',
+  }),
+  colleague: pick(lang, {
+    ru: 'Код, данные, метод и граф знаний',
+    en: 'Code, data, method and the knowledge graph',
+    fr: 'Code, données, méthode et graphe de connaissances',
+  }),
+};
 ---
 
 <div class="role-tabs" data-role-tabs>
-  <div class="role-tabs-list" role="tablist" aria-label={isEn ? 'Ways into the portfolio' : 'Входы в портфолио'}>
+  <div class="role-tabs-list" role="tablist" aria-label={pick(lang, { ru: 'Входы в портфолио', en: 'Ways into the portfolio', fr: 'Entrées dans le portfolio' })}>
     {
       AUDIENCES.map((role) => (
         <button

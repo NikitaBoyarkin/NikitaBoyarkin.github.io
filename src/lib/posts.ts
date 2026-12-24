@@ -8,7 +8,7 @@ import { getCollection } from 'astro:content';
 // frontmatter, because getStaticPaths only sees imported bindings.
 export const PER_PAGE = 10;
 
-export async function loadPosts(collection: 'posts' | 'posts-en') {
+export async function loadPosts(collection: 'posts' | 'posts-en' | 'posts-fr') {
   return (await getCollection(collection, (p) => !p.data.draft)).sort(
     (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
   );

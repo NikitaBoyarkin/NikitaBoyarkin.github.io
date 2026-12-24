@@ -292,7 +292,11 @@ const pageJsonLd = {
   canonical={withBase(`en/projects/${slug}/`)}
   lang="en"
   searchType="project"
-  counterpartHref={withBase(`projects/${slug}/`)}
+  alternates={{
+    ru: withBase(`projects/${slug}/`),
+    en: withBase(`en/projects/${slug}/`),
+    fr: withBase(`fr/projects/${slug}/`),
+  }}
   preloadImage={showHero ? withBase(project.data.hero!) : undefined}
   jsonLd={pageJsonLd}
 >

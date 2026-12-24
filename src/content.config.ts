@@ -251,12 +251,25 @@ const projectsEn = defineCollection({
   loader: glob({ base: './src/content/projects-en', pattern: '**/[^_]*.{md,mdx}' }),
   schema: projectSchema,
 });
+/* The French branch mirrors the RU/EN pair field for field: the same schema, the
+   same slugs, and a body that carries the French H2 skeleton (Situation /
+   Tâche / Actions / Résultat / Limites / Documentation) that
+   `tests/lib/content-skeleton.test.ts` binds. It is authored, not machine
+   translated — the case copy is what a French reader judges the work by. */
+const projectsFr = defineCollection({
+  loader: glob({ base: './src/content/projects-fr', pattern: '**/[^_]*.{md,mdx}' }),
+  schema: projectSchema,
+});
 const voltaParts = defineCollection({
   loader: glob({ base: './src/content/volta-parts', pattern: '**/[^_]*.{md,mdx}' }),
   schema: voltaPartSchema,
 });
 const voltaPartsEn = defineCollection({
   loader: glob({ base: './src/content/volta-parts-en', pattern: '**/[^_]*.{md,mdx}' }),
+  schema: voltaPartSchema,
+});
+const voltaPartsFr = defineCollection({
+  loader: glob({ base: './src/content/volta-parts-fr', pattern: '**/[^_]*.{md,mdx}' }),
   schema: voltaPartSchema,
 });
 const posts = defineCollection({
@@ -267,6 +280,10 @@ const postsEn = defineCollection({
   loader: glob({ base: './src/content/posts-en', pattern: '**/[^_]*.{md,mdx}' }),
   schema: postSchema,
 });
+const postsFr = defineCollection({
+  loader: glob({ base: './src/content/posts-fr', pattern: '**/[^_]*.{md,mdx}' }),
+  schema: postSchema,
+});
 const glossary = defineCollection({
   loader: glob({ base: './src/content/glossary', pattern: '**/[^_]*.{md,mdx}' }),
   schema: termSchema,
@@ -275,12 +292,16 @@ const glossaryEn = defineCollection({
   loader: glob({ base: './src/content/glossary-en', pattern: '**/[^_]*.{md,mdx}' }),
   schema: termSchema,
 });
+const glossaryFr = defineCollection({
+  loader: glob({ base: './src/content/glossary-fr', pattern: '**/[^_]*.{md,mdx}' }),
+  schema: termSchema,
+});
 
 // The /about body, one file per locale, authored as .mdx so the copy is
 // editable without touching .astro. `title` / `description` / JSON-LD stay on
 // the page wrappers — Base consumes them, there is nowhere here to read them.
 const aboutSchema = z.object({
-  lang: z.enum(['ru', 'en']),
+  lang: z.enum(['ru', 'en', 'fr']),
 });
 
 const library = defineCollection({
@@ -289,6 +310,13 @@ const library = defineCollection({
 });
 const libraryEn = defineCollection({
   loader: glob({ base: './src/content/library-en', pattern: '**/[^_]*.{md,mdx}' }),
+  schema: bookSchema,
+});
+/* The shelf is the one collection whose frontmatter is language-neutral on
+   purpose: a book title, its author and the order are the same facts in every
+   language, so only the one-line note under the card is authored in French. */
+const libraryFr = defineCollection({
+  loader: glob({ base: './src/content/library-fr', pattern: '**/[^_]*.{md,mdx}' }),
   schema: bookSchema,
 });
 
@@ -316,6 +344,10 @@ const networking = defineCollection({
 });
 const networkingEn = defineCollection({
   loader: glob({ base: './src/content/networking-en', pattern: '**/[^_]*.{md,mdx}' }),
+  schema: meetingSchema,
+});
+const networkingFr = defineCollection({
+  loader: glob({ base: './src/content/networking-fr', pattern: '**/[^_]*.{md,mdx}' }),
   schema: meetingSchema,
 });
 
@@ -349,6 +381,10 @@ const achievements = defineCollection({
   loader: glob({ base: './src/content/achievements', pattern: '**/[^_]*.{md,mdx}' }),
   schema: achievementSchema,
 });
+const achievementsFr = defineCollection({
+  loader: glob({ base: './src/content/achievements-fr', pattern: '**/[^_]*.{md,mdx}' }),
+  schema: achievementSchema,
+});
 const achievementsEn = defineCollection({
   loader: glob({ base: './src/content/achievements-en', pattern: '**/[^_]*.{md,mdx}' }),
   schema: achievementSchema,
@@ -357,17 +393,24 @@ const achievementsEn = defineCollection({
 export const collections = {
   projects,
   'projects-en': projectsEn,
+  'projects-fr': projectsFr,
   'volta-parts': voltaParts,
   'volta-parts-en': voltaPartsEn,
+  'volta-parts-fr': voltaPartsFr,
   posts,
   'posts-en': postsEn,
+  'posts-fr': postsFr,
   glossary,
   'glossary-en': glossaryEn,
+  'glossary-fr': glossaryFr,
   library,
   'library-en': libraryEn,
+  'library-fr': libraryFr,
   about,
   networking,
   'networking-en': networkingEn,
+  'networking-fr': networkingFr,
   achievements,
   'achievements-en': achievementsEn,
+  'achievements-fr': achievementsFr,
 };

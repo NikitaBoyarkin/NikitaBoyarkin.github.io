@@ -12,6 +12,7 @@
     type SearchEntry,
   } from '../lib/search-rank';
   import { track, whenAnalyticsReady } from '../lib/analytics';
+  import type { Locale } from '../lib/i18n';
 
   const MAX_ROWS = 6;
 
@@ -99,7 +100,11 @@
     const explorerUrl = root.dataset.explorerUrl || '/';
     const typeOf = (tp: string) => root.dataset[`type${tp[0].toUpperCase()}${tp.slice(1)}`] || tp;
 
-    const lang: 'ru' | 'en' = document.documentElement.lang === 'en' ? 'en' : 'ru';
+    // `<html lang>` is the only locale signal the client has. Narrow it to the
+    // known set: a French page must not read as Russian here, or the search
+    // facet labels come back in the wrong language.
+    const htmlLang = document.documentElement.lang;
+    const lang: Locale = htmlLang === 'en' || htmlLang === 'fr' ? htmlLang : 'ru';
 
     let index: PreparedIndex | null = null;
     let rows: SearchEntry[] = [];

@@ -2,6 +2,8 @@
 // Single source of truth for the display order and the track (category) taxonomy
 // used by ProjectBoard and ProjectSpotlight.
 import { formatDate } from './date';
+import type { Locale } from './i18n';
+import { pick } from './i18n';
 
 export const PROJECT_ORDER = ['volta', 'ab', 'games', 'supabase', 'posthog', 'streamlit', 'sales-calls', 'sql', 'clickhouse', 'delivery', 'gmv-drop-rca', 'marketplace-liquidity', 'rfm', 'cohort', 'churn', 'causal', 'crm-experiment-lab', 'catboost-bakeoff', 'rag', 'python', 'bot', 'scrolly', 'garden', 'serp-rank', 'airflow', 'portfolio-pulse', 'ml', 'linkedin', 'promo', 'product-ab-funnel', 'vacancy-map', 'oss-catalog', 'mm-program-page', 'site', 'tiny'];
 
@@ -169,7 +171,7 @@ export interface RoleCopy {
 // The `h1` is role-specific: three pages that all announced "Продуктовый
 // аналитик" gave the heading no information (the persona lived only in the small
 // role-switch label), so each now names its own angle.
-export const ROLE_COPY: Record<'ru' | 'en', Record<Audience, RoleCopy>> = {
+export const ROLE_COPY: Record<Locale, Record<Audience, RoleCopy>> = {
   ru: {
     hr: {
       title: 'Никита Бояркин — продуктовый аналитик, найм',
@@ -216,6 +218,29 @@ export const ROLE_COPY: Record<'ru' | 'en', Record<Audience, RoleCopy>> = {
       lead: 'Code, data, method and the knowledge graph — the whole path to the decision.',
     },
   },
+  fr: {
+    hr: {
+      title: 'Nikita Boyarkine — analyste produit, recrutement',
+      description:
+        'Analyste produit : 5 ans de recherche, SQL, Python, tests A/B. Stack et métriques — pour un tri rapide sur votre poste.',
+      h1: 'Analyste produit — pour le recrutement',
+      lead: 'Rôle, stack et métriques — pour confronter à votre fiche de poste.',
+    },
+    manager: {
+      title: 'Nikita Boyarkine — analyste produit, résultats',
+      description:
+        'Études d’analytique produit avec résultat : +5,72 pts de conversion KYC, rétention, segmentation RFM, effets causaux.',
+      h1: 'Analyste produit — le résultat',
+      lead: 'Des cas avec la décision et le résultat : ce qui a changé, et pourquoi.',
+    },
+    colleague: {
+      title: 'Nikita Boyarkine | Analyste produit',
+      description:
+        'Portfolio de Nikita Boyarkine — analyste produit. Tests A/B et rétention : SQL, Python, méthodologie reproductible.',
+      h1: 'Analyste produit — comment c’est fait',
+      lead: 'Code, données, méthode et graphe de connaissances — tout le chemin jusqu’à la décision.',
+    },
+  },
 };
 
 const TRACKS = {
@@ -231,10 +256,16 @@ const TRACKS = {
     { key: 'product', label: 'Product' },
     { key: 'engineering', label: 'Engineering' },
   ],
+  fr: [
+    { key: 'experiments', label: 'Expérimentations' },
+    { key: 'analytics', label: 'Analytique' },
+    { key: 'product', label: 'Produit' },
+    { key: 'engineering', label: 'Ingénierie' },
+  ],
 };
 
-export function projectTracks(lang: 'ru' | 'en'): { key: string; label: string }[] {
-  return lang === 'en' ? TRACKS.en : TRACKS.ru;
+export function projectTracks(lang: Locale): { key: string; label: string }[] {
+  return TRACKS[lang];
 }
 
 // ---------------------------------------------------------------------------
@@ -269,7 +300,7 @@ export function sortByProjectOrder<T extends { id: string }>(projects: readonly 
 /** Non-empty tracks in taxonomy order, each with its projects. */
 export function groupByTrack<T extends { track: string }>(
   projects: readonly T[],
-  lang: 'ru' | 'en' = 'ru',
+  lang: Locale = 'ru',
 ): TrackGroup<T>[] {
   return projectTracks(lang)
     .map((track) => ({ ...track, projects: projects.filter((p) => p.track === track.key) }))
@@ -286,7 +317,7 @@ export function groupByTrack<T extends { track: string }>(
  */
 export function flattenByTrack<T extends { track: string }>(
   projects: readonly T[],
-  lang: 'ru' | 'en' = 'ru',
+  lang: Locale = 'ru',
 ): { project: T; trackLabel: string }[] {
   return projectTracks(lang).flatMap(({ key, label }) =>
     projects.filter((p) => p.track === key).map((project) => ({ project, trackLabel: label })),
@@ -294,7 +325,7 @@ export function flattenByTrack<T extends { track: string }>(
 }
 
 /** Track key → localized label, for views that print the label without a grid. */
-export function projectTrackLabels(lang: 'ru' | 'en' = 'ru'): Record<string, string> {
+export function projectTrackLabels(lang: Locale = 'ru'): Record<string, string> {
   return Object.fromEntries(projectTracks(lang).map(({ key, label }) => [key, label]));
 }
 
@@ -349,7 +380,7 @@ export function sortSlugsByNewest<T extends { slug: string; date?: string }>(
 /** Project count per track key, including empty tracks (`0`). */
 export function trackCounts<T extends { track: string }>(
   projects: readonly T[],
-  lang: 'ru' | 'en' = 'ru',
+  lang: Locale = 'ru',
 ): Record<string, number> {
   const counts: Record<string, number> = {};
   for (const { key } of projectTracks(lang)) counts[key] = 0;
@@ -384,9 +415,16 @@ const TOOL_LABELS: Record<string, string> = {
  * spelled out ("All tools", not "All") because the category tabs already own a
  * plain "All" chip directly above it.
  */
-export function projectToolFilters(lang: 'ru' | 'en' = 'ru'): ToolFilter[] {
+export function projectToolFilters(lang: Locale = 'ru'): ToolFilter[] {
   return [
-    { key: ALL_TOOLS, label: lang === 'en' ? 'All tools' : 'Все инструменты' },
+    {
+      key: ALL_TOOLS,
+      label: pick(lang, {
+        ru: 'Все инструменты',
+        en: 'All tools',
+        fr: 'Tous les outils',
+      }),
+    },
     ...TOOL_KEYS.map((key) => ({ key, label: TOOL_LABELS[key] })),
   ];
 }
@@ -404,7 +442,7 @@ export function matchesTool(tools: readonly string[], toolKey: string): boolean 
  */
 export function emptyToolKeys<T extends { tools: string[] }>(
   projects: readonly T[],
-  lang: 'ru' | 'en' = 'ru',
+  lang: Locale = 'ru',
 ): string[] {
   return projectToolFilters(lang)
     .filter(({ key }) => key !== ALL_TOOLS)
@@ -428,12 +466,12 @@ export function emptyToolKeys<T extends { tools: string[] }>(
 export const ALL_SPHERES = 'all';
 
 export const SPHERES = [
-  { key: 'fintech', ru: 'Финтех', en: 'Fintech' },
-  { key: 'saas-product', ru: 'SaaS-продукт', en: 'SaaS Product' },
-  { key: 'commerce-growth', ru: 'Коммерция и рост', en: 'Commerce & Growth' },
-  { key: 'learning-content', ru: 'Обучение и контент', en: 'Learning & Content' },
-  { key: 'tooling', ru: 'Инструменты', en: 'Tooling' },
-  { key: 'meta', ru: 'Мета', en: 'Meta' },
+  { key: 'fintech', ru: 'Финтех', en: 'Fintech', fr: 'Fintech' },
+  { key: 'saas-product', ru: 'SaaS-продукт', en: 'SaaS Product', fr: 'Produit SaaS' },
+  { key: 'commerce-growth', ru: 'Коммерция и рост', en: 'Commerce & Growth', fr: 'Commerce et croissance' },
+  { key: 'learning-content', ru: 'Обучение и контент', en: 'Learning & Content', fr: 'Formation et contenu' },
+  { key: 'tooling', ru: 'Инструменты', en: 'Tooling', fr: 'Outillage' },
+  { key: 'meta', ru: 'Мета', en: 'Meta', fr: 'Méta' },
 ] as const;
 
 export type SphereKey = (typeof SPHERES)[number]['key'];
@@ -496,18 +534,18 @@ export interface SphereFilter {
 /** Sphere chips in taxonomy order; `all` is prepended and carries the total. */
 export function projectSphereFilters(
   projects: readonly { id: string }[],
-  lang: 'ru' | 'en' = 'ru',
+  lang: Locale = 'ru',
 ): SphereFilter[] {
   return [
     {
       key: ALL_SPHERES,
-      label: lang === 'en' ? 'All spheres' : 'Все сферы',
+      label: pick(lang, { ru: 'Все сферы', en: 'All spheres', fr: 'Tous les domaines' }),
       count: projects.length,
     },
-    ...SPHERES.map(({ key, ru, en }) => ({
-      key,
-      label: lang === 'en' ? en : ru,
-      count: projects.filter((project) => projectSphere(project.id) === key).length,
+    ...SPHERES.map((sphere) => ({
+      key: sphere.key,
+      label: sphere[lang],
+      count: projects.filter((project) => projectSphere(project.id) === sphere.key).length,
     })),
   ];
 }
@@ -535,19 +573,19 @@ export function matchesSphere(sphere: string | undefined, sphereKey: string): bo
 
 export type ProjectViewKey = 'tracks' | 'real' | 'fresh' | 'table';
 
-/** The four lenses, in display order, with both locales' labels. */
-export const PROJECT_VIEWS: ReadonlyArray<{ key: ProjectViewKey; ru: string; en: string }> = [
-  { key: 'tracks', ru: 'По трекам', en: 'By track' },
-  { key: 'real', ru: 'Реальные данные', en: 'Real data' },
-  { key: 'fresh', ru: 'Свежие', en: 'Fresh' },
-  { key: 'table', ru: 'Таблица', en: 'Table' },
+/** The four lenses, in display order, with every locale's label. */
+export const PROJECT_VIEWS: ReadonlyArray<{ key: ProjectViewKey } & Record<Locale, string>> = [
+  { key: 'tracks', ru: 'По трекам', en: 'By track', fr: 'Par piste' },
+  { key: 'real', ru: 'Реальные данные', en: 'Real data', fr: 'Données réelles' },
+  { key: 'fresh', ru: 'Свежие', en: 'Fresh', fr: 'Récents' },
+  { key: 'table', ru: 'Таблица', en: 'Table', fr: 'Tableau' },
 ];
 
 /** Landing lens: the board a visitor sees before choosing anything. */
 export const DEFAULT_PROJECT_VIEW: ProjectViewKey = 'tracks';
 
 /** `PROJECT_VIEWS` with the active locale's label — the shape the switch renders. */
-export function projectViews(lang: 'ru' | 'en' = 'ru'): { key: ProjectViewKey; label: string }[] {
+export function projectViews(lang: Locale = 'ru'): { key: ProjectViewKey; label: string }[] {
   return PROJECT_VIEWS.map((view) => ({ key: view.key, label: view[lang] }));
 }
 
@@ -575,14 +613,14 @@ export function isRealDataset(dataset: ProjectDataset | undefined): dataset is '
  * ones `ProjectCard.astro` already prints, and `tests/lib/project-views.test.ts`
  * reads that file to keep the two from drifting).
  */
-const DATASET_LABELS: Record<'real' | 'mixed', Record<'ru' | 'en', string>> = {
-  real: { ru: 'Реальные данные', en: 'Real data' },
-  mixed: { ru: 'Реальные + синтетика', en: 'Real + synthetic' },
+const DATASET_LABELS: Record<'real' | 'mixed', Record<Locale, string>> = {
+  real: { ru: 'Реальные данные', en: 'Real data', fr: 'Données réelles' },
+  mixed: { ru: 'Реальные + синтетика', en: 'Real + synthetic', fr: 'Réel + synthétique' },
 };
 
 export function datasetLabel(
   dataset: ProjectDataset | undefined,
-  lang: 'ru' | 'en' = 'ru',
+  lang: Locale = 'ru',
 ): string | null {
   if (!isRealDataset(dataset)) return null;
   return DATASET_LABELS[dataset][lang];
@@ -632,7 +670,7 @@ export interface ProjectTableRow {
  * of UTC; using the same helper as the fresh lens also keeps one date style on
  * the page instead of an ISO string in a column beside a localized one.
  */
-const displayDay = (value: Date | undefined, lang: 'ru' | 'en'): string | null =>
+const displayDay = (value: Date | undefined, lang: Locale): string | null =>
   value ? formatDate(value, lang) : null;
 
 /**
@@ -653,7 +691,7 @@ export function projectTableRows<
     tools: string[];
     title: string;
   },
->(projects: readonly T[], opts: { lang?: 'ru' | 'en'; linkPrefix?: string }): ProjectTableRow[] {
+>(projects: readonly T[], opts: { lang?: Locale; linkPrefix?: string }): ProjectTableRow[] {
   const lang = opts.lang ?? 'ru';
   const labels = projectTrackLabels(lang);
   // Strip trailing slashes before re-adding one: callers pass both `'en/'` and

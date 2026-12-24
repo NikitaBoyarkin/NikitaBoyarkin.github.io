@@ -15,7 +15,6 @@ import type { TalksTalk } from '../lib/talks-graph';
 interface Props {
   themeGroups: { id: string; label: string; labelEn: string; talks: TalksTalk[] }[];
   copy: TalksCopy;
-  isEn: boolean;
   href: (hash: string) => string;
   title: (talk: { id: number; title: string }) => string;
   timeOf: (talk: { start: string; end: string }) => string;
@@ -23,18 +22,20 @@ interface Props {
    *  `label` (track name → the overlay's EN name) has to come along; taking it
    *  from `themeGroups` would print RU track names on the EN page. */
   label: (name: string) => string;
-  /** Part of the board's helper set; the heading and caption print
-   *  `labelEn`/`label` straight off the group, so it is not called here. */
+  /** Locale-aware theme name (`themeLabeler`, lib/talks-stats.ts). The headings,
+   *  the tabs and the table captions all go through it instead of choosing
+   *  between `label`/`labelEn` here: the data carries RU + EN labels only, so a
+   *  third locale needs one place that decides the fallback. */
   themeLabel: (id: string) => string;
 }
 
-const { themeGroups, copy, isEn, href, title, timeOf, label } = Astro.props;
+const { themeGroups, copy, href, title, timeOf, label, themeLabel } = Astro.props;
 
 // Theme tabs: id is the theme slug, so `#theme-<id>` still reaches the panel
 // through the outer controller's nested-`data-panel` mapping.
 const themeTabs = themeGroups.map((th) => ({
   id: th.id,
-  label: `${isEn ? th.labelEn : th.label} ${th.talks.length}`,
+  label: `${themeLabel(th.id)} ${th.talks.length}`,
 }));
 ---
 
@@ -50,7 +51,7 @@ const themeTabs = themeGroups.map((th) => ({
       <SectionPanel id={th.id} active={i === 0}>
         <section class="talks-track" id={`theme-${th.id}`}>
           <h3 class="talks-h3" id={`theme-h-${th.id}`}>
-            {isEn ? th.labelEn : th.label} <span class="talks-count">{th.talks.length}</span>
+            {themeLabel(th.id)} <span class="talks-count">{th.talks.length}</span>
           </h3>
           {/* The list became a table (list-to-table): title, track and start
              time are three fields of one talk, so they read as columns —
@@ -61,7 +62,7 @@ const themeTabs = themeGroups.map((th) => ({
                  rather than `aria-labelledby` on the `<table>`: the built
                  HTML test pins the literal `<table class="talks-theme-table">`
                  open tag and counts its 11 occurrences. */}
-              <caption class="visually-hidden">{isEn ? th.labelEn : th.label}</caption>
+              <caption class="visually-hidden">{themeLabel(th.id)}</caption>
               <thead>
                 <tr>
                   <th scope="col">{copy.thTalk}</th>

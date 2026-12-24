@@ -16,36 +16,60 @@ import {
   FEEDBACK_SIGNATURE_MAX,
   validateFeedback,
 } from '../lib/feedback';
+import { pick, type Locale } from '../lib/i18n';
 
 interface Props {
-  locale: 'ru' | 'en';
+  locale: Locale;
 }
 
 const { locale } = Astro.props;
 const isEn = locale === 'en';
+// The question set is authored in src/lib/feedback.ts, which carries RU and EN
+// only; there is no FR question list to pick, so the default locale's set is the
+// fallback until one exists.
 const questions = isEn ? FEEDBACK_QUESTIONS_EN : FEEDBACK_QUESTIONS_RU;
 
 const t = {
-  role: isEn ? 'How do you know my work?' : 'Откуда вы знаете мою работу?',
-  signature: isEn ? 'Name or @handle' : 'Имя или @ник',
-  optional: isEn ? 'optional' : 'необязательно',
-  submit: isEn ? 'Send feedback' : 'Отправить отзыв',
-  sending: isEn ? 'Sending…' : 'Отправляем…',
+  role: pick(locale, {
+    ru: 'Откуда вы знаете мою работу?',
+    en: 'How do you know my work?',
+    fr: 'Comment connaissez-vous mon travail\u00a0?',
+  }),
+  signature: pick(locale, { ru: 'Имя или @ник', en: 'Name or @handle', fr: 'Nom ou @pseudo' }),
+  optional: pick(locale, { ru: 'необязательно', en: 'optional', fr: 'facultatif' }),
+  submit: pick(locale, { ru: 'Отправить отзыв', en: 'Send feedback', fr: 'Envoyer l’avis' }),
+  sending: pick(locale, { ru: 'Отправляем…', en: 'Sending…', fr: 'Envoi…' }),
   roleNames: {
-    hr: isEn ? 'HR' : 'HR',
-    manager: isEn ? 'Manager' : 'Руководитель',
-    colleague: isEn ? 'Colleague' : 'Коллега',
-    other: isEn ? 'Other' : 'Другое',
+    hr: pick(locale, { ru: 'HR', en: 'HR', fr: 'RH' }),
+    manager: pick(locale, { ru: 'Руководитель', en: 'Manager', fr: 'Responsable' }),
+    colleague: pick(locale, { ru: 'Коллега', en: 'Colleague', fr: 'Collègue' }),
+    other: pick(locale, { ru: 'Другое', en: 'Other', fr: 'Autre' }),
   },
 };
 
 const clientI18n = {
   submit: t.submit,
   sending: t.sending,
-  errValidation: isEn ? 'Please check the highlighted fields.' : 'Проверьте выделенные поля.',
-  errRate: isEn ? 'Too many answers — please try again later.' : 'Слишком много ответов, попробуйте позже.',
-  errServer: isEn ? 'Something went wrong on my side — please try again.' : 'Что-то сломалось на моей стороне — попробуйте ещё раз.',
-  errNetwork: isEn ? 'No connection. Check your network and try again.' : 'Нет связи. Проверьте сеть и попробуйте снова.',
+  errValidation: pick(locale, {
+    ru: 'Проверьте выделенные поля.',
+    en: 'Please check the highlighted fields.',
+    fr: 'Vérifiez les champs en surbrillance.',
+  }),
+  errRate: pick(locale, {
+    ru: 'Слишком много ответов, попробуйте позже.',
+    en: 'Too many answers — please try again later.',
+    fr: 'Trop de réponses — réessayez plus tard.',
+  }),
+  errServer: pick(locale, {
+    ru: 'Что-то сломалось на моей стороне — попробуйте ещё раз.',
+    en: 'Something went wrong on my side — please try again.',
+    fr: 'Quelque chose a cassé de mon côté — réessayez.',
+  }),
+  errNetwork: pick(locale, {
+    ru: 'Нет связи. Проверьте сеть и попробуйте снова.',
+    en: 'No connection. Check your network and try again.',
+    fr: 'Pas de connexion. Vérifiez votre réseau et réessayez.',
+  }),
 };
 ---
 
@@ -107,9 +131,11 @@ const clientI18n = {
   </form>
 
   <p class="fb-success" id="feedback-success" role="status" tabindex="-1" hidden>
-    {isEn
-      ? 'Thank you. The answer is recorded and never published — only I read it.'
-      : 'Спасибо. Отзыв записан и нигде не публикуется — его читаю только я.'}
+    {pick(locale, {
+      ru: 'Спасибо. Отзыв записан и нигде не публикуется — его читаю только я.',
+      en: 'Thank you. The answer is recorded and never published — only I read it.',
+      fr: 'Merci. La réponse est enregistrée et jamais publiée — je suis le seul à la lire.',
+    })}
   </p>
 </div>
 

@@ -9,6 +9,8 @@
 // never parsed out of prose. A case that has not authored them still gets a
 // strip — from structural facts only (dataset, demo, code, stack), which say
 // how verifiable the work is without inventing a figure for it.
+import { pick, type Locale } from '../lib/i18n';
+
 interface Chip {
   value: string;
   label: string;
@@ -21,52 +23,70 @@ interface Props {
   demo?: string;
   repo?: string;
   tools?: string[];
-  lang?: 'ru' | 'en';
+  lang?: Locale;
 }
 
 const { proof = [], dataset = 'synthetic', demo, repo, tools = [], lang = 'ru' } = Astro.props;
-const isEn = lang === 'en';
 
-const t = isEn
-  ? {
-      heading: 'What the case measured',
-      kinds: { measured: 'measured', cited: 'cited', derived: 'derived' },
-      data: 'data',
-      demo: 'demo',
-      code: 'code',
-      stack: 'stack',
-      dataset: {
-        real: 'Real data',
-        mixed: 'Real + synthetic',
-        synthetic: 'Synthetic data',
-      },
-      demoValue: 'Live',
-      codeValue: 'Open',
-      tools: (n: number) => `${n} tool${new Intl.PluralRules('en').select(n) === 'one' ? '' : 's'} in the stack`,
-    }
-  : {
-      heading: 'Что измерил кейс',
-      kinds: { measured: 'замерено', cited: 'цитата', derived: 'расчёт' },
-      data: 'данные',
-      demo: 'демо',
-      code: 'код',
-      stack: 'стек',
-      dataset: {
-        real: 'Реальные данные',
-        mixed: 'Реальные + синтетика',
-        synthetic: 'Синтетика',
-      },
-      demoValue: 'Живое',
-      codeValue: 'Открыт',
-      // Intl.PluralRules is the stdlib answer to Russian's one/few/many — no
-      // hand-rolled modulo table to get wrong.
-      tools: (n: number) => {
-        const word = { one: 'инструмент', few: 'инструмента', many: 'инструментов' }[
-          new Intl.PluralRules('ru').select(n) as 'one' | 'few' | 'many'
-        ];
-        return `${n} ${word} в стеке`;
-      },
-    };
+const t = pick(lang, {
+  ru: {
+    heading: 'Что измерил кейс',
+    kinds: { measured: 'замерено', cited: 'цитата', derived: 'расчёт' },
+    data: 'данные',
+    demo: 'демо',
+    code: 'код',
+    stack: 'стек',
+    dataset: {
+      real: 'Реальные данные',
+      mixed: 'Реальные + синтетика',
+      synthetic: 'Синтетика',
+    },
+    demoValue: 'Живое',
+    codeValue: 'Открыт',
+    // Intl.PluralRules is the stdlib answer to Russian's one/few/many — no
+    // hand-rolled modulo table to get wrong.
+    tools: (n: number) => {
+      const word = { one: 'инструмент', few: 'инструмента', many: 'инструментов' }[
+        new Intl.PluralRules('ru').select(n) as 'one' | 'few' | 'many'
+      ];
+      return `${n} ${word} в стеке`;
+    },
+  },
+  en: {
+    heading: 'What the case measured',
+    kinds: { measured: 'measured', cited: 'cited', derived: 'derived' },
+    data: 'data',
+    demo: 'demo',
+    code: 'code',
+    stack: 'stack',
+    dataset: {
+      real: 'Real data',
+      mixed: 'Real + synthetic',
+      synthetic: 'Synthetic data',
+    },
+    demoValue: 'Live',
+    codeValue: 'Open',
+    tools: (n: number) => `${n} tool${new Intl.PluralRules('en').select(n) === 'one' ? '' : 's'} in the stack`,
+  },
+  fr: {
+    heading: 'Ce que le cas a mesuré',
+    kinds: { measured: 'mesuré', cited: 'cité', derived: 'calculé' },
+    data: 'données',
+    demo: 'démo',
+    code: 'code',
+    stack: 'stack',
+    dataset: {
+      real: 'Données réelles',
+      mixed: 'Réelles + synthétiques',
+      synthetic: 'Données synthétiques',
+    },
+    demoValue: 'En direct',
+    codeValue: 'Ouvert',
+    // French has a two-form rule here: 0 and 1 are singular, the rest plural.
+    tools: (n: number) =>
+      `${n} outil${new Intl.PluralRules('fr').select(n) === 'one' ? '' : 's'} dans la stack`,
+  },
+});
 
 // Authored numbers first, then the verifiability facts. Authored chips carry a
 // provenance tag; the structural ones carry a kind label instead, so the two

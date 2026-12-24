@@ -11,8 +11,10 @@
  * A `<dl>` rather than a grid of `<div>`s: each pair really is a term and its
  * definition, and a screen reader announces the label with the value.
  */
+import { pick, type Locale } from '../lib/i18n';
+
 interface Props {
-  lang?: 'ru' | 'en';
+  lang?: Locale;
   author: string;
   /** Already formatted — the caller owns date formatting and locale. */
   published: string;
@@ -24,10 +26,16 @@ interface Props {
 
 const { lang = 'ru', author, published, updated = null, readingTime } = Astro.props;
 
-const t =
-  lang === 'en'
-    ? { author: 'Author', published: 'Published', updated: 'Updated', reading: 'Reading' }
-    : { author: 'Автор', published: 'Опубликовано', updated: 'Обновлено', reading: 'Чтение' };
+const t = pick(lang, {
+  ru: { author: 'Автор', published: 'Опубликовано', updated: 'Обновлено', reading: 'Чтение' },
+  en: { author: 'Author', published: 'Published', updated: 'Updated', reading: 'Reading' },
+  fr: { author: 'Auteur', published: 'Publié', updated: 'Mis à jour', reading: 'Lecture' },
+});
+const neverRevised = pick(lang, {
+  ru: 'без правок',
+  en: 'never revised',
+  fr: 'jamais révisé',
+});
 ---
 
 <dl class="post-metabar reveal reveal-delay-1">
@@ -45,7 +53,7 @@ const t =
       updated ? (
         <dd class="post-metabar-value">{updated}</dd>
       ) : (
-        <dd class="post-metabar-value post-metabar-value--empty" aria-label={lang === 'en' ? 'never revised' : 'без правок'}>
+        <dd class="post-metabar-value post-metabar-value--empty" aria-label={neverRevised}>
           —
         </dd>
       )

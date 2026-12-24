@@ -20,18 +20,20 @@
 // `Base.astro`'s pre-paint boot script sets that attribute from the same
 // `sessionStorage` key so a tabbed page never paints wide and then narrow.
 import { ICON } from '../lib/icons';
+import { localePrefix, pick, type Locale } from '../lib/i18n';
 import { withBase } from '../lib/path';
 import { faviconForPath } from '../lib/favicon';
 
 interface Props {
-  lang?: 'ru' | 'en';
+  lang?: Locale;
 }
 const { lang = 'ru' } = Astro.props;
-const isEn = lang === 'en';
-const homeUrl = withBase(isEn ? 'en/' : '/');
-const labels = isEn
-  ? { strip: 'Open tabs', close: 'Close tab', untitled: 'Home' }
-  : { strip: 'Открытые вкладки', close: 'Закрыть вкладку', untitled: 'Главная' };
+const homeUrl = withBase(`${localePrefix(lang)}/`);
+const labels = {
+  strip: pick(lang, { ru: 'Открытые вкладки', en: 'Open tabs', fr: 'Onglets ouverts' }),
+  close: pick(lang, { ru: 'Закрыть вкладку', en: 'Close tab', fr: 'Fermer l’onglet' }),
+  untitled: pick(lang, { ru: 'Главная', en: 'Home', fr: 'Accueil' }),
+};
 ---
 
 <nav

@@ -22,10 +22,11 @@
 // which is why the parity test carries an explicit pair map rather than a plain
 // set comparison.
 import { withBase } from '../lib/path';
+import { pick, type Locale } from '../lib/i18n';
 import SkillIcon from './SkillIcon.astro';
 
 interface Props {
-  lang?: 'ru' | 'en';
+  lang?: Locale;
 }
 const { lang = 'ru' } = Astro.props;
 const isEn = lang === 'en';
@@ -89,6 +90,62 @@ const isEn = lang === 'en';
         </div>
         {/* stack:en:end */}
       </>
+    ) : lang === 'fr' ? (
+      <>
+        {/* stack:fr:start */}
+        <div class="bento-cell bento-cell-wide bento-cell-compact">
+          <h2 class="bento-cell-title">Analyse</h2>
+          <div class="bento-chip-list">
+            <span class="bento-chip">SQL</span>
+            <span class="bento-chip"><SkillIcon name="Python" />Python</span>
+            <span class="bento-chip"><SkillIcon name="pandas" />pandas</span>
+            <span class="bento-chip"><SkillIcon name="NumPy" />NumPy</span>
+            <span class="bento-chip"><SkillIcon name="scikit-learn" />scikit-learn</span>
+            <span class="bento-chip"><SkillIcon name="DuckDB" />DuckDB</span>
+            <span class="bento-chip">visualisation</span>
+          </div>
+        </div>
+        <div class="bento-cell bento-cell-compact">
+          <h2 class="bento-cell-title">Visualisation</h2>
+          <div class="bento-chip-list">
+            <span class="bento-chip"><SkillIcon name="Plotly" />Plotly</span>
+            <span class="bento-chip"><SkillIcon name="Tableau" />Tableau</span>
+            <span class="bento-chip"><SkillIcon name="Superset" />Superset</span>
+            <span class="bento-chip"><SkillIcon name="Streamlit" />Streamlit</span>
+            <span class="bento-chip"><SkillIcon name="Astro" />Astro</span>
+            <span class="bento-chip"><SkillIcon name="D3" />D3</span>
+          </div>
+        </div>
+        <div class="bento-cell bento-cell-compact">
+          <h2 class="bento-cell-title">Expérimentations</h2>
+          <div class="bento-chip-list">
+            <span class="bento-chip">A/B</span>
+            <span class="bento-chip">AA-tests</span>
+            <span class="bento-chip">Causal Inference</span>
+          </div>
+        </div>
+        <div class="bento-cell bento-cell-wide bento-cell-compact">
+          <h2 class="bento-cell-title">Rétention et segmentation</h2>
+          <div class="bento-chip-list">
+            <span class="bento-chip">analyse de cohortes</span>
+            <span class="bento-chip">courbes de rétention</span>
+            <span class="bento-chip">RFM</span>
+          </div>
+        </div>
+        <div class="bento-cell bento-cell-wide bento-cell-compact">
+          <h2 class="bento-cell-title">Infra</h2>
+          <div class="bento-chip-list">
+            <span class="bento-chip"><SkillIcon name="PostgreSQL" />PostgreSQL</span>
+            <span class="bento-chip"><SkillIcon name="dbt" />dbt</span>
+            <span class="bento-chip"><SkillIcon name="GitHub Actions" />GitHub Actions</span>
+            <span class="bento-chip"><SkillIcon name="Docker" />Docker</span>
+            <span class="bento-chip"><SkillIcon name="Airflow" />Airflow</span>
+            <span class="bento-chip"><SkillIcon name="Supabase" />Supabase</span>
+            <span class="bento-chip"><SkillIcon name="PostHog" />PostHog</span>
+          </div>
+        </div>
+        {/* stack:fr:end */}
+      </>
     ) : (
       <>
         {/* stack:ru:start */}
@@ -148,6 +205,10 @@ const isEn = lang === 'en';
     )
   }
 </div>
-<a class="bento-cell-link" href={withBase(isEn ? 'en/projects/' : 'projects/')} data-analytics="bento_stack">
-  {isEn ? 'All projects →' : 'Все проекты →'}
+<a
+  class="bento-cell-link"
+  href={withBase(lang === 'ru' ? 'projects/' : `${lang}/projects/`)}
+  data-analytics="bento_stack"
+>
+  {pick(lang, { ru: 'Все проекты →', en: 'All projects →', fr: 'Tous les projets →' })}
 </a>

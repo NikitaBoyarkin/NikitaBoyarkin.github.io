@@ -11,15 +11,16 @@
 // `<noscript>` hides the controls row, because an inert slider is worse than no
 // slider. With JS off the reader still gets the full chart, its `<title>`
 // tooltips and the complete data table.
-import type { ChartObject } from '../../lib/charts';
+import { localizedText, type ChartObject } from '../../lib/charts';
 import { buildChartSvg, rangeWindowMax } from '../../lib/chart-svg-build';
 import { fmt } from '../../lib/chart-svg';
+import { pick, type Locale } from '../../lib/i18n';
 import FigureText from '../FigureText.astro';
 import '../../styles/charts.css';
 
 interface Props {
   chart: ChartObject;
-  lang: 'ru' | 'en';
+  lang: Locale;
   // 'full' (default) is the project-page card: everything in place.
   // 'viz' is the embedded form used by the homepage evidence band, where the
   // surrounding narrative already carries the description and takeaways — it
@@ -28,7 +29,6 @@ interface Props {
 }
 
 const { chart, lang, variant = 'full' } = Astro.props;
-const isEn = lang === 'en';
 const isViz = variant === 'viz';
 
 const svg = buildChartSvg(chart, lang);
@@ -53,10 +53,10 @@ const series = d.series ?? [];
 const meta = JSON.stringify({
   type: chart.type,
   lang,
-  title: chart.title[lang],
-  description: chart.description[lang],
-  xLabel: chart.xLabel?.[lang],
-  yLabel: chart.yLabel?.[lang],
+  title: localizedText(chart.title, lang),
+  description: localizedText(chart.description, lang),
+  xLabel: chart.xLabel ? localizedText(chart.xLabel, lang) : undefined,
+  yLabel: chart.yLabel ? localizedText(chart.yLabel, lang) : undefined,
   labelEvery: chart.labelEvery,
 });
 
@@ -70,21 +70,35 @@ function dataTable(): Table {
     case 'histogram':
     case 'line':
       return {
-        head: [chart.xLabel?.[lang] ?? (isEn ? 'Category' : 'Категория'), ...(d.series ?? []).map((s) => s.name)],
+        head: [
+          chart.xLabel
+            ? localizedText(chart.xLabel, lang)
+            : pick(lang, { ru: 'Категория', en: 'Category', fr: 'Catégorie' }),
+          ...(d.series ?? []).map((s) => s.name),
+        ],
         rows: (d.categories ?? []).map((c, i) => [c, ...(d.series ?? []).map((s) => fmt(s.values[i]))]),
       };
     case 'cohort-heatmap': {
       const suffix = d.unit === 'percent' ? '%' : '';
       return {
-        head: [isEn ? 'Cohort' : 'Когорта', ...(d.periods ?? [])],
+        head: [
+          pick(lang, { ru: 'Когорта', en: 'Cohort', fr: 'Cohorte' }),
+          ...(d.periods ?? []),
+        ],
         rows: (d.cohorts ?? []).map((c, r) => [c, ...(d.values?.[r] ?? []).map((v) => `${fmt(v)}${suffix}`)]),
       };
     }
     case 'funnel':
-      return { head: [isEn ? 'Stage' : 'Этап', isEn ? 'Value' : 'Значение'], rows: (d.stages ?? []).map((s) => [s.label, fmt(s.value)]) };
+      return {
+        head: [
+          pick(lang, { ru: 'Этап', en: 'Stage', fr: 'Étape' }),
+          pick(lang, { ru: 'Значение', en: 'Value', fr: 'Valeur' }),
+        ],
+        rows: (d.stages ?? []).map((s) => [s.label, fmt(s.value)]),
+      };
     case 'scatter':
       return {
-        head: ['x', 'y', isEn ? 'Group' : 'Группа'],
+        head: ['x', 'y', pick(lang, { ru: 'Группа', en: 'Group', fr: 'Groupe' })],
         rows: (d.points ?? []).map((p) => [fmt(p.x), fmt(p.y), p.label ?? '']),
       };
   }
@@ -94,13 +108,13 @@ const total = windowMax > 0 ? (d.categories?.length ?? 0) : 0;
 ---
 
 <section class:list={['chart-card', { 'is-viz': isViz }]} id={`chart-${chart.id}`} data-chart-host data-chart-meta={meta}>
-  <h3 class="chart-title">{chart.title[lang]}</h3>
-  {!isViz && <p class="chart-description">{chart.description[lang]}</p>}
+  <h3 class="chart-title">{localizedText(chart.title, lang)}</h3>
+  {!isViz && <p class="chart-description">{localizedText(chart.description, lang)}</p>}
 
   {!isViz && (
     <div class="chart-controls">
       {series.length > 1 && (
-        <div class="chart-chips" role="group" aria-label={isEn ? 'Series' : 'Серии'}>
+        <div class="chart-chips" role="group" aria-label={pick(lang, { ru: 'Серии', en: 'Series', fr: 'Séries' })}>
           {series.map((s, j) => (
             <button type="button" class="chart-chip" data-toggle-series={j} aria-pressed="true">
               <span class:list={['chart-swatch', `chart-swatch-${j}`]} aria-hidden="true">{j + 1}</span>
@@ -112,15 +126,15 @@ const total = windowMax > 0 ? (d.categories?.length ?? 0) : 0;
       {windowMax > 0 && (
         <div class="chart-window">
           <label>
-            <span>{isEn ? 'Last points' : 'Последних точек'}</span>
+            <span>{pick(lang, { ru: 'Последних точек', en: 'Last points', fr: 'Derniers points' })}</span>
             <input type="range" min="3" max={total} value={total} step="1" data-chart-window />
           </label>
           <button
             type="button"
             class="chart-chip"
             data-chart-window-reset
-            aria-label={isEn ? 'Show all points' : 'Показать все точки'}
-            >{isEn ? 'All' : 'Все'}</button
+            aria-label={pick(lang, { ru: 'Показать все точки', en: 'Show all points', fr: 'Afficher tous les points' })}
+            >{pick(lang, { ru: 'Все', en: 'All', fr: 'Tout' })}</button
           >
         </div>
       )}
@@ -133,19 +147,25 @@ const total = windowMax > 0 ? (d.categories?.length ?? 0) : 0;
       controller writes here on keyboard travel only, so hover never spams it. */}
   <p class="visually-hidden" data-chart-live aria-live="polite" aria-atomic="true"></p>
   <p class="visually-hidden" id={`chart-kbd-${chart.id}`}>
-    {isEn
-      ? 'Arrow keys move between points, Home and End jump to the first and last, Escape hides the tooltip.'
-      : 'Стрелки — перемещение между точками, Home и End — к первой и последней, Escape скрывает подсказку.'}
+    {pick(lang, {
+      ru: 'Стрелки — перемещение между точками, Home и End — к первой и последней, Escape скрывает подсказку.',
+      en: 'Arrow keys move between points, Home and End jump to the first and last, Escape hides the tooltip.',
+      fr: 'Les flèches déplacent entre les points, Home et End vont au premier et au dernier, Échap masque l’infobulle.',
+    })}
   </p>
 
   {!isViz && table && (
     <details class="chart-table">
-      <summary>{isEn ? 'Data table' : 'Таблица данных'}</summary>
+      <summary>{pick(lang, { ru: 'Таблица данных', en: 'Data table', fr: 'Tableau de données' })}</summary>
       <div
         class="chart-table-scroll"
         role="region"
         tabindex="0"
-        aria-label={isEn ? 'Data table, scrollable' : 'Таблица данных, прокручиваемая'}
+        aria-label={pick(lang, {
+          ru: 'Таблица данных, прокручиваемая',
+          en: 'Data table, scrollable',
+          fr: 'Tableau de données, défilable',
+        })}
       >
         <table>
           <thead>
@@ -164,10 +184,10 @@ const total = windowMax > 0 ? (d.categories?.length ?? 0) : 0;
   {
     !isViz && (
       <div class="chart-conclusions">
-        <span class="chart-conclusions-label">{isEn ? 'Key takeaways' : 'Выводы'}</span>
+        <span class="chart-conclusions-label">{pick(lang, { ru: 'Выводы', en: 'Key takeaways', fr: 'À retenir' })}</span>
         <ul>
           {chart.conclusions.map((c) => (
-            <li><FigureText text={c[lang]} /></li>
+            <li><FigureText text={localizedText(c, lang)} /></li>
           ))}
         </ul>
       </div>

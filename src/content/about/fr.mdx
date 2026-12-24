@@ -1,0 +1,191 @@
+---
+lang: fr
+---
+
+{/*
+  Corps de /about — un tableau de bord à onglets. Les sections sont regroupées
+  dans <AboutTabs>/<TabPanel> (src/components/about/), donc le HTML est complet
+  et les panneaux basculent côté client ; sans JS toute la page reste visible.
+
+  À ne pas casser (c'est ce que vérifie tests/built/about.test.ts) :
+    · id="start" — le tablist ; "who" / "now" / "work" / "value" — à l'intérieur
+      des panneaux ; les redirections pointent dessus (astro.config.mjs) ;
+    · id="career" vient de <CareerSnapshot> ;
+    · les valeurs data-analytics-section who / how / now / work / location /
+      value — Analytics.astro émet `section_viewed` quand un panneau devient
+      actif.
+
+  Aucun chiffre n'est saisi ici : <CareerSnapshot> et <ValueOffers> lisent
+  src/lib/metrics.ts, donc les puces et les bannières OG restent alignées.
+*/}
+
+<AboutTabs
+  label="Sections de la page"
+  tabs={[{ id: 'profile', label: 'Profil', anchor: 'who' }, { id: 'now', label: 'Maintenant', anchor: 'now' }, { id: 'value', label: 'Valeur', anchor: 'value' }, { id: 'work', label: 'Format', anchor: 'work' }, { id: 'stack', label: 'Stack', anchor: 'stack' }]}
+>
+
+<TabPanel id="profile" active>
+
+<h2 id="who" data-analytics-section="who">Qui je suis</h2>
+
+<div class="profile-bento">
+  <div class="bento-cell">
+    <h3 class="bento-cell-heading">Profil</h3>
+    <p class="bento-cell-text">Nikita Boyarkin, analyste data et produit. Focus — expérimentations, rétention et segmentation : de l'hypothèse à la métrique, avec du code et du SQL à côté de chaque conclusion.</p>
+  </div>
+  <div class="bento-cell">
+    <h3 class="bento-cell-heading">Parcours</h3>
+    <p class="bento-cell-text">Je suis arrivé à l'analytique par la psychologie du travail, c'est pourquoi je commence par « qu'est-ce qu'on mesure exactement » et je ne passe aux chiffres qu'ensuite.</p>
+  </div>
+</div>
+
+<CareerSnapshot lang="fr" />
+
+</TabPanel>
+
+<TabPanel id="now">
+
+<h2 id="now" data-analytics-section="now">Maintenant</h2>
+
+<NowCard lang="fr" />
+
+<NowReading lang="fr" />
+
+<h2 id="location" data-analytics-section="location">Localisation / format</h2>
+
+<ul class="location-list">
+  <li>Moscou, UTC+3.</li>
+  <li>À distance ou hybride — à convenir.</li>
+  <li>Temps plein. Ouvert aux propositions.</li>
+</ul>
+
+</TabPanel>
+
+<TabPanel id="value">
+
+<h2 id="value" data-analytics-section="value">Ce que je peux apporter</h2>
+
+Ce que je peux apporter, et ce qui le prouve. Un seul canal de contact : Telegram.
+
+<ValueOffers lang="fr" />
+
+Les cas avec code, SQL et méthodologie sont dans [Projets](/fr/projects/).
+
+<TelegramCta text="Bonjour ! J'ai lu la section « Ce que je peux apporter » — parlons d'une collaboration." analytics="value_cta">Écrire sur Telegram →</TelegramCta>
+
+</TabPanel>
+
+<TabPanel id="work">
+
+<h2 id="work" data-analytics-section="work">Comment travailler avec moi</h2>
+
+<p class="wwm-sub">Un manuel de la relation — pour ne pas perdre de temps à clarifier le format.</p>
+
+<div class="bento-grid">
+<div class="board-card wwm-block">
+  <h3>Valeurs</h3>
+  <ul>
+    <li><b>Honnêteté avec les données</b> — si les chiffres contredisent l'hypothèse, on change l'hypothèse, pas les chiffres.</li>
+    <li><b>Vitesse d'apprentissage</b> — on essaie vite, on apprend vite, on consigne le résultat.</li>
+    <li><b>Retour direct</b> — sans euphémismes et sans « je trouve que ».</li>
+  </ul>
+</div>
+
+<div class="board-card wwm-block">
+  <h3>Style de travail</h3>
+  <ul>
+    <li>J'aime le contexte avant la demande : pourquoi, pour qui, quelle décision le résultat servira.</li>
+    <li>Je pose des questions de clarification — 5 questions au début valent mieux qu'une reprise à la fin.</li>
+    <li>Je préfère les métriques aux impressions : « +6 pp » plutôt que « c'est mieux ».</li>
+  </ul>
+</div>
+
+<div class="board-card wwm-block">
+  <h3>Ce qui compte pour moi dans une équipe</h3>
+  <ul>
+    <li>Des décisions data-driven — les métriques comme langage, pas comme décoration.</li>
+    <li>La responsabilité des métriques — l'équipe sait ce qu'elle mesure et pourquoi.</li>
+    <li>Une culture de l'expérimentation — les hypothèses se testent, elles ne se discutent pas.</li>
+  </ul>
+</div>
+</div>
+
+<TelegramCta text="Bonjour ! J'ai lu « Comment travailler avec moi » — parlons du format." analytics="work_with_me_cta">Discuter du format →</TelegramCta>
+
+</TabPanel>
+
+<TabPanel id="stack">
+
+<h2 id="stack">Stack</h2>
+
+<div class="stack-groups">
+  <div class="stack-group">
+    <h3>Analyse</h3>
+    <div class="skills">
+      <span class="skill-badge">SQL</span>
+      <span class="skill-badge"><SkillIcon name="Python" />Python</span>
+      <span class="skill-badge"><SkillIcon name="pandas" />pandas</span>
+      <span class="skill-badge"><SkillIcon name="NumPy" />NumPy</span>
+      <span class="skill-badge"><SkillIcon name="scikit-learn" />scikit-learn</span>
+      <span class="skill-badge"><SkillIcon name="DuckDB" />DuckDB</span>
+      <span class="skill-badge">visualisation</span>
+    </div>
+  </div>
+  <div class="stack-group">
+    <h3>Visualisation</h3>
+    <div class="skills">
+      <span class="skill-badge"><SkillIcon name="Plotly" />Plotly</span>
+      <span class="skill-badge"><SkillIcon name="Tableau" />Tableau</span>
+      <span class="skill-badge"><SkillIcon name="Superset" />Superset</span>
+      <span class="skill-badge"><SkillIcon name="Streamlit" />Streamlit</span>
+      <span class="skill-badge"><SkillIcon name="Astro" />Astro</span>
+      <span class="skill-badge"><SkillIcon name="D3" />D3</span>
+    </div>
+  </div>
+  <div class="stack-group">
+    <h3>Expérimentations</h3>
+    <div class="skills">
+      <span class="skill-badge">A/B</span>
+      <span class="skill-badge">AA-tests</span>
+      <span class="skill-badge">Causal Inference</span>
+    </div>
+  </div>
+  <div class="stack-group">
+    <h3>Rétention &amp; segmentation</h3>
+    <div class="skills">
+      <span class="skill-badge">analyse de cohortes</span>
+      <span class="skill-badge">courbes de rétention</span>
+      <span class="skill-badge">RFM</span>
+    </div>
+  </div>
+  <div class="stack-group">
+    <h3>Infrastructure</h3>
+    <div class="skills">
+      <span class="skill-badge"><SkillIcon name="PostgreSQL" />PostgreSQL</span>
+      <span class="skill-badge"><SkillIcon name="dbt" />dbt</span>
+      <span class="skill-badge"><SkillIcon name="GitHub Actions" />GitHub Actions</span>
+      <span class="skill-badge"><SkillIcon name="Docker" />Docker</span>
+      <span class="skill-badge"><SkillIcon name="Airflow" />Airflow</span>
+      <span class="skill-badge"><SkillIcon name="Supabase" />Supabase</span>
+      <span class="skill-badge"><SkillIcon name="PostHog" />PostHog</span>
+    </div>
+  </div>
+</div>
+
+<p class="about-links">
+  <a href="https://github.com/NikitaBoyarkin" target="_blank" rel="noopener noreferrer">GitHub</a>
+  {' · '}
+  <a href="https://www.linkedin.com/in/nikita-boyarkin" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+  {' · '}
+  <a href="/fr/writing/">Articles</a>
+  {' · '}
+  <a href="/fr/contact/" data-analytics="contact_page_click" data-analytics-surface="about_links">Contact</a>
+</p>
+
+<TelegramCta text="Bonjour ! J'ai lu « Qui je suis » — parlons analytique." analytics="whois_cta">Écrire sur Telegram →</TelegramCta>
+
+<GithubActivity lang="fr" />
+
+</TabPanel>
+
+</AboutTabs>

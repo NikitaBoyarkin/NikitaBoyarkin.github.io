@@ -20,6 +20,7 @@ import { filterBooks, type CatalogFilter } from './catalog-filter';
 import { countLabel } from './plural';
 import { slugOf } from './slug';
 import { LIBRARY_SECTION_IDS, type LibrarySectionId, type SourceStatus } from './source';
+import type { Locale } from './i18n';
 
 export { countLabel, pluralRu } from './plural';
 export { filterBooks, fold, matches } from './catalog-filter';
@@ -71,7 +72,21 @@ const SECTION_TITLE_EN: Record<LibrarySectionId, string> = {
   meta: 'Meta-level, philosophy, meaning',
 };
 
-export function sectionTitle(id: LibrarySectionId, lang: 'ru' | 'en'): string {
+const SECTION_TITLE_FR: Record<LibrarySectionId, string> = {
+  base: 'Fondements et méthodologies',
+  agile: 'Agile / Lean / Produit',
+  mind: 'Pensée et psychologie',
+  strategy: 'Stratégie et direction',
+  culture: 'Culture, équipes, influence',
+  change: 'Changement, transformation, systèmes',
+  meta: 'Méta-niveau, philosophie, sens',
+};
+
+/** The shelf's section headings. RU reads them from the catalogue artifact
+ *  (its own authored titles), EN and FR from the tables above — the artifact
+ *  only ever carried the Russian wording. */
+export function sectionTitle(id: LibrarySectionId, lang: Locale): string {
+  if (lang === 'fr') return SECTION_TITLE_FR[id];
   if (lang === 'en') return SECTION_TITLE_EN[id];
   return CATALOG_SECTIONS.find((section) => section.id === id)?.title ?? id;
 }
@@ -123,7 +138,7 @@ export interface CatalogGroup {
  *  throwing: the id comes from a hash a reader can type. */
 export function groupSections(
   books: CatalogBook[],
-  lang: 'ru' | 'en',
+  lang: Locale,
   filter: CatalogFilter = { section: 'all', query: '' },
 ): CatalogGroup[] {
   const visible = filterBooks(books, filter);
@@ -139,7 +154,7 @@ export function groupSections(
 }
 
 /** The count line under each section, in the reader's language. */
-export function sectionCountLabel(group: CatalogGroup, lang: 'ru' | 'en'): string {
+export function sectionCountLabel(group: CatalogGroup, lang: Locale): string {
   return countLabel(group.books.length, lang);
 }
 

@@ -12,11 +12,12 @@
  *
  * Unknown paths render nothing — a wrong trail is worse than no trail.
  */
+import { pick, type Locale } from '../lib/i18n';
 import { withBase } from '../lib/path';
 import { TOPICS } from '../lib/topics';
 
 interface Props {
-  lang?: 'ru' | 'en';
+  lang?: Locale;
   pathname: string;
   /** Final crumb, when the page knows the entity's real name. Without it the
    *  trail prints the URL segment — right for `/projects/volta/`, wrong for a
@@ -41,32 +42,39 @@ let route = pathname.split('?')[0].split('#')[0];
 if (base !== '/' && route.startsWith(base)) route = `/${route.slice(base.length)}`;
 const segments = route.split('/').filter(Boolean);
 
-const isEnPath = segments[0] === 'en';
-const isEnUi = lang === 'en' || isEnPath;
-const rest = isEnPath ? segments.slice(1) : segments;
+const pathLocale = segments[0];
+const isLocalePath = pathLocale === 'en' || pathLocale === 'fr';
+/** Copy follows the URL prefix when there is one, the prop otherwise. */
+const uiLang: Locale = pathLocale === 'en' || pathLocale === 'fr' ? pathLocale : lang;
+const rest = isLocalePath ? segments.slice(1) : segments;
 
 const t = {
-  home: isEnUi ? 'Home' : 'Главная',
-  projects: isEnUi ? 'Projects' : 'Проекты',
-  writing: isEnUi ? 'Writing' : 'Статьи',
-  glossary: isEnUi ? 'Glossary' : 'Словарь',
-  library: isEnUi ? 'Library' : 'Библиотека',
-  demos: isEnUi ? 'Demos' : 'Демо',
-  hire: isEnUi ? 'Hiring' : 'Найм',
-  talks: isEnUi ? 'Talks' : 'Доклады',
-  'repo-audit': isEnUi ? 'Repo audit' : 'Аудит репозиториев',
-  topics: isEnUi ? 'Topics' : 'Темы',
-  explorer: isEnUi ? 'Explorer' : 'Обозреватель',
-  graph: isEnUi ? 'Graph' : 'Граф',
-  about: isEnUi ? 'About' : 'Обо мне',
-  networking: isEnUi ? 'Networking' : 'Нетворкинг',
-  contact: isEnUi ? 'Contact' : 'Контакты',
-  page: isEnUi ? 'Page' : 'Страница',
-  nav: isEnUi ? 'Breadcrumb' : 'Хлебные крошки',
+  home: pick(uiLang, { ru: 'Главная', en: 'Home', fr: 'Accueil' }),
+  projects: pick(uiLang, { ru: 'Проекты', en: 'Projects', fr: 'Projets' }),
+  writing: pick(uiLang, { ru: 'Статьи', en: 'Writing', fr: 'Articles' }),
+  glossary: pick(uiLang, { ru: 'Словарь', en: 'Glossary', fr: 'Glossaire' }),
+  library: pick(uiLang, { ru: 'Библиотека', en: 'Library', fr: 'Bibliothèque' }),
+  demos: pick(uiLang, { ru: 'Демо', en: 'Demos', fr: 'Démos' }),
+  hire: pick(uiLang, { ru: 'Найм', en: 'Hiring', fr: 'Recrutement' }),
+  talks: pick(uiLang, { ru: 'Доклады', en: 'Talks', fr: 'Talks' }),
+  'repo-audit': pick(uiLang, {
+    ru: 'Аудит репозиториев',
+    en: 'Repo audit',
+    fr: 'Audit de dépôts',
+  }),
+  topics: pick(uiLang, { ru: 'Темы', en: 'Topics', fr: 'Thèmes' }),
+  explorer: pick(uiLang, { ru: 'Обозреватель', en: 'Explorer', fr: 'Explorateur' }),
+  graph: pick(uiLang, { ru: 'Граф', en: 'Graph', fr: 'Graphe' }),
+  about: pick(uiLang, { ru: 'Обо мне', en: 'About', fr: 'À propos' }),
+  networking: pick(uiLang, { ru: 'Нетворкинг', en: 'Networking', fr: 'Réseau' }),
+  contact: pick(uiLang, { ru: 'Контакты', en: 'Contact', fr: 'Contact' }),
+  page: pick(uiLang, { ru: 'Страница', en: 'Page', fr: 'Page' }),
+  nav: pick(uiLang, { ru: 'Хлебные крошки', en: 'Breadcrumb', fr: 'Fil d’Ariane' }),
 };
 
-const href = (p: string) => withBase(`${isEnPath ? 'en/' : ''}${p}`);
-const home: Crumb = { label: t.home, href: withBase(isEnPath ? 'en/' : '') };
+const prefix = isLocalePath ? `${pathLocale}/` : '';
+const href = (p: string) => withBase(`${prefix}${p}`);
+const home: Crumb = { label: t.home, href: withBase(prefix) };
 
 /** `/01-funnel/` → `Funnel`: separators read as spaces, a leading ordinal is
  *  dropped, the first letter is capitalised. */
@@ -148,14 +156,19 @@ switch (section) {
     break;
   }
   case 'topics': {
-    // Topic pages exist in RU only — there is no `/en/topics/`, so an EN
-    // visitor gets no trail instead of a link that leaves the locale.
-    if (isEnPath) break;
+    // Topic pages exist in RU only — there is no `/en/topics/` or
+    // `/fr/topics/`, so a mirrored visitor gets no trail instead of a link
+    // that leaves the locale.
+    if (isLocalePath) break;
     const hub: Crumb = { label: t.topics, href: href('topics/') };
     if (!second) crumbs = [home, { label: t.topics }];
     else {
       const topic = TOPICS.find((x) => x.key === second);
-      crumbs = [home, hub, { label: topic ? (isEnUi ? topic.labelEn : topic.label) : humanize(second) }];
+      crumbs = [
+        home,
+        hub,
+        { label: topic ? (uiLang === 'ru' ? topic.label : topic.labelEn) : humanize(second) },
+      ];
     }
     break;
   }

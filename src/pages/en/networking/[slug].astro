@@ -33,10 +33,14 @@ const prev = idx >= 0 && idx < all.length - 1 ? link(all[idx + 1]) : null;
 ---
 
 <Base
-  title={`${meeting.data.title}: meetup · EN | Nikita Boyarkin`}
+  title={`${meeting.data.title}: meetup | Nikita Boyarkin`}
   description={meeting.data.description}
   canonical={withBase(`en/networking/${slug}/`)}
-  counterpartHref={ruSlugs.has(slug) ? withBase(`networking/${slug}/`) : undefined}
+  alternates={{
+    ru: ruSlugs.has(slug) ? withBase(`networking/${slug}/`) : undefined,
+    en: withBase(`en/networking/${slug}/`),
+    fr: withBase(`fr/networking/${slug}/`),
+  }}
   activeNav="networking"
   lang="en"
   preloadImage={withBase(meeting.data.photo)}

@@ -9,6 +9,7 @@
  */
 import { bestWordIn, stemsOf, typoBudget, wordsOf } from "./fuzzy";
 import { stemRu, translitRu } from "./translit";
+import type { Locale } from "./i18n";
 
 export type SearchEntry = {
   type: string;
@@ -186,7 +187,7 @@ function scoreEntry(p: PreparedEntry, tokens: string[]) {
 export function rankEntries(
   index: PreparedIndex,
   tokens: string[],
-  locale: "ru" | "en",
+  locale: Locale,
   limit: number,
 ): SearchEntry[] {
   const pool = index.filter(

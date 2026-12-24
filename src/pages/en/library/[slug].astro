@@ -69,11 +69,15 @@ const jsonLd = {
 ---
 
 <Base
-  title={`${data.title} | Nikita Boyarkin · EN`}
+  title={`${data.title} | Nikita Boyarkin`}
   description={`Library source: ${data.title} — ${data.author}.`}
   crumbTitle={data.title}
   canonical={sourceHref('en', entry.id)}
-  counterpartHref={sourceHref('en', entry.id)}
+  alternates={{
+    ru: sourceHref('ru', entry.id),
+    en: sourceHref('en', entry.id),
+    fr: sourceHref('fr', entry.id),
+  }}
   activeNav="library"
   lang="en"
   searchType="source"

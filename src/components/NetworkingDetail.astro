@@ -1,6 +1,7 @@
 ---
 /** One meetup page. Locale-aware and shared by the RU/EN [slug] routes. */
 import { formatDate } from '../lib/date';
+import { pick, type Locale } from '../lib/i18n';
 import { withBase } from '../lib/path';
 
 interface Props {
@@ -8,19 +9,18 @@ interface Props {
   date: Date;
   photo: string;
   description: string;
-  lang: 'ru' | 'en';
+  lang: Locale;
   backHref: string;
   prev: { title: string; href: string } | null;
   next: { title: string; href: string } | null;
 }
 
 const { title, date, photo, description, lang, backHref, prev, next } = Astro.props;
-const isEn = lang === 'en';
 ---
 
 <article class="container meeting">
   <a class="meeting-back" href={backHref}>
-    {isEn ? '← All meetups' : '← Все встречи'}
+    {pick(lang, { ru: '← Все встречи', en: '← All meetups', fr: '← Toutes les rencontres' })}
   </a>
   <h1 class="page-title">{title}</h1>
   <p class="meeting-meta">
@@ -29,18 +29,29 @@ const isEn = lang === 'en';
   <img
     class="meeting-photo"
     src={withBase(photo)}
-    alt={isEn ? `Photo from the ${title} meetup` : `Фото со встречи ${title}`}
+    alt={pick(lang, {
+      ru: `Фото со встречи ${title}`,
+      en: `Photo from the ${title} meetup`,
+      fr: `Photo de la rencontre ${title}`,
+    })}
     width="1280"
     height="960"
   />
   <p class="meeting-lead">{description}</p>
   <div class="meeting-body"><slot /></div>
-  <nav class="meeting-nav" aria-label={isEn ? 'Other meetups' : 'Другие встречи'}>
+  <nav
+    class="meeting-nav"
+    aria-label={pick(lang, {
+      ru: 'Другие встречи',
+      en: 'Other meetups',
+      fr: 'Autres rencontres',
+    })}
+  >
     <div>
       {
         prev && (
           <a href={prev.href}>
-            {isEn ? '← Previous' : '← Предыдущая'}: {prev.title}
+            {pick(lang, { ru: '← Предыдущая', en: '← Previous', fr: '← Précédente' })}: {prev.title}
           </a>
         )
       }
@@ -49,7 +60,7 @@ const isEn = lang === 'en';
       {
         next && (
           <a href={next.href}>
-            {isEn ? 'Next' : 'Следующая'}: {next.title} →
+            {pick(lang, { ru: 'Следующая', en: 'Next', fr: 'Suivante' })}: {next.title} →
           </a>
         )
       }

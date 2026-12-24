@@ -48,7 +48,11 @@ function problems(html: string, label: string): Problem[] {
     .map((href) => ({ kind: "missing-target", href }));
 }
 
-const LABEL: Record<Locale, string> = { ru: "Ссылаются сюда", en: "Linked from" };
+const LABEL: Record<Locale, string> = {
+  ru: "Ссылаются сюда",
+  en: "Linked from",
+  fr: "Mentionné dans",
+};
 
 const pageFile = (path: string) => join(DIST, path.replace(/^\//, ""), "index.html");
 

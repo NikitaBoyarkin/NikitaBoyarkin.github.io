@@ -1,6 +1,9 @@
-export function formatDate(date: Date | string, lang: "ru" | "en" = "ru"): string {
+import type { Locale } from './i18n';
+import { INTL_TAG } from './i18n';
+
+export function formatDate(date: Date | string, lang: Locale = "ru"): string {
   const d = typeof date === "string" ? new Date(date) : date;
-  return d.toLocaleDateString(lang === "en" ? "en-US" : "ru-RU", {
+  return d.toLocaleDateString(INTL_TAG[lang], {
     year: "numeric",
     month: "short",
     day: "numeric",

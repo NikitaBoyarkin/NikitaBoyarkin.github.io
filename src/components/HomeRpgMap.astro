@@ -18,6 +18,7 @@
 import { getCollection } from 'astro:content';
 import Icon from './Icon.astro';
 import { withBase } from '../lib/path';
+import { pick, type Locale } from '../lib/i18n';
 import { METRICS } from '../lib/metrics';
 import { HIRE_CELL, MAP_LOCATIONS, sectionDef } from '../lib/rpg-map';
 import {
@@ -33,10 +34,9 @@ import { getSectionGraph } from '../lib/rpg-graph-data';
 import type { SectionKey } from '../lib/sections';
 
 interface Props {
-  lang?: 'ru' | 'en';
+  lang?: Locale;
 }
 const { lang = 'ru' } = Astro.props;
-const isEn = lang === 'en';
 
 // Real figures, never invented: projects come from the CV-bound token the
 // metrics test guards, the other two are collection lengths at build time.
@@ -44,41 +44,49 @@ const isEn = lang === 'en';
 // against a union of every collection's schema when the key is a ternary, and
 // neither collection holds a draft today.
 // ponytail: counts include drafts | when: the first `draft: true` lands in posts/ or glossary/
-const posts = isEn ? await getCollection('posts-en') : await getCollection('posts');
-const terms = isEn ? await getCollection('glossary-en') : await getCollection('glossary');
+const posts =
+  lang === 'fr'
+    ? await getCollection('posts-fr')
+    : lang === 'en'
+      ? await getCollection('posts-en')
+      : await getCollection('posts');
+const terms =
+  lang === 'fr'
+    ? await getCollection('glossary-fr')
+    : lang === 'en'
+      ? await getCollection('glossary-en')
+      : await getCollection('glossary');
 const counts = {
   projects: METRICS.portfolio.projects,
   posts: posts.length,
   terms: terms.length,
 };
 
-const t = isEn
-  ? {
-      label: 'Sections map',
-      heading: 'Sections',
-      to3d: 'Graph',
-      to2d: 'Buttons',
-      count: 'Entries:',
-      legendLabel: 'Edge kinds',
-      legend: {
-        link: 'solid — counted cross-links',
-        composition: 'dashed — the page is built from that section',
-        navigation: 'dotted — listed on /navigation/',
-      },
-    }
-  : {
-      label: 'Карта разделов',
-      heading: 'Разделы',
-      to3d: 'Граф',
-      to2d: 'Кнопки',
-      count: 'Записей:',
-      legendLabel: 'Типы связей',
-      legend: {
-        link: 'сплошная — перекрёстные ссылки',
-        composition: 'пунктир — страница собирается из раздела',
-        navigation: 'точки — перечислено в навигации',
-      },
-    };
+const t = {
+  label: pick(lang, { ru: 'Карта разделов', en: 'Sections map', fr: 'Carte des sections' }),
+  heading: pick(lang, { ru: 'Разделы', en: 'Sections', fr: 'Sections' }),
+  to3d: pick(lang, { ru: 'Граф', en: 'Graph', fr: 'Graphe' }),
+  to2d: pick(lang, { ru: 'Кнопки', en: 'Buttons', fr: 'Boutons' }),
+  count: pick(lang, { ru: 'Записей:', en: 'Entries:', fr: 'Entrées :' }),
+  legendLabel: pick(lang, { ru: 'Типы связей', en: 'Edge kinds', fr: 'Types de liens' }),
+  legend: {
+    link: pick(lang, {
+      ru: 'сплошная — перекрёстные ссылки',
+      en: 'solid — counted cross-links',
+      fr: 'trait plein — liens croisés comptés',
+    }),
+    composition: pick(lang, {
+      ru: 'пунктир — страница собирается из раздела',
+      en: 'dashed — the page is built from that section',
+      fr: 'tirets — la page est construite à partir de cette section',
+    }),
+    navigation: pick(lang, {
+      ru: 'точки — перечислено в навигации',
+      en: 'dotted — listed on /navigation/',
+      fr: 'points — listé sur /navigation/',
+    }),
+  },
+};
 
 // Edges and positions are computed here at build time; `rpg-graph-client`
 // recomputes the same projection while the pointer drags.

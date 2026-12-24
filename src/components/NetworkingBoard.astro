@@ -7,30 +7,40 @@
  */
 import { getCollection } from 'astro:content';
 import { formatDate } from '../lib/date';
+import { localePrefix, pick, type Locale } from '../lib/i18n';
 import { withBase } from '../lib/path';
 
 interface Props {
-  lang: 'ru' | 'en';
+  lang: Locale;
 }
 
 const { lang } = Astro.props;
-const isEn = lang === 'en';
 const meetings = (
-  await getCollection(isEn ? 'networking-en' : 'networking', (m) => !m.data.draft)
+  await (lang === 'fr'
+    ? getCollection('networking-fr', (m) => !m.data.draft)
+    : lang === 'en'
+      ? getCollection('networking-en', (m) => !m.data.draft)
+      : getCollection('networking', (m) => !m.data.draft))
 ).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const slugOf = (id: string) => id.replace(/\.md$/, '');
-const hrefOf = (slug: string) => withBase(`${isEn ? 'en/' : ''}networking/${slug}/`);
+const hrefOf = (slug: string) => withBase(`${localePrefix(lang)}networking/${slug}/`);
 const altOf = (title: string) =>
-  isEn ? `Photo from the ${title} meetup` : `Фото со встречи ${title}`;
+  pick(lang, {
+    ru: `Фото со встречи ${title}`,
+    en: `Photo from the ${title} meetup`,
+    fr: `Photo de la rencontre ${title}`,
+  });
 ---
 
 <section class="container meetups">
-  <h1 class="page-title">{isEn ? 'Networking' : 'Нетворкинг'}</h1>
+  <h1 class="page-title">{pick(lang, { ru: 'Нетворкинг', en: 'Networking', fr: 'Réseau' })}</h1>
   <p class="meetups-lead">
     {
-      isEn
-        ? 'Photos and short notes from meetups. Each meeting has its own page.'
-        : 'Фотографии и краткие заметки со встреч. У каждой встречи — своя страница.'
+      pick(lang, {
+        ru: 'Фотографии и краткие заметки со встреч. У каждой встречи — своя страница.',
+        en: 'Photos and short notes from meetups. Each meeting has its own page.',
+        fr: 'Photos et notes courtes prises lors de rencontres. Chaque rencontre a sa propre page.',
+      })
     }
   </p>
   <ul class="meetups-grid">

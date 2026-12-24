@@ -12,6 +12,7 @@ import {
   type TalksOverlay,
   type TalksTalk,
 } from './talks-graph';
+import type { Locale } from './i18n';
 
 type Day = TalksData['days'][number];
 type Hall = TalksData['halls'][number];
@@ -51,7 +52,7 @@ export function talksStats(
   data: TalksData,
   ordered: TalksTalk[],
   related: ReadonlyMap<number, readonly unknown[]>,
-  lang: 'ru' | 'en',
+  lang: Locale,
 ): TalksStats {
   // Anchor is `#t<id>` in both locales, so the untracked bucket is a real part
   // of the conference rather than noise: it gets a stat of its own and is never
@@ -120,12 +121,14 @@ export function talksStats(
   };
 }
 
-/** `#ai` → "Искусственный интеллект" / "AI"; unknown ids fall through unchanged. */
-export function themeLabeler(data: TalksData, lang: 'ru' | 'en'): (id: string) => string {
+/** `#ai` → "Искусственный интеллект" / "AI & agents" / "AI & agents"; unknown
+ *  ids fall through unchanged. The source carries RU + EN labels only, so the
+ *  FR page reads the EN label rather than a Cyrillic one. */
+export function themeLabeler(data: TalksData, lang: Locale): (id: string) => string {
   const themeById = new Map(data.themes.map((th) => [th.id, th]));
   return (id: string) => {
     const th = themeById.get(id);
-    return th ? (lang === 'en' ? th.labelEn : th.label) : id;
+    return th ? (lang === 'ru' ? th.label : th.labelEn) : id;
   };
 }
 
@@ -135,7 +138,7 @@ export function themeLabeler(data: TalksData, lang: 'ru' | 'en'): (id: string) =
  */
 export function makeSearchBlob(
   data: TalksData,
-  lang: 'ru' | 'en',
+  lang: Locale,
   overlay: TalksOverlay,
 ): (talk: TalksTalk) => string {
   const themeLabel = themeLabeler(data, lang);

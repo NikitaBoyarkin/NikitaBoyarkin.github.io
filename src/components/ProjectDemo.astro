@@ -32,31 +32,39 @@
 //    inside a scrollbar. Measured at the embed width the boards run 322–2052px,
 //    which is why one number could never have fit them all.
 import { withBase } from '../lib/path';
+import { localePrefix, pick, type Locale } from '../lib/i18n';
 
 interface Props {
   href: string;
   external?: boolean;
-  lang?: 'ru' | 'en';
+  lang?: Locale;
 }
 
 const { href, external = false, lang = 'ru' } = Astro.props;
-const isEn = lang === 'en';
 
-const t = isEn
-  ? {
-      label: 'Live board',
-      hint: 'Interactive: every figure is computed from the project’s own data, so you can move the controls instead of taking the sentence on trust.',
-      open: 'Open full screen',
-      all: 'All demos',
-      frame: 'Interactive dashboard',
-    }
-  : {
-      label: 'Живая панель',
-      hint: 'Интерактивно: каждое число посчитано по данным проекта — контролы можно двигать, а не верить формулировке.',
-      open: 'Открыть во весь экран',
-      all: 'Все демо',
-      frame: 'Интерактивный дашборд',
-    };
+const t = pick(lang, {
+  ru: {
+    label: 'Живая панель',
+    hint: 'Интерактивно: каждое число посчитано по данным проекта — контролы можно двигать, а не верить формулировке.',
+    open: 'Открыть во весь экран',
+    all: 'Все демо',
+    frame: 'Интерактивный дашборд',
+  },
+  en: {
+    label: 'Live board',
+    hint: 'Interactive: every figure is computed from the project’s own data, so you can move the controls instead of taking the sentence on trust.',
+    open: 'Open full screen',
+    all: 'All demos',
+    frame: 'Interactive dashboard',
+  },
+  fr: {
+    label: 'Panneau en direct',
+    hint: 'Interactif\u00a0: chaque chiffre est calculé à partir des données du projet — vous pouvez manipuler les contrôles au lieu de faire confiance à la phrase.',
+    open: 'Ouvrir en plein écran',
+    all: 'Toutes les démos',
+    frame: 'Tableau de bord interactif',
+  },
+});
 ---
 
 {/* `aria-label`, not a heading: see (1) above — a heading here would be the
@@ -68,7 +76,7 @@ const t = isEn
       <a class="project-demo-open" href={href} target="_blank" rel="noopener noreferrer">
         {t.open} →
       </a>
-      <a class="project-demo-all" href={withBase(isEn ? 'en/demos/' : 'demos/')}>{t.all} →</a>
+      <a class="project-demo-all" href={withBase(`${localePrefix(lang)}demos/`)}>{t.all} →</a>
     </span>
   </div>
 

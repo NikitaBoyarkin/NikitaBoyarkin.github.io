@@ -72,7 +72,11 @@ const definedTermSetJsonLd = {
   canonical={withBase('en/glossary/')}
   activeNav="glossary"
   lang="en"
-  counterpartHref={withBase('glossary/')}
+  alternates={{
+    ru: withBase('glossary/'),
+    en: withBase('en/glossary/'),
+    fr: withBase('fr/glossary/'),
+  }}
   jsonLd={definedTermSetJsonLd}
 >
   <section class="container reveal">

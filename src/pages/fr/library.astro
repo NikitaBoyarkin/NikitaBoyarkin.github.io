@@ -1,0 +1,97 @@
+---
+import Base from '../../layouts/Base.astro';
+import ReadingBlock from '../../components/ReadingBlock.astro';
+import LibraryCatalog from '../../components/LibraryCatalog.astro';
+import { loadCatalogue, loadMethodology, shelfHref, sourceHref } from '../../lib/library';
+import { withBase } from '../../lib/path';
+
+// The FR twin of `/library/`: same two shelves, same collection. The books are
+// the editions on the shelf, so their titles do not change with the reader's
+// language. Only the chrome does (section names, counts, filter).
+const sources = await loadMethodology('fr');
+const books = await loadCatalogue('fr');
+
+const siteUrl = (Astro.site?.toString() || 'https://nikitaboyarkin.github.io').replace(/\/$/, '');
+const shelfUrl = `${siteUrl}${withBase('fr/library/')}`;
+const shelfJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Bibliothèque',
+  url: shelfUrl,
+  inLanguage: 'fr',
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: books.length,
+    itemListElement: books.map((book, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: {
+        '@type': 'Book',
+        name: book.title,
+        author: { '@type': 'Person', name: book.author },
+        url: `${siteUrl}${sourceHref('fr', book.slug)}`,
+      },
+    })),
+  },
+};
+---
+
+<Base
+  title="Bibliothèque | Nikita Boyarkin"
+  description={`Les livres, cours et articles sur lesquels repose la méthodologie — et une étagère de ${books.length} livres sur le fonctionnement des organisations.`}
+  canonical={shelfHref('fr')}
+  alternates={{ ru: shelfHref('ru'), en: shelfHref('en'), fr: shelfHref('fr') }}
+  activeNav="library"
+  lang="fr"
+  jsonLd={shelfJsonLd}
+>
+  <div class="container">
+    <header class="library-head">
+      <h1 class="library-h1">Bibliothèque</h1>
+      <p class="library-lede">
+        Les sources sur lesquelles reposent les cas du portfolio — et une étagère de livres
+        sur le fonctionnement des organisations : gestion des opérations, pensée systémique,
+        stratégie, culture d'équipe.
+      </p>
+    </header>
+
+    <section class="library-shelf" aria-labelledby="methodology-title">
+      <h2 class="library-shelf-title" id="methodology-title">Ce sur quoi repose la méthodologie</h2>
+      <ReadingBlock sources={sources} lang="fr" variant="cell" />
+    </section>
+
+    <LibraryCatalog books={books} lang="fr" />
+  </div>
+</Base>
+
+<style>
+  .library-head {
+    margin: var(--space-6) 0 var(--space-8);
+  }
+  /* Registered heading level — see the RU page's note (REQ-008). */
+  .library-h1 {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-display);
+    font-size: var(--type-page-title);
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--text-normal);
+  }
+  .library-lede {
+    max-width: 62ch;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--text-body);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .library-shelf-title {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: var(--text-normal);
+  }
+</style>

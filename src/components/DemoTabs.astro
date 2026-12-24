@@ -25,17 +25,17 @@ import SectionTabs from './SectionTabs.astro';
 import SectionPanel from './SectionPanel.astro';
 import DemoCard from './DemoCard.astro';
 import { withBase } from '../lib/path';
+import { pick, type Locale } from '../lib/i18n';
 import type { DemoGroup } from '../lib/demos';
 
 interface Props {
   groups: DemoGroup[];
-  lang?: 'ru' | 'en';
+  lang?: Locale;
   /** Locale prefix for case links: `` on RU, `en/` on EN. */
   linkPrefix?: string;
 }
 const { groups, lang = 'ru', linkPrefix = '' } = Astro.props;
-const isEn = lang === 'en';
-const label = isEn ? 'Demo categories' : 'Категории демо';
+const label = pick(lang, { ru: 'Категории демо', en: 'Demo categories', fr: 'Catégories de démos' });
 
 // The count rides in the tab label because it is the whole reason to choose a
 // tab; the panel keeps a visually-hidden `<h2>` so the document outline still

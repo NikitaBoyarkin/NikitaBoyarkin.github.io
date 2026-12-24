@@ -1,0 +1,250 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../../../layouts/Base.astro';
+import ChartsSection from '../../../../components/charts/ChartsSection.astro';
+import SectionTabs from '../../../../components/SectionTabs.astro';
+import SectionPanel from '../../../../components/SectionPanel.astro';
+import InnerTOC from '../../../../components/InnerTOC.astro';
+import InlineTOC from '../../../../components/InlineTOC.astro';
+import StarBlock from '../../../../components/StarBlock.astro';
+import '../../../../styles/prose.css';
+import { withBase } from '../../../../lib/path';
+import { loadChartFile } from '../../../../lib/charts';
+import NextStep from '../../../../components/NextStep.astro';
+
+export async function getStaticPaths() {
+  const parts = await getCollection('volta-parts-fr', (p) => !p.data.draft);
+  return parts.map((part) => ({
+    params: { part: part.data.part },
+    props: { part, allParts: parts },
+  }));
+}
+
+const { part, allParts } = Astro.props;
+const { Content, headings } = await render(part);
+const slug = part.data.part;
+
+const partChartIds = part.data.charts ?? [];
+const voltaCharts = loadChartFile('volta');
+const hasCharts = Boolean(
+  voltaCharts && partChartIds.some((id) => voltaCharts.charts.some((c) => c.id === id)),
+);
+const partTabs = [
+  { id: 'case', label: 'Étude de cas' },
+  ...(hasCharts ? [{ id: 'charts', label: 'Analytique' }] : []),
+  { id: 'map', label: 'Carte' },
+];
+const tabbed = partTabs.length > 1;
+
+const LAYER_LABELS: Record<string, string> = {
+  core: 'Cœur',
+  extended: 'Étendu',
+  'market-jobs': 'Marché et Jobs',
+  'rat-v2': 'RAT v2',
+  causal: 'Causal',
+};
+const LAYER_ORDER = ['core', 'extended', 'market-jobs', 'rat-v2', 'causal'];
+
+const ordered = [...allParts].sort((a, b) => a.data.order - b.data.order);
+const idx = ordered.findIndex((p) => p.data.part === slug);
+const prev = idx > 0 ? ordered[idx - 1] : null;
+const next = idx < ordered.length - 1 ? ordered[idx + 1] : null;
+
+const groups = LAYER_ORDER.map((key) => ({
+  key,
+  label: LAYER_LABELS[key],
+  parts: ordered.filter((p) => p.data.layer === key),
+})).filter((g) => g.parts.length > 0);
+
+const siteUrl = (Astro.site?.toString() || 'https://nikitaboyarkin.github.io').replace(/\/$/, '');
+const partJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: part.data.title,
+  description: part.data.description,
+  inLanguage: 'fr',
+  isPartOf: {
+    '@type': 'CreativeWork',
+    name: 'Volta Neobank — analytique produit',
+    url: `${siteUrl}${withBase('fr/projects/volta/')}`,
+  },
+  author: { '@type': 'Person', name: 'Nikita Boyarkin', url: `${siteUrl}${withBase('/')}` },
+  url: `${siteUrl}${withBase(`fr/projects/volta/${slug}/`)}`,
+  keywords: part.data.tools?.join(', '),
+};
+---
+
+<Base
+  title={`${part.data.title} | Volta | Nikita Boyarkin`}
+  description={part.data.description}
+  ogType="article"
+  activeNav="home"
+  canonical={withBase(`fr/projects/volta/${slug}/`)}
+  lang="fr"
+  searchType="part"
+  alternates={{
+    ru: withBase(`projects/volta/${slug}/`),
+    en: withBase(`en/projects/volta/${slug}/`),
+    fr: withBase(`fr/projects/volta/${slug}/`),
+  }}
+  jsonLd={partJsonLd}
+>
+  <InnerTOC lang="fr" defaultHidden />
+
+  <div class="container reveal">
+    <a class="back" href={withBase('fr/projects/volta/')}>← Volta Neobank</a>
+
+    <p class="part-layer">
+      {LAYER_LABELS[part.data.layer]} · projet {part.data.order} sur {ordered.length}
+    </p>
+    <p class="part-summary">{part.data.description}</p>
+
+    <div class="project-meta">{part.data.star && (
+        <div class="project-meta-group project-meta-star">
+          <StarBlock star={part.data.star} lang="fr" />
+        </div>
+      )}
+
+      {
+        part.data.tools && part.data.tools.length > 0 && (
+          <div class="project-meta-group">
+            <span class="project-meta-label">Technologies</span>
+            <div class="project-tools project-tools-inline">
+              {part.data.tools.map((tool) => (
+                <span class="project-tool">{tool}</span>
+              ))}
+            </div>
+          </div>
+        )
+      }
+
+      {
+        !part.data.star && part.data.impact && part.data.impact.length > 0 && (
+          <div class="project-meta-group">
+            <span class="project-meta-label">Impact</span>
+            <ul class="project-meta-list">
+              {part.data.impact.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+
+      {
+        part.data.github && (
+          <div class="project-meta-group">
+            <span class="project-meta-label">Source</span>
+            <a
+              class="project-meta-link"
+              href={part.data.github}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Voir sur GitHub →
+            </a>
+          </div>
+        )
+      }
+    </div>
+
+    <SectionTabs tabs={partTabs} label="Sections du sous-projet" railId="inner-toc" single={!tabbed} layout="rail">
+      <SectionPanel id="case" active ownsRail tabbed={tabbed}>
+        <InlineTOC lang="fr" headings={headings.map((h) => ({ id: h.slug, text: h.text, level: h.depth }))} />
+
+        <article id="project-content" class="prose">
+          <Content />
+        </article>
+      </SectionPanel>
+
+      {
+        hasCharts && (
+          <SectionPanel id="charts" tabbed={tabbed}>
+            <ChartsSection slug="volta" ids={part.data.charts} lang="fr" />
+          </SectionPanel>
+        )
+      }
+
+      <SectionPanel id="map" tabbed={tabbed}>
+        <section class="post-related reveal reveal-delay-2" aria-label="Carte des projets Volta">
+          <h2>Carte des projets Volta</h2>
+          <a class="part-map-hub" href={withBase('fr/projects/volta/')}>Vue d’ensemble de Volta →</a>
+          {groups.map((g) => (
+            <div class="part-map-group">
+              <h3>{g.label}</h3>
+              <ul>
+                {g.parts.map((s) =>
+                  s.data.part === slug ? (
+                    <li>
+                      <span class="part-map-current" aria-current="page">{s.data.title}</span>
+                    </li>
+                  ) : (
+                    <li>
+                      <a href={withBase(`fr/projects/volta/${s.data.part}/`)}>{s.data.title}</a>
+                    </li>
+                  ),
+                )}
+              </ul>
+            </div>
+          ))}
+        </section>
+      </SectionPanel>
+    </SectionTabs>
+
+    {
+      (prev || next) && (
+        <nav class="prev-next" aria-label="Autres sous-projets Volta">
+          {prev && (
+            <a class="pn-link pn-prev" href={withBase(`fr/projects/volta/${prev.data.part}/`)}>
+              <span class="pn-dir">← Précédent</span>
+              <span class="pn-title">{prev.data.title}</span>
+            </a>
+          )}
+          {next && (
+            <a class="pn-link pn-next" href={withBase(`fr/projects/volta/${next.data.part}/`)}>
+              <span class="pn-dir">Suivant →</span>
+              <span class="pn-title">{next.data.title}</span>
+            </a>
+          )}
+        </nav>
+      )
+    }
+
+    <NextStep lang="fr" surface="volta_part_next_step" />
+  </div>
+</Base>
+
+<style>
+  .part-layer {
+    margin: var(--space-4) 0 0;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-accent);
+  }
+  .part-summary {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--text-normal);
+    margin: var(--space-4) 0 var(--space-6);
+  }
+  .part-map-hub {
+    display: inline-block;
+    margin-bottom: var(--space-4);
+    font-size: 0.9rem;
+    color: var(--text-accent);
+    text-decoration: none;
+  }
+  .part-map-group h3 {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin: var(--space-4) 0 var(--space-2);
+  }
+  .part-map-current {
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+</style>

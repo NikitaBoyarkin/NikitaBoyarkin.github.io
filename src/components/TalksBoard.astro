@@ -46,14 +46,14 @@ import {
   type TalksData,
   type TalksOverlay,
 } from '../lib/talks-graph';
+import { localePrefix, type Locale } from '../lib/i18n';
 import { makeSearchBlob, talksStats, themeLabeler } from '../lib/talks-stats';
 
 interface Props {
-  lang?: 'ru' | 'en';
+  lang?: Locale;
 }
 
 const { lang = 'ru' } = Astro.props;
-const isEn = lang === 'en';
 
 const data = rawData as unknown as TalksData;
 const overlay = rawOverlay as TalksOverlay;
@@ -69,7 +69,7 @@ const overview = overviewGraph(graph);
 // talk card's prev/next all read it, so they cannot disagree.
 const ordered = programmeOrder(data);
 
-const prefix = isEn ? 'en/' : '';
+const prefix = localePrefix(lang);
 const href = (hash: string) => withBase(`${prefix}talks/${hash}`);
 
 // Every talk's anchor is `#t<id>` in both locales, so a link written once works
@@ -251,7 +251,6 @@ const cards = buildTalkCards(data, lang, overlay, {
     <TalksThemes
       themeGroups={themeGroups}
       copy={copy}
-      isEn={isEn}
       href={href}
       title={title}
       timeOf={timeOf}

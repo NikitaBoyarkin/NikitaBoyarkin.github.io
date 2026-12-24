@@ -7,14 +7,15 @@
 // critical path or the Lighthouse measurement window. If JavaScript is
 // unavailable, WebGL fails, or the visitor prefers reduced motion, the photo
 // simply stays (the SDK is created with `autoplay` off under reduced motion).
+import { pick, type Locale } from '../lib/i18n';
 import { withBase } from '../lib/path';
 
 interface Props {
   size?: number;
-  lang?: 'ru' | 'en';
+  lang?: Locale;
 }
 const { size = 72, lang = 'ru' } = Astro.props;
-const label = lang === 'en' ? 'Show 3D' : 'Показать 3D';
+const label = pick(lang, { ru: 'Показать 3D', en: 'Show 3D', fr: 'Afficher la 3D' });
 ---
 
 <div class="hero-avatar-control" data-hero-avatar>

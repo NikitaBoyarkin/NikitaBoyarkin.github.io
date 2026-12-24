@@ -11,29 +11,31 @@
 import RelatedBoard from './RelatedBoard.astro';
 import { sectionTitle, type CatalogBook } from '../lib/library-catalog';
 import { themeLabel } from '../lib/library-themes';
-import { sourceHref, type Lang } from '../lib/library';
+import { sourceHref } from '../lib/library';
 import type { RelatedBundle } from '../lib/library-related';
+import { pick, type Locale } from '../lib/i18n';
 
 interface Props {
   bundle?: RelatedBundle;
   /** The shelf in the reader's locale — titles and section names come from
    *  here, so an EN page never prints a RU title. */
   books: CatalogBook[];
-  lang: Lang;
+  lang: Locale;
 }
 
 const { bundle, books, lang } = Astro.props;
-const isEn = lang === 'en';
 
 const COPY = {
-  heading: isEn ? 'Related books' : 'Связанные книги',
-  lead: isEn
-    ? 'Not a “read next” list: the links the shelf itself supports — the same author, shared themes, the same section. Each one names its reason.'
-    : 'Не список «что почитать дальше»: это связи самой полки — тот же автор, общие темы, тот же раздел. У каждой ссылки подписана причина.',
-  author: isEn ? 'More by the same author' : 'Другие книги автора',
-  theme: isEn ? 'Close in theme' : 'Близкие по теме',
-  section: isEn ? 'Nearby on the shelf' : 'Рядом на полке',
-  sharedThemes: isEn ? 'shared themes' : 'общие темы',
+  heading: pick(lang, { ru: 'Связанные книги', en: 'Related books', fr: 'Livres liés' }),
+  lead: pick(lang, {
+    ru: 'Не список «что почитать дальше»: это связи самой полки — тот же автор, общие темы, тот же раздел. У каждой ссылки подписана причина.',
+    en: 'Not a “read next” list: the links the shelf itself supports — the same author, shared themes, the same section. Each one names its reason.',
+    fr: 'Pas une liste «\u00A0à lire ensuite\u00A0»\u00A0: les liens que la bibliothèque elle-même justifie — le même auteur, des thèmes communs, la même section. Chacun nomme sa raison.',
+  }),
+  author: pick(lang, { ru: 'Другие книги автора', en: 'More by the same author', fr: 'Du même auteur' }),
+  theme: pick(lang, { ru: 'Близкие по теме', en: 'Close in theme', fr: 'Proches par le thème' }),
+  section: pick(lang, { ru: 'Рядом на полке', en: 'Nearby on the shelf', fr: 'Voisins sur la bibliothèque' }),
+  sharedThemes: pick(lang, { ru: 'общие темы', en: 'shared themes', fr: 'thèmes communs' }),
 };
 
 const bySlug = new Map(books.map((book) => [book.slug, book]));

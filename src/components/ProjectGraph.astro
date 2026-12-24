@@ -9,12 +9,13 @@
 import { withBase } from '../lib/path';
 import { GRAPH_SECTION_COLORS, type GraphNode, type GraphLink } from '../lib/graph';
 import { buildGraphTooltips, tooltipCopy } from '../lib/graph-tooltip';
+import { pick, type Locale } from '../lib/i18n';
 
 interface Props {
   nodes: GraphNode[];
   links: GraphLink[];
   centerId: string;
-  lang?: 'ru' | 'en';
+  lang?: Locale;
   /** Overridable copy so a non-project center (e.g. a glossary term page) can
    *  describe its own subgraph. Defaults keep every existing caller unchanged. */
   caption?: string;
@@ -62,7 +63,6 @@ const {
 // `uid('root')` → `pg-root`, or `<idPrefix>-root` for an instance that passed
 // its own prefix.
 const uid = (part: string) => `${idPrefix}-${part}`;
-const isEn = lang === 'en';
 // Taller canvas for denser subgraphs (volta's hub pulls in ~20 nodes).
 const height = heightProp ?? Math.max(280, Math.min(460, 240 + nodes.length * 10));
 
@@ -92,9 +92,11 @@ for (const l of links) {
   connsByNode.get(a.id)!.push(`${b.label} (${ty})`);
   connsByNode.get(b.id)!.push(`${a.label} (${ty})`);
 }
-const srDesc = isEn
-  ? `Interactive subgraph: ${nodes.length} nodes and ${links.length} links around this page. Each node is keyboard-focusable; press Enter or Space to open its page. A full list of nodes and their links follows the graphic.`
-  : `Интерактивный подграф: ${nodes.length} узлов и ${links.length} связей вокруг этой страницы. Каждый узел доступен с клавиатуры; Enter или пробел открывают связанную страницу. Полный список узлов и их связей — после графика.`;
+const srDesc = pick(lang, {
+  ru: `Интерактивный подграф: ${nodes.length} узлов и ${links.length} связей вокруг этой страницы. Каждый узел доступен с клавиатуры; Enter или пробел открывают связанную страницу. Полный список узлов и их связей — после графика.`,
+  en: `Interactive subgraph: ${nodes.length} nodes and ${links.length} links around this page. Each node is keyboard-focusable; press Enter or Space to open its page. A full list of nodes and their links follows the graphic.`,
+  fr: `Sous-graphe interactif\u00a0: ${nodes.length} nœuds et ${links.length} liens autour de cette page. Chaque nœud est accessible au clavier\u00a0; Entrée ou Espace ouvre la page liée. La liste complète des nœuds et de leurs liens suit le graphique.`,
+});
 
 // Ring nodes for the compact key below the canvas, in `nodes` order. The client
 // numbers the discs from this exact list (same array, same filter), which is
@@ -121,12 +123,20 @@ const data = {
 const json = JSON.stringify(data).replace(/</g, '\\u003c');
 // Default copy describes a project center; a term (or other) page can pass its
 // own caption/ariaLabel to stay accurate.
-const ariaLabel = Astro.props.ariaLabel ?? (isEn ? 'Connections of this project' : 'Связи этого проекта');
+const ariaLabel =
+  Astro.props.ariaLabel ??
+  pick(lang, {
+    ru: 'Связи этого проекта',
+    en: 'Connections of this project',
+    fr: 'Connexions de ce projet',
+  });
 const caption =
   Astro.props.caption ??
-  (isEn
-    ? 'Projects, posts and topics connected to this one. Tap or click opens a node.'
-    : 'Проекты, записи и темы, связанные с этим проектом. Касание или клик открывают узел.');
+  pick(lang, {
+    ru: 'Проекты, записи и темы, связанные с этим проектом. Касание или клик открывают узел.',
+    en: 'Projects, posts and topics connected to this one. Tap or click opens a node.',
+    fr: 'Projets, articles et thèmes liés à celui-ci. Un appui ou un clic ouvre un nœud.',
+  });
 ---
 
 <div id={uid('root')} class="pg-root" data-pg-root data-analytics-graph={analytics ? idPrefix : undefined} data-compact-key={compactKey ? '1' : undefined}>
@@ -137,16 +147,16 @@ const caption =
   <svg id={uid('svg')} class="pg-svg" style={`height:${height}px`} role="group" aria-label={ariaLabel} aria-describedby={uid('sr-desc')}></svg>
   {/* Server-rendered controls: they work before the client module runs, and the
       buttons are real `<button>`s, so a JS-off visitor gets nothing broken. */}
-  <div class="pg-controls" role="group" aria-label={isEn ? 'Graph controls' : 'Управление графом'}>
-    <button type="button" class="pg-btn" data-pg-zoom="in" aria-label={isEn ? 'Zoom in' : 'Увеличить'}>+</button>
-    <button type="button" class="pg-btn" data-pg-zoom="out" aria-label={isEn ? 'Zoom out' : 'Уменьшить'}>−</button>
-    <button type="button" class="pg-btn" data-pg-zoom="reset" aria-label={isEn ? 'Reset view' : 'Сбросить вид'}>⟲</button>
+  <div class="pg-controls" role="group" aria-label={pick(lang, { ru: 'Управление графом', en: 'Graph controls', fr: 'Commandes du graphique' })}>
+    <button type="button" class="pg-btn" data-pg-zoom="in" aria-label={pick(lang, { ru: 'Увеличить', en: 'Zoom in', fr: 'Zoom avant' })}>+</button>
+    <button type="button" class="pg-btn" data-pg-zoom="out" aria-label={pick(lang, { ru: 'Уменьшить', en: 'Zoom out', fr: 'Zoom arrière' })}>−</button>
+    <button type="button" class="pg-btn" data-pg-zoom="reset" aria-label={pick(lang, { ru: 'Сбросить вид', en: 'Reset view', fr: 'Réinitialiser la vue' })}>⟲</button>
     <button
       type="button"
       class="pg-btn"
       data-pg-labels
       aria-pressed="false"
-      aria-label={isEn ? 'Show all labels' : 'Показать все подписи'}
+      aria-label={pick(lang, { ru: 'Показать все подписи', en: 'Show all labels', fr: 'Afficher toutes les étiquettes' })}
     >Aa</button>
   </div>
   <div class="visually-hidden">
@@ -181,7 +191,7 @@ const caption =
        hub pulls in thirty connections. The client derives the same numbers from
        the same array and the same filter, so the two cannot drift. */
     compactKey && (
-      <ol class="pg-key" data-pg-key aria-label={isEn ? 'Nodes in this graph' : 'Узлы графа'}>
+      <ol class="pg-key" data-pg-key aria-label={pick(lang, { ru: 'Узлы графа', en: 'Nodes in this graph', fr: 'Nœuds de ce graphique' })}>
         {keyNodes.map((n, i) => (
           <li>
             <a href={withBase(n.url)} data-key={n.id}>
@@ -195,7 +205,7 @@ const caption =
   }
   {
     legend.length > 0 && (
-      <ul class="pg-legend" aria-label={legendLabel ?? (isEn ? 'Node colours' : 'Цвета узлов')}>
+      <ul class="pg-legend" aria-label={legendLabel ?? pick(lang, { ru: 'Цвета узлов', en: 'Node colours', fr: 'Couleurs des nœuds' })}>
         {legend.map((item) => (
           <li>
             <span

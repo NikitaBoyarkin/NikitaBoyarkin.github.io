@@ -21,146 +21,226 @@
 // figure here would fail `tests/lib/metrics.test.ts` rather than ship.
 import { METRICS } from '../lib/metrics';
 import { formatNumber } from '../lib/format';
+import { localePrefix, pick, type Locale } from '../lib/i18n';
 import { withBase } from '../lib/path';
 import SkillIcon from './SkillIcon.astro';
 
 interface Props {
-  lang?: 'ru' | 'en';
+  lang?: Locale;
 }
 const { lang = 'ru' } = Astro.props;
-const isEn = lang === 'en';
 const n = (value: number) => formatNumber(value, undefined, lang);
 
-const t = isEn
-  ? {
-      title: 'What I do and for whom',
-      lede: 'Not a list of skills — four jobs I take to a measurable result, and the tools each one needs.',
-      whoLabel: 'Who I am',
-      whoHeading: 'Nikita Boyarkin — product analyst',
-      whoBody:
-        'Big job: help a product team decide on data and carry the decision to measurable growth — hypothesis → experiment → metric → decision.',
-      whoMeta: `${n(METRICS.portfolio.projects)} cases with open code and a live demo.`,
-      whoLink: 'About me →',
-      audienceLabel: 'Who this is for',
-      audience: [
-        ['HR', 'check that the numbers are real, not claimed'],
-        ['Team lead', 'close the product-analytics gap on a project'],
-        ['PM', 'take the method, the code and the template'],
+const t = {
+  title: pick(lang, {
+    ru: 'Что я делаю и для кого',
+    en: 'What I do and for whom',
+    fr: 'Ce que je fais, et pour qui',
+  }),
+  lede: pick(lang, {
+    ru: 'Не список навыков — четыре работы, которые довожу до измеримого результата, и инструменты под каждую.',
+    en: 'Not a list of skills — four jobs I take to a measurable result, and the tools each one needs.',
+    fr: 'Pas une liste de compétences — quatre missions menées jusqu’à un résultat mesurable, et les outils de chacune.',
+  }),
+  whoLabel: pick(lang, { ru: 'Кто я', en: 'Who I am', fr: 'Qui je suis' }),
+  whoHeading: pick(lang, {
+    ru: 'Никита Бояркин — продуктовый аналитик',
+    en: 'Nikita Boyarkin — product analyst',
+    fr: 'Nikita Boyarkin — analyste produit',
+  }),
+  whoBody: pick(lang, {
+    ru: 'Большая работа: помочь продуктовой команде принимать решения на данных и доводить их до измеримого роста — гипотеза → эксперимент → метрика → решение.',
+    en: 'Big job: help a product team decide on data and carry the decision to measurable growth — hypothesis → experiment → metric → decision.',
+    fr: 'La grande mission : aider une équipe produit à décider sur les données et à porter la décision jusqu’à une croissance mesurable — hypothèse → expérimentation → métrique → décision.',
+  }),
+  whoMeta: pick(lang, {
+    ru: `${n(METRICS.portfolio.projects)} кейс с открытым кодом и живым демо.`,
+    en: `${n(METRICS.portfolio.projects)} cases with open code and a live demo.`,
+    fr: `${n(METRICS.portfolio.projects)} cas avec le code ouvert et une démo en ligne.`,
+  }),
+  whoLink: pick(lang, { ru: 'Обо мне →', en: 'About me →', fr: 'À propos →' }),
+  audienceLabel: pick(lang, { ru: 'Для кого', en: 'Who this is for', fr: 'Pour qui' }),
+  audience: [
+    [
+      pick(lang, { ru: 'HR', en: 'HR', fr: 'RH' }),
+      pick(lang, {
+        ru: 'проверить, что цифры настоящие, а не заявленные',
+        en: 'check that the numbers are real, not claimed',
+        fr: 'vérifier que les chiffres sont réels, pas déclarés',
+      }),
+    ],
+    [
+      pick(lang, { ru: 'Тимлид', en: 'Team lead', fr: 'Responsable d’équipe' }),
+      pick(lang, {
+        ru: 'закрыть разрыв в продуктовой аналитике на проекте',
+        en: 'close the product-analytics gap on a project',
+        fr: 'combler le manque d’analyse produit sur un projet',
+      }),
+    ],
+    [
+      pick(lang, { ru: 'PM', en: 'PM', fr: 'PM' }),
+      pick(lang, {
+        ru: 'забрать метод, код и шаблон',
+        en: 'take the method, the code and the template',
+        fr: 'reprendre la méthode, le code et le modèle',
+      }),
+    ],
+  ],
+  jobLabel: pick(lang, { ru: 'Работа', en: 'Job', fr: 'Mission' }),
+  when: pick(lang, { ru: 'Когда', en: 'When', fr: 'Quand' }),
+  want: pick(lang, { ru: 'Хочу', en: 'I want', fr: 'Je veux' }),
+  so: pick(lang, { ru: 'Чтобы', en: 'So that', fr: 'Pour que' }),
+  criteria: pick(lang, { ru: 'Критерий успеха:', en: 'Success criterion:', fr: 'Critère de réussite :' }),
+  jobs: [
+    {
+      name: pick(lang, {
+        ru: 'Диагностика воронки',
+        en: 'Funnel diagnosis',
+        fr: 'Diagnostic d’entonnoir',
+      }),
+      when: pick(lang, {
+        ru: 'конверсия на шаге падает и не видно, где теряются пользователи',
+        en: 'a step conversion drops and it is unclear where users are lost',
+        fr: 'la conversion d’une étape baisse et on ne voit pas où les utilisateurs se perdent',
+      }),
+      want: pick(lang, {
+        ru: 'увидеть шаг и сегмент, где теряется больше всего',
+        en: 'to see the step and the segment that loses the most',
+        fr: 'voir l’étape et le segment qui perdent le plus',
+      }),
+      so: pick(lang, {
+        ru: 'усилие уходит в одну точку, а не во всю воронку',
+        en: 'the effort goes into one point instead of the whole funnel',
+        fr: 'l’effort part sur un point précis au lieu de tout l’entonnoir',
+      }),
+      criteria: pick(lang, {
+        ru: 'шаг назван, потеря оценена в деньгах',
+        en: 'the step is named, the loss is priced in money',
+        fr: 'l’étape est nommée, la perte est chiffrée en argent',
+      }),
+      tools: ['SQL', 'DuckDB', 'Plotly'],
+    },
+    {
+      name: pick(lang, {
+        ru: 'Эксперимент вместо спора',
+        en: 'An experiment instead of an argument',
+        fr: 'Une expérimentation plutôt qu’une discussion',
+      }),
+      when: pick(lang, {
+        ru: 'команда спорит, менять X или Y',
+        en: 'the team argues whether to change X or Y',
+        fr: 'l’équipe débat : changer X ou Y',
+      }),
+      want: pick(lang, {
+        ru: 'статистически надёжный ответ с границами эффекта',
+        en: 'a statistically sound answer with the effect bounds',
+        fr: 'une réponse statistiquement solide, avec les bornes de l’effet',
+      }),
+      so: pick(lang, {
+        ru: 'решение выдерживает проверку командой и бюджетом',
+        en: 'the decision survives the team review and the budget',
+        fr: 'la décision tient devant l’équipe et devant le budget',
+      }),
+      criteria: pick(lang, {
+        ru: 'SRM и AA проверены, эффект с CI, guardrail-метрики',
+        en: 'SRM and AA checked, effect with a CI, guardrail metrics',
+        fr: 'SRM et AA vérifiés, effet avec un IC, métriques de garde',
+      }),
+      tools: ['A/B', 'AA-tests', 'Causal inference'],
+    },
+    {
+      name: pick(lang, { ru: 'Удержание и LTV', en: 'Retention and LTV', fr: 'Rétention et LTV' }),
+      when: pick(lang, {
+        ru: 'рост держится на привлечении, а отток съедает выручку',
+        en: 'growth leans on acquisition while churn eats the revenue',
+        fr: 'la croissance repose sur l’acquisition et le churn ronge le revenu',
+      }),
+      want: pick(lang, {
+        ru: 'понять, какие когорты остаются и сколько приносят',
+        en: 'to know which cohorts stay and what they are worth',
+        fr: 'savoir quelles cohortes restent et ce qu’elles rapportent',
+      }),
+      so: pick(lang, {
+        ru: 'выбираем, кого удерживать и чем',
+        en: 'we choose whom to retain and with what',
+        fr: 'on choisit qui retenir et avec quoi',
+      }),
+      criteria: pick(lang, {
+        ru: 'retention-кривые по когортам, LTV в деньгах',
+        en: 'retention curves by cohort, LTV in money',
+        fr: 'courbes de rétention par cohorte, LTV en argent',
+      }),
+      tools: [
+        pick(lang, {
+          ru: 'когортный анализ',
+          en: 'cohort analysis',
+          fr: 'analyse de cohortes',
+        }),
+        pick(lang, {
+          ru: 'retention-кривые',
+          en: 'retention curves',
+          fr: 'courbes de rétention',
+        }),
+        'pandas',
       ],
-      jobLabel: 'Job',
-      when: 'When',
-      want: 'I want',
-      so: 'So that',
-      criteria: 'Success criterion:',
-      jobs: [
-        {
-          name: 'Funnel diagnosis',
-          when: 'a step conversion drops and it is unclear where users are lost',
-          want: 'to see the step and the segment that loses the most',
-          so: 'the effort goes into one point instead of the whole funnel',
-          criteria: 'the step is named, the loss is priced in money',
-          tools: ['SQL', 'DuckDB', 'Plotly'],
-        },
-        {
-          name: 'An experiment instead of an argument',
-          when: 'the team argues whether to change X or Y',
-          want: 'a statistically sound answer with the effect bounds',
-          so: 'the decision survives the team review and the budget',
-          criteria: 'SRM and AA checked, effect with a CI, guardrail metrics',
-          tools: ['A/B', 'AA-tests', 'Causal inference'],
-        },
-        {
-          name: 'Retention and LTV',
-          when: 'growth leans on acquisition while churn eats the revenue',
-          want: 'to know which cohorts stay and what they are worth',
-          so: 'we choose whom to retain and with what',
-          criteria: 'retention curves by cohort, LTV in money',
-          tools: ['cohort analysis', 'retention curves', 'pandas'],
-        },
-        {
-          name: 'Customer segmentation',
-          when: 'the retention and marketing budget is limited',
-          want: 'to split customers by behaviour and revenue share',
-          so: 'the effort lands where the money is',
-          criteria: 'segments with revenue share before/after',
-          tools: ['RFM', 'SQL', 'scikit-learn'],
-        },
-      ],
-      skillsLabel: 'Skills — the tools behind these jobs',
-      skills: [
-        ['Analysis', ['SQL', 'Python', 'pandas', 'NumPy', 'DuckDB']],
-        ['Visualization', ['Plotly', 'Tableau', 'Superset', 'Streamlit', 'D3']],
-        ['Experiments', ['A/B', 'AA-tests', 'Causal inference']],
-        ['Infra', ['PostgreSQL', 'dbt', 'Airflow', 'Docker', 'Supabase', 'PostHog']],
-      ] as Array<[string, string[]]>,
-      skillsLink: 'All projects →',
-    }
-  : {
-      title: 'Что я делаю и для кого',
-      lede: 'Не список навыков — четыре работы, которые довожу до измеримого результата, и инструменты под каждую.',
-      whoLabel: 'Кто я',
-      whoHeading: 'Никита Бояркин — продуктовый аналитик',
-      whoBody:
-        'Большая работа: помочь продуктовой команде принимать решения на данных и доводить их до измеримого роста — гипотеза → эксперимент → метрика → решение.',
-      whoMeta: `${n(METRICS.portfolio.projects)} кейс с открытым кодом и живым демо.`,
-      whoLink: 'Обо мне →',
-      audienceLabel: 'Для кого',
-      audience: [
-        ['HR', 'проверить, что цифры настоящие, а не заявленные'],
-        ['Тимлид', 'закрыть разрыв в продуктовой аналитике на проекте'],
-        ['PM', 'забрать метод, код и шаблон'],
-      ],
-      jobLabel: 'Работа',
-      when: 'Когда',
-      want: 'Хочу',
-      so: 'Чтобы',
-      criteria: 'Критерий успеха:',
-      jobs: [
-        {
-          name: 'Диагностика воронки',
-          when: 'конверсия на шаге падает и не видно, где теряются пользователи',
-          want: 'увидеть шаг и сегмент, где теряется больше всего',
-          so: 'усилие уходит в одну точку, а не во всю воронку',
-          criteria: 'шаг назван, потеря оценена в деньгах',
-          tools: ['SQL', 'DuckDB', 'Plotly'],
-        },
-        {
-          name: 'Эксперимент вместо спора',
-          when: 'команда спорит, менять X или Y',
-          want: 'статистически надёжный ответ с границами эффекта',
-          so: 'решение выдерживает проверку командой и бюджетом',
-          criteria: 'SRM и AA проверены, эффект с CI, guardrail-метрики',
-          tools: ['A/B', 'AA-tests', 'Causal inference'],
-        },
-        {
-          name: 'Удержание и LTV',
-          when: 'рост держится на привлечении, а отток съедает выручку',
-          want: 'понять, какие когорты остаются и сколько приносят',
-          so: 'выбираем, кого удерживать и чем',
-          criteria: 'retention-кривые по когортам, LTV в деньгах',
-          tools: ['когортный анализ', 'retention-кривые', 'pandas'],
-        },
-        {
-          name: 'Сегментация клиентов',
-          when: 'бюджет на удержание и маркетинг ограничен',
-          want: 'разложить клиентов по поведению и вкладу в выручку',
-          so: 'усилие попадает туда, где деньги',
-          criteria: 'сегменты с долей выручки до/после',
-          tools: ['RFM', 'SQL', 'scikit-learn'],
-        },
-      ],
-      skillsLabel: 'Навыки — инструменты под эти работы',
-      skills: [
-        ['Анализ', ['SQL', 'Python', 'pandas', 'NumPy', 'DuckDB']],
-        ['Визуализация', ['Plotly', 'Tableau', 'Superset', 'Streamlit', 'D3']],
-        ['Эксперименты', ['A/B', 'AA-tests', 'Causal inference']],
-        ['Инфра', ['PostgreSQL', 'dbt', 'Airflow', 'Docker', 'Supabase', 'PostHog']],
-      ] as Array<[string, string[]]>,
-      skillsLink: 'Все проекты →',
-    };
+    },
+    {
+      name: pick(lang, {
+        ru: 'Сегментация клиентов',
+        en: 'Customer segmentation',
+        fr: 'Segmentation des clients',
+      }),
+      when: pick(lang, {
+        ru: 'бюджет на удержание и маркетинг ограничен',
+        en: 'the retention and marketing budget is limited',
+        fr: 'le budget de rétention et de marketing est limité',
+      }),
+      want: pick(lang, {
+        ru: 'разложить клиентов по поведению и вкладу в выручку',
+        en: 'to split customers by behaviour and revenue share',
+        fr: 'répartir les clients par comportement et par part du revenu',
+      }),
+      so: pick(lang, {
+        ru: 'усилие попадает туда, где деньги',
+        en: 'the effort lands where the money is',
+        fr: 'l’effort arrive là où est l’argent',
+      }),
+      criteria: pick(lang, {
+        ru: 'сегменты с долей выручки до/после',
+        en: 'segments with revenue share before/after',
+        fr: 'segments avec leur part du revenu avant/après',
+      }),
+      tools: ['RFM', 'SQL', 'scikit-learn'],
+    },
+  ],
+  skillsLabel: pick(lang, {
+    ru: 'Навыки — инструменты под эти работы',
+    en: 'Skills — the tools behind these jobs',
+    fr: 'Compétences — les outils derrière ces missions',
+  }),
+  skills: [
+    [
+      pick(lang, { ru: 'Анализ', en: 'Analysis', fr: 'Analyse' }),
+      ['SQL', 'Python', 'pandas', 'NumPy', 'DuckDB'],
+    ],
+    [
+      pick(lang, { ru: 'Визуализация', en: 'Visualization', fr: 'Visualisation' }),
+      ['Plotly', 'Tableau', 'Superset', 'Streamlit', 'D3'],
+    ],
+    [
+      pick(lang, { ru: 'Эксперименты', en: 'Experiments', fr: 'Expérimentations' }),
+      ['A/B', 'AA-tests', 'Causal inference'],
+    ],
+    [
+      pick(lang, { ru: 'Инфра', en: 'Infra', fr: 'Infra' }),
+      ['PostgreSQL', 'dbt', 'Airflow', 'Docker', 'Supabase', 'PostHog'],
+    ],
+  ] as Array<[string, string[]]>,
+  skillsLink: pick(lang, { ru: 'Все проекты →', en: 'All projects →', fr: 'Tous les projets →' }),
+};
 
-const aboutHref = withBase(isEn ? 'en/about/' : 'about/');
-const projectsHref = withBase(isEn ? 'en/projects/' : 'projects/');
+const aboutHref = withBase(`${localePrefix(lang)}about/`);
+const projectsHref = withBase(`${localePrefix(lang)}projects/`);
 ---
 
 <section class="home-bento" aria-labelledby="home-bento-title">

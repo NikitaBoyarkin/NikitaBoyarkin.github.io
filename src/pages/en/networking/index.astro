@@ -6,10 +6,14 @@ import { withBase } from '../../../lib/path';
 ---
 
 <Base
-  title="Networking: meetups · EN | Nikita Boyarkin"
+  title="Networking: meetups | Nikita Boyarkin"
   description="Photos and short notes from meetups and events — each meeting has its own page."
   canonical={withBase('en/networking/')}
-  counterpartHref={withBase('networking/')}
+  alternates={{
+    ru: withBase('networking/'),
+    en: withBase('en/networking/'),
+    fr: withBase('fr/networking/'),
+  }}
   activeNav="networking"
   lang="en"
 >

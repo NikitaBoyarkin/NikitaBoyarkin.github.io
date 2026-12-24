@@ -13,9 +13,10 @@
 import { METRICS } from '../lib/metrics';
 import { formatNumber } from '../lib/format';
 import { withBase } from '../lib/path';
+import { pick, type Locale } from '../lib/i18n';
 
 interface Props {
-  lang?: 'ru' | 'en';
+  lang?: Locale;
 }
 const { lang = 'ru' } = Astro.props;
 const isEn = lang === 'en';
@@ -28,22 +29,50 @@ const ROI_X = METRICS.abKyc.roiX;
 const caseHref = withBase(isEn ? 'en/projects/volta/' : 'projects/volta/');
 const allHref = withBase(isEn ? 'en/projects/' : 'projects/');
 
-const t = {
-  heading: isEn ? 'What the cases proved' : 'Что подтверждено',
-  lead: isEn
-    ? 'Five numbers, each with a published case behind it — method, data and result.'
-    : 'Пять чисел, за каждым — разбор с методологией, данными и результатом.',
-  unitPp: isEn ? 'pp' : 'п.п.',
-  labels: {
-    kyc: isEn ? 'KYC conversion' : 'конверсии KYC',
-    eur: isEn ? 'incremental revenue in 12 months' : 'дополнительной выручки за 12 мес',
-    roi: isEn ? 'return on the work' : 'окупаемость работы',
-    retention: isEn ? 'retention by month 3' : 'удержания к месяцу 3',
-    projects: isEn ? 'cases in the portfolio' : 'кейсов в портфолио',
+const t = pick(lang, {
+  ru: {
+    heading: 'Что подтверждено',
+    lead: 'Пять чисел, за каждым — разбор с методологией, данными и результатом.',
+    unitPp: 'п.п.',
+    labels: {
+      kyc: 'конверсии KYC',
+      eur: 'дополнительной выручки за 12 мес',
+      roi: 'окупаемость работы',
+      retention: 'удержания к месяцу 3',
+      projects: 'кейсов в портфолио',
+    },
+    cueCase: '→ кейс',
+    cueAll: '→ все кейсы',
   },
-  cueCase: isEn ? '→ case' : '→ кейс',
-  cueAll: isEn ? '→ all cases' : '→ все кейсы',
-};
+  en: {
+    heading: 'What the cases proved',
+    lead: 'Five numbers, each with a published case behind it — method, data and result.',
+    unitPp: 'pp',
+    labels: {
+      kyc: 'KYC conversion',
+      eur: 'incremental revenue in 12 months',
+      roi: 'return on the work',
+      retention: 'retention by month 3',
+      projects: 'cases in the portfolio',
+    },
+    cueCase: '→ case',
+    cueAll: '→ all cases',
+  },
+  fr: {
+    heading: 'Ce que les cas ont prouvé',
+    lead: 'Cinq chiffres, chacun adossé à un cas publié — méthode, données et résultat.',
+    unitPp: 'pts',
+    labels: {
+      kyc: 'conversion KYC',
+      eur: 'de revenu additionnel en 12 mois',
+      roi: 'retour sur le travail',
+      retention: 'de rétention au mois 3',
+      projects: 'cas dans le portfolio',
+    },
+    cueCase: '→ le cas',
+    cueAll: '→ tous les cas',
+  },
+});
 
 // `formatNumber` without a precision argument keeps the authored precision
 // (`9.2` stays "9,2", not "9,20") and flips the decimal separator per locale.

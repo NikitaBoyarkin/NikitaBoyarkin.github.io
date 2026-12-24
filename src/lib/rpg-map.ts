@@ -22,6 +22,7 @@
  * `key` is the registry key: the card's `href`, icon and count all resolve from
  * `src/lib/sections.ts`, so a renamed route moves here for free.
  */
+import type { Locale } from './i18n';
 import { SECTIONS, type SectionKey } from './sections';
 
 export const MAP_COLS = 4;
@@ -39,11 +40,11 @@ export interface MapLocation {
   col: number;
   row: number;
   /** RPG name, per locale. Not the drawer label — this is the place, not the page. */
-  name: { ru: string; en: string };
+  name: Record<Locale, string>;
   /** The button's tooltip, per locale — one line of flavour. It used to print
    *  under the tile name; the flat board is compact buttons now, so it rides on
    *  the anchor's `title` and keeps the meaning without a second row. */
-  flavour: { ru: string; en: string };
+  flavour: Record<Locale, string>;
   metric?: MapMetric;
 }
 
@@ -61,102 +62,146 @@ export const MAP_LOCATIONS: readonly MapLocation[] = [
     key: 'achievements',
     col: 3,
     row: 1,
-    name: { ru: 'Зал наград', en: 'Trophy hall' },
-    flavour: { ru: 'Сертификаты и что за ними стоит', en: 'Certificates and the work behind them' },
+    name: { ru: 'Зал наград', en: 'Trophy hall', fr: 'Salle des trophées' },
+    flavour: {
+      ru: 'Сертификаты и что за ними стоит',
+      en: 'Certificates and the work behind them',
+      fr: 'Certificats et le travail derrière',
+    },
   },
   {
     key: 'networking',
     col: 4,
     row: 1,
-    name: { ru: 'Места встреч', en: 'Meeting grounds' },
-    flavour: { ru: 'Фото и заметки со встреч', en: 'Photos and notes from meetups' },
+    name: { ru: 'Места встреч', en: 'Meeting grounds', fr: 'Lieux de rencontre' },
+    flavour: {
+      ru: 'Фото и заметки со встреч',
+      en: 'Photos and notes from meetups',
+      fr: 'Photos et notes des rencontres',
+    },
   },
   {
     key: 'navigation',
     col: 1,
     row: 2,
-    name: { ru: 'Карта земель', en: 'Realm map' },
-    flavour: { ru: 'Все разделы одной лентой', en: 'Every section in one row' },
+    name: { ru: 'Карта земель', en: 'Realm map', fr: 'Carte du royaume' },
+    flavour: {
+      ru: 'Все разделы одной лентой',
+      en: 'Every section in one row',
+      fr: 'Toutes les sections sur une ligne',
+    },
   },
   {
     key: 'about',
     col: 2,
     row: 2,
-    name: { ru: 'Таверна', en: 'The tavern' },
-    flavour: { ru: 'Опыт, стек, как сотрудничать', en: 'Experience, stack, how to work together' },
+    name: { ru: 'Таверна', en: 'The tavern', fr: 'La taverne' },
+    flavour: {
+      ru: 'Опыт, стек, как сотрудничать',
+      en: 'Experience, stack, how to work together',
+      fr: 'Expérience, stack, comment collaborer',
+    },
   },
   {
     key: 'projects',
     col: 3,
     row: 2,
-    name: { ru: 'Город кейсов', en: 'Case city' },
-    flavour: { ru: 'A/B, retention, дашборды', en: 'A/B, retention, dashboards' },
+    name: { ru: 'Город кейсов', en: 'Case city', fr: 'Cité des cas' },
+    flavour: {
+      ru: 'A/B, retention, дашборды',
+      en: 'A/B, retention, dashboards',
+      fr: 'A/B, rétention, tableaux de bord',
+    },
     metric: 'projects',
   },
   {
     key: 'glossary',
     col: 4,
     row: 2,
-    name: { ru: 'Словарь', en: 'Lexicon' },
-    flavour: { ru: 'Термины и их связи', en: 'Terms and their links' },
+    name: { ru: 'Словарь', en: 'Lexicon', fr: 'Lexique' },
+    flavour: { ru: 'Термины и их связи', en: 'Terms and their links', fr: 'Termes et leurs liens' },
     metric: 'terms',
   },
   {
     key: 'graph',
     col: 1,
     row: 3,
-    name: { ru: 'Башня связей', en: 'Link tower' },
-    flavour: { ru: 'Как понятия собираются в петлю', en: 'How concepts compose into a loop' },
+    name: { ru: 'Башня связей', en: 'Link tower', fr: 'Tour des liens' },
+    flavour: {
+      ru: 'Как понятия собираются в петлю',
+      en: 'How concepts compose into a loop',
+      fr: 'Comment les concepts forment une boucle',
+    },
   },
   {
     key: 'demos',
     col: 2,
     row: 3,
-    name: { ru: 'Арена демо', en: 'Demo arena' },
-    flavour: { ru: 'Доски на данных проектов', en: 'Boards on each project’s own data' },
+    name: { ru: 'Арена демо', en: 'Demo arena', fr: 'Arène des démos' },
+    flavour: {
+      ru: 'Доски на данных проектов',
+      en: 'Boards on each project’s own data',
+      fr: 'Tableaux sur les données de chaque projet',
+    },
   },
   {
     key: 'talks',
     col: 3,
     row: 3,
-    name: { ru: 'Зал докладов', en: 'Talks hall' },
-    flavour: { ru: 'Программа Матемаркетинг 2026', en: 'Matemarketing 2026 programme' },
+    name: { ru: 'Зал докладов', en: 'Talks hall', fr: 'Salle des conférences' },
+    flavour: {
+      ru: 'Программа Матемаркетинг 2026',
+      en: 'Matemarketing 2026 programme',
+      fr: 'Programme Matemarketing 2026',
+    },
   },
   {
     key: 'writing',
     col: 4,
     row: 3,
-    name: { ru: 'Полка статей', en: 'Article shelf' },
-    flavour: { ru: 'Метрики, эксперименты, данные', en: 'Metrics, experiments, data' },
+    name: { ru: 'Полка статей', en: 'Article shelf', fr: 'Rayon des articles' },
+    flavour: {
+      ru: 'Метрики, эксперименты, данные',
+      en: 'Metrics, experiments, data',
+      fr: 'Métriques, expériences, données',
+    },
     metric: 'posts',
   },
   {
     key: 'library',
     col: 1,
     row: 4,
-    name: { ru: 'Библиотека', en: 'Library' },
-    flavour: { ru: 'Книги и курсы методологии', en: 'Books and courses behind the method' },
+    name: { ru: 'Библиотека', en: 'Library', fr: 'Bibliothèque' },
+    flavour: {
+      ru: 'Книги и курсы методологии',
+      en: 'Books and courses behind the method',
+      fr: 'Livres et cours derrière la méthode',
+    },
   },
   {
     key: 'explorer',
     col: 2,
     row: 4,
-    name: { ru: 'Обозреватель', en: 'Explorer' },
-    flavour: { ru: 'Всё в одном фильтре', en: 'Everything in one filter' },
+    name: { ru: 'Обозреватель', en: 'Explorer', fr: 'Explorateur' },
+    flavour: {
+      ru: 'Всё в одном фильтре',
+      en: 'Everything in one filter',
+      fr: 'Tout dans un seul filtre',
+    },
   },
   {
     key: 'topics',
     col: 3,
     row: 4,
-    name: { ru: 'Темы', en: 'Topics' },
-    flavour: { ru: 'Подборки по темам', en: 'Collections by topic' },
+    name: { ru: 'Темы', en: 'Topics', fr: 'Thèmes' },
+    flavour: { ru: 'Подборки по темам', en: 'Collections by topic', fr: 'Collections par thème' },
   },
   {
     key: 'repo-audit',
     col: 4,
     row: 4,
-    name: { ru: 'Аудит репозиториев', en: 'Repo audit' },
-    flavour: { ru: 'Что держится, а что ломается', en: 'What holds, what breaks' },
+    name: { ru: 'Аудит репозиториев', en: 'Repo audit', fr: 'Audit de dépôts' },
+    flavour: { ru: 'Что держится, а что ломается', en: 'What holds, what breaks', fr: 'Ce qui tient, ce qui casse' },
   },
 ] as const;
 

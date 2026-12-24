@@ -8,6 +8,8 @@
 // optional and the block renders nothing when all four are empty — a toolkit or
 // a coursework build made no product decision, and inventing one would be worse
 // than showing none.
+import { pick, type Locale } from '../lib/i18n';
+
 interface Rejected {
   option: string;
   why: string;
@@ -19,34 +21,44 @@ interface Props {
   failureBar?: string;
   rejected?: Rejected[];
   retro?: string;
-  lang?: 'ru' | 'en';
+  lang?: Locale;
 }
 
 const { bet, failureBar, rejected = [], retro, lang = 'ru' } = Astro.props;
 const hasDecision = Boolean(bet || failureBar || rejected.length > 0 || retro);
 
-const t =
-  lang === 'en'
-    ? {
-        label: 'The decision behind the case',
-        bet: 'The bet',
-        failure: 'What counted as failure',
-        rejected: 'What was rejected',
-        option: 'Option',
-        why: 'Why not',
-        cost: 'What it cost',
-        retro: 'After launch',
-      }
-    : {
-        label: 'Решение за кейсом',
-        bet: 'Ставка',
-        failure: 'Что считалось провалом',
-        rejected: 'Что отклонили',
-        option: 'Вариант',
-        why: 'Почему нет',
-        cost: 'Чем это стоило',
-        retro: 'После запуска',
-      };
+const t = pick(lang, {
+  ru: {
+    label: 'Решение за кейсом',
+    bet: 'Ставка',
+    failure: 'Что считалось провалом',
+    rejected: 'Что отклонили',
+    option: 'Вариант',
+    why: 'Почему нет',
+    cost: 'Чем это стоило',
+    retro: 'После запуска',
+  },
+  en: {
+    label: 'The decision behind the case',
+    bet: 'The bet',
+    failure: 'What counted as failure',
+    rejected: 'What was rejected',
+    option: 'Option',
+    why: 'Why not',
+    cost: 'What it cost',
+    retro: 'After launch',
+  },
+  fr: {
+    label: 'La décision derrière le cas',
+    bet: 'Le pari',
+    failure: 'Ce qui comptait comme un échec',
+    rejected: 'Ce qui a été écarté',
+    option: 'Option',
+    why: 'Pourquoi pas',
+    cost: 'Ce que cela a coûté',
+    retro: 'Après le lancement',
+  },
+});
 ---
 
 {
@@ -80,10 +92,10 @@ const t =
                 <li>
                   <p class="decision-option">{item.option}</p>
                   <p class="decision-text">
-                    <span class="decision-key">{t.why}:</span> {item.why}
+                    <span class="decision-key">{t.why}&nbsp;:</span> {item.why}
                   </p>
                   <p class="decision-text">
-                    <span class="decision-key">{t.cost}:</span> {item.cost}
+                    <span class="decision-key">{t.cost}&nbsp;:</span> {item.cost}
                   </p>
                 </li>
               ))}

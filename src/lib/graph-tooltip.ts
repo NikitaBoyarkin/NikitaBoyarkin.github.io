@@ -4,6 +4,7 @@
 // precomputed into the kg-data blob, so the client never re-derives locale
 // text.
 import type { LinkType } from './graph';
+import type { Locale } from './i18n';
 
 export type NodeKind = 'core' | 'project' | 'post' | 'volta' | 'topic' | 'glossary';
 
@@ -30,7 +31,21 @@ export interface TooltipCopy {
   weight: string;
 }
 
-export function tooltipCopy(lang: 'ru' | 'en'): TooltipCopy {
+export function tooltipCopy(lang: Locale): TooltipCopy {
+  if (lang === 'fr') return {
+    kind: { core: 'Noyau', project: 'Projet', post: 'Article', volta: 'Module Volta', topic: 'Thème', glossary: 'Terme du glossaire' },
+    group: 'Piste / catégorie',
+    community: 'Communauté',
+    links: 'liens',
+    edgeType: {
+      related: 'Lien explicite',
+      children: 'Composition Volta',
+      topic: 'Lien thématique',
+      shared: 'Lien latéral',
+      core: 'Noyau',
+    },
+    weight: 'poids',
+  };
   return lang === 'en'
     ? {
         kind: { core: 'Hub', project: 'Project', post: 'Post', volta: 'Volta module', topic: 'Topic', glossary: 'Glossary term' },
@@ -128,7 +143,7 @@ export function buildGraphTooltips(
     communityLabel?: string;
   }>,
   links: Array<{ source: string; target: string; type: string; weight: number }>,
-  lang: 'ru' | 'en',
+  lang: Locale,
 ): { node: string[][]; edge: string[][] } {
   const t = tooltipCopy(lang);
   const labelById = new Map(nodes.map((n) => [n.id, n.label]));

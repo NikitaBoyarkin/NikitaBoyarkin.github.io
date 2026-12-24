@@ -6,6 +6,7 @@
 // it drives the matching chip by clicking it. Before hydration, and with JS
 // off, only the chips are visible, so the page degrades to the shipped board.
 import { ALL_TRACKS } from '../lib/projects';
+import { pick, type Locale } from '../lib/i18n';
 import Icon from './Icon.astro';
 import TrackSelect from './TrackSelect.tsx';
 
@@ -16,14 +17,14 @@ interface Track {
 }
 
 interface Props {
-  lang?: 'ru' | 'en';
+  lang?: Locale;
   tracks: Track[];
   total: number;
 }
 
 const { lang = 'ru', tracks, total } = Astro.props;
-const allLabel = lang === 'en' ? 'All' : 'Все';
-const label = lang === 'en' ? 'Project category' : 'Категория проектов';
+const allLabel = pick(lang, { ru: 'Все', en: 'All', fr: 'Tous' });
+const label = pick(lang, { ru: 'Категория проектов', en: 'Project category', fr: 'Catégorie de projet' });
 const options = [
   { value: ALL_TRACKS, label: allLabel, count: total },
   ...tracks.map((track) => ({ value: track.key, label: track.label, count: track.count })),

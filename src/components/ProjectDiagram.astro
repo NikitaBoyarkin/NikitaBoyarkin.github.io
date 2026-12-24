@@ -13,29 +13,36 @@
 // `lib/demo-frame-fit` sizes the frame to the document it holds, so the reader
 // does not get a diagram inside a nested scrollbar.
 import { withBase } from '../lib/path';
+import { pick, type Locale } from '../lib/i18n';
 
 interface Props {
   href: string;
   label?: string;
-  lang?: 'ru' | 'en';
+  lang?: Locale;
 }
 
 const { href, label, lang = 'ru' } = Astro.props;
-const isEn = lang === 'en';
 
-const t = isEn
-  ? {
-      fallbackLabel: 'Static diagram',
-      hint: 'Built at render time from the project’s own structure — no controls, no live data. Open it to zoom and pan.',
-      open: 'Open full screen',
-      frame: 'Static diagram',
-    }
-  : {
-      fallbackLabel: 'Статическая диаграмма',
-      hint: 'Собрана на этапе сборки из структуры проекта — без контролов и живых данных. Откройте, чтобы увеличить и прокрутить.',
-      open: 'Открыть во весь экран',
-      frame: 'Статическая диаграмма',
-    };
+const t = pick(lang, {
+  ru: {
+    fallbackLabel: 'Статическая диаграмма',
+    hint: 'Собрана на этапе сборки из структуры проекта — без контролов и живых данных. Откройте, чтобы увеличить и прокрутить.',
+    open: 'Открыть во весь экран',
+    frame: 'Статическая диаграмма',
+  },
+  en: {
+    fallbackLabel: 'Static diagram',
+    hint: 'Built at render time from the project’s own structure — no controls, no live data. Open it to zoom and pan.',
+    open: 'Open full screen',
+    frame: 'Static diagram',
+  },
+  fr: {
+    fallbackLabel: 'Diagramme statique',
+    hint: 'Construit au moment de la génération à partir de la structure du projet\u00a0: aucun contrôle, aucune donnée en direct. Ouvrez-le pour zoomer et vous déplacer.',
+    open: 'Ouvrir en plein écran',
+    frame: 'Diagramme statique',
+  },
+});
 
 const name = label ?? t.fallbackLabel;
 ---

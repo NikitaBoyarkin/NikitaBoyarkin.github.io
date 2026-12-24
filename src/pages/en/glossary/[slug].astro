@@ -21,14 +21,16 @@ import { TOPICS } from '../../../lib/topics';
 export async function getStaticPaths() {
   const terms = await getCollection('glossary-en', (t) => !t.data.draft);
   const ruTerms = await getCollection('glossary', (t) => !t.data.draft);
+  const frTerms = await getCollection('glossary-fr', (t) => !t.data.draft);
   const ruSlugs = new Set(ruTerms.map((t) => t.id.replace(/\.md$/, '')));
+  const frSlugs = new Set(frTerms.map((t) => t.id.replace(/\.md$/, '')));
   return terms.map((entry) => ({
     params: { slug: entry.id.replace(/\.md$/, '') },
-    props: { entry, allTerms: terms, ruSlugs },
+    props: { entry, allTerms: terms, ruSlugs, frSlugs },
   }));
 }
 
-const { entry, allTerms, ruSlugs } = Astro.props;
+const { entry, allTerms, ruSlugs, frSlugs } = Astro.props;
 const slug = entry.id.replace(/\.md$/, '');
 const lang = 'en' as const;
 const { Content } = await render(entry);
@@ -116,7 +118,11 @@ const sub = subgraphAround(graph, `g:${slug}`, 1);
   prev={prev}
   next={next}
   lang={lang}
-  counterpartHref={ruSlugs.has(slug) ? withBase(`glossary/${slug}/`) : undefined}
+  alternates={{
+    en: withBase(`en/glossary/${slug}/`),
+    ...(ruSlugs.has(slug) ? { ru: withBase(`glossary/${slug}/`) } : {}),
+    ...(frSlugs.has(slug) ? { fr: withBase(`fr/glossary/${slug}/`) } : {}),
+  }}
 >
   {math && <MathStyles />}
   <Content />

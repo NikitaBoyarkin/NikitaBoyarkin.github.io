@@ -16,6 +16,7 @@
  * unit-testable (`tests/lib/explorer.test.ts`).
  */
 import { ldWithin } from "./fuzzy";
+import type { Locale } from "./i18n";
 
 /* ------------------------------------------------------------------ kinds */
 
@@ -31,13 +32,13 @@ export type ExplorerKind = (typeof EXPLORER_KINDS)[number];
 
 /** Kind → chip label, per locale. One copy, so the panel, the list and the
  *  tests cannot drift (same rule as `SOURCE_KINDS`). */
-export const KIND_LABELS: Record<ExplorerKind, { ru: string; en: string }> = {
-  project: { ru: "Проекты", en: "Projects" },
-  post: { ru: "Статьи", en: "Articles" },
-  term: { ru: "Глоссарий", en: "Glossary" },
-  source: { ru: "Полка", en: "Shelf" },
-  volta: { ru: "Volta", en: "Volta" },
-  topic: { ru: "Темы", en: "Topics" },
+export const KIND_LABELS: Record<ExplorerKind, Record<Locale, string>> = {
+  project: { ru: "Проекты", en: "Projects", fr: "Projets" },
+  post: { ru: "Статьи", en: "Articles", fr: "Articles" },
+  term: { ru: "Глоссарий", en: "Glossary", fr: "Glossaire" },
+  source: { ru: "Полка", en: "Shelf", fr: "Étagère" },
+  volta: { ru: "Volta", en: "Volta", fr: "Volta" },
+  topic: { ru: "Темы", en: "Topics", fr: "Thèmes" },
 };
 
 /* -------------------------------------------------------------- relations */
@@ -60,18 +61,18 @@ export const RELATION_TYPES = [
 export const EXPLORER_LOCALES = ["ru", "en"] as const;
 export type ExplorerLocale = (typeof EXPLORER_LOCALES)[number];
 
-export const LOCALE_LABELS: Record<ExplorerLocale, { ru: string; en: string }> = {
-  ru: { ru: "Русский", en: "Russian" },
-  en: { ru: "English", en: "English" },
+export const LOCALE_LABELS: Record<ExplorerLocale, Record<Locale, string>> = {
+  ru: { ru: "Русский", en: "Russian", fr: "Russe" },
+  en: { ru: "English", en: "English", fr: "Anglais" },
 };
 export type RelationType = (typeof RELATION_TYPES)[number];
 
-export const RELATION_LABELS: Record<RelationType, { ru: string; en: string }> = {
-  related: { ru: "Связанные", en: "Related" },
-  children: { ru: "Части", en: "Parts" },
-  topic: { ru: "Общая тема", en: "Shares topic" },
-  shared: { ru: "Похожие", en: "Similar" },
-  backlinks: { ru: "Упоминают термин", en: "Mentions term" },
+export const RELATION_LABELS: Record<RelationType, Record<Locale, string>> = {
+  related: { ru: "Связанные", en: "Related", fr: "Liés" },
+  children: { ru: "Части", en: "Parts", fr: "Parties" },
+  topic: { ru: "Общая тема", en: "Shares topic", fr: "Sujet commun" },
+  shared: { ru: "Похожие", en: "Similar", fr: "Similaires" },
+  backlinks: { ru: "Упоминают термин", en: "Mentions term", fr: "Mentionnent le terme" },
 };
 
 export interface ExplorerRelation {
@@ -128,14 +129,14 @@ export interface ExplorerFacet {
   values: ExplorerFacetValue[];
 }
 
-export const FACET_LABELS: Record<FacetKey, { ru: string; en: string }> = {
-  locale: { ru: "Язык", en: "Language" },
-  kind: { ru: "Тип", en: "Type" },
-  group: { ru: "Раздел", en: "Section" },
-  topic: { ru: "Тема", en: "Topic" },
-  tag: { ru: "Тег", en: "Tag" },
-  tool: { ru: "Инструмент", en: "Tool" },
-  year: { ru: "Год", en: "Year" },
+export const FACET_LABELS: Record<FacetKey, Record<Locale, string>> = {
+  locale: { ru: "Язык", en: "Language", fr: "Langue" },
+  kind: { ru: "Тип", en: "Type", fr: "Type" },
+  group: { ru: "Раздел", en: "Section", fr: "Section" },
+  topic: { ru: "Тема", en: "Topic", fr: "Sujet" },
+  tag: { ru: "Тег", en: "Tag", fr: "Étiquette" },
+  tool: { ru: "Инструмент", en: "Tool", fr: "Outil" },
+  year: { ru: "Год", en: "Year", fr: "Année" },
 };
 
 /** Caps so one long tail cannot drown the panel (mirrors the explorer app's
@@ -164,12 +165,12 @@ export const EXPLORER_SORT_KEYS = ["relevance", "title", "date", "year", "relati
 export type ExplorerSortKey = (typeof EXPLORER_SORT_KEYS)[number];
 export type SortDir = "asc" | "desc";
 
-export const SORT_LABELS: Record<ExplorerSortKey, { ru: string; en: string }> = {
-  relevance: { ru: "По релевантности", en: "Relevance" },
-  title: { ru: "По названию", en: "Title" },
-  date: { ru: "По дате", en: "Date" },
-  year: { ru: "По году", en: "Year" },
-  relations: { ru: "По связям", en: "Connections" },
+export const SORT_LABELS: Record<ExplorerSortKey, Record<Locale, string>> = {
+  relevance: { ru: "По релевантности", en: "Relevance", fr: "Pertinence" },
+  title: { ru: "По названию", en: "Title", fr: "Titre" },
+  date: { ru: "По дате", en: "Date", fr: "Date" },
+  year: { ru: "По году", en: "Year", fr: "Année" },
+  relations: { ru: "По связям", en: "Connections", fr: "Connexions" },
 };
 
 /** Natural direction per key, so switching key does not silently invert. */
@@ -447,7 +448,7 @@ const toSortedValues = (
  * `kind`/`group` labels are resolved here so the client renders labels it did
  * not have to know about; labels arrive already localized on the records.
  */
-export function buildFacets(records: readonly ExplorerRecord[], lang: "ru" | "en"): ExplorerFacet[] {
+export function buildFacets(records: readonly ExplorerRecord[], lang: Locale): ExplorerFacet[] {
   const groupLabels = new Map<string, string>();
   for (const rec of records) if (rec.group) groupLabels.set(rec.group, rec.groupLabel);
 

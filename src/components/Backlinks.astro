@@ -4,11 +4,12 @@
 // A bare title would make the reader open the page to find out whether it is
 // the same thread.
 import RelatedBoard from './RelatedBoard.astro';
+import type { Locale } from '../lib/i18n';
 
 interface Props {
   items: { path: string; title: string; kind: string; brief?: string }[];
   label: string;
-  lang?: 'ru' | 'en';
+  lang?: Locale;
 }
 
 const { items, label, lang = 'ru' } = Astro.props;
@@ -16,7 +17,7 @@ const { items, label, lang = 'ru' } = Astro.props;
 const ORDER = ['project', 'post', 'glossary', 'library', 'part'] as const;
 type Kind = (typeof ORDER)[number];
 
-const KIND_LABELS: Record<'ru' | 'en', Record<Kind, string>> = {
+const KIND_LABELS: Record<Locale, Record<Kind, string>> = {
   ru: {
     project: 'Проекты',
     post: 'Посты',
@@ -31,11 +32,19 @@ const KIND_LABELS: Record<'ru' | 'en', Record<Kind, string>> = {
     library: 'Library',
     part: 'Write-ups',
   },
+  fr: {
+    project: 'Projets',
+    post: 'Articles',
+    glossary: 'Glossaire',
+    library: 'Bibliothèque',
+    part: 'Décryptages',
+  },
 };
 
-const LEAD = {
+const LEAD: Record<Locale, string> = {
   ru: 'Материалы сайта, которые ссылаются на эту страницу.',
   en: 'Site material that links to this page.',
+  fr: 'Pages du site qui renvoient vers cette page.',
 };
 
 const groups = ORDER.map((kind) => ({

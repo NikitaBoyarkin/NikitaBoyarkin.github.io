@@ -5,6 +5,7 @@
 // then title.
 import { talkTitle, trackName, type TalksData, type TalksOverlay, type TalksTalk } from './talks-graph';
 import type { RelatedTalk } from './talks-related';
+import type { Locale } from './i18n';
 
 export interface TalkCardRelated {
   /** Talk id, the same key `#t<id>` uses — the title is resolved from the cards
@@ -61,11 +62,13 @@ export function programmeOrder(data: TalksData): TalksTalk[] {
 
 export function buildTalkCards(
   data: TalksData,
-  lang: 'ru' | 'en' = 'ru',
+  lang: Locale = 'ru',
   overlay?: TalksOverlay,
   options: TalkCardOptions = {},
 ): TalkCardItem[] {
-  const isEn = lang === 'en';
+  // Theme labels exist in RU and EN only (see `TalksTheme`), so the FR card
+  // reads the EN label instead of a Cyrillic one.
+  const useEnLabels = lang !== 'ru';
   const themeById = new Map(data.themes.map((th) => [th.id, th]));
   const dayById = new Map(data.days.map((d) => [d.id, d]));
   const why = options.why ?? { track: '', room: '' };
@@ -86,7 +89,7 @@ export function buildTalkCards(
     themes: (talk.themes ?? []).flatMap((id) => {
       const theme = themeById.get(id);
       if (!theme) return [];
-      return [{ id, label: isEn ? theme.labelEn : theme.label }];
+      return [{ id, label: useEnLabels ? theme.labelEn : theme.label }];
     }),
     related: (options.related?.get(talk.id) ?? []).map((rel) => ({
       id: rel.id,
@@ -95,7 +98,7 @@ export function buildTalkCards(
             .slice(0, 2)
             .flatMap((id) => {
               const theme = themeById.get(id);
-              return theme ? [isEn ? theme.labelEn : theme.label] : [];
+              return theme ? [useEnLabels ? theme.labelEn : theme.label] : [];
             })
             .join(' · ')
         : rel.sameTrack

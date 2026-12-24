@@ -18,36 +18,34 @@
 // document, and the bar renders before the hero — a shared attribute would hand
 // the shader the bar's measurements.
 import { ICON } from '../lib/icons';
+import { localePrefix, pick, type Locale } from '../lib/i18n';
 import { withBase } from '../lib/path';
 
 interface Props {
-  lang?: 'ru' | 'en';
+  lang?: Locale;
 }
 const { lang = 'ru' } = Astro.props;
-const isEn = lang === 'en';
 
 const indexUrl = withBase('search-index.json');
-const explorerUrl = withBase(isEn ? 'en/explorer/' : 'explorer/');
+const explorerUrl = withBase(`${localePrefix(lang)}explorer/`);
 
-const t = isEn
-  ? {
-      clockLabel: 'Current time',
-      placeholder: 'Search projects, writing, glossary…',
-      placeholderShort: 'Search…',
-      empty: 'Nothing found',
-      all: 'All results',
-      found: 'Results',
-      searchLabel: 'Site search',
-    }
-  : {
-      clockLabel: 'Текущее время',
-      placeholder: 'Поиск по проектам, статьям, словарю…',
-      placeholderShort: 'Поиск…',
-      empty: 'Ничего не найдено',
-      all: 'Все результаты',
-      found: 'Найдено',
-      searchLabel: 'Поиск по сайту',
-    };
+const t = {
+  clockLabel: pick(lang, {
+    ru: 'Текущее время',
+    en: 'Current time',
+    fr: 'Heure actuelle',
+  }),
+  placeholder: pick(lang, {
+    ru: 'Поиск по проектам, статьям, словарю…',
+    en: 'Search projects, writing, glossary…',
+    fr: 'Rechercher dans les projets, articles, glossaire…',
+  }),
+  placeholderShort: pick(lang, { ru: 'Поиск…', en: 'Search…', fr: 'Rechercher…' }),
+  empty: pick(lang, { ru: 'Ничего не найдено', en: 'Nothing found', fr: 'Aucun résultat' }),
+  all: pick(lang, { ru: 'Все результаты', en: 'All results', fr: 'Tous les résultats' }),
+  found: pick(lang, { ru: 'Найдено', en: 'Results', fr: 'Résultats' }),
+  searchLabel: pick(lang, { ru: 'Поиск по сайту', en: 'Site search', fr: 'Recherche sur le site' }),
+};
 ---
 
 <div
@@ -59,12 +57,12 @@ const t = isEn
   data-empty={t.empty}
   data-all={t.all}
   data-found={t.found}
-  data-type-project={isEn ? 'Project' : 'Проект'}
-  data-type-post={isEn ? 'Post' : 'Запись'}
-  data-type-term={isEn ? 'Glossary' : 'Словарь'}
-  data-type-source={isEn ? 'Library' : 'Библиотека'}
-  data-type-part={isEn ? 'Module' : 'Модуль'}
-  data-type-topic={isEn ? 'Topic' : 'Тема'}
+  data-type-project={pick(lang, { ru: 'Проект', en: 'Project', fr: 'Projet' })}
+  data-type-post={pick(lang, { ru: 'Запись', en: 'Post', fr: 'Article' })}
+  data-type-term={pick(lang, { ru: 'Словарь', en: 'Glossary', fr: 'Glossaire' })}
+  data-type-source={pick(lang, { ru: 'Библиотека', en: 'Library', fr: 'Bibliothèque' })}
+  data-type-part={pick(lang, { ru: 'Модуль', en: 'Module', fr: 'Module' })}
+  data-type-topic={pick(lang, { ru: 'Тема', en: 'Topic', fr: 'Thème' })}
 >
   {/* Status line, not a display number: it says the page is live without
       spending the bar's row on it. Hidden below 768px, where the search field

@@ -33,9 +33,10 @@ import HeroShader from './HeroShader.astro';
 import HomeRpgMap from './HomeRpgMap.astro';
 import HomeBento from './HomeBento.astro';
 import HireMenu from './HireMenu.tsx';
+import type { Locale } from '../lib/i18n';
 
 interface Props {
-  lang?: 'ru' | 'en';
+  lang?: Locale;
 }
 const { lang = 'ru' } = Astro.props;
 

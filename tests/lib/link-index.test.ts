@@ -23,8 +23,16 @@ let indexes: Record<Locale, LinkIndex>;
 let entries: Record<Locale, LinkEntry[]>;
 
 beforeAll(() => {
-  indexes = { ru: buildLocaleIndex("ru"), en: buildLocaleIndex("en") };
-  entries = { ru: loadLocaleEntries("ru"), en: loadLocaleEntries("en") };
+  indexes = {
+    ru: buildLocaleIndex("ru"),
+    en: buildLocaleIndex("en"),
+    fr: buildLocaleIndex("fr"),
+  };
+  entries = {
+    ru: loadLocaleEntries("ru"),
+    en: loadLocaleEntries("en"),
+    fr: loadLocaleEntries("fr"),
+  };
 });
 
 const byLocale = (title: string, check: (locale: Locale, index: LinkIndex) => void) => {
@@ -137,7 +145,9 @@ describe("the gates can fail (mutation control)", () => {
 // Threshold sits ~0.02 below each measurement. It is a ratchet, not a target:
 // new content may add non-reciprocal links, but the authored graph may not
 // decay into a star of one-way links.
-const RECIPROCITY_FLOOR: Record<Locale, number> = { ru: 0.27, en: 0.27 };
+// The French graph is measured the same way; its floor is set after the first
+// measurement, so a later content change cannot quietly invert the ratchet.
+const RECIPROCITY_FLOOR: Record<Locale, number> = { ru: 0.27, en: 0.27, fr: 0.27 };
 
 byLocale("keeps the authored graph reciprocal", (locale, index) => {
   const { pairs, reciprocal } = pairStats(index);

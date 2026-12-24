@@ -10,6 +10,7 @@
 // Decoupled from astro:content via minimal structural interfaces so it stays
 // portable and testable (same pattern as lib/topics.ts).
 import { TOPICS, type Topic } from "./topics";
+import type { Locale } from "./i18n";
 
 export interface GraphNode {
   id: string;
@@ -104,18 +105,18 @@ export const GRAPH_SECTION_COLORS: Record<string, string> = {
  *  legend read «Root Projects Articles Topic». One map, so the server-rendered
  *  legend, the client's re-render on the colour switch and the no-JS index
  *  cannot word the same section three ways. */
-export const SECTION_LABELS: Record<string, { ru: string; en: string }> = {
-  root: { ru: 'Ядро', en: 'Core' },
-  projects: { ru: 'Проекты', en: 'Projects' },
-  articles: { ru: 'Статьи', en: 'Articles' },
-  glossary: { ru: 'Словарь', en: 'Glossary' },
-  topic: { ru: 'Темы', en: 'Topics' },
-  talks: { ru: 'Доклады', en: 'Talks' },
-  track: { ru: 'Треки', en: 'Tracks' },
-  theme: { ru: 'Темы докладов', en: 'Talk themes' },
+export const SECTION_LABELS: Record<string, Record<Locale, string>> = {
+  root: { ru: 'Ядро', en: 'Core', fr: 'Noyau' },
+  projects: { ru: 'Проекты', en: 'Projects', fr: 'Projets' },
+  articles: { ru: 'Статьи', en: 'Articles', fr: 'Articles' },
+  glossary: { ru: 'Словарь', en: 'Glossary', fr: 'Glossaire' },
+  topic: { ru: 'Темы', en: 'Topics', fr: 'Thèmes' },
+  talks: { ru: 'Доклады', en: 'Talks', fr: 'Conférences' },
+  track: { ru: 'Треки', en: 'Tracks', fr: 'Pistes' },
+  theme: { ru: 'Темы докладов', en: 'Talk themes', fr: 'Thèmes des conférences' },
 };
 
-export const labelForSection = (section: string, lang: 'ru' | 'en' = 'ru'): string =>
+export const labelForSection = (section: string, lang: Locale = 'ru'): string =>
   SECTION_LABELS[section]?.[lang] ?? section;
 
 /** Obsidian-style visual tokens, shared by the full graph and the per-project
@@ -411,7 +412,7 @@ const sharedSignalWeight = (n: number) => Math.min(1, 0.4 + 0.15 * n);
 /** Community labels keyed by a representative node id per cluster. Resolved at
  *  build time by finding which representative each community contains, so labels
  *  survive community renumbering when content changes. Fallback: `#<id>`. */
-const COMMUNITY_LABELS: Record<'ru' | 'en', [string, string][]> = {
+const COMMUNITY_LABELS: Record<Locale, [string, string][]> = {
   ru: [
     // Cores are isolated in the community graph (their edges are excluded from
     // clustering), so each is its own singleton community — label them.
@@ -432,6 +433,16 @@ const COMMUNITY_LABELS: Record<'ru' | 'en', [string, string][]> = {
     ['p:sql', 'Analytics toolkit'],
     ['p:site', 'Portfolio & site'],
     ['p:volta', 'Experiments & Volta loop'],
+  ],
+  fr: [
+    ['core:me', 'Noyau'],
+    ['core:projects', 'Projets'],
+    ['core:posts', 'Articles'],
+    ['core:glossary', 'Glossaire'],
+    ['p:bot', 'Automatisation'],
+    ['p:sql', 'Boîte à outils analytique'],
+    ['p:site', 'Portfolio et site'],
+    ['p:volta', 'Expérimentations et boucle Volta'],
   ],
 };
 
@@ -537,7 +548,7 @@ export function buildGraph(opts: {
   posts: PostLike[];
   parts: PartLike[];
   topics?: Topic[];
-  lang?: "ru" | "en";
+  lang?: Locale;
   /** Glossary terms for this locale (`glossary` / `glossary-en` collections).
    *  Optional — graphs built without it (project mini-graphs, older callers)
    *  simply contain no term nodes. */
@@ -581,14 +592,18 @@ export function buildGraph(opts: {
     links.push({ source: a, target: b, weight, type });
   };
 
-  const localePrefix = lang === "en" ? "en/" : "";
+  const localePrefix = lang === "ru" ? "" : `${lang}/`;
+  /** Two labels are the same word in EN and FR ("Articles"), so the branch is
+   *  "Russian or not" rather than a third table. */
+  const label = (ru: string, en: string, fr: string) =>
+    lang === "ru" ? ru : lang === "fr" ? fr : en;
 
   // Node pass.
   // The single root — the person. It owns the one center the radial index
   // layout pins; the type hubs hang off it on the first ring.
   addNode({
     id: ROOT_ID,
-    label: lang === "en" ? "Nikita Boyarkin" : "Никита Бояркин",
+    label: label("Никита Бояркин", "Nikita Boyarkin", "Nikita Boyarkin"),
     group: "root",
     section: "root",
     url: `${localePrefix}about/`,
@@ -599,14 +614,14 @@ export function buildGraph(opts: {
   // core in the force layout.
   addNode({
     id: "core:projects",
-    label: lang === "en" ? "Projects" : "Проекты",
+    label: label("Проекты", "Projects", "Projets"),
     group: "projects",
     section: "projects",
     url: `${localePrefix}projects/`,
   });
   addNode({
     id: "core:posts",
-    label: lang === "en" ? "Articles" : "Статьи",
+    label: label("Статьи", "Articles", "Articles"),
     group: "articles",
     section: "articles",
     url: `${localePrefix}writing/`,
@@ -616,7 +631,7 @@ export function buildGraph(opts: {
   if (glossary.length > 0) {
     addNode({
       id: "core:glossary",
-      label: lang === "en" ? "Glossary" : "Словарь",
+      label: label("Словарь", "Glossary", "Glossaire"),
       group: "glossary",
       section: "glossary",
       url: `${localePrefix}glossary/`,
@@ -668,7 +683,9 @@ export function buildGraph(opts: {
   for (const t of topics) {
     addNode({
       id: `topic:${t.key}`,
-      label: lang === "en" ? t.key : t.label,
+      // Topics have RU-only pages: every non-RU graph shows the topic key,
+      // which is the English word a reader will find on the target page.
+      label: lang === "ru" ? t.label : t.key,
       group: "topic",
       section: "topic",
       // Topics have no EN pages (they are RU-only, src/pages/topics/[tag].astro),

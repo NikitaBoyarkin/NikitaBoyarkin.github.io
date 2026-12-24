@@ -5,6 +5,8 @@
 // load 25 documents at once. The board opens on its own URL (the one its own
 // canonical points at) and, where the project frontmatter says which case it
 // belongs to, the card carries the way back to that case.
+import { pick, type Locale } from '../lib/i18n';
+
 interface Props {
   href: string;
   title: string;
@@ -12,15 +14,16 @@ interface Props {
   caseHref?: string;
   caseTitle?: string;
   trackLabel?: string;
-  lang?: 'ru' | 'en';
+  lang?: Locale;
 }
 
 const { href, title, description, caseHref, caseTitle, trackLabel, lang = 'ru' } = Astro.props;
-const isEn = lang === 'en';
 
-const t = isEn
-  ? { open: 'Open board', case: 'Case study', opensIn: 'opens in a new tab' }
-  : { open: 'Открыть доску', case: 'Кейс', opensIn: 'откроется в новой вкладке' };
+const t = pick(lang, {
+  ru: { open: 'Открыть доску', case: 'Кейс', opensIn: 'откроется в новой вкладке' },
+  en: { open: 'Open board', case: 'Case study', opensIn: 'opens in a new tab' },
+  fr: { open: 'Ouvrir le tableau', case: 'Étude de cas', opensIn: 's’ouvre dans un nouvel onglet' },
+});
 ---
 
 <article class="demo-card reveal">

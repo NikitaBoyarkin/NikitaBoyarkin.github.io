@@ -9,12 +9,13 @@
 // rule would silently restyle it from here.
 import SectionCard from './SectionCard.astro';
 import { withBase } from '../lib/path';
+import type { Locale } from '../lib/i18n';
 import { SECTIONS, type SectionDef, type SectionKey } from '../lib/sections';
 
 interface Props {
   /** Registry keys, in display order. Unknown keys are dropped silently. */
   keys: readonly SectionKey[];
-  lang?: 'ru' | 'en';
+  lang?: Locale;
 }
 const { keys, lang = 'ru' } = Astro.props;
 

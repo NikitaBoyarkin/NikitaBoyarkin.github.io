@@ -1,6 +1,7 @@
 ---
 import { withBase } from '../lib/path';
 import type { StarPreview } from '../lib/projects';
+import { pick, type Locale } from '../lib/i18n';
 import ArrowMorph from './ArrowMorph.astro';
 import StarBlock from './StarBlock.astro';
 
@@ -24,7 +25,7 @@ interface Props {
   demo?: string;
   private?: boolean;
   linkPrefix?: string;
-  lang?: 'ru' | 'en';
+  lang?: Locale;
   /** Track key — the board's filter scope and the bound of a reorder drag. */
   track?: string;
   /** Localized track name, printed as the card's eyebrow badge. */
@@ -63,7 +64,6 @@ interface Props {
 }
 
 const { slug, title, description, image, star, impact, tools, github, demo, private: isPrivate = false, linkPrefix = '', lang = 'ru', track, trackLabel, sphere, date, draggable = false, compact = false, priority = false, starPreview = 'result', dataset = 'synthetic' } = Astro.props;
-const isEn = lang === 'en';
 const impactText = impact?.join(', ');
 // The compact (board) card shows the first few tools and counts the rest, so
 // the chip row is one line tall; the project page lists them all. Two, not
@@ -73,18 +73,35 @@ const TOOL_LIMIT = 2;
 const shownTools = compact && tools && tools.length > TOOL_LIMIT ? tools.slice(0, TOOL_LIMIT) : tools;
 const hiddenTools = tools && shownTools ? tools.length - shownTools.length : 0;
 const i18n = {
-  impact: isEn ? 'Impact' : 'Эффект',
-  view: isEn ? 'View Project' : 'Открыть проект',
-  demo: isEn ? 'Live demo' : 'Демо',
+  impact: pick(lang, { ru: 'Эффект', en: 'Impact', fr: 'Effet' }),
+  view: pick(lang, { ru: 'Открыть проект', en: 'View Project', fr: 'Voir le projet' }),
+  demo: pick(lang, { ru: 'Демо', en: 'Live demo', fr: 'Démo' }),
   // Names the ↗ arrow on the target="_blank" links: without it the new-tab
   // behaviour is a visual-only cue (WCAG 3.2.5).
-  newTab: isEn ? 'opens in a new tab' : 'открывается в новой вкладке',
-  privateNote: isEn ? 'Repo is private — available on request' : 'Репозиторий приватный — доступ по запросу',
+  newTab: pick(lang, {
+    ru: 'открывается в новой вкладке',
+    en: 'opens in a new tab',
+    fr: 's\u2019ouvre dans un nouvel onglet',
+  }),
+  privateNote: pick(lang, {
+    ru: 'Репозиторий приватный — доступ по запросу',
+    en: 'Repo is private — available on request',
+    fr: 'Dépôt privé — disponible sur demande',
+  }),
   // The badge answers the question a hiring manager asks about every number on
   // this site, before they ask it: is this real or made up? «Real data» is the
   // claim; the full provenance is one click away on the case page.
-  datasetReal: isEn ? 'Real data' : 'Реальные данные',
-  datasetMixed: isEn ? 'Real + synthetic' : 'Реальные + синтетика',
+  datasetReal: pick(lang, { ru: 'Реальные данные', en: 'Real data', fr: 'Données réelles' }),
+  datasetMixed: pick(lang, {
+    ru: 'Реальные + синтетика',
+    en: 'Real + synthetic',
+    fr: 'Réelles + synthétiques',
+  }),
+  reorderHint: pick(lang, {
+    ru: ' — перемещение стрелками ↑/↓',
+    en: ' — reorder with Arrow Up/Down',
+    fr: ' — réordonner avec les flèches ↑/↓',
+  }),
 };
 const datasetLabel = dataset === 'real' ? i18n.datasetReal : dataset === 'mixed' ? i18n.datasetMixed : null;
 ---
@@ -93,7 +110,7 @@ const datasetLabel = dataset === 'real' ? i18n.datasetReal : dataset === 'mixed'
   <span class="project-grip" aria-hidden="true"><span></span><span></span><span></span></span>
   {draggable && (
     <span class="visually-hidden">
-      {isEn ? ' — reorder with Arrow Up/Down' : ' — перемещение стрелками ↑/↓'}
+      {i18n.reorderHint}
     </span>
   )}
   {image && (

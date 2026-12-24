@@ -1,0 +1,19 @@
+---
+// FR twin of /talks/. Same board component, same anchors — only the overlay and
+// the chrome copy change.
+import Base from '../../layouts/Base.astro';
+import TalksBoard from '../../components/TalksBoard.astro';
+import { withBase } from '../../lib/path';
+---
+
+<Base
+  title="Graphe des conférences Matemarketing 2026 | Nikita Boyarkin"
+  description="91 conférences, 11 pistes, 11 thèmes : comment le programme Matemarketing 2026 s'organise en graphe."
+  canonical={withBase('fr/talks/')}
+  alternates={{ ru: withBase('talks/'), en: withBase('en/talks/'), fr: withBase('fr/talks/') }}
+  activeNav="graph"
+  lang="fr"
+  bleed
+>
+  <TalksBoard lang="fr" />
+</Base>

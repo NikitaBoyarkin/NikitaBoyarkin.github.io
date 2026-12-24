@@ -4,16 +4,17 @@
 // two different designs.
 import Icon from './Icon.astro';
 import { withBase } from '../lib/path';
+import { pick, type Locale } from '../lib/i18n';
 import { sectionOgPath, type SectionDef } from '../lib/sections';
 
 interface Props {
   section: SectionDef;
   /** Locale-resolved, `withBase`-prefixed destination — the page owns that. */
   href: string;
-  lang?: 'ru' | 'en';
+  lang?: Locale;
 }
 const { section, href, lang = 'ru' } = Astro.props;
-const open = lang === 'en' ? 'Open →' : 'Открыть →';
+const open = pick(lang, { ru: 'Открыть →', en: 'Open →', fr: 'Ouvrir →' });
 ---
 
 <li class="section-card-item">

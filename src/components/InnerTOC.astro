@@ -1,26 +1,27 @@
 ---
+import { pick, type Locale } from '../lib/i18n';
+
 interface Props {
   selector?: string;
-  lang?: 'ru' | 'en';
+  lang?: Locale;
   /** Start collapsed. An explicit hide/show choice still wins on later visits. */
   defaultHidden?: boolean;
 }
 
 const { selector = '#project-content', lang = 'ru', defaultHidden = false } = Astro.props;
-const isEn = lang === 'en';
 ---
 
-<aside id="inner-toc" aria-label={isEn ? 'Table of contents' : 'Содержание'} data-pagefind-ignore>
+<aside id="inner-toc" aria-label={pick(lang, { ru: 'Содержание', en: 'Table of contents', fr: 'Table des matières' })} data-pagefind-ignore>
   <div class="toc-head">
-    <div class="toc-title">{isEn ? 'On this page' : 'На этой странице'}</div>
+    <div class="toc-title">{pick(lang, { ru: 'На этой странице', en: 'On this page', fr: 'Sur cette page' })}</div>
     <button type="button" id="toc-hide" class="toc-toggle" aria-controls="inner-toc" aria-expanded={defaultHidden ? 'false' : 'true'}>
-      {isEn ? 'Hide' : 'Скрыть'}
+      {pick(lang, { ru: 'Скрыть', en: 'Hide', fr: 'Masquer' })}
     </button>
   </div>
   <ul id="inner-toc-list"></ul>
 </aside>
-<button type="button" id="toc-restore" class="toc-restore" aria-controls="inner-toc" aria-label={isEn ? 'Show on this page' : 'Показать содержание'}>
-  {isEn ? 'Contents' : 'Содержание'}
+<button type="button" id="toc-restore" class="toc-restore" aria-controls="inner-toc" aria-label={pick(lang, { ru: 'Показать содержание', en: 'Show on this page', fr: 'Afficher la table des matières' })}>
+  {pick(lang, { ru: 'Содержание', en: 'Contents', fr: 'Sommaire' })}
 </button>
 
 <script is:inline define:vars={{ selector, defaultHidden }}>

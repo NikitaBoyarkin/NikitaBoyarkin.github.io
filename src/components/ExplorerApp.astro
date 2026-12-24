@@ -33,19 +33,23 @@ import {
   type FacetKey,
 } from '../lib/explorer';
 import { withBase } from '../lib/path';
+import { pick, type Locale } from '../lib/i18n';
 import Icon from './Icon.astro';
 import ExplorerFacets from './ExplorerFacets.astro';
 import ExplorerRelations from './ExplorerRelations.astro';
 
 interface Props {
   index: ExplorerIndex;
-  lang?: 'ru' | 'en';
+  lang?: Locale;
   /** Page scope — `{ locales: ['ru'] }` on /explorer/, `['en']` on /en/explorer/. */
   defaults?: Partial<ExplorerState>;
 }
 
 const { index, lang = 'ru', defaults = {} } = Astro.props;
-const isEn = lang === 'en';
+
+/* `lib/explorer.ts` now carries a French label for every kind, sort key, facet
+   and relation, so the server and the island both read `lang` directly — no
+   second "library language" narrowing is left to drift. */
 
 /** Rows the no-JS shell ships. Matches the contract's "first ~50". */
 const SSR_ROWS = 50;
@@ -85,19 +89,49 @@ const activeMap: Partial<Record<FacetKey, string[]>> = {
 
 // `{token}` templates, so the island formats the same strings the shell does.
 const i18n = {
-  queryLabel: isEn ? 'Search across all content' : 'Поиск по всему контенту',
-  placeholder: isEn ? 'Retention, SQL, cohort…' : 'retention, SQL, когорта…',
-  sortLabel: isEn ? 'Sort' : 'Сортировка',
-  dirAsc: isEn ? 'Sort direction: ascending' : 'Направление сортировки: по возрастанию',
-  dirDesc: isEn ? 'Sort direction: descending' : 'Направление сортировки: по убыванию',
-  reset: isEn ? 'Reset ({n})' : 'Сбросить ({n})',
-  count: isEn ? 'showing {shown} of {total} · in {ms} ms' : 'показано {shown} из {total} · за {ms} мс',
-  capped: isEn ? 'Showing the first {cap} of {shown}' : 'Показано первые {cap} из {shown}',
-  empty: isEn
-    ? 'Nothing matched. Clear a filter or change the query.'
-    : 'Ничего не нашлось. Сбросьте часть фильтров или измените запрос.',
-  connections: isEn ? '{n} connections' : 'связей: {n}',
-  resultsLabel: isEn ? 'Explorer results' : 'Результаты обзора',
+  queryLabel: pick(lang, {
+    ru: 'Поиск по всему контенту',
+    en: 'Search across all content',
+    fr: 'Rechercher dans tout le contenu',
+  }),
+  placeholder: pick(lang, {
+    ru: 'retention, SQL, когорта…',
+    en: 'Retention, SQL, cohort…',
+    fr: 'Rétention, SQL, cohorte…',
+  }),
+  sortLabel: pick(lang, { ru: 'Сортировка', en: 'Sort', fr: 'Tri' }),
+  dirAsc: pick(lang, {
+    ru: 'Направление сортировки: по возрастанию',
+    en: 'Sort direction: ascending',
+    fr: 'Sens du tri\u00A0: croissant',
+  }),
+  dirDesc: pick(lang, {
+    ru: 'Направление сортировки: по убыванию',
+    en: 'Sort direction: descending',
+    fr: 'Sens du tri\u00A0: décroissant',
+  }),
+  reset: pick(lang, { ru: 'Сбросить ({n})', en: 'Reset ({n})', fr: 'Réinitialiser ({n})' }),
+  count: pick(lang, {
+    ru: 'показано {shown} из {total} · за {ms} мс',
+    en: 'showing {shown} of {total} · in {ms} ms',
+    fr: 'affichés {shown} sur {total} · en {ms} ms',
+  }),
+  capped: pick(lang, {
+    ru: 'Показано первые {cap} из {shown}',
+    en: 'Showing the first {cap} of {shown}',
+    fr: 'Affichage des {cap} premiers sur {shown}',
+  }),
+  empty: pick(lang, {
+    ru: 'Ничего не нашлось. Сбросьте часть фильтров или измените запрос.',
+    en: 'Nothing matched. Clear a filter or change the query.',
+    fr: 'Aucun résultat. Retirez un filtre ou changez la requête.',
+  }),
+  connections: pick(lang, { ru: 'связей: {n}', en: '{n} connections', fr: 'liens\u00A0: {n}' }),
+  resultsLabel: pick(lang, {
+    ru: 'Результаты обзора',
+    en: 'Explorer results',
+    fr: 'Résultats de l’explorateur',
+  }),
 };
 
 const fill = (template: string, values: Record<string, string | number>): string =>
@@ -251,7 +285,9 @@ const dirGlyph = pageDefaults.dir === 'asc' ? '↑' : '↓';
     const defaults: Partial<ExplorerState> = JSON.parse(root.dataset.xpDefaults || "{}");
     const t: Record<string, string> = JSON.parse(root.dataset.xpI18n || "{}");
     const indexUrl = root.dataset.xpIndexUrl || "";
-    const lang: "ru" | "en" = document.documentElement.lang === "en" ? "en" : "ru";
+    // FR must not be read as RU — its facet labels and its `<html lang>` differ.
+    const htmlLang = document.documentElement.lang;
+    const lang = htmlLang === "en" || htmlLang === "fr" ? htmlLang : "ru";
     // Hover-driven relations are a pointer affordance; on touch they would
     // appear on the first tap's incidental mouseover and fight the link.
     const hoverCapable = window.matchMedia?.("(hover: hover)")?.matches ?? false;

@@ -18,40 +18,47 @@ import { CATALOG_STATUS, isCatalogEntry, toCatalogBook, type CatalogBook } from 
 import { relatedBooks, type LibraryBookLike, type RelatedBundle } from './library-related';
 import type { SourceKind, SourceStatus } from './source';
 import { slugOf } from './slug';
+import type { Locale } from './i18n';
 
 export { slugOf };
 
-export type Lang = 'ru' | 'en';
+export type Lang = Locale;
 
 /** Both collections share `bookSchema`, so the entry shapes are identical and
  *  the only difference is the `collection` literal. */
 export type SourceEntry = CollectionEntry<'library'>;
 
+/** The locale's URL prefix — the ONE place the shelf authors one, so a fourth
+ *  locale cannot land in the right tree on one link and the wrong tree on the
+ *  next. RU lives at the root. */
+const shelfPrefix = (lang: Lang): string => (lang === 'ru' ? '' : `${lang}/`);
+
 /** The source's own page, inside the reader's locale. */
 export function sourceHref(lang: Lang, id: string): string {
-  return withBase(`${lang === 'en' ? 'en/' : ''}library/${slugOf(id)}/`);
+  return withBase(`${shelfPrefix(lang)}library/${slugOf(id)}/`);
 }
 
 /** The shelf index for a locale. */
 export function shelfHref(lang: Lang): string {
-  return withBase(lang === 'en' ? 'en/library/' : 'library/');
+  return withBase(`${shelfPrefix(lang)}library/`);
 }
 
 export const KIND_LABELS: Record<Lang, Record<SourceKind, string>> = {
   ru: { book: 'Книга', course: 'Курс', paper: 'Статья', talk: 'Доклад' },
   en: { book: 'Book', course: 'Course', paper: 'Paper', talk: 'Talk' },
+  fr: { book: 'Livre', course: 'Cours', paper: 'Article', talk: 'Conférence' },
 };
 
 export const STATUS_LABELS: Record<Lang, Record<SourceStatus, string>> = {
   ru: { reading: 'Читаю', reference: 'Справочник', done: 'Прочитано', shelf: 'На полке' },
   en: { reading: 'Reading', reference: 'Reference', done: 'Read', shelf: 'On the shelf' },
+  fr: { reading: 'En cours', reference: 'Référence', done: 'Lu', shelf: 'Sur l’étagère' },
 };
 
 export async function loadSources(lang: Lang): Promise<SourceEntry[]> {
-  const shelf =
-    lang === 'en'
-      ? await getCollection('library-en', (s) => !s.data.draft)
-      : await getCollection('library', (s) => !s.data.draft);
+  const collection =
+    lang === 'ru' ? 'library' : lang === 'fr' ? 'library-fr' : 'library-en';
+  const shelf = await getCollection(collection, (s) => !s.data.draft);
   return [...(shelf as unknown as SourceEntry[])].sort(
     (a, b) => a.data.order - b.data.order
   );
@@ -126,14 +133,16 @@ type ProjectEntry = CollectionEntry<'projects'>;
  *  cannot claim a project that does not claim it back. Ordered by the board's
  *  canonical `PROJECT_ORDER`, not by the id the glob happens to return. */
 export async function loadAppliedIn(lang: Lang, slug: string): Promise<AppliedIn[]> {
-  const projects =
-    lang === 'en'
-      ? await getCollection('projects-en', (p) => !p.data.draft)
-      : await getCollection('projects', (p) => !p.data.draft);
+  // The same locale→collection map `loadSources` uses. A `fr` page that fell
+  // through to the RU collection would link a French reader back into the
+  // Russian tree, and the block renders under the book's own page.
+  const collection =
+    lang === 'ru' ? 'projects' : lang === 'fr' ? 'projects-fr' : 'projects-en';
+  const projects = await getCollection(collection, (p) => !p.data.draft);
   return sortByProjectOrder(projects as unknown as ProjectEntry[])
     .filter((p) => p.data.sources.includes(slug))
     .map((p) => ({
       title: p.data.title,
-      href: withBase(`${lang === 'en' ? 'en/' : ''}projects/${slugOf(p.id)}/`),
+      href: withBase(`${shelfPrefix(lang)}projects/${slugOf(p.id)}/`),
     }));
 }

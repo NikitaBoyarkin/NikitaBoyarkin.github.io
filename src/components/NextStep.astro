@@ -15,10 +15,11 @@
 // `surface` is what makes the event readable: «дочитал кейс и ушёл в контакт»
 // must stay separable from a click in the header or the footer.
 import { withBase } from '../lib/path';
+import { pick, type Locale } from '../lib/i18n';
 import Icon from './Icon.astro';
 
 export interface Props {
-  lang: 'ru' | 'en';
+  lang: Locale;
   surface:
     | 'case_next_step'
     | 'post_next_step'
@@ -58,29 +59,59 @@ const {
 const isEn = lang === 'en';
 const href = withBase(isEn ? 'en/contact/' : 'contact/');
 
-const copy = {
-  case: {
-    title: isEn ? 'Want an analyst who works like this?' : 'Нужен аналитик, который так работает?',
-    text: isEn
-      ? 'Tell me the role and the problems in it — I reply within a day. Need this reasoning applied to your data rather than a hire? That works too.'
-      : 'Напишите, что за роль и какие в ней задачи — отвечу в течение дня. Нужен разбор на ваших данных, а не найм? Это тоже сюда.',
-    cta: isEn ? 'Send a request' : 'Оставить запрос',
+const copy = pick(lang, {
+  ru: {
+    case: {
+      title: 'Нужен аналитик, который так работает?',
+      text: 'Напишите, что за роль и какие в ней задачи — отвечу в течение дня. Нужен разбор на ваших данных, а не найм? Это тоже сюда.',
+      cta: 'Оставить запрос',
+    },
+    catalog: {
+      title: 'Не нашли подходящий кейс?',
+      text: 'Расскажите задачу — подскажу, какой разбор ближе, и вернусь с планом: какие данные нужны, что проверяем и за какой срок.',
+      cta: 'Обсудить задачу',
+    },
+    writing: {
+      title: 'Не нашли нужный разбор?',
+      text: 'Скажите, какой вопрос разбираете, — отвечу, есть ли разбор по нему, и в любом случае отвечу по существу.',
+      cta: 'Задать вопрос',
+    },
   },
-  catalog: {
-    title: isEn ? 'No case matches your task?' : 'Не нашли подходящий кейс?',
-    text: isEn
-      ? "Tell me the task — I'll point to the closest case and come back with a plan: what data it needs, what we test, and how long it takes."
-      : 'Расскажите задачу — подскажу, какой разбор ближе, и вернусь с планом: какие данные нужны, что проверяем и за какой срок.',
-    cta: isEn ? 'Discuss a task' : 'Обсудить задачу',
+  en: {
+    case: {
+      title: 'Want an analyst who works like this?',
+      text: 'Tell me the role and the problems in it — I reply within a day. Need this reasoning applied to your data rather than a hire? That works too.',
+      cta: 'Send a request',
+    },
+    catalog: {
+      title: 'No case matches your task?',
+      text: "Tell me the task — I'll point to the closest case and come back with a plan: what data it needs, what we test, and how long it takes.",
+      cta: 'Discuss a task',
+    },
+    writing: {
+      title: "Your question isn't covered here?",
+      text: "Tell me what you're working through — I'll say whether there is a write-up on it, and answer the question itself either way.",
+      cta: 'Ask a question',
+    },
   },
-  writing: {
-    title: isEn ? "Your question isn't covered here?" : 'Не нашли нужный разбор?',
-    text: isEn
-      ? "Tell me what you're working through — I'll say whether there is a write-up on it, and answer the question itself either way."
-      : 'Скажите, какой вопрос разбираете, — отвечу, есть ли разбор по нему, и в любом случае отвечу по существу.',
-    cta: isEn ? 'Ask a question' : 'Задать вопрос',
+  fr: {
+    case: {
+      title: 'Vous cherchez un analyste qui travaille comme ça ?',
+      text: 'Dites-moi le poste et les problèmes qu’il comporte — je réponds sous un jour. Besoin de ce raisonnement sur vos données plutôt que d’une embauche ? C’est possible aussi.',
+      cta: 'Envoyer une demande',
+    },
+    catalog: {
+      title: 'Aucun cas ne correspond à votre sujet ?',
+      text: 'Décrivez la tâche — je vous indique le cas le plus proche et je reviens avec un plan : quelles données il faut, ce que l’on teste et en combien de temps.',
+      cta: 'Discuter d’une tâche',
+    },
+    writing: {
+      title: 'Votre question n’est pas traitée ici ?',
+      text: 'Dites-moi ce que vous creusez — je vous dirai s’il existe un article dessus, et je répondrai à la question dans tous les cas.',
+      cta: 'Poser une question',
+    },
   },
-}[variant];
+})[variant];
 
 const title = titleProp ?? copy.title;
 const text = textProp ?? copy.text;

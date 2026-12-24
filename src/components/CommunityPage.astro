@@ -9,28 +9,42 @@
  * not two near-duplicates that drift.
  */
 import Icon from './Icon.astro';
+import { pick, type Locale } from '../lib/i18n';
 import { withBase } from '../lib/path';
 
 interface Props {
-  lang?: 'ru' | 'en';
+  lang?: Locale;
 }
 
 const { lang = 'ru' } = Astro.props;
-const isEn = lang === 'en';
 
 const t = {
-  kicker: isEn ? 'Telegram community · EST. 2026' : 'Telegram-сообщество · EST. 2026',
-  lead: isEn
-    ? 'Let’s play. This is the NBxPlay chat on Telegram — open it and join.'
-    : 'Let’s play. Это чат NBxPlay в Telegram — открой и присоединяйся.',
-  cta: isEn ? 'Open in Telegram' : 'Открыть в Telegram',
-  note: isEn
-    ? 'The invite opens in Telegram. If the app is not installed, Telegram Web opens.'
-    : 'Приглашение открывается в Telegram. Если приложения нет — откроется Telegram Web.',
-  bannerAlt: isEn
-    ? 'NBxPlay banner: a pixel-art play button and the tagline Let’s play.'
-    : 'Баннер NBxPlay: пиксельная кнопка play и подпись «Let’s play».',
-  bannerLabel: isEn ? 'Open the NBxPlay community in Telegram' : 'Открыть сообщество NBxPlay в Telegram',
+  kicker: pick(lang, {
+    ru: 'Telegram-сообщество · EST. 2026',
+    en: 'Telegram community · EST. 2026',
+    fr: 'Communauté Telegram · EST. 2026',
+  }),
+  lead: pick(lang, {
+    ru: 'Let’s play. Это чат NBxPlay в Telegram — открой и присоединяйся.',
+    en: 'Let’s play. This is the NBxPlay chat on Telegram — open it and join.',
+    fr: 'Let’s play. C’est le chat NBxPlay sur Telegram — ouvrez-le et rejoignez-nous.',
+  }),
+  cta: pick(lang, { ru: 'Открыть в Telegram', en: 'Open in Telegram', fr: 'Ouvrir dans Telegram' }),
+  note: pick(lang, {
+    ru: 'Приглашение открывается в Telegram. Если приложения нет — откроется Telegram Web.',
+    en: 'The invite opens in Telegram. If the app is not installed, Telegram Web opens.',
+    fr: 'L’invitation s’ouvre dans Telegram. Si l’application n’est pas installée, c’est Telegram Web qui s’ouvre.',
+  }),
+  bannerAlt: pick(lang, {
+    ru: 'Баннер NBxPlay: пиксельная кнопка play и подпись «Let’s play».',
+    en: 'NBxPlay banner: a pixel-art play button and the tagline Let’s play.',
+    fr: 'Bannière NBxPlay\u00a0: un bouton play en pixel art et la signature «\u00a0Let’s play\u00a0».',
+  }),
+  bannerLabel: pick(lang, {
+    ru: 'Открыть сообщество NBxPlay в Telegram',
+    en: 'Open the NBxPlay community in Telegram',
+    fr: 'Ouvrir la communauté NBxPlay dans Telegram',
+  }),
 };
 
 const TG_URL = 'https://t.me/nbxplay';

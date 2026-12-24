@@ -10,6 +10,7 @@
 import type { TalksCopy } from '../lib/talks-copy';
 import type { RelatedTalk } from '../lib/talks-related';
 import type { TalksTalk } from '../lib/talks-graph';
+import type { Locale } from '../lib/i18n';
 
 interface Props {
   talks: TalksTalk[];
@@ -17,14 +18,13 @@ interface Props {
   related: Map<number, RelatedTalk[]>;
   talkById: Map<number, TalksTalk>;
   copy: TalksCopy;
-  lang: 'ru' | 'en';
+  lang: Locale;
   href: (hash: string) => string;
   titleOf: (talk: { id: number; title: string }) => string;
   themeLabel: (id: string) => string;
 }
 
 const { talks, related, talkById, copy, lang, href, titleOf, themeLabel } = Astro.props as Props;
-const isEn = lang === 'en';
 
 // Two rarest themes at most: `sharedThemes` is sorted rarest-first, and a pair
 // can share four tags (AI, product, data, HR) — printing all of them turns the
@@ -49,9 +49,9 @@ const relatedWhy = (rel: RelatedTalk) =>
       </p>
       {talk.short && (
         /* The source project translates only titles and track names, so on the
-           EN page the blurb is the RU original: declare its language rather
-           than let a screen reader read Cyrillic in an English voice. */
-        <p class="talks-short" lang={isEn ? 'ru' : undefined}>
+           EN and FR pages the blurb is the RU original: declare its language
+           rather than let a screen reader read Cyrillic in another voice. */
+        <p class="talks-short" lang={lang !== 'ru' ? 'ru' : undefined}>
           {talk.short}
         </p>
       )}

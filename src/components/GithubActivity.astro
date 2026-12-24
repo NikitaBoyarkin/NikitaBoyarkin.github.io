@@ -6,10 +6,12 @@
 // native ChartCard components, so theme, i18n and a11y are inherited. When the
 // payload is missing the section renders nothing.
 import { loadGithubActivity } from '../lib/github-activity';
+import { localizedText } from '../lib/charts';
+import { pick, type Locale } from '../lib/i18n';
 import ChartCard from './charts/ChartCard.astro';
 
 interface Props {
-  lang?: 'ru' | 'en';
+  lang?: Locale;
 }
 const { lang = 'ru' } = Astro.props;
 const isEn = lang === 'en';
@@ -19,12 +21,42 @@ const number = new Intl.NumberFormat(isEn ? 'en-US' : 'ru-RU');
 
 const stats = data
   ? [
-      { value: number.format(data.stats.contributions), label: isEn ? 'contributions this year' : 'вкладов за год' },
-      { value: number.format(data.stats.publicRepos), label: isEn ? 'public repos' : 'публичных репо' },
-      { value: number.format(data.stats.followers), label: isEn ? 'followers' : 'подписчиков' },
-      { value: number.format(data.stats.currentStreak), label: isEn ? 'current streak (days)' : 'текущий стрик, дней' },
-      { value: number.format(data.stats.longestStreak), label: isEn ? 'longest streak (days)' : 'макс. стрик, дней' },
-      { value: String(data.stats.activeSince), label: isEn ? 'on GitHub since' : 'на GitHub с' },
+      {
+        value: number.format(data.stats.contributions),
+        label: pick(lang, {
+          ru: 'вкладов за год',
+          en: 'contributions this year',
+          fr: 'contributions cette année',
+        }),
+      },
+      {
+        value: number.format(data.stats.publicRepos),
+        label: pick(lang, { ru: 'публичных репо', en: 'public repos', fr: 'dépôts publics' }),
+      },
+      {
+        value: number.format(data.stats.followers),
+        label: pick(lang, { ru: 'подписчиков', en: 'followers', fr: 'abonnés' }),
+      },
+      {
+        value: number.format(data.stats.currentStreak),
+        label: pick(lang, {
+          ru: 'текущий стрик, дней',
+          en: 'current streak (days)',
+          fr: 'série en cours (jours)',
+        }),
+      },
+      {
+        value: number.format(data.stats.longestStreak),
+        label: pick(lang, {
+          ru: 'макс. стрик, дней',
+          en: 'longest streak (days)',
+          fr: 'plus longue série (jours)',
+        }),
+      },
+      {
+        value: String(data.stats.activeSince),
+        label: pick(lang, { ru: 'на GitHub с', en: 'on GitHub since', fr: 'sur GitHub depuis' }),
+      },
     ]
   : [];
 ---
@@ -33,13 +65,13 @@ const stats = data
   data && (
     <div class="github-activity">
       <h2 id="activity" data-analytics-section="activity">
-        {isEn ? 'GitHub activity' : 'Активность на GitHub'}
+        {pick(lang, { ru: 'Активность на GitHub', en: 'GitHub activity', fr: 'Activité sur GitHub' })}
       </h2>
       <p class="gh-source">
-        {isEn ? 'Source' : 'Источник'}: {data.source}
+        {pick(lang, { ru: 'Источник', en: 'Source', fr: 'Source' })}: {data.source}
       </p>
 
-      <dl class="gh-stats" aria-label={isEn ? 'GitHub summary' : 'Сводка GitHub'}>
+      <dl class="gh-stats" aria-label={pick(lang, { ru: 'Сводка GitHub', en: 'GitHub summary', fr: 'Résumé GitHub' })}>
         {stats.map((s) => (
           <div class="gh-stat">
             <dt class="gh-stat-label">{s.label}</dt>
@@ -51,15 +83,17 @@ const stats = data
       {/* The 25k contributions figure is real, but ~all of it is CI. An
           unexplained 25k reads as fraud, not as engineering culture. */}
       <p class="gh-note">
-        {isEn
-          ? 'Some of these are automated: daily data generation, site builds and checks, snapshot syncs. Code, analysis and writing are manual.'
-          : 'Часть вкладов — автоматизация: ежедневная генерация данных, сборки и проверки сайта, синхронизация снапшотов. Вручную — код, анализ и тексты.'}
+        {pick(lang, {
+          ru: 'Часть вкладов — автоматизация: ежедневная генерация данных, сборки и проверки сайта, синхронизация снапшотов. Вручную — код, анализ и тексты.',
+          en: 'Some of these are automated: daily data generation, site builds and checks, snapshot syncs. Code, analysis and writing are manual.',
+          fr: 'Une partie est automatisée : génération quotidienne des données, builds et vérifications du site, synchronisation des instantanés. Le code, l’analyse et les textes sont manuels.',
+        })}
       </p>
 
       <div class="gh-charts">
         {data.charts.map((chart, i) => (
           <details class="gh-chart" open={i === 0}>
-            <summary class="gh-chart-summary">{chart.title[lang]}</summary>
+            <summary class="gh-chart-summary">{localizedText(chart.title, lang)}</summary>
             <ChartCard chart={chart} lang={lang} />
           </details>
         ))}

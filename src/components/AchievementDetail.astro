@@ -2,6 +2,7 @@
 /** One certificate page. Locale-aware and shared by the RU/EN [slug] routes. */
 import SkillIcon from './SkillIcon.astro';
 import { formatDate } from '../lib/date';
+import { pick } from '../lib/i18n';
 import { certificateHref, certificatePreviewHref, type Lang } from '../lib/achievements';
 
 interface Props {
@@ -33,14 +34,13 @@ const {
   prev,
   next,
 } = Astro.props;
-const isEn = lang === 'en';
 const pdf = certificateHref(certificate);
 const preview = certificatePreviewHref(certificate);
 ---
 
 <article class="container achievement-detail">
   <a class="achievement-back" href={backHref}>
-    {isEn ? '← All achievements' : '← Все достижения'}
+    {pick(lang, { ru: '← Все достижения', en: '← All achievements', fr: '← Toutes les distinctions' })}
   </a>
   <header class="achievement-head">
     <p class="achievement-issuer">{issuer}</p>
@@ -48,14 +48,18 @@ const preview = certificatePreviewHref(certificate);
     <p class="achievement-meta">
       <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date, lang)}</time>
       <span aria-hidden="true"> · </span>
-      {isEn ? 'Certificate' : 'Сертификат'}
+      {pick(lang, { ru: 'Сертификат', en: 'Certificate', fr: 'Certificat' })}
     </p>
   </header>
   <p class="achievement-lead">{description}</p>
 
   <section class="achievement-skills" aria-labelledby="achievement-skills-title">
     <h2 class="achievement-section-title" id="achievement-skills-title">
-      {isEn ? 'Skills used' : 'Навыки, которые я использовал'}
+      {pick(lang, {
+        ru: 'Навыки, которые я использовал',
+        en: 'Skills used',
+        fr: 'Compétences mobilisées',
+      })}
     </h2>
     <ul class="achievement-skill-list">
       {skills.map((skill) => (
@@ -71,7 +75,7 @@ const preview = certificatePreviewHref(certificate);
 
   <section class="achievement-certificate" aria-labelledby="achievement-pdf-title">
     <h2 class="achievement-section-title" id="achievement-pdf-title">
-      {isEn ? 'Original certificate' : 'Оригинал сертификата'}
+      {pick(lang, { ru: 'Оригинал сертификата', en: 'Original certificate', fr: 'Certificat original' })}
     </h2>
     {/* An `<object data="…pdf">` looked like a working preview in the markup
         but Chromium showed only its fallback text in a 800px empty box. The
@@ -86,23 +90,46 @@ const preview = certificatePreviewHref(certificate);
         height={previewHeight}
         loading="lazy"
         decoding="async"
-        alt={isEn ? `${title} certificate, first page` : `Сертификат «${title}», первая страница`}
+        alt={pick(lang, {
+          ru: `Сертификат «${title}», первая страница`,
+          en: `${title} certificate, first page`,
+          fr: `Certificat « ${title} », première page`,
+        })}
       />
     </a>
     <p class="achievement-download">
       <a href={pdf} target="_blank" rel="noopener noreferrer" download data-analytics="certificate_pdf">
-        {isEn ? 'Download PDF ↗' : 'Скачать PDF ↗'}
+        {pick(lang, { ru: 'Скачать PDF ↗', en: 'Download PDF ↗', fr: 'Télécharger le PDF ↗' })}
       </a>
       <span class="achievement-file">AI_Analytics_Week_eng.pdf · 369 KB</span>
     </p>
   </section>
 
-  <nav class="achievement-nav" aria-label={isEn ? 'Other certificates' : 'Другие сертификаты'}>
+  <nav
+    class="achievement-nav"
+    aria-label={pick(lang, {
+      ru: 'Другие сертификаты',
+      en: 'Other certificates',
+      fr: 'Autres certificats',
+    })}
+  >
     <div>
-      {prev && <a href={prev.href}>{isEn ? '← Previous' : '← Предыдущий'}: {prev.title}</a>}
+      {
+        prev && (
+          <a href={prev.href}>
+            {pick(lang, { ru: '← Предыдущий', en: '← Previous', fr: '← Précédent' })}: {prev.title}
+          </a>
+        )
+      }
     </div>
     <div>
-      {next && <a href={next.href}>{isEn ? 'Next' : 'Следующий'}: {next.title} →</a>}
+      {
+        next && (
+          <a href={next.href}>
+            {pick(lang, { ru: 'Следующий', en: 'Next', fr: 'Suivant' })}: {next.title} →
+          </a>
+        )
+      }
     </div>
   </nav>
 </article>

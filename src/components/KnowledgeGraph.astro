@@ -20,9 +20,10 @@ import {
 } from '../lib/graph';
 import { buildGraphTooltips, nodeKindOf } from '../lib/graph-tooltip';
 import { LABEL_HALO, placeLabels } from '../lib/graph-labels';
+import { pick, type Locale } from '../lib/i18n';
 
 interface Props {
-  lang?: 'ru' | 'en';
+  lang?: Locale;
   /** Render the graph as a bare node on the page — no card surface. `/graph/`
    *  presents it the way the homepage presents its board; the role-landing
    *  embeds keep the card. */
@@ -41,59 +42,129 @@ const { lang = 'ru', bare = false, card = false, section } = Astro.props;
 /** Stable per-instance key: the section, or `main` for the combined graph.
  *  It suffixes the aria-referenced ids and namespaces the arrow marker. */
 const kgKey = section ?? 'main';
-const isEn = lang === 'en';
-const ariaLabel = isEn
-  ? 'Knowledge graph of portfolio content'
-  : 'Граф контента портфолио';
+const ariaLabel = pick(lang, {
+  ru: 'Граф контента портфолио',
+  en: 'Knowledge graph of portfolio content',
+  fr: 'Graphe de connaissances du contenu du portfolio',
+});
 
 const t = {
-  zoomIn: isEn ? 'Zoom in' : 'Приблизить',
-  zoomOut: isEn ? 'Zoom out' : 'Отдалить',
-  reset: isEn ? 'Reset zoom and position' : 'Сбросить масштаб и положение',
-  fullscreen: isEn ? 'Fullscreen' : 'Во весь экран',
-  fullscreenExit: isEn ? 'Exit fullscreen' : 'Выйти из полноэкранного режима',
-  open: isEn ? 'Open page' : 'Открыть страницу',
-  searchPlaceholder: isEn ? 'Find a project or topic…' : 'Найти проект или тему…',
-  searchLabel: isEn ? 'Search graph nodes' : 'Поиск по узлам графа',
-  searchEmpty: isEn ? 'No matches' : 'Ничего не найдено',
-  searchHint: isEn ? '↑↓ to navigate, Enter to center' : '↑↓ — навигация, Enter — центрировать',
-  searchClear: isEn ? 'Clear search' : 'Очистить поиск',
-  colorByGroup: isEn ? 'Track/Category' : 'Трек/Категория',
-  colorByCommunity: isEn ? 'Community' : 'Комьюнити',
-  colorMode: isEn ? 'Switch node colors: track/category or community' : 'Переключить цвет узлов: трек/категория или комьюнити',
-  arrows: isEn ? 'Arrows' : 'Стрелки',
-  arrowsLabel: isEn ? 'Arrows: show link direction' : 'Стрелки: показать направление ссылок',
-  focus: isEn ? 'Focus' : 'Фокус',
-  focusLabel: isEn ? 'Focus: highlight 1-hop neighbors on click (Esc clears)' : 'Фокус: подсветить соседей по клику (Esc снимает)',
-  physics: isEn ? 'Physics' : 'Физика',
-  physicsLabel: isEn
-    ? 'Physics: drag a node and its neighbors follow — released nodes return home'
-    : 'Физика: тяните узел, соседи поедут за ним — брошенный вернётся на место',
-  labels: isEn ? 'Labels' : 'Подписи',
-  labelsLabel: isEn
-    ? 'Labels: name every node, not just projects and topics'
-    : 'Подписи: подписать все узлы, не только проекты и темы',
+  zoomIn: pick(lang, { ru: 'Приблизить', en: 'Zoom in', fr: 'Zoom avant' }),
+  zoomOut: pick(lang, { ru: 'Отдалить', en: 'Zoom out', fr: 'Zoom arrière' }),
+  reset: pick(lang, {
+    ru: 'Сбросить масштаб и положение',
+    en: 'Reset zoom and position',
+    fr: 'Réinitialiser le zoom et la position',
+  }),
+  fullscreen: pick(lang, { ru: 'Во весь экран', en: 'Fullscreen', fr: 'Plein écran' }),
+  fullscreenExit: pick(lang, {
+    ru: 'Выйти из полноэкранного режима',
+    en: 'Exit fullscreen',
+    fr: 'Quitter le plein écran',
+  }),
+  open: pick(lang, { ru: 'Открыть страницу', en: 'Open page', fr: 'Ouvrir la page' }),
+  searchPlaceholder: pick(lang, {
+    ru: 'Найти проект или тему…',
+    en: 'Find a project or topic…',
+    fr: 'Trouver un projet ou un thème…',
+  }),
+  searchLabel: pick(lang, {
+    ru: 'Поиск по узлам графа',
+    en: 'Search graph nodes',
+    fr: 'Rechercher dans les nœuds du graphique',
+  }),
+  searchEmpty: pick(lang, { ru: 'Ничего не найдено', en: 'No matches', fr: 'Aucun résultat' }),
+  searchHint: pick(lang, {
+    ru: '↑↓ — навигация, Enter — центрировать',
+    en: '↑↓ to navigate, Enter to center',
+    fr: '↑↓ pour naviguer, Entrée pour centrer',
+  }),
+  searchClear: pick(lang, { ru: 'Очистить поиск', en: 'Clear search', fr: 'Effacer la recherche' }),
+  colorByGroup: pick(lang, { ru: 'Трек/Категория', en: 'Track/Category', fr: 'Parcours/Catégorie' }),
+  colorByCommunity: pick(lang, { ru: 'Комьюнити', en: 'Community', fr: 'Communauté' }),
+  colorMode: pick(lang, {
+    ru: 'Переключить цвет узлов: трек/категория или комьюнити',
+    en: 'Switch node colors: track/category or community',
+    fr: 'Changer la couleur des nœuds\u00a0: parcours/catégorie ou communauté',
+  }),
+  arrows: pick(lang, { ru: 'Стрелки', en: 'Arrows', fr: 'Flèches' }),
+  arrowsLabel: pick(lang, {
+    ru: 'Стрелки: показать направление ссылок',
+    en: 'Arrows: show link direction',
+    fr: 'Flèches\u00a0: afficher le sens des liens',
+  }),
+  focus: pick(lang, { ru: 'Фокус', en: 'Focus', fr: 'Focus' }),
+  focusLabel: pick(lang, {
+    ru: 'Фокус: подсветить соседей по клику (Esc снимает)',
+    en: 'Focus: highlight 1-hop neighbors on click (Esc clears)',
+    fr: 'Focus\u00a0: mettre en évidence les voisins directs au clic (Échap annule)',
+  }),
+  physics: pick(lang, { ru: 'Физика', en: 'Physics', fr: 'Physique' }),
+  physicsLabel: pick(lang, {
+    ru: 'Физика: тяните узел, соседи поедут за ним — брошенный вернётся на место',
+    en: 'Physics: drag a node and its neighbors follow — released nodes return home',
+    fr: 'Physique\u00a0: faites glisser un nœud, ses voisins suivent — un nœud relâché revient à sa place',
+  }),
+  labels: pick(lang, { ru: 'Подписи', en: 'Labels', fr: 'Étiquettes' }),
+  labelsLabel: pick(lang, {
+    ru: 'Подписи: подписать все узлы, не только проекты и темы',
+    en: 'Labels: name every node, not just projects and topics',
+    fr: 'Étiquettes\u00a0: nommer tous les nœuds, pas seulement les projets et les thèmes',
+  }),
   names: 'Aa',
-  namesLabel: isEn ? 'Show or hide node names' : 'Показать или скрыть названия узлов',
-  edges: isEn ? 'Edges' : 'Рёбра',
-  edgesLabel: isEn ? 'Filter by link type' : 'Фильтр по типу связей',
+  namesLabel: pick(lang, {
+    ru: 'Показать или скрыть названия узлов',
+    en: 'Show or hide node names',
+    fr: 'Afficher ou masquer les noms des nœuds',
+  }),
+  edges: pick(lang, { ru: 'Рёбра', en: 'Edges', fr: 'Liens' }),
+  edgesLabel: pick(lang, { ru: 'Фильтр по типу связей', en: 'Filter by link type', fr: 'Filtrer par type de lien' }),
   edgeType: {
-    related: isEn ? 'Explicit' : 'Явные',
-    children: isEn ? 'Volta' : 'Volta',
-    topic: isEn ? 'Thematic' : 'Тематические',
-    shared: isEn ? 'Lateral' : 'Латеральные',
-    core: isEn ? 'Hubs' : 'Хабы',
+    related: pick(lang, { ru: 'Явные', en: 'Explicit', fr: 'Explicites' }),
+    children: pick(lang, { ru: 'Volta', en: 'Volta', fr: 'Volta' }),
+    topic: pick(lang, { ru: 'Тематические', en: 'Thematic', fr: 'Thématiques' }),
+    shared: pick(lang, { ru: 'Латеральные', en: 'Lateral', fr: 'Latéraux' }),
+    core: pick(lang, { ru: 'Хабы', en: 'Hubs', fr: 'Pôles' }),
   } as Record<string, string>,
-  presetLabel: isEn ? 'Quick filters' : 'Быстрые фильтры',
-  zoomGroup: isEn ? 'Zoom' : 'Масштаб',
-  presetAll: isEn ? 'All' : 'Все',
-  presetProject: isEn ? 'Projects' : 'Проекты',
-  presetPost: isEn ? 'Posts' : 'Записи',
-  presetTopic: isEn ? 'Topics' : 'Темы',
-  presetVolta: isEn ? 'Volta' : 'Volta',
-  presetGlossary: isEn ? 'Glossary' : 'Словарь',
-  indexSummary: isEn ? 'All graph nodes' : 'Все узлы графа',
+  presetLabel: pick(lang, { ru: 'Быстрые фильтры', en: 'Quick filters', fr: 'Filtres rapides' }),
+  zoomGroup: pick(lang, { ru: 'Масштаб', en: 'Zoom', fr: 'Zoom' }),
+  presetAll: pick(lang, { ru: 'Все', en: 'All', fr: 'Tout' }),
+  presetProject: pick(lang, { ru: 'Проекты', en: 'Projects', fr: 'Projets' }),
+  presetPost: pick(lang, { ru: 'Записи', en: 'Posts', fr: 'Articles' }),
+  presetTopic: pick(lang, { ru: 'Темы', en: 'Topics', fr: 'Thèmes' }),
+  presetVolta: pick(lang, { ru: 'Volta', en: 'Volta', fr: 'Volta' }),
+  presetGlossary: pick(lang, { ru: 'Словарь', en: 'Glossary', fr: 'Glossaire' }),
+  indexSummary: pick(lang, { ru: 'Все узлы графа', en: 'All graph nodes', fr: 'Tous les nœuds du graphique' }),
 };
+
+// Live-region templates for the client script. Kept as server-rendered data
+// attributes so the script never authors a sentence of its own.
+const live = pick(lang, {
+  ru: {
+    shown: 'Показано узлов: {n} из {total}',
+    search: 'Совпадений: {n}',
+    searchEmpty: 'Ничего не найдено',
+    searchReset: 'Очистить поиск',
+    labelsOn: 'Показано подписей: {n} из {total}',
+    labelsOff: 'Подписаны только ядра, остальные названия скрыты',
+  },
+  en: {
+    shown: '{n} of {total} nodes shown',
+    search: '{n} matches',
+    searchEmpty: 'No matches',
+    searchReset: 'Clear search',
+    labelsOn: '{n} of {total} labels shown',
+    labelsOff: 'Hub names only, other labels hidden',
+  },
+  fr: {
+    shown: 'Nœuds affichés\u00a0: {n} sur {total}',
+    search: 'Correspondances\u00a0: {n}',
+    searchEmpty: 'Aucun résultat',
+    searchReset: 'Effacer la recherche',
+    labelsOn: 'Étiquettes affichées\u00a0: {n} sur {total}',
+    labelsOff: 'Seuls les pôles sont nommés, les autres étiquettes sont masquées',
+  },
+});
 
 // Both layouts ran at build time. The SVG ships the group layout (so every
 // node carries a concrete x/y); the community layout is embedded for the
@@ -198,9 +269,11 @@ for (const l of links) {
   connsByNode.get(a.id)!.push(`${b.label} (${ty})`);
   connsByNode.get(b.id)!.push(`${a.label} (${ty})`);
 }
-const srDesc = isEn
-  ? `Interactive knowledge graph: ${nodes.length} nodes and ${links.length} links between portfolio pages. Each node is keyboard-focusable; press Enter or Space to open its page. A full list of nodes and their links follows the graphic.`
-  : `Интерактивный граф знаний: ${nodes.length} узлов и ${links.length} связей между страницами портфолио. Каждый узел доступен с клавиатуры; Enter или пробел открывают связанную страницу. Полный список узлов и их связей — после графика.`;
+const srDesc = pick(lang, {
+  ru: `Интерактивный граф знаний: ${nodes.length} узлов и ${links.length} связей между страницами портфолио. Каждый узел доступен с клавиатуры; Enter или пробел открывают связанную страницу. Полный список узлов и их связей — после графика.`,
+  en: `Interactive knowledge graph: ${nodes.length} nodes and ${links.length} links between portfolio pages. Each node is keyboard-focusable; press Enter or Space to open its page. A full list of nodes and their links follows the graphic.`,
+  fr: `Graphe de connaissances interactif\u00a0: ${nodes.length} nœuds et ${links.length} liens entre les pages du portfolio. Chaque nœud est accessible au clavier\u00a0; Entrée ou Espace ouvre la page liée. La liste complète des nœuds et de leurs liens suit le graphique.`,
+});
 
 // Obsidian-style graph settings (match the vault's graph view).
 
@@ -226,7 +299,7 @@ const SECTION_ORDER = ['root', 'projects', 'articles', 'glossary', 'topic'];
 // belongs to, so the legend, the colour-switch re-render and this index cannot
 // word one section three ways.
 const sectionLabel = (section: string) => labelForSection(section, lang);
-const collatorLocale = isEn ? 'en' : 'ru';
+const collatorLocale = lang;
 const byLabel = (a: GraphNode, b: GraphNode) =>
   a.label.localeCompare(b.label, collatorLocale);
 // Sections in the fixed reading order (root → content → themes), then anything a
@@ -290,7 +363,7 @@ const clientData = {
 const json = JSON.stringify(clientData).replace(/</g, '\\u003c');
 ---
 
-<div data-kg-instance={kgKey} data-kg="root" class:list={['kg-root', { 'kg-bare': bare, 'kg-card': card }]} style={`--kg-label-halo:${LABEL_HALO}px`} data-lang={lang} data-graph-key={kgKey} data-analytics-graph={bare ? (section ?? 'content') : undefined} data-live-shown={isEn ? '{n} of {total} nodes shown' : 'Показано узлов: {n} из {total}'} data-live-search={isEn ? '{n} matches' : 'Совпадений: {n}'} data-search-empty={isEn ? 'No matches' : 'Ничего не найдено'} data-search-reset={isEn ? 'Clear search' : 'Очистить поиск'} data-live-labels-on={isEn ? '{n} of {total} labels shown' : 'Показано подписей: {n} из {total}'} data-live-labels-off={isEn ? 'Hub names only, other labels hidden' : 'Подписаны только ядра, остальные названия скрыты'}>
+<div data-kg-instance={kgKey} data-kg="root" class:list={['kg-root', { 'kg-bare': bare, 'kg-card': card }]} style={`--kg-label-halo:${LABEL_HALO}px`} data-lang={lang} data-graph-key={kgKey} data-analytics-graph={bare ? (section ?? 'content') : undefined} data-live-shown={live.shown} data-live-search={live.search} data-search-empty={live.searchEmpty} data-search-reset={live.searchReset} data-live-labels-on={live.labelsOn} data-live-labels-off={live.labelsOff}>
   <!-- The whole control bar is one bento block: the site's `.bento-cell`
        recipe (a bordered, rounded surface) around the search, the legend and
        the view controls, with the quick-filter chips under them. It is
@@ -314,7 +387,7 @@ const json = JSON.stringify(clientData).replace(/</g, '\\u003c');
         />
         <div data-kg="search-results" id={`kg-search-results-${kgKey}`} class="kg-search-results" role="listbox" hidden></div>
       </div>
-      <div class="kg-legend" data-kg="legend" role="list" aria-label={isEn ? 'Graph color legend' : 'Легенда цветов графа'}>
+      <div class="kg-legend" data-kg="legend" role="list" aria-label={pick(lang, { ru: 'Легенда цветов графа', en: 'Graph color legend', fr: 'Légende des couleurs du graphique' })}>
         {legendItems.map((it) => (
           <span class="kg-legend-item" role="listitem">
             <i style={`background:${it.color}`}></i>
@@ -326,7 +399,7 @@ const json = JSON.stringify(clientData).replace(/</g, '\\u003c');
           </span>
         ))}
       </div>
-      <div class="kg-controls" role="group" aria-label={isEn ? 'Graph controls' : 'Управление графом'}>
+      <div class="kg-controls" role="group" aria-label={pick(lang, { ru: 'Управление графом', en: 'Graph controls', fr: 'Commandes du graphique' })}>
         <button type="button" class="kg-btn kg-btn-toggle" data-kg-action="toggle-color" aria-pressed="false" aria-label={t.colorMode} title={t.colorByGroup} data-label-group={t.colorByGroup} data-label-community={t.colorByCommunity}>{t.colorByGroup}</button>
         <button type="button" class="kg-btn kg-btn-toggle" data-kg-action="toggle-arrows" aria-pressed="false" aria-label={t.arrowsLabel} title={t.arrowsLabel}>{t.arrows}</button>
         <button type="button" class="kg-btn kg-btn-toggle" data-kg-action="toggle-focus" aria-pressed="false" aria-label={t.focusLabel} title={t.focusLabel}>{t.focus}</button>
@@ -457,7 +530,11 @@ const json = JSON.stringify(clientData).replace(/</g, '\\u003c');
                 class="kg-bridge"
                 data-kg-bridge={n.id}
                 role="note"
-                aria-label={isEn ? `${bridgeTotal(n.id)} links to other sections` : `${bridgeTotal(n.id)} связей в других разделах`}
+                aria-label={pick(lang, {
+                  ru: `${bridgeTotal(n.id)} связей в других разделах`,
+                  en: `${bridgeTotal(n.id)} links to other sections`,
+                  fr: `${bridgeTotal(n.id)} liens vers d\u2019autres sections`,
+                })}
               >→{bridgeTotal(n.id)}</text>
             )}
           </g>
@@ -517,6 +594,7 @@ const json = JSON.stringify(clientData).replace(/</g, '\\u003c');
   import { decodeGraphState, encodeGraphState } from '../lib/graph-url';
   import { easeTo, physicsParams, stepSim, type Point, type SimLink, type SimNode } from '../lib/graph-physics';
   import { buildGraphTooltips, nodeKindOf } from '../lib/graph-tooltip';
+  import { asLocale } from '../lib/i18n';
   import { placeLabels } from '../lib/graph-labels';
   import { localeFromPath, track } from '../lib/analytics';
 
@@ -666,7 +744,7 @@ function initGraph(root: HTMLElement, data: any) {
     };
     // One source of truth for tooltip copy: the same pure builder the server uses
     // for the SVG <title> lines, re-run here on data that is already in memory.
-    const tips = buildGraphTooltips(nodes, links, root.dataset.lang === 'en' ? 'en' : 'ru');
+    const tips = buildGraphTooltips(nodes, links, asLocale(root.dataset.lang));
     const nodeById = new Map(nodes.map((n: any) => [n.id, n]));
     const nodeEls = Array.from(svg.querySelectorAll<SVGGElement>('g[tabindex]'));
     const edgeEls = Array.from(svg.querySelectorAll<SVGLineElement>('.kg-edge'));

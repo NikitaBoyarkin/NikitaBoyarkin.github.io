@@ -86,6 +86,7 @@ async function build(lang: Locale): Promise<SectionGraphData> {
       why: {
         ru: `${ids.size} перекрёстных ссылок между записями`,
         en: `${ids.size} cross-links between entries`,
+        fr: `${ids.size} liens croisés entre les entrées`,
       },
     });
   }

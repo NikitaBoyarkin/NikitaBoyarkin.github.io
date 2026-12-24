@@ -1,0 +1,88 @@
+---
+import Base from '../../layouts/Base.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import Icon from '../../components/Icon.astro';
+import '../../styles/contact.css';
+import { withBase } from '../../lib/path';
+import { CAL_BOOKING_URL, CONTACT_FORM_ENABLED } from '../../lib/contact';
+
+// Telegram deep-link: pre-fills the message so the first contact carries context.
+const tgDeepLink = `https://t.me/lofinibo?text=${encodeURIComponent("Bonjour ! Parlons analytique produit / postes d'analyste.")}`;
+const LINKEDIN_URL = 'https://www.linkedin.com/in/nikita-boyarkin';
+---
+
+<Base title="Contact | Nikita Boyarkin" description="Écrire à Nikita Boyarkin — analytique produit, tests A/B, collaboration." activeNav="contact" canonical={withBase('fr/contact/')} lang="fr" alternates={{ ru: withBase('contact/'), en: withBase('en/contact/'), fr: withBase('fr/contact/') }}>
+  <section class="container reveal">
+    <h1 class="contact-title">Contact</h1>
+    <p class="contact-text">
+      Trois entrées : un créneau libre, Telegram ou LinkedIn. Je réponds dans la journée.
+    </p>
+
+    <div class="contact-layout">
+      {
+        CONTACT_FORM_ENABLED && (
+          <div class="contact-form-wrap">
+            <ContactForm locale="fr" />
+
+            <p class="contact-note">
+              En envoyant le formulaire, vous acceptez le traitement des données ci-dessus pour
+              que je puisse répondre. Le nom, le contact et le message sont conservés dans une
+              base sécurisée ; l'IP n'est pas enregistrée.
+            </p>
+          </div>
+        )
+      }
+
+      <div class="cta-row contact-cta">
+        <a
+          href={CAL_BOOKING_URL}
+          class="button"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-analytics="booking_click"
+          data-analytics-surface="contact_cta"
+        >
+          <Icon name="calendar" size={16} class="btn-icon" />
+          Choisir un créneau libre</a
+        >
+        <a
+          href={tgDeepLink}
+          class="button button-secondary"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-analytics="telegram_deeplink"
+          data-analytics-surface="contact_cta"
+        >
+          <Icon name="telegram" size={16} class="btn-icon" />
+          Écrire sur Telegram</a
+        >
+        <a
+          href={LINKEDIN_URL}
+          class="contact-inline-link"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-analytics="linkedin_contact"
+          data-analytics-surface="contact_cta">LinkedIn →</a
+        >
+      </div>
+
+      <div class="board-card look-card">
+        <h2 class="look-title">Ce que je cherche</h2>
+        <dl class="look-grid">
+          <div class="look-item">
+            <dt>Poste</dt>
+            <dd>Data / Product Analyst</dd>
+          </div>
+          <div class="look-item">
+            <dt>Stack</dt>
+            <dd>SQL · Python · expérimentations A/B · métriques produit</dd>
+          </div>
+          <div class="look-item">
+            <dt>Format</dt>
+            <dd>Temps plein · Moscou · à distance ou hybride</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</Base>

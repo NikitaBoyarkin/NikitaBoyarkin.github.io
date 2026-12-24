@@ -13,6 +13,7 @@ import RelatedBoard from '../components/RelatedBoard.astro';
 import Backlinks from '../components/Backlinks.astro';
 import { formatDate, estimateReadTime } from '../lib/date';
 import { withBase } from '../lib/path';
+import { pick, type Alternates, type Locale } from '../lib/i18n';
 import { CATEGORY_LABELS, type GlossaryCategory, type RelatedTarget } from '../lib/glossary';
 
 interface Props {
@@ -27,8 +28,11 @@ interface Props {
   keywords?: string[];
   prev?: { href: string; title: string } | null;
   next?: { href: string; title: string } | null;
-  lang?: 'ru' | 'en';
+  lang?: Locale;
   counterpartHref?: string;
+  /** The same term in the other locales; partial, because not every term has a
+   *  twin in every language. */
+  alternates?: Alternates;
 }
 
 const {
@@ -45,26 +49,27 @@ const {
   next = null,
   lang = 'ru',
   counterpartHref,
+  alternates,
 } = Astro.props;
 
-const isEn = lang === 'en';
 const rendered = await Astro.slots.render('default');
 const readTime = estimateReadTime(rendered.replace(/<[^>]*>/g, ' '));
 const categoryDisplay = CATEGORY_LABELS[category]?.[lang] ?? category;
 
-const minLabel = isEn ? 'min read' : 'мин чтения';
-const updatedLabel = isEn ? 'updated' : 'обновлено';
-const akaLabel = isEn ? 'Also' : 'Также';
-const backLabel = isEn ? '← All terms' : '← Все понятия';
-const relatedLabel = isEn ? 'Related terms' : 'Связанные понятия';
-const backlinksLabel = isEn ? 'Mentioned in' : 'Упоминается в';
+const minLabel = pick(lang, { ru: 'мин чтения', en: 'min read', fr: 'min de lecture' });
+const updatedLabel = pick(lang, { ru: 'обновлено', en: 'updated', fr: 'mis à jour' });
+const akaLabel = pick(lang, { ru: 'Также', en: 'Also', fr: 'Aussi' });
+const backLabel = pick(lang, { ru: '← Все понятия', en: '← All terms', fr: '← Tous les termes' });
+const relatedLabel = pick(lang, { ru: 'Связанные понятия', en: 'Related terms', fr: 'Termes liés' });
+const backlinksLabel = pick(lang, { ru: 'Упоминается в', en: 'Mentioned in', fr: 'Mentionné dans' });
 
 // Same board shape as «Смотрите также»: one column per kind of target, so a
 // term's cross-references read by material type instead of one flat list.
 const RELATED_KINDS = ['glossary', 'post', 'project'] as const;
-const RELATED_LABELS: Record<'ru' | 'en', Record<(typeof RELATED_KINDS)[number], string>> = {
+const RELATED_LABELS: Record<Locale, Record<(typeof RELATED_KINDS)[number], string>> = {
   ru: { glossary: 'Понятия', post: 'Посты', project: 'Проекты' },
   en: { glossary: 'Terms', post: 'Posts', project: 'Projects' },
+  fr: { glossary: 'Termes', post: 'Articles', project: 'Projets' },
 };
 const relatedGroups = RELATED_KINDS.map((kind) => ({
   label: RELATED_LABELS[lang][kind],
@@ -72,11 +77,11 @@ const relatedGroups = RELATED_KINDS.map((kind) => ({
     .filter((r) => r.kind === kind)
     .map((r) => ({ href: r.href, title: r.title, brief: r.brief })),
 })).filter((group) => group.items.length > 0);
-const prevLabel = isEn ? '← Previous' : '← Предыдущий';
-const nextLabel = isEn ? 'Next →' : 'Следующий →';
+const prevLabel = pick(lang, { ru: '← Предыдущий', en: '← Previous', fr: '← Précédent' });
+const nextLabel = pick(lang, { ru: 'Следующий →', en: 'Next →', fr: 'Suivant →' });
 
 const siteUrl = (Astro.site?.toString() || 'https://nikitaboyarkin.github.io').replace(/\/$/, '');
-const langPrefix = isEn ? 'en/' : '';
+const langPrefix = lang === 'ru' ? '' : `${lang}/`;
 const pagePath = `${langPrefix}glossary/${slug}/`;
 const pageUrl = `${siteUrl}${withBase(pagePath)}`;
 
@@ -91,7 +96,7 @@ const breadcrumbJsonLd = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}${withBase('/')}` },
-    { '@type': 'ListItem', position: 2, name: isEn ? 'Glossary' : 'Словарь', item: `${siteUrl}${withBase(`${langPrefix}glossary/`)}` },
+    { '@type': 'ListItem', position: 2, name: pick(lang, { ru: 'Словарь', en: 'Glossary', fr: 'Glossaire' }), item: `${siteUrl}${withBase(`${langPrefix}glossary/`)}` },
     { '@type': 'ListItem', position: 3, name: title, item: pageUrl },
   ],
 };
@@ -108,6 +113,7 @@ const pageJsonLd = { '@context': 'https://schema.org', '@graph': [termJsonLd, br
   canonical={withBase(pagePath)}
   lang={lang}
   counterpartHref={counterpartHref}
+  alternates={alternates}
   jsonLd={pageJsonLd}
   searchType="term"
 >
@@ -154,7 +160,7 @@ const pageJsonLd = { '@context': 'https://schema.org', '@graph': [termJsonLd, br
     <slot name="graph" />
 
     {(prev || next) && (
-      <nav class="prev-next" aria-label={isEn ? 'Other terms' : 'Другие понятия'}>
+      <nav class="prev-next" aria-label={pick(lang, { ru: 'Другие понятия', en: 'Other terms', fr: "Autres termes" })}>
         {prev && (
           <a class="pn-link pn-prev" href={prev.href}>
             <span class="pn-dir">{prevLabel}</span>

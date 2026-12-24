@@ -273,7 +273,10 @@ import { INGEST_ENABLED } from '../lib/ingest';
             const kind = named.getAttribute('data-analytics') || '';
             if (kind.startsWith('lang_switch_')) {
               track('lang_switched', {
-                from: locale === 'en' ? 'en' : 'ru',
+                // `locale` comes from `localeFromPath`, which knows all three
+                // locales; only this branch was still binary and reported a
+                // French switch as coming from RU.
+                from: locale,
                 to: kind.replace('lang_switch_', ''),
                 path,
               });

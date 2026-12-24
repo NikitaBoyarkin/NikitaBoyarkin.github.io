@@ -35,7 +35,11 @@ const defaults: Partial<ExplorerState> = { locales: ['en'] };
   title="Content explorer | Nikita Boyarkin"
   description="One explorer for the whole portfolio: projects, articles, glossary, shelf, Volta and topics in a single filterable list — shareable filters and a connections panel."
   canonical={withBase('en/explorer/')}
-  counterpartHref={withBase('explorer/')}
+  alternates={{
+    ru: withBase('explorer/'),
+    en: withBase('en/explorer/'),
+    fr: withBase('fr/explorer/'),
+  }}
   lang="en"
 >
   <section class="container reveal">

@@ -6,36 +6,48 @@
 // dates, resolved hrefs), so this component owns layout and nothing else.
 import { withBase } from '../lib/path';
 import type { ProjectTableRow } from '../lib/projects';
+import { pick, type Locale } from '../lib/i18n';
 
 interface Props {
   rows: ProjectTableRow[];
-  lang?: 'ru' | 'en';
+  lang?: Locale;
 }
 
 const { rows, lang = 'ru' } = Astro.props;
-const isEn = lang === 'en';
 
 const i18n = {
-  caption: isEn ? 'Project catalogue' : 'Каталог проектов',
-  scroll: isEn ? 'Project table, scrolls horizontally' : 'Таблица проектов, прокручивается по горизонтали',
-  case: isEn ? 'Case' : 'Кейс',
-  track: isEn ? 'Track' : 'Трек',
-  data: isEn ? 'Data' : 'Данные',
-  published: isEn ? 'Published' : 'Опубликован',
-  updated: isEn ? 'Updated' : 'Обновлён',
+  caption: pick(lang, { ru: 'Каталог проектов', en: 'Project catalogue', fr: 'Catalogue des projets' }),
+  scroll: pick(lang, {
+    ru: 'Таблица проектов, прокручивается по горизонтали',
+    en: 'Project table, scrolls horizontally',
+    fr: 'Tableau des projets, défilement horizontal',
+  }),
+  case: pick(lang, { ru: 'Кейс', en: 'Case', fr: 'Cas' }),
+  track: pick(lang, { ru: 'Трек', en: 'Track', fr: 'Parcours' }),
+  data: pick(lang, { ru: 'Данные', en: 'Data', fr: 'Données' }),
+  published: pick(lang, { ru: 'Опубликован', en: 'Published', fr: 'Publié' }),
+  updated: pick(lang, { ru: 'Обновлён', en: 'Updated', fr: 'Mis à jour' }),
   github: 'GitHub',
-  repo: isEn ? 'Repository' : 'Репозиторий',
-  stack: isEn ? 'Stack' : 'Стек',
-  publicRepo: isEn ? 'public' : 'публичный',
-  privateRepo: isEn ? 'private' : 'приватный',
+  repo: pick(lang, { ru: 'Репозиторий', en: 'Repository', fr: 'Dépôt' }),
+  stack: pick(lang, { ru: 'Стек', en: 'Stack', fr: 'Stack' }),
+  publicRepo: pick(lang, { ru: 'публичный', en: 'public', fr: 'public' }),
+  privateRepo: pick(lang, { ru: 'приватный', en: 'private', fr: 'privé' }),
   // An empty cell prints an em dash, which a screen reader announces as a
   // punctuation mark rather than as "nothing here". A hidden label states the
   // absence; the dash stays for the eye. `synthetic` is its own wording because
   // an absent dataset badge means synthetic rows, not missing metadata.
-  notApplicable: isEn ? 'not applicable' : 'не применимо',
-  synthetic: isEn ? 'synthetic data' : 'синтетические данные',
+  notApplicable: pick(lang, { ru: 'не применимо', en: 'not applicable', fr: 'non applicable' }),
+  synthetic: pick(lang, {
+    ru: 'синтетические данные',
+    en: 'synthetic data',
+    fr: 'données synthétiques',
+  }),
   // Names the new-tab behaviour on the row's only outbound link (WCAG 3.2.5).
-  newTab: isEn ? 'opens in a new tab' : 'открывается в новой вкладке',
+  newTab: pick(lang, {
+    ru: 'открывается в новой вкладке',
+    en: 'opens in a new tab',
+    fr: 's\u2019ouvre dans un nouvel onglet',
+  }),
 };
 ---
 

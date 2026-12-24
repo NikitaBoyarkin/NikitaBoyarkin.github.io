@@ -21,6 +21,7 @@
 // the top of that star (`overviewGraph`) because 104 nodes overflow the
 // renderer's force layout; see the note on that function.
 import type { GraphData, GraphNode, GraphLink } from './graph';
+import type { Locale } from './i18n';
 
 export interface TalksTheme {
   id: string;
@@ -77,7 +78,7 @@ export const EVENT_ID = 'event:program';
  *  programme page has no EN build. */
 export const PROGRAM_URL = 'https://nikitaboyarkin.github.io/mm-program-page/';
 
-export const TRACK_LABEL = { ru: 'Без трека', en: 'Untracked' } as const;
+export const TRACK_LABEL = { ru: 'Без трека', en: 'Untracked', fr: 'Sans piste' } as const;
 
 /** Weight of a theme edge inside a track mini-graph. Low on purpose: a theme
  *  groups a talk, it is not its parent. */
@@ -92,36 +93,39 @@ export const MIN_THEME_TALKS = 2;
 export const MIN_THEME_SHARE = 0.4;
 export const MAX_TRACK_THEMES = 4;
 
-/** EN talk title when the overlay carries a non-empty one, RU title otherwise.
+/** Translated talk title when the overlay carries a non-empty one, RU title
+ *  otherwise. The source project translates only RU→EN, so the FR page reads
+ *  the EN overlay rather than Cyrillic (see TalkList.astro, which declares
+ *  `lang="ru"` on the blurb for the same reason).
  *  An empty string in the overlay means "not translated", not "no title". */
 export function talkTitle(
   talk: { id: number; title: string },
-  lang: 'ru' | 'en' = 'ru',
+  lang: Locale = 'ru',
   overlay?: TalksOverlay,
 ): string {
-  if (lang !== 'en') return talk.title;
+  if (lang === 'ru') return talk.title;
   const en = overlay?.talkTitles?.[String(talk.id)];
   return en?.trim() ? en : talk.title;
 }
 
-/** EN track name when the overlay carries one, RU name otherwise. */
+/** Overlay track name when it carries one, RU name otherwise. */
 export function trackName(
   name: string,
-  lang: 'ru' | 'en' = 'ru',
+  lang: Locale = 'ru',
   overlay?: TalksOverlay,
 ): string {
-  if (lang !== 'en') return name;
+  if (lang === 'ru') return name;
   const en = overlay?.tracks?.[name];
   return en?.trim() ? en : name;
 }
 
 export function buildTalksGraph(
   data: TalksData,
-  lang: 'ru' | 'en' = 'ru',
+  lang: Locale = 'ru',
   overlay?: TalksOverlay,
 ): GraphData {
   const isEn = lang === 'en';
-  const prefix = isEn ? 'en/' : '';
+  const prefix = isEn ? 'en/' : lang === 'fr' ? 'fr/' : '';
   const nodes: GraphNode[] = [];
   const links: GraphLink[] = [];
   const seen = new Set<string>();
@@ -157,7 +161,7 @@ export function buildTalksGraph(
   const trackSlugs = new Map<string, string>();
   for (const t of data.tracks) trackSlugs.set(t.slug, t.name);
   if (data.talks.some((t) => !t.trackSlug)) {
-    trackSlugs.set(UNTRACKED, isEn ? TRACK_LABEL.en : TRACK_LABEL.ru);
+    trackSlugs.set(UNTRACKED, TRACK_LABEL[lang]);
   }
   for (const [slug, name] of trackSlugs) {
     addNode({
@@ -257,7 +261,7 @@ export function trackGraph(
   graph: GraphData,
   data: TalksData,
   slug: string,
-  lang: 'ru' | 'en' = 'ru',
+  lang: Locale = 'ru',
 ): GraphData {
   const base = trackSubgraph(graph, slug);
   const talks = talksOfTrack(data, slug);
@@ -275,7 +279,7 @@ export function trackGraph(
     .map(([id]) => id);
 
   const isEn = lang === 'en';
-  const prefix = isEn ? 'en/' : '';
+  const prefix = isEn ? 'en/' : lang === 'fr' ? 'fr/' : '';
   const themeById = new Map(data.themes.map((th) => [th.id, th]));
   const nodes = [...base.nodes];
   const links = [...base.links];
@@ -284,7 +288,7 @@ export function trackGraph(
     if (!theme) continue; // a tag with no label is not worth a node
     nodes.push({
       id: `theme:${id}`,
-      label: isEn ? theme.labelEn : theme.label,
+      label: isEn || lang === 'fr' ? theme.labelEn : theme.label,
       group: 'theme',
       section: 'theme',
       url: `${prefix}talks/#theme-${id}`,

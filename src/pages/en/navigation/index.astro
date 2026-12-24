@@ -17,7 +17,11 @@ const cards = SECTIONS.filter((section) => section.key !== 'navigation');
   canonical={withBase('en/navigation/')}
   activeNav="navigation"
   lang={lang}
-  counterpartHref={withBase('navigation/')}
+  alternates={{
+    ru: withBase('navigation/'),
+    en: withBase('en/navigation/'),
+    fr: withBase('fr/navigation/'),
+  }}
 >
   <section class="sections-index">
     <h1>Navigation</h1>

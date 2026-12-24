@@ -120,7 +120,7 @@ export async function buildLlmsTxt(site: string): Promise<string> {
   add(
     "> Portfolio of Nikita Boyarkin: SQL, Python, A/B testing, retention, segmentation. " +
       "Case studies with reproducible methodology (CUPED, AA-tests, ship-gates) and a " +
-      "skill taxonomy. Russian (default) + English.",
+      "skill taxonomy. Russian (default) + English + French.",
   );
   add();
 
@@ -164,6 +164,21 @@ export async function buildLlmsTxt(site: string): Promise<string> {
   add(`- [Games (RU)](${abs("games/")}): playable analytics arcade — 10 zero-dependency SVG mini-games (A/B test, funnel drop, cohort catch, SQL, retention, metric match) + arcade (snake, pong, 2048). Phone + desktop.`);
   add(`- [Demos (RU)](${abs("demos/")}): every demo board in one index — A/B, cohorts, RFM, churn, SQL, dashboards.`);
   add(`- [Demos (EN)](${abs("en/demos/")}): the same index with English chrome; the boards themselves are in Russian.`);
+  add();
+
+  // French surface: the pages a French reader lands on. Not every route — the
+  // RU-only ones (topics, repo-audit, notes, games) have no FR twin, and a
+  // llms.txt line pointing at a 404 is worse than a shorter list.
+  add("## French");
+  add(`- [Accueil (FR)](${abs("fr/")}): front page of the French version — three readings of the portfolio.`);
+  add(`- [À propos (FR)](${abs("fr/about/")}): background, stack, current work, collaboration format.`);
+  add(`- [Projets (FR)](${abs("fr/projects/")}): the case catalogue in French — A/B tests, retention, dashboards.`);
+  add(`- [Rédaction (FR)](${abs("fr/writing/")}): the French article index.`);
+  add(`- [Glossaire (FR)](${abs("fr/glossary/")}): analytics terms defined in French.`);
+  add(`- [Bibliothèque (FR)](${abs("fr/library/")}): the shelf in French.`);
+  add(`- [Graphe (FR)](${abs("fr/graph/")}): the concept graph in French.`);
+  add(`- [Recrutement (FR)](${abs("fr/hire/")}): the three readings — HR, manager, colleague.`);
+  add(`- [Contact (FR)](${abs("fr/contact/")}): how to reach me.`);
   add();
 
   add("## Featured project");

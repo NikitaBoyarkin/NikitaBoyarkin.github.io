@@ -109,11 +109,19 @@ contentSuite('glossary content — RU/EN parity', () => {
 
 contentSuite('glossary content — related targets resolve', () => {
   it('resolves every related path to a real slug', () => {
-    const glossary = { ru: slugSet('glossary'), en: slugSet('glossary-en') };
-    // A related target may live in either locale (the same convention the graph
-    // invariants use), so posts/projects resolve against both directories.
-    const posts = new Set([...slugSet('posts'), ...slugSet('posts-en')]);
-    const projects = new Set([...slugSet('projects'), ...slugSet('projects-en')]);
+    const glossary = {
+      ru: slugSet('glossary'),
+      en: slugSet('glossary-en'),
+      fr: slugSet('glossary-fr'),
+    };
+    // A related target may live in any locale (the same convention the graph
+    // invariants use), so posts/projects resolve against every directory.
+    const posts = new Set([...slugSet('posts'), ...slugSet('posts-en'), ...slugSet('posts-fr')]);
+    const projects = new Set([
+      ...slugSet('projects'),
+      ...slugSet('projects-en'),
+      ...slugSet('projects-fr'),
+    ]);
 
     for (const lang of LANGS) {
       for (const term of loadGlossaryFromDisk(ROOT, lang)) {

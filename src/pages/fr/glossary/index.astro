@@ -1,0 +1,171 @@
+---
+// Glossary index (FR). Mirror of /glossary/ over the `glossary-fr` collection.
+import Base from '../../../layouts/Base.astro';
+import GlossaryFilter from '../../../components/GlossaryFilter.astro';
+import { getCollection } from 'astro:content';
+import { withBase } from '../../../lib/path';
+import {
+  buildTagFacets,
+  CATEGORY_LABELS,
+  GLOSSARY_CATEGORIES,
+  termHref,
+} from '../../../lib/glossary';
+
+const terms = await getCollection('glossary-fr', (t) => !t.data.draft);
+const slugOf = (id: string) => id.replace(/\.md$/, '');
+
+const groups = GLOSSARY_CATEGORIES.map((category) => {
+  const items = terms
+    .filter((t) => t.data.category === category)
+    .map((t) => ({
+      slug: slugOf(t.id),
+      title: t.data.title,
+      description: t.data.description,
+    }))
+    .sort((a, b) => a.title.localeCompare(b.title, 'fr'));
+  return { category, label: CATEGORY_LABELS[category].fr, items };
+}).filter((g) => g.items.length > 0);
+
+// Filter facets: categories come from the (already ordered) groups; tags are
+// counted across every term. The client filter data below is pre-formatted so
+// the bundled script stays dumb (no withBase/termHref logic in JS).
+const categoriesFacet = groups.map((g) => ({ key: g.category, label: g.label }));
+const tagFacets = buildTagFacets(terms.map((t) => ({ tags: t.data.tags ?? [] })));
+
+const termsJson = terms
+  .map((t) => {
+    const slug = slugOf(t.id);
+    return {
+      slug,
+      href: withBase(termHref(slug, 'fr')),
+      title: t.data.title,
+      description: t.data.description,
+      // Searchable, not rendered: the client search matches aliases too, so a
+      // reader who types "CTR" lands on the click-through-rate entry.
+      aka: t.data.aka ?? [],
+      category: t.data.category,
+      tags: t.data.tags ?? [],
+    };
+  })
+  .sort((a, b) => a.title.localeCompare(b.title, 'fr'));
+
+const siteUrl = (Astro.site?.toString() || 'https://nikitaboyarkin.github.io').replace(/\/$/, '');
+const glossaryUrl = `${siteUrl}${withBase('fr/glossary/')}`;
+const definedTermSetJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'DefinedTermSet',
+  name: 'Glossaire',
+  url: glossaryUrl,
+  hasDefinedTerm: [...terms]
+    .sort((a, b) => a.data.title.localeCompare(b.data.title, 'fr'))
+    .map((t) => ({
+      '@type': 'DefinedTerm',
+      name: t.data.title,
+      url: `${siteUrl}${withBase(termHref(slugOf(t.id), 'fr'))}`,
+    })),
+};
+---
+
+<Base
+  title="Glossaire | Nikita Boyarkin"
+  description="Glossaire d'analytique produit : tests A/B, statistiques, métriques produit et business — définitions courtes et connexions."
+  canonical={withBase('fr/glossary/')}
+  activeNav="glossary"
+  lang="fr"
+  alternates={{
+    ru: withBase('glossary/'),
+    en: withBase('en/glossary/'),
+    fr: withBase('fr/glossary/'),
+  }}
+  jsonLd={definedTermSetJsonLd}
+>
+  <section class="container reveal">
+    <h1 class="page-title">Glossaire</h1>
+    <p style="color: var(--text-muted); margin-bottom: var(--space-4); max-width: 60ch;">
+      Définitions courtes des termes d'analytique produit, regroupées par thème ; le
+      nombre affiché est celui des termes de la section.
+    </p>
+    <GlossaryFilter lang="fr" categories={categoriesFacet} tags={tagFacets} />
+    <div id="glossary-static">
+      {
+        groups.map((g) => (
+          <div class="level-group">
+            <div class="level-heading">
+              <h2 class="level-name">{g.label}</h2>
+              <span class="level-blurb">{g.items.length}</span>
+            </div>
+            <div class="term-grid">
+              {g.items.map((t) => (
+                <a class="term-card" href={withBase(termHref(t.slug, 'fr'))}>
+                  <span class="term-card-inner">
+                    <span class="term-label">{t.title}</span>
+                    <span class="term-blurb">{t.description}</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+    <div id="glossary-results" hidden></div>
+    <script
+      is:inline
+      type="application/json"
+      id="glossary-terms-data"
+      set:html={JSON.stringify(termsJson).replace(/</g, '\\u003c')}
+    />
+  </section>
+</Base>
+
+<style>
+  .level-group {
+    margin-bottom: var(--space-8);
+  }
+  .level-heading {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+  .level-name {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--text-normal);
+  }
+  .level-blurb {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .term-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--space-3);
+  }
+  .term-card {
+    display: block;
+    padding: var(--space-4);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background: var(--background-secondary);
+    text-decoration: none;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .term-card:hover {
+    border-color: var(--text-accent);
+    transform: translateY(-2px);
+  }
+  .term-card-inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+  .term-label {
+    font-weight: 500;
+    color: var(--text-normal);
+  }
+  .term-blurb {
+    font-size: var(--text-body);
+    color: var(--text-normal);
+  }
+</style>

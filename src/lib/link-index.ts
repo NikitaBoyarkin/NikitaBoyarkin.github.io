@@ -11,20 +11,26 @@
  */
 import { parseRelatedPath } from "./graph";
 import { findTermOccurrence, type TermMatcher } from "./glossary-linker";
+import type { Locale } from "./i18n";
 
 export type NodeKind = "project" | "post" | "glossary" | "part" | "library";
 
 export type CollectionName =
   | "projects"
   | "projects-en"
+  | "projects-fr"
   | "posts"
   | "posts-en"
+  | "posts-fr"
   | "glossary"
   | "glossary-en"
+  | "glossary-fr"
   | "volta-parts"
   | "volta-parts-en"
+  | "volta-parts-fr"
   | "library"
-  | "library-en";
+  | "library-en"
+  | "library-fr";
 
 export interface LinkEntry {
   /** Collection entry id, e.g. `ab.md`. */
@@ -67,14 +73,19 @@ const PREFIX: Record<NodeKind, string> = {
 const KIND_OF_COLLECTION: Record<CollectionName, NodeKind> = {
   projects: "project",
   "projects-en": "project",
+  "projects-fr": "project",
   posts: "post",
   "posts-en": "post",
+  "posts-fr": "post",
   glossary: "glossary",
   "glossary-en": "glossary",
+  "glossary-fr": "glossary",
   "volta-parts": "part",
   "volta-parts-en": "part",
+  "volta-parts-fr": "part",
   library: "library",
   "library-en": "library",
+  "library-fr": "library",
 };
 
 const SEGMENT: Record<NodeKind, string> = {
@@ -85,7 +96,7 @@ const SEGMENT: Record<NodeKind, string> = {
   library: "library",
 };
 
-export type Locale = "ru" | "en";
+export type { Locale };
 
 export interface LinkRef {
   /** Node id, e.g. `post:cohort-retention-guide`. */
@@ -137,7 +148,7 @@ export interface BuildLinkIndexOptions {
 export const slugOf = (id: string): string => id.replace(/\.mdx?$/, "");
 
 export const localeOf = (collection: CollectionName): Locale =>
-  collection.endsWith("-en") ? "en" : "ru";
+  collection.endsWith("-en") ? "en" : collection.endsWith("-fr") ? "fr" : "ru";
 
 /**
  * Locale is part of the id because the index holds both locales at once: the
@@ -148,10 +159,10 @@ export const localeOf = (collection: CollectionName): Locale =>
  * RU keeps the bare id; EN is suffixed so existing RU-keyed lookups stay valid.
  */
 export const nodeIdOf = (kind: NodeKind, slug: string, locale: Locale = "ru"): string =>
-  `${PREFIX[kind]}:${slug}${locale === "en" ? "@en" : ""}`;
+  `${PREFIX[kind]}:${slug}${locale === "ru" ? "" : `@${locale}`}`;
 
 export const pathOf = (kind: NodeKind, slug: string, locale: Locale): string =>
-  `/${locale === "en" ? "en/" : ""}${SEGMENT[kind]}/${slug}/`;
+  `/${locale === "ru" ? "" : `${locale}/`}${SEGMENT[kind]}/${slug}/`;
 
 /** Drop fenced blocks and inline code so links inside samples never count. */
 export function stripCode(body: string): string {
@@ -159,7 +170,7 @@ export function stripCode(body: string): string {
 }
 
 const WIKILINK = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
-const MARKDOWN_INTERNAL = /\]\((\/(?:en\/)?(?:projects|posts|glossary)\/[^)\s]+)\)/g;
+const MARKDOWN_INTERNAL = /\]\((\/(?:(?:en|fr)\/)?(?:projects|posts|glossary)\/[^)\s]+)\)/g;
 
 interface Registry {
   byId: Record<string, LinkNode>;
@@ -217,7 +228,7 @@ function resolveAnyKind(registry: Registry, slug: string, locale: Locale): LinkN
 
 /** `parseRelatedPath` knows projects/posts/glossary only; Volta part pages are
  *  addressed as `/projects/volta/<part>/` and must resolve to the part node. */
-const VOLTA_PART_PATH = /^\/(?:en\/)?projects\/volta\/([^/]+)\/?$/;
+const VOLTA_PART_PATH = /^\/(?:(?:en|fr)\/)?projects\/volta\/([^/]+)\/?$/;
 
 function parseContentPath(raw: string): { kind: NodeKind; slug: string } | null {
   const part = VOLTA_PART_PATH.exec(raw);
