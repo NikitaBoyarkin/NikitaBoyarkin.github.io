@@ -90,6 +90,33 @@ describe('French pages', () => {
   });
 });
 
+describe('Language picker on Russian pages', () => {
+  it('offers French on every RU page whose French twin is built', () => {
+    const ruPages: string[] = [];
+    const walk = (dir: string, prefix: string) => {
+      for (const name of readdirSync(dir)) {
+        const full = join(dir, name);
+        if (statSync(full).isDirectory()) {
+          if (name !== 'fr' && name !== 'en') walk(full, `${prefix}/${name}`);
+        } else if (name === 'index.html') {
+          ruPages.push(prefix === '' ? '/' : `${prefix}/`);
+        }
+      }
+    };
+    walk(DIST, '');
+
+    const missing: string[] = [];
+    for (const page of ruPages) {
+      const frTwin = join(DIST, 'fr', page.replace(/^\//, ''), 'index.html');
+      if (!existsSync(frTwin)) continue;
+      const html = read(page);
+      const menu = /<ul id="lang-menu"[^>]*>[\s\S]*?<\/ul>/.exec(html)?.[0] ?? '';
+      if (!menu.includes('hreflang="fr"')) missing.push(page);
+    }
+    expect(missing).toEqual([]);
+  });
+});
+
 describe('French sitemap', () => {
   it('lists the French URLs', () => {
     const sitemap = readFileSync(join(DIST, 'sitemap-0.xml'), 'utf8');

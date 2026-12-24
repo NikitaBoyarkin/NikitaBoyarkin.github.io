@@ -165,6 +165,10 @@ const options = LOCALES.filter((code) => alternates[code]).map((code) => ({
 
   /* The menu itself uses global `.theme-menu` and `.theme-menu-item` for its
      surface, hover, focus and checked state — one popup skin for both pickers. */
+  .theme-menu {
+    inset-inline-start: 0;
+    inset-inline-end: auto;
+  }
   .lang-menu-code {
     flex: none;
     font-size: 0.78rem;
