@@ -191,12 +191,12 @@ describe('wiring (PRD §6, §9, §10)', () => {
     // The guard moves with the surface rather than disappearing: the homepage
     // must mount the new-tab hero, and the persona landings it used to open must
     // still be one tap away. On 2026-11-13 the header's three role buttons became
-    // one «Найм» anchor; on 2026-12-21 that anchor left the bar too, so the
-    // hiring route is now owned by the homepage strip and the drawer. This test
-    // pins the removal instead of a header anchor that no longer exists.
+    // one «Найм» anchor; on 2026-12-21 that anchor left the bar; on 2026-12-25
+    // the homepage pill left too, so the drawer now owns the hiring route. This
+    // test pins both removals instead of an anchor that no longer exists.
     expect(src('src/pages/index.astro')).toMatch(/HomeNewTab[^>]*lang="ru"/);
     expect(src('src/pages/en/index.astro')).toMatch(/HomeNewTab[^>]*lang="en"/);
-    expect(src('src/components/HomeNewTab.astro'), 'the homepage hiring strip is gone').toContain(
+    expect(src('src/components/HomeNewTab.astro'), 'the homepage hiring pill is back').not.toContain(
       'nt-hire',
     );
 
@@ -211,6 +211,7 @@ describe('wiring (PRD §6, §9, §10)', () => {
       ['en/index.html', 'en'],
     ] as const) {
       const d = built(file);
+      expect(d, `${file}: the homepage hiring pill is back`).not.toContain('class="nt-hire"');
       const header = headerOf(d);
       expect(header, `${file}: no <header> in the built page`).not.toBe('');
       expect(header, `${file}: the hiring button came back to the header`).not.toContain(

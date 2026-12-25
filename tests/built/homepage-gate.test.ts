@@ -165,7 +165,7 @@ describe('homepage new tab (built HTML)', () => {
       // (04.11, 08.11, 28.11 — history in HomeNewTab.astro) and by 2026-11-28
       // was 3 357 characters of text, ~92% navigation chrome: no proposition a
       // JS-less crawler could read. This pins the property that makes the
-      // proposition worth having — OUTSIDE `<nav data-rpg-map>` (extraction
+      // proposition worth having — OUTSIDE any `<nav>` landmark (extraction
       // drops nav text as boilerplate), INSIDE `<main>` — plus identity and a
       // receipt.
       //
@@ -175,13 +175,17 @@ describe('homepage new tab (built HTML)', () => {
       // the strip — `METRICS` still binds the numbers through
       // `tests/lib/metrics.test.ts`, and the bento reads them from the same
       // single source.
+      //
+      // 2026-12-25: the RPG board left `/`; the proposition check no longer
+      // names `data-rpg-map` and instead proves the bento sits outside every
+      // `<nav>` block on the page.
       const d = doc();
       const bento = d.indexOf('class="home-bento"');
       expect(bento, `${lang}: the proposition bento is gone`).toBeGreaterThan(-1);
 
-      const navAt = d.indexOf('data-rpg-map');
+      const navAt = d.lastIndexOf('<nav', bento);
       expect(
-        bento > navAt && bento < d.indexOf('</nav>', navAt),
+        navAt > -1 && d.indexOf('</nav>', navAt) > bento,
         `${lang}: proposition inside nav`,
       ).toBe(false);
       const mainAt = d.indexOf('id="main"');
@@ -201,32 +205,16 @@ describe('homepage new tab (built HTML)', () => {
       );
     });
 
-    it(`${file}: the RPG board carries every registry section`, () => {
-      // Added 2026-11-28 with the RPG map (owner's call). The board is the
-      // page's navigation now, so a section missing from it is a dead end —
-      // unless the drawer still carries it, which is exactly what this makes
-      // unnecessary to check by eye. `home` is absent by design: the reader is
-      // standing on it.
+    it(`${file}: carries no RPG section buttons`, () => {
+      // 2026-12-25: the owner asked to remove the section buttons from `/`
+      // («убери кнопки разделов с главной»). The header drawer below still
+      // carries every section from `src/lib/sections.ts`, so no destination
+      // became unreachable — this pins the removal instead of deleting the
+      // drawer contract that replaced the board.
       const d = doc();
-      const from = d.indexOf('data-rpg-map');
-      expect(from, `${lang}: the RPG board is missing from the homepage`).toBeGreaterThan(-1);
-      expect(d, `${lang}: the 3D switch is missing`).toContain('id="rpg-3d"');
-      // The switch is labelled «Граф» / «Graph» (owner's call, 2026-11-28): it
-      // used to read «Включить 3D», which named the technique instead of the
-      // view. Pinned so a later pass cannot rename it back by accident.
-      const switchOn = d.match(/class="rpg-switch-on"[^>]*>([^<]*)</);
-      expect(switchOn, `${lang}: the switch has no label`).not.toBeNull();
-      expect(switchOn![1].trim()).toBe(lang === 'en' ? 'Graph' : lang === 'fr' ? 'Graphe' : 'Граф');
-
-      const block = d.slice(from, d.indexOf('</nav>', from));
-      const hrefs = new Set([...block.matchAll(/href="([^"]+)"/g)].map((m) => m[1]));
-      const expected = SECTIONS.filter((section) => section.key !== 'home').map((section) =>
-        asPath(section.href[lang]),
-      );
-      expect(
-        expected.filter((href) => !hrefs.has(href)),
-        `${lang}: sections off the board`,
-      ).toEqual([]);
+      expect(d, `${lang}: the RPG board is back`).not.toContain('data-rpg-map');
+      expect(d, `${lang}: the RPG section buttons are back`).not.toContain('class="rpg-card"');
+      expect(d, `${lang}: the 3D switch is back`).not.toContain('id="rpg-3d"');
     });
 
     it(`${file}: carries the heading as real text`, () => {
@@ -235,23 +223,14 @@ describe('homepage new tab (built HTML)', () => {
       expect(match![1]).toContain(h1);
     });
 
-    it(`${file}: carries the hiring route in the markup, not injected by script`, () => {
+    it(`${file}: carries no hiring button`, () => {
+      // 2026-12-25: the «Найм» pill left the homepage on the owner's call
+      // («убери кнопку найм»). `/hire/` stays reachable from the header drawer
+      // below, so the guard pins the removal plus the two retired-CTA negatives
+      // this test carried before.
       const d = doc();
-      const hireHref = lang === 'ru' ? '/hire/' : `/${lang}/hire/`;
-      const eyebrow = lang === 'en' ? 'Hiring' : lang === 'fr' ? 'Recrutement' : 'Найм';
-      // Scoped to the strip itself: «Найм» is also the drawer's label for the
-      // same page, so a page-wide `toContain` would pass with the strip gone.
-      // 2026-12-16: the bar is a Base UI Menu island now. Its server HTML still
-      // carries the anchor and the eyebrow, and the trigger advertises the menu
-      // through ARIA — assert that too so the island cannot silently become a
-      // plain link again without the gate noticing.
-      const strip = d.match(/<a[^>]*class="[^"]*\bnt-hire\b[^"]*"[^>]*>([\s\S]*?)<\/a>/);
-      expect(strip, `${lang}: the hiring strip is gone from the homepage`).not.toBeNull();
-      expect(strip![0], `${lang}: the strip does not link the hiring hub`).toContain(
-        `href="${hireHref}"`,
-      );
-      expect(strip![0], `${lang}: the bar is not a menu trigger`).toContain('aria-haspopup="menu"');
-      expect(strip![1], `${lang}: the strip lost its eyebrow`).toContain(eyebrow);
+      expect(d, `${lang}: the hiring pill is back`).not.toContain('class="nt-hire"');
+      expect(d, `${lang}: the hiring menu is back`).not.toContain('hire-menu-popup');
       // The three persona cards once pointed at the pre-`/hire/` top-level routes and
       // the test still passed on the header's role links alone, so it greps for a
       // link that leaves `/hire/` entirely rather than for the presence of the suffix.

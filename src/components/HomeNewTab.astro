@@ -29,10 +29,15 @@
 // `HomeRpgMap`'s `HIRE_CELL` beside the other buttons (owner's call — «перенеси
 // кнопку найм к остальным кнопкам + подними бенто карточки»). The bento is now
 // the first block in the body and its top padding is tightened accordingly.
+//
+// 2026-12-25: the RPG board (section buttons + 3D graph) left the homepage on
+// the owner's call — «убери кнопки разделов с главной» — followed by the «Найм»
+// pill — «убери кнопку найм». Every section, including `/hire/`, stays reachable
+// from the header drawer (`src/lib/sections.ts`), so no destination was lost.
+// `HomeRpgMap.astro`, `HireMenu.tsx` and `src/lib/rpg-*` remain in the repo,
+// unwired from `/`.
 import HeroShader from './HeroShader.astro';
-import HomeRpgMap from './HomeRpgMap.astro';
 import HomeBento from './HomeBento.astro';
-import HireMenu from './HireMenu.tsx';
 import type { Locale } from '../lib/i18n';
 
 interface Props {
@@ -42,31 +47,19 @@ const { lang = 'ru' } = Astro.props;
 
 ---
 
-{/* Base UI portals mount on document.body. This stacking context keeps every
-    popup above the page's own z-index layers, including the drifting ground. */}
 <div class="root">
 <section class="newtab" data-nt>
   <HeroShader />
   <div class="nt-center">
     {/* 2026-12-01: the GEO proposition strip (`.nt-lede`, 2026-11-29) is gone
         on the owner's call. The property it protected — propositional text a
-        JS-less crawler can read, outside `<nav data-rpg-map>` and inside
-        `<main>` — is now carried by the bento's «Кто я» cell below, which
+        JS-less crawler can read, outside any `<nav>` and inside `<main>` — is
+        now carried by the bento's «Кто я» cell below, which
         `homepage-gate.test.ts` pins in its place. */}
-    {/* «бенто → карта разделов» (owner's order, 2026-12-23). The wrap gives the
-        bento the full column width inside this centred grid. */}
+    {/* The bento spans the full column inside this centred grid. */}
     <div class="nt-bento">
       <HomeBento lang={lang} />
     </div>
-
-    {/* 2026-12-23: «Найм» rides in the board's `HIRE_CELL` as a slot, so this
-        island keeps its literal `class="nt-hire"` markup — the built gate greps
-        for that attribute and for `aria-haspopup="menu"`. Since 2026-12-16 it is
-        a Base UI Menu island: its server HTML still carries the `<a href>` to
-        `/hire/`, so no-JS readers and `homepage-gate.test.ts` keep the route. */}
-    <HomeRpgMap lang={lang}>
-      <HireMenu lang={lang} client:load />
-    </HomeRpgMap>
   </div>
 </section>
 </div>
@@ -85,8 +78,8 @@ const { lang = 'ru' } = Astro.props;
     align-content: center;
     min-block-size: calc(100dvh - var(--nav-mobile-h) - var(--space-12));
     padding-block: var(--space-4);
-    /* `bleed` drops body's gutter on `/`; the board still keeps the site's page
-       gutter so it never touches the window edge. */
+    /* `bleed` drops body's gutter on `/`; this keeps the site's page gutter so
+       the bento never touches the window edge. */
     padding-inline: var(--page-pad);
   }
 
@@ -217,9 +210,6 @@ const { lang = 'ru' } = Astro.props;
   .nt-bento {
     inline-size: 100%;
   }
-
-  /* The «Найм» bar and its menu now live in global.css: a Base UI island has
-     no Astro scope attribute, so component-scoped CSS cannot reach it. */
 
   @media (max-width: 599px) {
     /* Phones pay the page padding back so the content band stays inside the

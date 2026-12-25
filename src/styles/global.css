@@ -419,8 +419,9 @@ body::before {
   background-size: 32px 32px;
 }
 
-/* «Найм» — the homepage's Base UI Menu trigger and its popup, rendered as the
-   first pill in `HomeRpgMap`'s board (owner's call, 2026-12-23). Moved here from
+/* «Найм» — the retired homepage Base UI Menu trigger and its popup. Left in
+   place with `HireMenu.tsx` after the owner removed the pill on 2026-12-25,
+   following the RPG board; no page mounts it now. Moved here from
    HomeNewTab.astro on 2026-12-16: the island is React and carries no Astro
    scope attribute, so component-scoped CSS cannot reach it. Tokens only — no
    hex — so the contrast gates keep one source of truth. */
@@ -487,8 +488,7 @@ body::before {
   color: var(--text-muted);
 }
 
-/* The wide pill has room for the verb, so it says what it does; the 3D state
-   hides the whole hint and keeps only the graph label. */
+/* The wide pill has room for the verb, so it says what it does. */
 .nt-hire-hint-text {
   display: inline;
 }
