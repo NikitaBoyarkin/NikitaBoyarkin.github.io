@@ -86,8 +86,9 @@ describe('figure ink: one declaration, at the large-text threshold', () => {
 
 // ---------------------------------------------------------------------------
 // The same claim, for every *other* rule that paints with the figure ink.
-// `.figure` is the documented home of that ink, but four components use it
-// directly, and nothing bound their size until /projects/volta/ failed
+// `.figure` is the documented home of that ink, but three components use it
+// directly now (`KeyFigures.astro` was unmounted and removed), and nothing
+// bound their size until /projects/volta/ failed
 // Lighthouse (run 44641509229): `.ps-value` resolved to 18.47px at 412px —
 // 0.19px under 14pt — so it was judged as normal text and its 3.25:1 orange
 // had to clear 4.5:1. A rule may not paint with this ink below the large-text
@@ -98,7 +99,6 @@ const FLOOR_PX = 18.66; // 14pt bold: WCAG's large-text threshold.
 const INK_RULES = [
   'src/components/ProofStrip.astro',
   'src/components/about/ValueOffers.astro',
-  'src/components/KeyFigures.astro',
   'src/components/GithubActivity.astro',
 ];
 
@@ -153,8 +153,9 @@ const sizeFloor = (declaration: string): number => {
 
 // ---------------------------------------------------------------------------
 // The same claim, for every *other* rule that paints with the figure ink.
-// `.figure` is the documented home of that ink, but four components use it
-// directly, and nothing bound their size until /projects/volta/ failed
+// `.figure` is the documented home of that ink, but three components use it
+// directly now (`KeyFigures.astro` was unmounted and removed), and nothing
+// bound their size until /projects/volta/ failed
 // Lighthouse (run 44641509229): `.ps-value` resolved to 18.47px at 412px —
 // 0.19px under 14pt — so it was judged as normal text and its 3.25:1 orange
 // had to clear 4.5:1. A rule may not paint with this ink below the large-text
@@ -168,7 +169,6 @@ describe('figure ink: every rule that paints with it clears the size floor', () 
     expect(painted.map((r) => r.selector)).toEqual([
       '.ps-value',
       '.value-metric b',
-      '.kf-value',
       '.gh-stat-value',
     ]);
   });

@@ -104,7 +104,7 @@
         .attr('font-size', 10).text(spec.base.label || '');
     }
 
-    var xOf = function (d, i) { return PAD.l + slot * i + (slot - bw) / 2; };
+    var xOf = function (_d, i) { return PAD.l + slot * i + (slot - bw) / 2; };
 
     svg.append('g').selectAll('rect').data(data).join('rect')
       .attr('x', xOf)
@@ -129,7 +129,7 @@
     ['label', 'sub'].forEach(function (key, row) {
       if (!spec[key]) return;
       svg.append('g').selectAll('text').data(data).join('text')
-        .attr('x', function (d, i) { return PAD.l + slot * i + slot / 2; })
+        .attr('x', function (_d, i) { return PAD.l + slot * i + slot / 2; })
         .attr('y', baseY + 15 + row * 12)
         .attr('class', 'dv-label').attr('text-anchor', 'middle')
         .attr('font-size', 10).text(spec[key]);
@@ -192,7 +192,7 @@
         .attr('x', xOf).attr('y', b.b + 16)
         .attr('class', 'dv-label').attr('text-anchor', 'middle')
         .attr('font-size', 10)
-        .style('display', function (d, i) { return i % step === 0 ? null : 'none'; })
+        .style('display', function (_d, i) { return i % step === 0 ? null : 'none'; })
         .text(spec.label);
     }
   }
@@ -277,21 +277,21 @@
     f.svg.append('g').selectAll('line').data(data).join('line')
       .attr('x1', function (d) { return x(spec.lo(d)); })
       .attr('x2', function (d) { return x(spec.hi(d)); })
-      .attr('y1', function (d, i) { return rowY(i); })
-      .attr('y2', function (d, i) { return rowY(i); })
+      .attr('y1', function (_d, i) { return rowY(i); })
+      .attr('y2', function (_d, i) { return rowY(i); })
       .attr('class', 'dv-s1-line').attr('stroke-width', 2)
       .attr('stroke-linecap', 'round');
 
     f.svg.append('g').selectAll('circle').data(data).join('circle')
       .attr('cx', function (d) { return x(spec.value(d)); })
-      .attr('cy', function (d, i) { return rowY(i); })
+      .attr('cy', function (_d, i) { return rowY(i); })
       .attr('r', 4).attr('class', 'dv-s1')
       .attr('data-tip', function (d) { return spec.tip ? spec.tip(d) : null; })
       .attr('aria-label', function (d) { return spec.tip ? spec.tip(d) : null; });
 
     if (spec.label) {
       f.svg.append('g').selectAll('text').data(data).join('text')
-        .attr('x', PAD.l).attr('y', function (d, i) { return rowY(i); })
+        .attr('x', PAD.l).attr('y', function (_d, i) { return rowY(i); })
         .attr('dy', '0.32em').attr('class', 'dv-label')
         .attr('font-size', 10).attr('text-anchor', 'start').text(spec.label);
     }
@@ -349,7 +349,7 @@
 
     f.svg.append('g').selectAll('rect').data(data).join('rect')
       .attr('x', left)
-      .attr('y', function (d, i) { return PAD.t + i * rowH + (rowH - barH) / 2; })
+      .attr('y', function (_d, i) { return PAD.t + i * rowH + (rowH - barH) / 2; })
       .attr('width', function (d) { return Math.max(2, x(spec.value(d)) - left); })
       .attr('height', barH).attr('rx', 3).attr('class', 'dv-s1')
       .attr('data-tip', function (d) { return spec.tip ? spec.tip(d) : null; })
@@ -358,14 +358,14 @@
     if (spec.label) {
       f.svg.append('g').selectAll('text').data(data).join('text')
         .attr('x', left - 8)
-        .attr('y', function (d, i) { return PAD.t + i * rowH + rowH / 2; })
+        .attr('y', function (_d, i) { return PAD.t + i * rowH + rowH / 2; })
         .attr('dy', '0.32em').attr('class', 'dv-label')
         .attr('text-anchor', 'end').attr('font-size', 10).text(spec.label);
     }
     if (spec.top) {
       f.svg.append('g').selectAll('text').data(data).join('text')
         .attr('x', function (d) { return x(spec.value(d)) + 6; })
-        .attr('y', function (d, i) { return PAD.t + i * rowH + rowH / 2; })
+        .attr('y', function (_d, i) { return PAD.t + i * rowH + rowH / 2; })
         .attr('dy', '0.32em').attr('class', 'dv-ink')
         .attr('font-size', 10).attr('font-weight', 600).text(spec.top);
     }
@@ -394,7 +394,7 @@
     baseRule(f.svg, b);
 
     var marks = [];
-    groups.forEach(function (group, gi) {
+    groups.forEach(function (_group, gi) {
       series.forEach(function (s, si) {
         marks.push({ gi: gi, si: si, series: s, value: s.values[gi] });
       });
@@ -419,7 +419,7 @@
     }
 
     f.svg.append('g').selectAll('text').data(groups).join('text')
-      .attr('x', function (d, i) { return gx(i) + gx.bandwidth() / 2; })
+      .attr('x', function (_d, i) { return gx(i) + gx.bandwidth() / 2; })
       .attr('y', b.b + 15).attr('class', 'dv-label')
       .attr('text-anchor', 'middle').attr('font-size', 10)
       .text(function (d) { return d; });

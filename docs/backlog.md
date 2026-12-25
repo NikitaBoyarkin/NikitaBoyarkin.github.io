@@ -87,14 +87,14 @@
 
 | ID | Задача | Почему отложено |
 |---|---|---|
-| W2-1 | A11y-поведение: roving tabindex в графе, close-button внутри focus-trap `AskMe`, combobox-паттерн `KnowledgeGraph` (`aria-activedescendant`), `.reveal` no-JS fallback (`global.css:312` — при выключенном JS все reveal-секции невидимы), `contrast-gate.js` для cyberpunk-токенов, SC 2.5.8 (чипы 22–24px), `h2` для bento-секции, `aria-pressed` фасетов, `aria-live` результатов в 404 | Требует прогонки LHCI + ручной клавиатурной проверки; поведенческие изменения в 1359-строчном компоненте |
+| W2-1 | A11y-поведение (остаток): roving tabindex в графе, close-button внутри focus-trap `AskMe`, combobox-паттерн `KnowledgeGraph` (`aria-activedescendant`), `contrast-gate.js` для cyberpunk-токенов, SC 2.5.8 (чипы 22–24px). **Закрыто 25.12.2026:** `.reveal` no-JS fallback (`@media (scripting: none)` в `global.css`), `aria-pressed` фасетов, `h2` для bento, `aria-live` в 404 | Требует прогонки LHCI + ручной клавиатурной проверки; поведенческие изменения в большом компоненте |
 | W2-2 | TS-механизмы: экспорт `Track`/`PostCategory`/`VoltaLayer`/`Star` из `content.config.ts` (сейчас схемы module-local → ~10 сайтов с расширенным `string`, добавление трека в zod молча убирает проекты с доски); общий `Entry` для `search-index.json.ts` ↔ `SearchBox.astro`; `LaidOutGraph` с обязательными `x`/`y` | Каскадный рефактор: сначала типы, потом ошибки компиляции сами называют сайты |
-| W2-3 | i18n-словарь: единый `src/lib/i18n.ts` вместо inline-тернарников в `Base.astro:64-77`, `SearchBox`, `AskMe`, `KnowledgeGraph`, `LAYER_LABELS` | ADR-worthy (единый словарь vs текущий подход — реальный trade-off); многофайловый рефактор |
+| W2-3 | **закрыто:** единый `src/lib/i18n.ts` (`Locale`, `LOCALES`, `pick`, `HREFLANG`, `OG_LOCALE`) с трёхъязычным контрактом; см. `docs/locale-fr.md` | — |
 | W2-4 | ESLint (flat-config + astro-plugin) в CI | Сначала зафиксировать текущее состояние — иначе сотня новых находок расширит дифф |
 | W2-5 | закрыто 25.10.2026: CV и `/cv/` удалены с сайта, задача снята | — |
 | W2-6 | **закрыто 31.10.2026:** `/games/` и 24 `/demos/*` получили `<link rel="canonical">`, собственный `<meta name="description">` (не общий шаблон) и минимальный OG-блок; в sitemap по-прежнему не входят | — |
-| W2-7 | JSON-LD-гигиена: `WebSite` `@id` на EN-страницах заявляет RU-корень как англоязычный; `Person` переобъявляется без `@id` на 6 страницах (расщепление сущности); `BlogPosting` без `@id` → нет `workTranslation` между RU/EN | Средний приоритет, ловится только ручным аудитом rich-results |
-| W2-8 | Каннибализация `/notes/` + `/notes/guides/` против `/writing/` | UX-решение: canonical на `/writing/` или `noindex, follow` |
+| W2-7 | **закрыто 25.12.2026 (расщепление Person):** `src/lib/person-jsonld.ts` задаёт общие `PERSON_ID`, `PERSON_IMAGE`, `PERSON_SAME_AS`; `Base.astro` и три главные страницы используют одну идентичность; гейт `tests/built/person-jsonld.test.ts`. Остаток: `BlogPosting` без `@id` → нет `workTranslation` между RU/EN/FR | Остаток по блогпостингам — средний приоритет, ловится ручным аудитом rich-results |
+| W2-8 | Каннибализация `/notes/` + `/notes/guides/` против `/writing/` (у обеих разделов self-canonical, `noindex` не выставлен) | UX-решение: canonical на `/writing/` или `noindex, follow` |
 
 ### Известные лимиты (не баги, не чинятся без владельца)
 

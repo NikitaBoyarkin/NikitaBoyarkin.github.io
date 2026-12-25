@@ -128,7 +128,7 @@ const datasetLabel = dataset === 'real' ? i18n.datasetReal : dataset === 'mixed'
          largest block, saying "this failed" rather than nothing. Hiding the
          frame on error is the whole fallback: the title and the STAR row are the
          card's identity, and `alt=""` already says the cover is decorative. */
-      onerror="this.hidden = true"
+      onerror="this.setAttribute('hidden', '')"
     />
   )}
   <div class="project-body">

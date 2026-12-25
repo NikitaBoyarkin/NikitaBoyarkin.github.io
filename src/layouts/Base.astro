@@ -10,6 +10,12 @@ import '../styles/global.css';
 // which 15 render blog cards, 100 render `.prose` and 30 contain a formula.
 import { BRAND_ICON, ICON } from '../lib/icons';
 import { withBase } from '../lib/path';
+import {
+  PERSON_ID,
+  PERSON_IMAGE,
+  PERSON_SAME_AS,
+  WEBSITE_ID,
+} from '../lib/person-jsonld';
 import type { Alternates, Locale } from '../lib/i18n';
 import { HREFLANG, LOCALES, OG_LOCALE, pick } from '../lib/i18n';
 import { faviconForPath } from '../lib/favicon';
@@ -384,8 +390,8 @@ for (const l of LOCALES) {
 // pages can reference the same entities instead of redeclaring them, and so a
 // crawler merges the Person on /projects/volta/ with the Person here. Every
 // property that was here before is kept — `@id`, `image` and `sameAs` are added.
-const personId = `${siteUrl}${withBase('/')}#person`;
-const websiteId = `${siteUrl}${withBase('/')}#website`;
+const personId = PERSON_ID;
+const websiteId = WEBSITE_ID;
 const websiteLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -409,14 +415,10 @@ const websiteLd = {
     '@id': personId,
     name: 'Nikita Boyarkin',
     url: `${siteUrl}${withBase('/')}`,
-    image: `${siteUrl}${withBase('images/00_profile.jpg')}`,
-    // The three identity links the footer chips carry. Telegram was missing
-    // even though it is in that row and in llms.txt.
-    sameAs: [
-      'https://github.com/NikitaBoyarkin',
-      'https://www.linkedin.com/in/nikita-boyarkin',
-      'https://t.me/lofinibo',
-    ],
+    image: PERSON_IMAGE,
+    // Shared with the homepage Person nodes (src/lib/person-jsonld.ts) so every
+    // page agrees on the social profiles and resolves to one entity.
+    sameAs: [...PERSON_SAME_AS],
   },
 };
 

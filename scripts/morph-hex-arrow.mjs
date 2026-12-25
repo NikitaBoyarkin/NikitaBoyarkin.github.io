@@ -38,7 +38,6 @@ const BLUE = '#1400c3';
 const CREAM = '#f8f2d8';
 const MONO = '#ff4e02';
 
-const FPS = 60;
 const HOLD = 30;
 const MORPH = 30;
 const STAGGER_STEP = 2; // frames of delay between plates, farthest first
@@ -111,12 +110,6 @@ function shoelace(pts) {
   return { area: Math.abs(a) / 2, clockwise: a > 0 };
 }
 
-function perimeter(pts) {
-  let d = 0;
-  for (let i = 0; i < pts.length; i++) d += Math.hypot(...sub(pts[(i + 1) % pts.length], pts[i]));
-  return d;
-}
-
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
 
 const cross2 = (u, v) => u[0] * v[1] - u[1] * v[0];
@@ -132,25 +125,6 @@ function quadWidths(pts) {
   const pairA = dist(pts[0], pts[1], pts[2], pts[3]);
   const pairB = dist(pts[1], pts[2], pts[3], pts[0]);
   return [Math.max(pairA, pairB), Math.min(pairA, pairB)];
-}
-
-/** Best cyclic offset so A[i] pairs with B[i+k] — kills a half-lap correspondence twist. */
-function alignOffset(A, B) {
-  let best = 0;
-  let bestCost = Infinity;
-  for (let k = 0; k < B.length; k++) {
-    let cost = 0;
-    for (let i = 0; i < A.length; i++) {
-      const b = B[(i + k) % B.length];
-      cost += (A[i][0] - b[0]) ** 2 + (A[i][1] - b[1]) ** 2;
-      if (cost > bestCost) break;
-    }
-    if (cost < bestCost) {
-      bestCost = cost;
-      best = k;
-    }
-  }
-  return best;
 }
 
 /** Signed area of the fan from pts[0]. Equals the shoelace area for a simple
@@ -297,34 +271,6 @@ function twoLayerScene(L) {
   return { pairs, inset, bars, travel };
 }
 
-/** Normalized cumulative arc length of a closed polygon: t[0] = 0. */
-function arcParams(pts) {
-  const n = pts.length;
-  const seg = [];
-  let total = 0;
-  for (let i = 0; i < n; i++) {
-    const l = Math.hypot(...sub(pts[(i + 1) % n], pts[i]));
-    seg.push(l);
-    total += l;
-  }
-  const t = [0];
-  for (let i = 1; i < n; i++) t.push(t[i - 1] + seg[i - 1] / total);
-  return { t, total };
-}
-
-/** Point on a closed polygon at normalized arc parameter s ∈ [0,1). */
-function pointAt(pts, s) {
-  const { t } = arcParams(pts);
-  const n = pts.length;
-  const x = ((s % 1) + 1) % 1;
-  let i = n - 1;
-  for (let k = 0; k < n; k++) if (t[k] <= x) i = k;
-  const t0 = t[i];
-  const t1 = i === n - 1 ? 1 : t[i + 1];
-  const span = t1 - t0 || 1;
-  return lerp(pts[i], pts[(i + 1) % n], (x - t0) / span);
-}
-
 /** The plan's six pins are not realisable at 12↔12: pin `corner 0 → A1` together
  *  with `corner 2 → A2` squeezes 1/6 of the hexagon's perimeter into 1/12 of the
  *  arrow's, leaving the corner-1 midpoint nowhere to land between two adjacent
@@ -369,7 +315,6 @@ function drawFrame(L, f, opts) {
   // The plate and the arrow are the same blue, so the plate must not sit on top of
   // the arrow: it collapses toward its centre while the arrow draws around it, and
   // only the last of it fades. Nothing is ever hidden and nothing is ever empty.
-  const draw = ease(clamp01(t / 0.55));
   const thick = ease(clamp01((t - 0.1) / 0.7));
   const plateScale = 1 - 0.9 * ease(clamp01((t - 0.05) / 0.5));
   const plateOpacity = 1 - ease(clamp01((t - 0.35) / 0.25));

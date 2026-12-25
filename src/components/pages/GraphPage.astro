@@ -1,0 +1,119 @@
+---
+// Shared body for `/graph/`, `/en/graph/` and `/fr/graph/`. The three routes
+// are thin wrappers; copy lives here in one typed LocaleCopy table so a fix to
+// the graph layout cannot land in one locale and silently miss the other two.
+import Base from '../../layouts/Base.astro';
+import KnowledgeGraph from '../KnowledgeGraph.astro';
+import { withBase } from '../../lib/path';
+import { labelForSection } from '../../lib/graph';
+import { getGraphSections } from '../../lib/graph-data';
+import { pick, type Locale } from '../../lib/i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const copy = pick(lang, {
+  ru: {
+    title: 'Граф знаний | Nikita Boyarkin',
+    description:
+      'Граф понятий product-аналитики: A/B-тестирование, retention, сегментация, SQL — и как они собираются в продуктовую петлю.',
+    h1: 'Граф контента',
+    note: 'Собирается из коллекций на build-time — всегда актуален.',
+    generatorStart: 'Генератор — ',
+    generatorEnd: '; источник рёбер — ',
+    generatorTail: ' в frontmatter, теги записей и ',
+    generatorFinal: ' проекта Volta.',
+  },
+  en: {
+    title: 'Knowledge graph | Nikita Boyarkin',
+    description:
+      'A concept graph of product analytics: A/B testing, retention, segmentation, SQL — and how they compose into a product loop.',
+    h1: 'Content graph',
+    note: 'Built from the content collections at build time — always current.',
+    generatorStart: 'Generator — ',
+    generatorEnd: '; edge sources — ',
+    generatorTail: ' in frontmatter, post tags and ',
+    generatorFinal: ' of the Volta project.',
+  },
+  fr: {
+    title: 'Graphe de connaissances | Nikita Boyarkin',
+    description:
+      "Un graphe de concepts de l'analytique produit : tests A/B, rétention, segmentation, SQL — et comment ils forment une boucle produit.",
+    h1: 'Graphe du contenu',
+    note: 'Construit à partir des collections au build — toujours à jour.',
+    generatorStart: 'Générateur — ',
+    generatorEnd: ' ; sources des arêtes — ',
+    generatorTail: ' dans le frontmatter, les tags des articles et ',
+    generatorFinal: ' du projet Volta.',
+  },
+});
+
+// One graph per content section (see `src/lib/graph.ts`): the combined graph
+// mixed sections of very different density, and 30% of its edges crossed them.
+const sections = await getGraphSections(lang);
+const canonical = withBase(lang === 'ru' ? 'graph/' : `${lang}/graph/`);
+const alternates = {
+  ru: withBase('graph/'),
+  en: withBase('en/graph/'),
+  fr: withBase('fr/graph/'),
+};
+---
+
+<Base
+  title={copy.title}
+  description={copy.description}
+  canonical={canonical}
+  alternates={alternates}
+  activeNav="graph"
+  lang={lang}
+  bleed
+>
+  <section class="graph-board reveal">
+    <header class="graph-board-head">
+      <h1 class="page-title">{copy.h1}</h1>
+
+      <p class="graph-note">{copy.note}</p>
+    </header>
+
+    {sections.map((s) => (
+      <section class="graph-block" id={`graph-${s.key}`} aria-labelledby={`graph-${s.key}-title`}>
+        <h2 class="graph-block-title" id={`graph-${s.key}-title`}>
+          {labelForSection(s.key, lang)}
+          <span class="graph-block-count">{s.group.nodes.length}</span>
+        </h2>
+        <KnowledgeGraph section={s.key} lang={lang} bare card />
+      </section>
+    ))}
+
+    <p class="graph-board-gen">
+      {copy.generatorStart}<code>src/lib/graph.ts</code>{copy.generatorEnd}<code>related</code>{copy.generatorTail}<code>children</code>{copy.generatorFinal}
+    </p>
+  </section>
+</Base>
+
+<style>
+  .graph-block + .graph-block {
+    margin-block-start: var(--space-10);
+  }
+  .graph-block {
+    /* The graphs are cards now, so the block carries the page gutter itself —
+       otherwise the card runs edge to edge while the heading above it sits on
+       the reading measure. */
+    padding-inline: var(--page-pad);
+    scroll-margin-top: var(--space-10);
+  }
+  .graph-block-title {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin-block: 0 var(--space-4);
+    font-size: var(--text-lg);
+  }
+  .graph-block-count {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+</style>

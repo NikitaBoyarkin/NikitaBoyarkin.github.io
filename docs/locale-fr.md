@@ -2,7 +2,9 @@
 
 The site ships three locales with equal coverage: RU at `/`, EN under `/en/`, FR under `/fr/` (`prefixDefaultLocale: false`). Switching language translates every displayable Astro page, its chrome, internal hrefs, canonical/JSON-LD, `hreflang` and SEO metadata. Literal redirects under `src/pages/r/` and standalone static artifacts under `public/` (`repo-audit/`, `games/`, `demos/<slug>/`, `diagrams/`) are not Astro route twins.
 
-The decision and its trade-offs are recorded in `docs/adr/0004-three-locale-full-parity.md`.
+The decision and its trade-offs are recorded in `docs/adr/0004-three-locale-full-parity.md`;
+identical page bodies are progressively consolidated behind `lang`-prop components
+(`docs/adr/0005-shared-locale-pages.md`).
 
 ## Model
 

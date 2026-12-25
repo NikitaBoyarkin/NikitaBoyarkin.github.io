@@ -3,33 +3,12 @@
 import Base from '../../layouts/Base.astro';
 import HomeNewTab from '../../components/HomeNewTab.astro';
 import { withBase } from '../../lib/path';
+import { personJsonLd } from '../../lib/person-jsonld';
 
 // Person only: the `ItemList` of all projects would no longer describe this
 // page (the gate lists no projects), and each role version now owns its own
 // canonical URL and its own structured data.
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: 'Nikita Boyarkin',
-  url: 'https://nikitaboyarkin.github.io/en/',
-  jobTitle: 'Product Analyst',
-  sameAs: [
-    'https://github.com/NikitaBoyarkin',
-    'https://www.linkedin.com/in/nikita-boyarkin',
-  ],
-  hasOccupation: { '@type': 'Occupation', name: 'Product Analyst' },
-  alumniOf: { '@type': 'CollegeOrUniversity', name: 'UMC' },
-  knowsAbout: [
-    'A/B testing',
-    'Product analytics',
-    'Retention analysis',
-    'Customer segmentation (RFM)',
-    'SQL',
-    'Python',
-    'Data visualization',
-  ],
-  speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1'] },
-};
+const jsonLd = personJsonLd('https://nikitaboyarkin.github.io/en/', 'Product Analyst');
 
 /** See `src/pages/index.astro` — `/en/` is the same new-tab surface. */
 ---

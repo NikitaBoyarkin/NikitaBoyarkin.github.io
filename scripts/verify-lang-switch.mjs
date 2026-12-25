@@ -91,7 +91,7 @@ for (const start of limited) {
   // The picker lives in the mobile drawer, so its button can be outside the
   // viewport at desktop widths. Dispatching a real DOM click still exercises
   // LangSwitch's open/close handler without depending on drawer CSS.
-  await toggle.evaluate((el) => el.click());
+  await toggle.evaluate((el) => el instanceof HTMLElement && el.click());
   const menu = page.locator('#lang-menu [role="menuitemradio"]');
   const count = await menu.count();
   if (count !== 3) failures.push(`${start}: switcher offers ${count} locales, expected 3`);

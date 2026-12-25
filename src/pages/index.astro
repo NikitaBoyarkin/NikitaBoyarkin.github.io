@@ -7,34 +7,13 @@
 import Base from '../layouts/Base.astro';
 import HomeNewTab from '../components/HomeNewTab.astro';
 import { withBase } from '../lib/path';
+import { personJsonLd } from '../lib/person-jsonld';
 
 // Person only: the `ItemList` of all projects would no longer describe this
 // page (the gate lists no projects), and each role version now owns its own
-// canonical URL and its own structured data.
-const siteUrl = 'https://nikitaboyarkin.github.io';
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: 'Nikita Boyarkin',
-  url: `${siteUrl}${withBase('/')}`,
-  jobTitle: 'Product Analyst',
-  sameAs: [
-    'https://github.com/NikitaBoyarkin',
-    'https://www.linkedin.com/in/nikita-boyarkin',
-  ],
-  hasOccupation: { '@type': 'Occupation', name: 'Product Analyst' },
-  alumniOf: { '@type': 'CollegeOrUniversity', name: 'UMC' },
-  knowsAbout: [
-    'A/B testing',
-    'Product analytics',
-    'Retention analysis',
-    'Customer segmentation (RFM)',
-    'SQL',
-    'Python',
-    'Data visualization',
-  ],
-  speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1'] },
-};
+// canonical URL and its own structured data. `@id` and `sameAs` come from the
+// shared identity module so Base's Person and this one resolve as one entity.
+const jsonLd = personJsonLd('https://nikitaboyarkin.github.io/', 'Product Analyst');
 
 /**
  * The homepage is a new-tab surface: clock, search and one «Найм» strip

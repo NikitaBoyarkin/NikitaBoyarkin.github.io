@@ -1,0 +1,163 @@
+---
+// Shared body for `/contact/`, `/en/contact/` and `/fr/contact/`. The three
+// routes are thin wrappers; copy lives in one typed LocaleCopy table so a
+// change to the contact channels cannot reach one locale alone.
+import Base from '../../layouts/Base.astro';
+import ContactForm from '../ContactForm.astro';
+import Icon from '../Icon.astro';
+import '../../styles/contact.css';
+import { withBase } from '../../lib/path';
+import { CAL_BOOKING_URL, CONTACT_FORM_ENABLED } from '../../lib/contact';
+import { pick, type Locale } from '../../lib/i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const copy = pick(lang, {
+  ru: {
+    title: 'Контакты | Nikita Boyarkin',
+    description:
+      'Связаться с Никитой Бояркиным — продуктовая аналитика, A/B-тестирование, сотрудничество.',
+    tgMessage: 'Привет! Обсудим продуктовую аналитику / роли аналитика.',
+    h1: 'Связаться',
+    intro: 'Три входа: свободный слот, Telegram или LinkedIn. Отвечаю в течение дня.',
+    consent:
+      'Отправляя форму, вы соглашаетесь на обработку указанных данных для ответа на обращение. Имя, контакт и текст сообщения хранятся в защищённой базе; IP не сохраняется.',
+    booking: 'Выбрать свободный слот',
+    telegram: 'Написать в Telegram',
+    looking: 'Что я ищу',
+    role: 'Роль',
+    stack: 'Стек',
+    stackValue: 'SQL · Python · A/B-эксперименты · продуктовые метрики',
+    format: 'Формат',
+    formatValue: 'Полная занятость · Москва · удалёнка или гибрид',
+  },
+  en: {
+    title: 'Contact | Nikita Boyarkin',
+    description: 'Get in touch with Nikita Boyarkin — product analytics, A/B testing, collaboration.',
+    tgMessage: "Hi! Let's discuss product analytics / analyst roles.",
+    h1: 'Contact',
+    intro: 'Three ways in: a free slot, Telegram, or LinkedIn. I reply within a day.',
+    consent:
+      'By submitting the form you agree to the processing of the data above so I can reply. Name, contact and message are stored in a secured database; IP is not kept.',
+    booking: 'Pick a free slot',
+    telegram: 'Send in Telegram',
+    looking: "What I'm looking for",
+    role: 'Role',
+    stack: 'Stack',
+    stackValue: 'SQL · Python · A/B experiments · product metrics',
+    format: 'Format',
+    formatValue: 'Full-time · Moscow · remote or hybrid',
+  },
+  fr: {
+    title: 'Contact | Nikita Boyarkin',
+    description: 'Écrire à Nikita Boyarkin — analytique produit, tests A/B, collaboration.',
+    tgMessage: "Bonjour ! Parlons analytique produit / postes d'analyste.",
+    h1: 'Contact',
+    intro: 'Trois entrées : un créneau libre, Telegram ou LinkedIn. Je réponds dans la journée.',
+    consent:
+      "En envoyant le formulaire, vous acceptez le traitement des données ci-dessus pour que je puisse répondre. Le nom, le contact et le message sont conservés dans une base sécurisée ; l'IP n'est pas enregistrée.",
+    booking: 'Choisir un créneau libre',
+    telegram: 'Écrire sur Telegram',
+    looking: 'Ce que je cherche',
+    role: 'Poste',
+    stack: 'Stack',
+    stackValue: 'SQL · Python · expérimentations A/B · métriques produit',
+    format: 'Format',
+    formatValue: 'Temps plein · Moscou · à distance ou hybride',
+  },
+});
+
+// Telegram deep-link: pre-fills the message so the first contact carries context.
+const tgDeepLink = `https://t.me/lofinibo?text=${encodeURIComponent(copy.tgMessage)}`;
+const LINKEDIN_URL = 'https://www.linkedin.com/in/nikita-boyarkin';
+const canonical = withBase(lang === 'ru' ? 'contact/' : `${lang}/contact/`);
+const alternates = {
+  ru: withBase('contact/'),
+  en: withBase('en/contact/'),
+  fr: withBase('fr/contact/'),
+};
+---
+
+<Base
+  title={copy.title}
+  description={copy.description}
+  activeNav="contact"
+  canonical={canonical}
+  alternates={alternates}
+  lang={lang}
+>
+  <section class="container reveal">
+    <h1 class="contact-title">{copy.h1}</h1>
+    <p class="contact-text">
+      {copy.intro}
+    </p>
+
+    <div class="contact-layout">
+      {
+        CONTACT_FORM_ENABLED && (
+          <div class="contact-form-wrap">
+            <ContactForm locale={lang} />
+
+            <p class="contact-note">
+              {copy.consent}
+            </p>
+          </div>
+        )
+      }
+
+      <div class="cta-row contact-cta">
+        <a
+          href={CAL_BOOKING_URL}
+          class="button"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-analytics="booking_click"
+          data-analytics-surface="contact_cta"
+        >
+          <Icon name="calendar" size={16} class="btn-icon" />
+          {copy.booking}</a
+        >
+        <a
+          href={tgDeepLink}
+          class="button button-secondary"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-analytics="telegram_deeplink"
+          data-analytics-surface="contact_cta"
+        >
+          <Icon name="telegram" size={16} class="btn-icon" />
+          {copy.telegram}</a
+        >
+        <a
+          href={LINKEDIN_URL}
+          class="contact-inline-link"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-analytics="linkedin_contact"
+          data-analytics-surface="contact_cta">LinkedIn →</a
+        >
+      </div>
+
+      <div class="board-card look-card">
+        <h2 class="look-title">{copy.looking}</h2>
+        <dl class="look-grid">
+          <div class="look-item">
+            <dt>{copy.role}</dt>
+            <dd>Data / Product Analyst</dd>
+          </div>
+          <div class="look-item">
+            <dt>{copy.stack}</dt>
+            <dd>{copy.stackValue}</dd>
+          </div>
+          <div class="look-item">
+            <dt>{copy.format}</dt>
+            <dd>{copy.formatValue}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</Base>

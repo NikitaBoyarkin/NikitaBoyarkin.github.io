@@ -543,7 +543,7 @@ export function detectCommunities(
   return result;
 }
 
-export function buildGraph(opts: {
+export interface BuildGraphOptions {
   projects: ProjectLike[];
   posts: PostLike[];
   parts: PartLike[];
@@ -557,7 +557,70 @@ export function buildGraph(opts: {
    *  becomes a node wired to `from` by a `related` edge; empty by default, so
    *  every existing caller's graph is unchanged. */
   externalHubs?: ExternalHub[];
-}): GraphData {
+}
+
+// `getStaticPaths` calls `buildGraph` once per project and glossary page in all
+// three locales (~180 identical full-graph builds for one `astro build`). The
+// graph is a pure function of these fields, so memoise by a structural key; the
+// cap keeps the cache bounded in long-running dev servers. Callers only read
+// the returned arrays (`subgraphAround`, `layoutGraph` and `layoutRadial` copy),
+// so sharing the immutable result is safe.
+const graphCache = new Map<string, GraphData>();
+const GRAPH_CACHE_CAP = 12;
+
+function graphCacheKey(opts: BuildGraphOptions): string {
+  const {
+    projects,
+    posts,
+    parts,
+    topics = TOPICS,
+    lang = "ru",
+    glossary = [],
+    externalHubs = [],
+  } = opts;
+  return JSON.stringify({
+    lang,
+    projects: projects.map((p) => [
+      p.id,
+      p.data.title,
+      p.data.track,
+      p.data.description,
+      p.data.tools,
+      p.data.related,
+      p.data.children,
+    ]),
+    posts: posts.map((p) => [
+      p.id,
+      p.data.title,
+      p.data.category,
+      p.data.url,
+      p.data.tags,
+      p.data.related,
+    ]),
+    parts: parts.map((p) => [p.id, p.data.title]),
+    glossary: glossary.map((g) => [
+      g.id,
+      g.data.title,
+      g.data.url,
+      g.data.tags,
+      g.data.related,
+    ]),
+    topics: topics.map((t) => [t.key, t.match, t.label]),
+    externalHubs: externalHubs.map((h) => [h.id, h.label, h.url, h.section, h.from]),
+  });
+}
+
+export function buildGraph(opts: BuildGraphOptions): GraphData {
+  const key = graphCacheKey(opts);
+  const cached = graphCache.get(key);
+  if (cached) return cached;
+  const result = computeGraph(opts);
+  if (graphCache.size >= GRAPH_CACHE_CAP) graphCache.delete(graphCache.keys().next().value!);
+  graphCache.set(key, result);
+  return result;
+}
+
+function computeGraph(opts: BuildGraphOptions): GraphData {
   const {
     projects,
     posts,

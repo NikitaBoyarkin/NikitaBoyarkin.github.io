@@ -128,7 +128,10 @@ const source = import.meta.env.DEV ? sourceForPath(Astro.url.pathname) : null;
               area.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
               document.body.append(area);
               area.select();
-              const ok = document.execCommand('copy');
+              // Legacy copy fallback: not in the TS DOM lib's undeprecated API,
+              // but still the only synchronous path in non-secure contexts.
+              const legacy = /** @type {{ execCommand: (cmd: string) => boolean }} */ (document);
+              const ok = legacy.execCommand('copy');
               area.remove();
               return ok;
             }

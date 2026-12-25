@@ -170,7 +170,7 @@ describe('rpg graph — edges', () => {
 // The declared edges name their mechanism in `why`. These are those mechanisms,
 // read from disk: an edge whose page stops reading that collection turns red.
 const BUILDER: Record<string, { file: string; needles: string[] }> = {
-  graph: { file: 'src/pages/graph.astro', needles: ['getGraphSections'] },
+  graph: { file: 'src/components/pages/GraphPage.astro', needles: ['getGraphSections(lang)'] },
   explorer: {
     file: 'src/pages/explorer-index.json.ts',
     needles: ['"projects"', '"posts"', '"glossary"', '"library"'],

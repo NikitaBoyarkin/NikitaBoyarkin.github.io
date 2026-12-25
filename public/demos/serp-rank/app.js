@@ -15,7 +15,7 @@ const NCLK = CLK.reduce((a, b) => a + b, 0);
 const NAIVE = POS.map((_, i) => CLK[i] / IMP[i]);
 const EM_CURVE = POS.map((_, i) => CLK[i] / IMP[i] / EM[i]);
 const NAIVE_ALL = NCLK / NIMP;              // 0,163
-const EM_ALL = POS.reduce((s, p, i) => s + CLK[i] / EM[i], 0) / NIMP;   // 0,629
+const EM_ALL = POS.reduce((s, _p, i) => s + CLK[i] / EM[i], 0) / NIMP;   // 0,629
 const POSDATA = POS.map((p, i) => ({p: p, naive: NAIVE[i], em: EM_CURVE[i]}));
 
 // Наивный CTR позиции p = клики/показы. IPW домножает на 1/e(p), e(p) = (1/p)^η;
