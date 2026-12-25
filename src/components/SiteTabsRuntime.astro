@@ -1,0 +1,406 @@
+      <script is:inline>
+        (() => {
+          const strip = document.getElementById('site-tabs');
+          const track = document.getElementById('site-tabs-track');
+          const switcher = document.getElementById('site-tab-switcher');
+          const switcherList = document.getElementById('site-tab-switcher-list');
+          if (!strip || !track || !switcher || !switcherList) return;
+
+          // Same local-only rule as DevSourcePanel.astro: `astro dev --host`
+          // must not hand dev chrome or its keyboard bindings to the LAN.
+          const IS_LOCAL = /^(localhost|127\.0\.0\.1|::1|\[::1\]|0\.0\.0\.0)$/.test(
+            window.location.hostname,
+          );
+          if (!IS_LOCAL) {
+            strip.remove();
+            switcher.remove();
+            document.documentElement.removeAttribute('data-tabs');
+            return;
+          }
+
+          const KEY = 'site-tabs:v1';
+          const RECENT_KEY = 'site-tabs:recent:v1';
+          const MAX = 12;
+          const home = strip.dataset.home || '/';
+          const base = strip.dataset.base || '/';
+          const closeLabel = strip.dataset.closeLabel || 'Close tab';
+          const untitled = strip.dataset.untitled || '';
+          let prefixes = [];
+          try {
+            prefixes = JSON.parse(strip.dataset.iconPrefixes || '[]');
+          } catch {
+            prefixes = [];
+          }
+
+          const withBase = (path) => {
+            const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+            const normalizedPath = path.startsWith('/') ? path.slice(1) : path;
+            return `${normalizedBase}${normalizedPath}`;
+          };
+
+          // Mirrors src/lib/favicon.ts, using the serialized SECTIONS registry
+          // for the prefix step so the rail and <link rel="icon"> agree.
+          const iconFor = (pathname) => {
+            const stripped = pathname.replace(/^\/+|\/+$/g, '');
+            const segments = stripped.split('/').filter(Boolean);
+            const en = segments[0] === 'en';
+            const rest = en ? segments[1] : segments[0];
+            let key = null;
+            if (rest === 'contact' || rest === 'search' || rest === 'feedback') key = rest;
+            else if (rest === 'posts' || rest === 'notes') key = 'writing';
+            else if (rest === 'demos' && segments.length > (en ? 2 : 1)) key = 'board';
+            else if (rest === 'games') key = 'games';
+            else if (rest === 'diagrams') key = 'diagram';
+            if (!key) {
+              let best = null;
+              for (const entry of prefixes) {
+                const matches =
+                  entry.key === 'home'
+                    ? stripped === entry.prefix
+                    : entry.prefix === ''
+                      ? stripped === ''
+                      : stripped === entry.prefix || stripped.startsWith(`${entry.prefix}/`);
+                if (matches && (!best || entry.prefix.length > best.prefix.length)) best = entry;
+              }
+              key = best ? best.key : null;
+            }
+            return withBase(key ? `/icons/favicon-${key}.svg` : '/favicon.svg');
+          };
+
+          const norm = (href) => {
+            const url = new URL(href, location.origin);
+            return url.pathname + url.search;
+          };
+
+          const read = (storageKey, fallback) => {
+            try {
+              const parsed = JSON.parse(sessionStorage.getItem(storageKey) || '[]');
+              return Array.isArray(parsed) ? parsed : fallback;
+            } catch {
+              return fallback;
+            }
+          };
+
+          const write = (storageKey, value) => {
+            try {
+              sessionStorage.setItem(storageKey, JSON.stringify(value));
+            } catch {
+              // sessionStorage blocked (private mode): the rail simply does not persist
+            }
+          };
+
+          const readTabs = () =>
+            read(KEY, []).filter(
+              (t) => t && typeof t.href === 'string' && typeof t.label === 'string' && t.href.length > 0,
+            );
+
+          const OWNER_PREFIX = /^(?:Никита Бояркин|Nikita Boyarkin)\s*[|—–]\s*/i;
+          const titleLabel = () => {
+            if (norm(location.href) === norm(home)) return untitled;
+            const raw = (document.title || '').trim();
+            const stripped = raw.replace(OWNER_PREFIX, '');
+            const cut = stripped.split(/\s+[|—–]\s+/)[0].trim();
+            return cut || raw || untitled;
+          };
+
+          const labelOf = (anchor) => {
+            const explicit = anchor.dataset.tabLabel;
+            if (explicit) return explicit;
+            return (anchor.textContent || '').replace(/\s+/g, ' ').trim() || untitled;
+          };
+
+          let tabs = [];
+          let recent = [];
+          let switcherIndex = 0;
+          let switcherOrder = [];
+
+          function render() {
+            const current = norm(location.href);
+            track.innerHTML = '';
+            for (const tab of tabs) {
+              const li = document.createElement('li');
+              li.className = 'site-tab';
+              const isActive = norm(tab.href) === current;
+              if (isActive) li.classList.add('is-active');
+
+              const a = document.createElement('a');
+              a.className = 'site-tab-link';
+              a.href = tab.href;
+              const icon = document.createElement('img');
+              icon.className = 'site-tab-icon';
+              icon.src = iconFor(tab.href);
+              icon.width = 28;
+              icon.height = 28;
+              icon.alt = '';
+              icon.decoding = 'async';
+              a.setAttribute('aria-label', tab.label);
+              if (isActive) a.setAttribute('aria-current', 'page');
+              a.append(icon);
+
+              const tip = document.createElement('span');
+              tip.className = 'site-tab-tip';
+              tip.textContent = tab.label;
+              tip.setAttribute('aria-hidden', 'true');
+              a.append(tip);
+
+              const close = document.createElement('button');
+              close.type = 'button';
+              close.className = 'site-tab-close';
+              close.setAttribute('aria-label', `${closeLabel}: ${tab.label}`);
+              const closeGlyph = document.getElementById('site-tab-close-template');
+              if (closeGlyph instanceof HTMLTemplateElement) {
+                close.append(closeGlyph.content.cloneNode(true));
+              }
+              close.addEventListener('click', (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                remove(tab, isActive);
+              });
+
+              li.append(a, close);
+              track.append(li);
+            }
+            strip.hidden = tabs.length < 2;
+            document.documentElement.setAttribute('data-tabs', strip.hidden ? 'closed' : 'open');
+          }
+
+          function renderSwitcher() {
+            switcherList.innerHTML = '';
+            const current = norm(location.href);
+            switcherOrder = recent.filter((key) => tabs.some((t) => norm(t.href) === key));
+            for (const tab of tabs) {
+              const key = norm(tab.href);
+              if (!switcherOrder.includes(key)) switcherOrder.push(key);
+            }
+            switcherOrder = switcherOrder.slice(0, MAX);
+            switcherIndex = Math.min(Math.max(switcherIndex, 0), Math.max(switcherOrder.length - 1, 0));
+
+            switcherOrder.forEach((key, index) => {
+              const tab = tabs.find((t) => norm(t.href) === key);
+              if (!tab) return;
+              const li = document.createElement('li');
+              li.className = 'site-tab-switcher-item';
+              li.setAttribute('role', 'option');
+              li.id = `site-tab-option-${index}`;
+              const active = key === current;
+              if (index === switcherIndex) li.classList.add('is-active');
+              li.setAttribute('aria-selected', index === switcherIndex ? 'true' : 'false');
+
+              const icon = document.createElement('img');
+              icon.className = 'site-tab-switcher-icon';
+              icon.src = iconFor(tab.href);
+              icon.width = 22;
+              icon.height = 22;
+              icon.alt = '';
+
+              const label = document.createElement('span');
+              label.className = 'site-tab-switcher-label';
+              label.textContent = tab.label;
+
+              const mark = document.createElement('span');
+              mark.className = 'site-tab-switcher-mark';
+              mark.textContent = active ? '●' : '';
+              mark.setAttribute('aria-hidden', 'true');
+
+              li.append(icon, label, mark);
+              li.addEventListener('mousedown', (event) => {
+                // Keep Ctrl held down while clicking so keyup does not confirm
+                // the previously highlighted row.
+                event.preventDefault();
+              });
+              li.addEventListener('click', (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                closeSwitcher();
+                if (!active) location.href = tab.href;
+              });
+              switcherList.append(li);
+            });
+            switcherList.setAttribute('aria-activedescendant', `site-tab-option-${switcherIndex}`);
+          }
+
+          function openSwitcher(backwards) {
+            const wasHidden = switcher.hidden;
+            renderSwitcher();
+            if (wasHidden) {
+              // Zed's tab switcher opens on the most recently used *other* tab.
+              switcherIndex = backwards
+                ? switcherOrder.length - 1
+                : Math.min(1, switcherOrder.length - 1);
+            } else {
+              const delta = backwards ? -1 : 1;
+              switcherIndex =
+                (switcherIndex + delta + switcherOrder.length) % switcherOrder.length;
+            }
+            switcher.hidden = false;
+            renderSwitcher();
+            switcherList.focus();
+          }
+
+          function closeSwitcher() {
+            switcher.hidden = true;
+            switcherList.innerHTML = '';
+          }
+
+          function confirmSwitcher() {
+            const key = switcherOrder[switcherIndex];
+            closeSwitcher();
+            if (key && key !== norm(location.href)) location.href = key;
+          }
+
+          function remove(tab, wasActive) {
+            const index = tabs.indexOf(tab);
+            tabs = tabs.filter((t) => t !== tab);
+            recent = recent.filter((key) => key !== norm(tab.href));
+            write(KEY, tabs);
+            write(RECENT_KEY, recent);
+            render();
+            if (wasActive) {
+              const next = tabs[tabs.length - 1];
+              location.href = next ? next.href : home;
+              return;
+            }
+            const closers = Array.from(track.querySelectorAll('.site-tab-close'));
+            const target = closers[Math.min(Math.max(index, 0), closers.length - 1)];
+            (target || track.querySelector('.site-tab-link'))?.focus();
+          }
+
+          function touchRecent(key) {
+            recent = [key, ...recent.filter((k) => k !== key)].slice(0, MAX);
+            write(RECENT_KEY, recent);
+          }
+
+          function remember(href, label, overwrite = true) {
+            const key = norm(href);
+            const existing = tabs.find((t) => norm(t.href) === key);
+            if (existing) {
+              if (overwrite) existing.label = label;
+            } else {
+              tabs.push({ href: key, label });
+            }
+            if (tabs.length > MAX) tabs = tabs.slice(tabs.length - MAX);
+            touchRecent(key);
+            write(KEY, tabs);
+            render();
+          }
+
+          tabs = readTabs();
+          recent = read(RECENT_KEY, []).filter((key) => typeof key === 'string');
+          remember(norm(location.href), titleLabel(), false);
+          renderSwitcher();
+
+          const isTyping = (target) => {
+            const el = target;
+            if (!el || typeof el.tagName !== 'string') return false;
+            return (
+              el.tagName === 'INPUT' ||
+              el.tagName === 'TEXTAREA' ||
+              el.tagName === 'SELECT' ||
+              el.isContentEditable === true
+            );
+          };
+
+          document.addEventListener('keydown', (event) => {
+            if (event.defaultPrevented || isTyping(event.target)) return;
+            if (document.querySelector('dialog[open]')) return;
+
+            // Zed's tab switcher: Ctrl+Tab / Ctrl+Shift+Tab while Ctrl is held.
+            if (event.ctrlKey && !event.altKey && !event.metaKey && event.key === 'Tab') {
+              event.preventDefault();
+              event.stopPropagation();
+              openSwitcher(event.shiftKey);
+              return;
+            }
+            if (!switcher.hidden) {
+              if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
+                closeSwitcher();
+                track.querySelector('.site-tab.is-active .site-tab-link')?.focus();
+                return;
+              }
+              if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                event.stopPropagation();
+                const delta = event.key === 'ArrowDown' ? 1 : -1;
+                switcherIndex = (switcherIndex + delta + switcherOrder.length) % switcherOrder.length;
+                renderSwitcher();
+                return;
+              }
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                event.stopPropagation();
+                confirmSwitcher();
+                return;
+              }
+              if (event.ctrlKey && event.key === 'Backspace') {
+                event.preventDefault();
+                event.stopPropagation();
+                const key = switcherOrder[switcherIndex];
+                const tab = tabs.find((t) => norm(t.href) === key);
+                closeSwitcher();
+                if (tab) remove(tab, key === norm(location.href));
+                return;
+              }
+              // Swallow any other key while the switcher owns the keyboard, so
+              // `?` cannot stack its help dialog on top of it.
+              if (event.key.length === 1) event.preventDefault();
+              return;
+            }
+
+            const mod = event.metaKey || event.ctrlKey;
+            if (!mod || !event.altKey) return;
+
+            // ⌥⌘← / ⌥⌘→ — previous / next tab in rail order.
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+              if (tabs.length < 2) return;
+              event.preventDefault();
+              event.stopPropagation();
+              const current = norm(location.href);
+              const index = tabs.findIndex((t) => norm(t.href) === current);
+              const delta = event.key === 'ArrowRight' ? 1 : -1;
+              const next = tabs[(index + delta + tabs.length) % tabs.length];
+              if (next && next.href !== current) location.href = next.href;
+              return;
+            }
+
+            // ⌥⌘W — close every tab but this one. With one tab the rail is
+            // hidden, so ⌘W still closes the window as usual.
+            if (event.key.toLowerCase() !== 'w' && event.code !== 'KeyW') return;
+            if (tabs.length < 2) return;
+            event.preventDefault();
+            const current = norm(location.href);
+            const keep = tabs.find((tab) => norm(tab.href) === current);
+            tabs = keep ? [keep] : tabs.slice(-1);
+            recent = tabs.map((tab) => norm(tab.href));
+            write(KEY, tabs);
+            write(RECENT_KEY, recent);
+            render();
+          });
+
+          // Releasing Ctrl confirms the highlighted tab (Zed quick switching).
+          document.addEventListener('keyup', (event) => {
+            if (event.key === 'Control' && !switcher.hidden) confirmSwitcher();
+          });
+
+          // Record on click, never preventDefault: the browser still performs
+          // the navigation, so the rail cannot break a link or a modifier-click.
+          document.addEventListener('click', (event) => {
+            if (event.defaultPrevented || event.button !== 0) return;
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            const anchor = event.target?.closest?.('a[href]');
+            if (!anchor) return;
+            if (anchor.closest('#site-tabs') || anchor.closest('#site-tab-switcher')) return;
+            if (anchor.target && anchor.target !== '_self') return;
+            if (anchor.hasAttribute('download')) return;
+
+            const href = anchor.getAttribute('href') || '';
+            if (!href || href.startsWith('#') || /^(mailto:|tel:|javascript:)/i.test(href)) return;
+            const url = new URL(href, location.href);
+            if (url.origin !== location.origin) return;
+            if (url.hash && norm(url.href) === norm(location.href)) return;
+
+            remember(norm(url.href), labelOf(anchor));
+          });
+        })();
+      </script>

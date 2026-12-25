@@ -314,9 +314,14 @@ describe('homepage new tab (built HTML)', () => {
       // would be a second, unaccounted pathway.
       expect(d, `${lang}: the shortcut chips are back`).not.toContain('class="nt-shortcuts"');
 
-      // The site-wide tab strip is mounted by the layout on every page, the
-      // homepage included; it renders empty and hidden until a second tab exists.
-      expect(d, `${lang}: the tab strip is missing`).toContain('id="site-tabs"');
+      // The opened-pages rail and its tab hotkeys are dev-only: a built page
+      // must carry neither the rail markup nor its session-storage boot.
+      expect(d, `${lang}: the dev tab rail leaked into the build`).not.toContain(
+        'id="site-tabs"',
+      );
+      expect(d, `${lang}: the dev tab storage key leaked into the build`).not.toContain(
+        'site-tabs:v1',
+      );
     });
 
     it(`${file}: the inline bar is «Главная»/«Home» then «Навигация»/«Navigation», each with an icon`, () => {

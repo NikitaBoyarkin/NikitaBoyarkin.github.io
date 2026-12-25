@@ -119,14 +119,38 @@ describe('? dialog', () => {
     expect(ru.some((keys) => keys.startsWith('g'))).toBe(false);
   });
 
-  it('binds ⌥⌘W in the tab strip and lists it in the sheet', () => {
-    const tabs = read('src/components/SiteTabs.astro');
-    // The chord, and the guard that keeps it silent when there is nothing to
-    // close — without it `preventDefault` would swallow an ordinary ⌘W.
-    expect(tabs).toMatch(/event\.metaKey \|\| event\.ctrlKey\) \|\| !event\.altKey/);
+  it('keeps the tab rail and its hotkeys dev-only', () => {
+    const tabs =
+      read('src/components/SiteTabs.astro') +
+      read('src/components/SiteTabsRuntime.astro') +
+      read('src/components/SiteTabsStyles.astro');
+    const base = read('src/layouts/Base.astro');
+    expect(tabs).toMatch(/const dev = import\.meta\.env\.DEV;/);
+    expect(tabs).toMatch(/dev && \(/);
+    expect(tabs).toMatch(/<script is:inline>/);
+    expect(tabs).toMatch(/<style is:inline>/);
+    const boot = base.slice(base.indexOf("import.meta.env.DEV && ("));
+    expect(boot).toContain('site-tabs:v1');
+    // Prod help sheet must not advertise dev-only keys.
+    expect(shortcutRows('ru').map((row) => row.keys)).not.toContain('⌥⌘W');
+    expect(shortcutRows('en').map((row) => row.keys)).not.toContain('⌥⌘← / ⌥⌘→');
+  });
+
+  it('binds Zed-style tab navigation and lists it only in dev', () => {
+    const tabs = read('src/components/SiteTabsRuntime.astro');
+    // Prev/next in rail order, Zed's Ctrl+Tab switcher, and the close-others
+    // chord with its guard that keeps ⌘W alone when there is one tab.
+    expect(tabs).toMatch(/event\.key === 'ArrowLeft' \|\| event\.key === 'ArrowRight'/);
+    expect(tabs).toMatch(/event\.ctrlKey && !event\.altKey && !event\.metaKey && event\.key === 'Tab'/);
+    expect(tabs).toMatch(/event\.key === 'Control' && !switcher\.hidden\) confirmSwitcher\(\)/);
+    expect(tabs).toMatch(/const mod = event\.metaKey \|\| event\.ctrlKey;\s*if \(!mod \|\| !event\.altKey\) return;/);
     expect(tabs).toMatch(/if \(tabs\.length < 2\) return;/);
-    expect(shortcutRows('ru').map((row) => row.keys)).toContain('⌥⌘W');
-    expect(shortcutRows('en').map((row) => row.keys)).toContain('⌥⌘W');
+    for (const lang of ['ru', 'en', 'fr'] as const) {
+      const devKeys = shortcutRows(lang, true).map((row) => row.keys);
+      expect(devKeys).toContain('⌥⌘← / ⌥⌘→');
+      expect(devKeys).toContain('⌃⇥');
+      expect(devKeys).toContain('⌥⌘W');
+    }
   });
 
   it('mounts once in the layout, from the shared module', () => {

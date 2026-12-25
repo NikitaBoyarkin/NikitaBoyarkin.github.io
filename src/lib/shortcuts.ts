@@ -9,7 +9,8 @@
 //   `Esc`    — SearchBox panel, glossary and writing filters
 //   arrows   — ProjectBoard's grid (`project-board-nav.ts`), and the writing
 //              list's ↑↓ between cards
-//   ⌥⌘W      — SiteTabs: close every tab of the strip but the current page
+//   ⌥⌘←/→, ⌃⇥, ⌥⌘W — SiteTabs (dev-only): prev/next tab, Zed tab switcher,
+//              close every tab but the current page
 //
 // `g h` / `g p` / `g w` sequences were considered and left out: the header rail
 // and the search field already reach every section in one action, so a second
@@ -29,7 +30,6 @@ const ROWS: Record<Locale, ShortcutRow[]> = {
     { keys: '← → ↑ ↓', label: 'Перемещение по карточкам проектов' },
     { keys: 'Enter', label: 'Открыть карточку в фокусе' },
     { keys: 'Esc', label: 'Закрыть панель или сбросить фильтр' },
-    { keys: '⌥⌘W', label: 'Закрыть остальные вкладки полоски' },
   ],
   en: [
     { keys: '?', label: 'This list' },
@@ -37,7 +37,6 @@ const ROWS: Record<Locale, ShortcutRow[]> = {
     { keys: '← → ↑ ↓', label: 'Move across project cards' },
     { keys: 'Enter', label: 'Open the focused card' },
     { keys: 'Esc', label: 'Close a panel or clear a filter' },
-    { keys: '⌥⌘W', label: 'Close every tab but this one' },
   ],
   fr: [
     { keys: '?', label: 'Cette liste' },
@@ -45,14 +44,32 @@ const ROWS: Record<Locale, ShortcutRow[]> = {
     { keys: '← → ↑ ↓', label: 'Se déplacer entre les cartes de projets' },
     { keys: 'Enter', label: 'Ouvrir la carte sélectionnée' },
     { keys: 'Esc', label: 'Fermer un panneau ou réinitialiser un filtre' },
+  ],
+};
+
+/** Dev-only rows for SiteTabs — never advertised in a built site. */
+const DEV_ROWS: Record<Locale, ShortcutRow[]> = {
+  ru: [
+    { keys: '⌥⌘← / ⌥⌘→', label: 'Предыдущая / следующая вкладка' },
+    { keys: '⌃⇥', label: 'Переключатель вкладок (удерживайте ⌃)' },
+    { keys: '⌥⌘W', label: 'Закрыть остальные вкладки' },
+  ],
+  en: [
+    { keys: '⌥⌘← / ⌥⌘→', label: 'Previous / next tab' },
+    { keys: '⌃⇥', label: 'Tab switcher (hold ⌃)' },
+    { keys: '⌥⌘W', label: 'Close every tab but this one' },
+  ],
+  fr: [
+    { keys: '⌥⌘← / ⌥⌘→', label: 'Onglet précédent / suivant' },
+    { keys: '⌃⇥', label: 'Sélecteur d’onglets (maintenir ⌃)' },
     { keys: '⌥⌘W', label: 'Fermer tous les onglets sauf celui-ci' },
   ],
 };
 
 /** The rows the dialog renders. Pure, so the test can hold the localised copy
- *  without a DOM. */
-export function shortcutRows(lang: Locale): ShortcutRow[] {
-  return ROWS[lang];
+ *  without a DOM. `dev` comes from `import.meta.env.DEV` in ShortcutHelp. */
+export function shortcutRows(lang: Locale, dev = false): ShortcutRow[] {
+  return dev ? [...ROWS[lang], ...DEV_ROWS[lang]] : ROWS[lang];
 }
 
 /** A keystroke typed into a field belongs to the field, not to the page. */

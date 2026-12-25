@@ -611,23 +611,32 @@ const websiteLd = {
         html.setAttribute('data-audience', audience);
       })();
 
-      // Reserve the opened-pages rail gutter before the first paint — the same
-      // bargain as the theme boot: read sessionStorage directly and mark
-      // <html data-tabs="open"> so a tabbed page never paints wide and then
-      // narrow when SiteTabs' script runs. SiteTabs owns the authoritative
-      // state afterwards and keeps the attribute in sync (see global.css's
-      // gutter rule for why one tab reserves nothing).
-      (function () {
-        try {
-          const tabs = JSON.parse(sessionStorage.getItem('site-tabs:v1') || '[]');
-          if (Array.isArray(tabs) && tabs.length >= 2) {
-            document.documentElement.setAttribute('data-tabs', 'open');
-          }
-        } catch (e) {
-          // sessionStorage blocked — the rail draws without a pre-paint gutter
-        }
-      })();
     </script>
+
+    {
+      /* Dev-only: reserve the opened-pages rail gutter before the first paint,
+         the same bargain as the theme boot. SiteTabs owns the authoritative
+         state afterwards and keeps `data-tabs` in sync. In a build this whole
+         script is absent, so no `site-tabs:v1` key is ever read in prod. */
+      import.meta.env.DEV && (
+        <script is:inline>
+          (function () {
+            var IS_LOCAL = /^(localhost|127\.0\.0\.1|::1|\[::1\]|0\.0\.0\.0)$/.test(
+              window.location.hostname,
+            );
+            if (!IS_LOCAL) return;
+            try {
+              var tabs = JSON.parse(sessionStorage.getItem('site-tabs:v1') || '[]');
+              if (Array.isArray(tabs) && tabs.length >= 2) {
+                document.documentElement.setAttribute('data-tabs', 'open');
+              }
+            } catch (e) {
+              // sessionStorage blocked — the rail draws without a pre-paint gutter
+            }
+          })();
+        </script>
+      )
+    }
 
     <Analytics />
     <BeaconMetrics />

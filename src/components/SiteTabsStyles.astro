@@ -1,0 +1,242 @@
+      <style is:inline>
+        :root {
+          --tab-rail-w: 56px;
+          --tab-rail-collapsed: 0px;
+        }
+
+        /* Gutter reservation: the same bargain as Base.astro's pre-paint
+           `data-tabs` boot, kept dev-only with the rail itself. */
+        html[data-tabs='open'] body {
+          padding-inline-end: calc(var(--page-pad) + var(--tab-rail-w));
+        }
+
+        html[data-tabs='open'] .nav-mobile,
+        html.bleed[data-tabs='open'] .nav-mobile {
+          margin-inline-end: calc(-1 * (var(--page-pad) + var(--tab-rail-w)));
+        }
+
+        .site-tabs {
+          position: fixed;
+          inset-block: 0;
+          inset-inline-end: 0;
+          z-index: var(--z-sticky);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          inline-size: var(--tab-rail-w);
+          padding-block: var(--nav-mobile-h) var(--space-4);
+          background-color: var(--background-secondary);
+          border-inline-start: 1px solid var(--border-color);
+        }
+
+        .site-tabs[hidden],
+        .site-tab-switcher[hidden] {
+          display: none;
+        }
+
+        .site-tabs-track {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: var(--space-2);
+          margin: 0;
+          padding: 0;
+          list-style: none;
+        }
+
+        .site-tab {
+          position: relative;
+          display: flex;
+        }
+
+        .site-tab-link {
+          position: relative;
+          display: grid;
+          place-items: center;
+          inline-size: 2.5rem;
+          block-size: 2.5rem;
+          border: 1px solid transparent;
+          border-radius: var(--radius-md);
+          background-color: color-mix(in srgb, var(--card-background) 55%, transparent);
+          color: var(--text-muted);
+          text-decoration: none;
+          transition:
+            background-color 0.15s ease,
+            border-color 0.15s ease,
+            color 0.15s ease;
+        }
+
+        .site-tab:hover .site-tab-link {
+          background-color: color-mix(in srgb, var(--card-background) 85%, transparent);
+          color: var(--text-normal);
+        }
+
+        .site-tab.is-active .site-tab-link {
+          border-color: var(--text-accent);
+          background-color: var(--card-background);
+          color: var(--text-accent);
+        }
+
+        .site-tab-icon {
+          display: block;
+          inline-size: 28px;
+          block-size: 28px;
+        }
+
+        .site-tab-tip {
+          position: absolute;
+          inset-inline-end: calc(100% + var(--space-2));
+          inset-block-start: 50%;
+          z-index: var(--z-float);
+          transform: translateY(-50%);
+          max-inline-size: 14rem;
+          padding: var(--space-1) var(--space-2);
+          border: 1px solid var(--border-color);
+          border-radius: var(--radius-sm);
+          background-color: var(--background-tertiary, var(--background-secondary));
+          color: var(--text-normal);
+          font-size: 0.75rem;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 0.12s ease;
+        }
+
+        .site-tab:hover .site-tab-tip,
+        .site-tab:focus-within .site-tab-tip {
+          opacity: 1;
+        }
+
+        .site-tab-close {
+          position: absolute;
+          inset-block-start: -0.25rem;
+          inset-inline-end: -0.25rem;
+          z-index: 1;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex: none;
+          inline-size: 1.5rem;
+          block-size: 1.5rem;
+          padding: 0;
+          border: 1px solid var(--border-color);
+          border-radius: var(--radius-full);
+          background-color: var(--background-primary);
+          color: var(--text-muted);
+          cursor: pointer;
+          opacity: 0;
+          transition:
+            opacity 0.12s ease,
+            background-color 0.15s ease,
+            color 0.15s ease;
+        }
+
+        .site-tab:hover .site-tab-close,
+        .site-tab:focus-within .site-tab-close,
+        .site-tab-close:focus-visible {
+          opacity: 1;
+        }
+
+        .site-tab-close:hover {
+          background-color: color-mix(in srgb, var(--text-normal) 14%, transparent);
+          color: var(--text-normal);
+        }
+
+        .site-tab-link:focus-visible,
+        .site-tab-close:focus-visible {
+          outline: 2px solid var(--text-accent);
+          outline-offset: -2px;
+        }
+
+        /* Zed-style tab switcher popover. */
+        .site-tab-switcher {
+          position: fixed;
+          inset-block-start: calc(var(--nav-mobile-h) + var(--space-4));
+          inset-inline-start: 50%;
+          transform: translateX(-50%);
+          z-index: var(--z-dialog);
+          inline-size: min(24rem, calc(100vw - 2 * var(--space-4)));
+          padding: var(--space-2);
+          border: 1px solid var(--border-color);
+          border-radius: var(--radius-lg);
+          background: var(--gradient-surface);
+          box-shadow: 0 18px 40px var(--shadow-color);
+        }
+
+        .site-tab-switcher-list {
+          display: grid;
+          gap: 2px;
+          margin: 0;
+          padding: 0;
+          list-style: none;
+          max-block-size: min(60vh, 24rem);
+          overflow-y: auto;
+        }
+
+        .site-tab-switcher-item {
+          display: flex;
+          align-items: center;
+          gap: var(--space-2);
+          padding: var(--space-2) var(--space-3);
+          border-radius: var(--radius-sm);
+          color: var(--text-normal);
+          font-size: 0.875rem;
+          cursor: pointer;
+        }
+
+        .site-tab-switcher-item.is-active {
+          background-color: color-mix(in srgb, var(--text-accent) 14%, transparent);
+          color: var(--text-accent);
+        }
+
+        .site-tab-switcher-icon {
+          display: block;
+          flex: none;
+          inline-size: 22px;
+          block-size: 22px;
+        }
+
+        .site-tab-switcher-label {
+          flex: 1;
+          min-inline-size: 0;
+          overflow: hidden;
+          white-space: nowrap;
+          text-overflow: ellipsis;
+        }
+
+        .site-tab-switcher-mark {
+          flex: none;
+          font-size: 0.7rem;
+          color: var(--text-accent);
+        }
+
+        .site-tab-switcher-hint {
+          margin: var(--space-1) var(--space-2) 0;
+          font-size: 0.72rem;
+          color: var(--text-muted);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .site-tab-link,
+          .site-tab-close,
+          .site-tab-tip {
+            transition: none;
+          }
+        }
+
+        @media print {
+          .site-tabs {
+            display: none;
+          }
+
+          html[data-tabs='open'] body {
+            padding-inline-end: var(--page-pad);
+          }
+
+          html[data-tabs='open'] .nav-mobile {
+            margin-inline-end: calc(-1 * var(--page-pad));
+          }
+        }
+      </style>

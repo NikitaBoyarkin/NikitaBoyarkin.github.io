@@ -12,7 +12,7 @@ interface Props {
   lang?: Locale;
 }
 const { lang = 'ru' } = Astro.props;
-const rows = shortcutRows(lang);
+const rows = shortcutRows(lang, import.meta.env.DEV);
 const title = pick(lang, {
   ru: 'Горячие клавиши',
   en: 'Keyboard shortcuts',

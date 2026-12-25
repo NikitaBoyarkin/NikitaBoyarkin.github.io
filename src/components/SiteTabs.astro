@@ -1,460 +1,115 @@
 ---
-// Arc-style opened-pages rail: every internal page the visitor opens in this
-// session is kept as a tab on a fixed icon rail at the end edge of the screen,
-// the current one is marked, and any tab can be closed with ×. Adapted from the
-// interview-prep port of this very component (`interview-prep/src/components/
-// SiteTabs.astro`), which had turned the old in-flow horizontal strip into a
-// vertical Arc rail.
+// Dev-only Arc-style opened-pages rail + Zed-style tab navigation.
 //
-// Static-site friendly by design — the rail never intercepts navigation. It
-// records a tab on click and lets the browser follow the plain `<a href>`, so a
-// visitor with JavaScript off, or a crawler, sees the ordinary pages. State is
-// `sessionStorage` (per browser tab, gone on close), not `localStorage`.
+// The rail, its hotkeys and its gutter CSS exist ONLY in `astro dev`, and only
+// on localhost: `import.meta.env.DEV` folds to `false` at build time, so the
+// false branch emits no markup, no CSS and no JS (the `is:inline` rule from
+// DevSourcePanel.astro is load-bearing: a plain `<script>`/`<style>` is hoisted
+// into every page's bundle regardless of the conditional). The hostname gate in
+// the inline script covers `astro dev --host` on a LAN. Runtime and styles live
+// in SiteTabsRuntime.astro / SiteTabsStyles.astro so each file stays under the
+// repo's large-file guard; both are `is:inline` and mounted only from this branch.
 //
-// A tab is a **page**, keyed on pathname + search (the search page lives on
-// `/?q=…`-style query state, so two searches stay two tabs) — the session
-// contract the strip always had. What changes is the presentation: one 40×40
-// icon square per tab, its label reduced to a tooltip that opens on hover and
-// keyboard focus, a 24px close target on hover, and an active state. The page
-// reserves a matching gutter on `html[data-tabs="open"]` (see global.css), and
-// `Base.astro`'s pre-paint boot script sets that attribute from the same
-// `sessionStorage` key so a tabbed page never paints wide and then narrow.
+// Session contract is unchanged: `sessionStorage['site-tabs:v1']` holds an
+// ordered list of `{ href, label }` tabs, one per internal page visited, and
+// `html[data-tabs="open"]` reserves the matching end gutter before first paint
+// (Base.astro's DEV-gated boot script) and after every render().
+//
+// Keyboard navigation (Zed's tab bindings):
+//   ⌥⌘← / ⌥⌘→  — previous / next tab in rail order, wrapping at the edges
+//   ⌃⇥ / ⌃⇧⇥   — Zed tab switcher: held Ctrl + Tab cycles tabs by recent use;
+//                 releasing Ctrl confirms, Enter confirms, Esc cancels,
+//                 ↑↓ moves, Ctrl+Backspace closes the highlighted tab
+//   ⌥⌘W        — close every tab but this one (Obsidian's close-others chord)
 import { ICON } from '../lib/icons';
-import { localePrefix, pick, type Locale } from '../lib/i18n';
+import { localePrefix, pick, LOCALES, type Locale } from '../lib/i18n';
 import { withBase } from '../lib/path';
-import { faviconForPath } from '../lib/favicon';
+import { SECTIONS } from '../lib/sections';
+import SiteTabsRuntime from './SiteTabsRuntime.astro';
+import SiteTabsStyles from './SiteTabsStyles.astro';
 
 interface Props {
   lang?: Locale;
 }
 const { lang = 'ru' } = Astro.props;
+const dev = import.meta.env.DEV;
 const homeUrl = withBase(`${localePrefix(lang)}/`);
 const labels = {
   strip: pick(lang, { ru: 'Открытые вкладки', en: 'Open tabs', fr: 'Onglets ouverts' }),
   close: pick(lang, { ru: 'Закрыть вкладку', en: 'Close tab', fr: 'Fermer l’onglet' }),
   untitled: pick(lang, { ru: 'Главная', en: 'Home', fr: 'Accueil' }),
+  switcher: pick(lang, {
+    ru: 'Переключатель вкладок',
+    en: 'Tab switcher',
+    fr: 'Sélecteur d’onglets',
+  }),
+  hint: pick(lang, {
+    ru: '⌃⇥ — переключение · ↑↓ — выбор · Enter — открыть · Esc — отмена',
+    en: '⌃⇥ — switch · ↑↓ — move · Enter — open · Esc — cancel',
+    fr: '⌃⇥ — changer · ↑↓ — choisir · Entrée — ouvrir · Échap — annuler',
+  }),
 };
+
+// One source of truth for section prefixes: SECTIONS × LOCALES, stripped the
+// same way `sectionForPath` strips them. The inline script cannot import TS
+// modules, so the table is serialized into a data attribute instead of copied.
+const iconPrefixes = SECTIONS.flatMap((section) =>
+  LOCALES.map((locale) => ({
+    prefix: section.href[locale].replace(/^\/+|\/+$/g, ''),
+    key: section.key,
+  })),
+);
 ---
 
-<nav
-  class="site-tabs"
-  id="site-tabs"
-  aria-label={labels.strip}
-  data-home={homeUrl}
-  data-close-label={labels.close}
-  data-untitled={labels.untitled}
-  hidden
->
-  <ul class="site-tabs-track" id="site-tabs-track"></ul>
-  {/* The close glyph is cloned out of this template by the script below. It is
-      rendered on the server from `ICON.close` rather than built as a string in
-      the client, so the × carries the same two glyph families as every other
-      icon (the theme swap is CSS) and the client bundle never imports the icon
-      module just to draw one cross. */}
-  <template id="site-tab-close-template">
-    <svg
-      class="icon-tile"
-      viewBox="0 0 24 24"
-      width="12"
-      height="12"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2.4"
-      stroke-linecap="round"
-      aria-hidden="true"
-      focusable="false"
-      set:html={ICON.close}
-    />
-  </template>
-</nav>
+{
+  dev && (
+    <>
+      <nav
+        class="site-tabs"
+        id="site-tabs"
+        aria-label={labels.strip}
+        data-home={homeUrl}
+        data-base={import.meta.env.BASE_URL}
+        data-close-label={labels.close}
+        data-untitled={labels.untitled}
+        data-switcher-label={labels.switcher}
+        data-switcher-hint={labels.hint}
+        data-icon-prefixes={JSON.stringify(iconPrefixes)}
+        hidden
+      >
+        <ul class="site-tabs-track" id="site-tabs-track"></ul>
+        {/* The close glyph is cloned out of this template by the script below. */}
+        <template id="site-tab-close-template">
+          <svg
+            class="icon-tile"
+            viewBox="0 0 24 24"
+            width="12"
+            height="12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            aria-hidden="true"
+            focusable="false"
+            set:html={ICON.close}
+          />
+        </template>
+      </nav>
 
-<script>
-  import { withBase } from '../lib/path';
-  import { faviconForPath } from '../lib/favicon';
+      {/* Zed's tab switcher: recent-use list, no focus trap, cancelled on Esc. */}
+      <div
+        class="site-tab-switcher"
+        id="site-tab-switcher"
+        role="dialog"
+        aria-label={labels.switcher}
+        hidden
+      >
+        <ul class="site-tab-switcher-list" id="site-tab-switcher-list" role="listbox" tabindex="-1" aria-label={labels.switcher}></ul>
+        <p class="site-tab-switcher-hint">{labels.hint}</p>
+      </div>
 
-  function init() {
-    const strip = document.getElementById('site-tabs');
-    const track = document.getElementById('site-tabs-track');
-    if (!strip || !track) return;
-
-    const KEY = 'site-tabs:v1';
-    const MAX = 12;
-    const home = strip.dataset.home || '/';
-    const closeLabel = strip.dataset.closeLabel || 'Close tab';
-    const untitled = strip.dataset.untitled || '';
-
-    type Tab = { href: string; label: string };
-
-    const norm = (href: string) => {
-      const url = new URL(href, location.origin);
-      return url.pathname + url.search;
-    };
-
-    const read = (): Tab[] => {
-      try {
-        const raw = sessionStorage.getItem(KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        if (!Array.isArray(parsed)) return [];
-        return parsed.filter(
-          (t): t is Tab =>
-            !!t && typeof t.href === 'string' && typeof t.label === 'string' && t.href.length > 0,
-        );
-      } catch {
-        return [];
-      }
-    };
-
-    const write = (tabs: Tab[]) => {
-      try {
-        sessionStorage.setItem(KEY, JSON.stringify(tabs));
-      } catch {
-        // sessionStorage blocked (private mode): the rail simply does not persist
-      }
-    };
-
-    /**
-     * Page titles carry the site name after a separator; the tab tooltip wants
-     * only the page part. The persona landings prefix the OWNER instead ("Никита
-     * Бояркин — продуктовый аналитик, найм"), so that prefix is stripped first —
-     * otherwise the tab for `/hr/` reads as the author's name rather than the page.
-     */
-    const OWNER_PREFIX = /^(?:Никита Бояркин|Nikita Boyarkin)\s*[|—–]\s*/i;
-    const titleLabel = () => {
-      // The homepage's title is the person's name, which reads as a tab called
-      // "Nikita Boyarkin" beside "Проекты"/"Статьи". Chrome calls this tab
-      // "New Tab"; this rail calls it what the nav calls it.
-      if (norm(location.href) === norm(home)) return untitled;
-      const raw = (document.title || '').trim();
-      const stripped = raw.replace(OWNER_PREFIX, '');
-      const cut = stripped.split(/\s+[|—–]\s+/)[0].trim();
-      return cut || raw || untitled;
-    };
-
-    const labelOf = (anchor: HTMLAnchorElement) => {
-      const explicit = anchor.dataset.tabLabel;
-      if (explicit) return explicit;
-      const text = (anchor.textContent || '').replace(/\s+/g, ' ').trim();
-      return text || untitled;
-    };
-
-    let tabs: Tab[] = [];
-
-    function render() {
-      const current = norm(location.href);
-      track!.innerHTML = '';
-      for (const tab of tabs) {
-        const li = document.createElement('li');
-        li.className = 'site-tab';
-        const isActive = norm(tab.href) === current;
-        if (isActive) li.classList.add('is-active');
-
-        const a = document.createElement('a');
-        a.className = 'site-tab-link';
-        a.href = tab.href;
-        /* Icon-only control: the link itself must carry the accessible name —
-           the same icon the browser tab shows for that page, one rule
-           (`faviconForPath`), so the rail and the browser tab strip never
-           disagree about which section a page belongs to. */
-        const icon = document.createElement('img');
-        icon.className = 'site-tab-icon';
-        icon.src = withBase(faviconForPath(tab.href));
-        icon.width = 28;
-        icon.height = 28;
-        icon.alt = '';
-        icon.decoding = 'async';
-        a.setAttribute('aria-label', tab.label);
-        if (isActive) a.setAttribute('aria-current', 'page');
-        a.append(icon);
-
-        /* The label moved out of the square, but it did not disappear: it opens
-           to the left of the rail on hover and on keyboard focus. Decorative —
-           the link's aria-label already names the destination. */
-        const tip = document.createElement('span');
-        tip.className = 'site-tab-tip';
-        tip.textContent = tab.label;
-        tip.setAttribute('aria-hidden', 'true');
-        a.append(tip);
-
-        const close = document.createElement('button');
-        close.type = 'button';
-        close.className = 'site-tab-close';
-        close.setAttribute('aria-label', `${closeLabel}: ${tab.label}`);
-        const closeGlyph = document.getElementById('site-tab-close-template');
-        if (closeGlyph instanceof HTMLTemplateElement) {
-          close.append(closeGlyph.content.cloneNode(true));
-        }
-        close.addEventListener('click', (event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          remove(tab, isActive);
-        });
-
-        li.append(a, close);
-        track!.append(li);
-      }
-      // One tab is the page you are on — a rail for it would be noise. The home
-      // page in particular stays a clean new-tab surface until a second tab exists.
-      // The mirrored `data-tabs` attribute is what reserves the page's end gutter,
-      // so the reserved strip and the drawn rail can never disagree.
-      strip!.hidden = tabs.length < 2;
-      document.documentElement.setAttribute('data-tabs', strip!.hidden ? 'closed' : 'open');
-    }
-
-    function remove(tab: Tab, wasActive: boolean) {
-      const index = tabs.indexOf(tab);
-      tabs = tabs.filter((t) => t !== tab);
-      write(tabs);
-      render();
-      if (wasActive) {
-        const next = tabs[tabs.length - 1];
-        location.href = next ? next.href : home;
-        return;
-      }
-      // `render()` rebuilds the rail, so the close button the visitor just
-      // pressed no longer exists and focus fell to <body>. Put it back on the
-      // nearest surviving tab — same index where possible.
-      const closers = Array.from(track!.querySelectorAll<HTMLButtonElement>('.site-tab-close'));
-      const target = closers[Math.min(Math.max(index, 0), closers.length - 1)];
-      (target ?? track!.querySelector<HTMLElement>('.site-tab-link'))?.focus();
-    }
-
-    function remember(href: string, label: string, overwrite = true) {
-      const key = norm(href);
-      const existing = tabs.find((t) => norm(t.href) === key);
-      if (existing) {
-        // A label captured from the link the visitor clicked ("HR") outranks a
-        // title-derived one ("продуктовый аналитик, найм"), so the page-load
-        // registration must not rewrite a tab that already has one.
-        if (overwrite) existing.label = label;
-      } else {
-        tabs.push({ href: key, label });
-      }
-      if (tabs.length > MAX) tabs = tabs.slice(tabs.length - MAX);
-      write(tabs);
-      render();
-    }
-
-    tabs = read();
-    remember(norm(location.href), titleLabel(), false);
-
-    // ⌥⌘W — close every tab but this one, the chord Obsidian binds to
-    // «Закрыть остальные вкладки» (`workspace:close-others`). The rail is
-    // session state, so this is the only way to reset it without twelve clicks.
-    //
-    // Listener on `document`, not on the rail: with one tab the rail is
-    // `hidden`, and that single-tab state is exactly when there is nothing to
-    // close — the handler returns before preventing anything, so `⌘W` still
-    // closes the window as usual.
-    document.addEventListener('keydown', (event) => {
-      if (!(event.metaKey || event.ctrlKey) || !event.altKey) return;
-      if (event.key.toLowerCase() !== 'w' && event.code !== 'KeyW') return;
-      if (tabs.length < 2) return;
-      event.preventDefault();
-      const current = norm(location.href);
-      const keep = tabs.find((tab) => norm(tab.href) === current);
-      tabs = keep ? [keep] : tabs.slice(-1);
-      write(tabs);
-      render();
-    });
-
-    // Record on click, never preventDefault: the browser still performs the
-    // navigation, so the rail cannot break a link, a modifier-click or a
-    // download.
-    document.addEventListener('click', (event) => {
-      if (event.defaultPrevented || event.button !== 0) return;
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const target = event.target as Element | null;
-      const anchor = target?.closest?.('a[href]') as HTMLAnchorElement | null;
-      if (!anchor) return;
-      // The rail's own links already are tabs; re-recording them would be a
-      // no-op that also repainted the list under the anchor being dispatched.
-      if (anchor.closest('#site-tabs')) return;
-      if (anchor.target && anchor.target !== '_self') return;
-      if (anchor.hasAttribute('download')) return;
-
-      const href = anchor.getAttribute('href') || '';
-      if (!href || href.startsWith('#') || /^(mailto:|tel:|javascript:)/i.test(href)) return;
-
-      const url = new URL(href, location.href);
-      if (url.origin !== location.origin) return;
-      // Same-page anchor: the page is already a tab, nothing opens.
-      if (url.hash && norm(url.href) === norm(location.href)) return;
-
-      remember(norm(url.href), labelOf(anchor));
-    });
-  }
-
-  init();
-</script>
-
-<style>
-  /* Fixed on the end edge, not inside `main`: the page reserves the same strip
-     on <body> before first paint (Base.astro's boot script sets `data-tabs`),
-     so the rail never lands over text and navigation causes no sideways shift.
-     The top offset keeps the tabs below the always-sticky top bar. */
-  .site-tabs {
-    position: fixed;
-    inset-block: 0;
-    inset-inline-end: 0;
-    z-index: var(--z-sticky);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    inline-size: var(--tab-rail-w);
-    padding-block: var(--nav-mobile-h) var(--space-4);
-    background-color: var(--background-secondary);
-    border-inline-start: 1px solid var(--border-color);
-  }
-
-  /* Like every other piece of screen furniture in global.css's `@media print`
-     block, the session's tab rail stays off paper. */
-  @media print {
-    .site-tabs {
-      display: none;
-    }
-  }
-
-  /* `hidden` must actually hide: the flex display above is an author rule and
-     would beat the UA's `[hidden] { display: none }`, painting an empty rail
-     column on every page that has fewer than two tabs — the very pages where
-     the gutter is reserved to nothing. Astro's scoped class makes this rule
-     beat the display above at equal specificity. */
-  .site-tabs[hidden] {
-    display: none;
-  }
-
-  .site-tabs-track {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  /* The `li`/`a`/`button` are created by the script above, so they carry no
-     Astro scope attribute — hence `:global`. */
-  :global(.site-tab) {
-    position: relative;
-    display: flex;
-  }
-
-  :global(.site-tab-link) {
-    position: relative;
-    display: grid;
-    place-items: center;
-    inline-size: 2.5rem;
-    block-size: 2.5rem;
-    border: 1px solid transparent;
-    border-radius: var(--radius-md);
-    background-color: color-mix(in srgb, var(--card-background) 55%, transparent);
-    color: var(--text-muted);
-    text-decoration: none;
-    transition:
-      background-color 0.15s ease,
-      border-color 0.15s ease,
-      color 0.15s ease;
-  }
-
-  :global(.site-tab:hover .site-tab-link) {
-    background-color: color-mix(in srgb, var(--card-background) 85%, transparent);
-    color: var(--text-normal);
-  }
-
-  :global(.site-tab.is-active .site-tab-link) {
-    border-color: var(--text-accent);
-    background-color: var(--card-background);
-    color: var(--text-accent);
-  }
-
-  /* The section favicons are brand marks: at 14px the shapes inside the
-     hexagon turned to mush in the strip era, so 28 of the 40px square go to
-     the icon and the rest to breathing room. */
-  :global(.site-tab-icon) {
-    display: block;
-    inline-size: 28px;
-    block-size: 28px;
-  }
-
-  /* The label survives as a tooltip opening to the left of the rail on hover
-     and on keyboard focus. */
-  :global(.site-tab-tip) {
-    position: absolute;
-    inset-inline-end: calc(100% + var(--space-2));
-    inset-block-start: 50%;
-    z-index: var(--z-float);
-    transform: translateY(-50%);
-    max-inline-size: 14rem;
-    padding: var(--space-1) var(--space-2);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    background-color: var(--background-tertiary, var(--background-secondary));
-    color: var(--text-normal);
-    font-size: 0.75rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.12s ease;
-  }
-
-  :global(.site-tab:hover .site-tab-tip),
-  :global(.site-tab:focus-within .site-tab-tip) {
-    opacity: 1;
-  }
-
-  :global(.site-tab-close) {
-    position: absolute;
-    inset-block-start: -0.25rem;
-    inset-inline-end: -0.25rem;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    inline-size: 1.5rem;
-    block-size: 1.5rem;
-    padding: 0;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-full);
-    background-color: var(--background-primary);
-    color: var(--text-muted);
-    cursor: pointer;
-    opacity: 0;
-    transition:
-      opacity 0.12s ease,
-      background-color 0.15s ease,
-      color 0.15s ease;
-  }
-
-  :global(.site-tab:hover .site-tab-close),
-  :global(.site-tab:focus-within .site-tab-close),
-  :global(.site-tab-close:focus-visible) {
-    opacity: 1;
-  }
-
-  :global(.site-tab-close:hover) {
-    background-color: color-mix(in srgb, var(--text-normal) 14%, transparent);
-    color: var(--text-normal);
-  }
-
-  /* The rail hugs the viewport edge, so a focus ring with the global +2px
-     offset would lose pixels off-screen. Same fix as the old strip's controls:
-     draw the ring inside the 24px target instead. */
-  :global(.site-tab-link:focus-visible),
-  :global(.site-tab-close:focus-visible) {
-    outline: 2px solid var(--text-accent);
-    outline-offset: -2px;
-  }
-
-  /* The slide-in of icons is decoration; the state change is not. */
-  @media (prefers-reduced-motion: reduce) {
-    :global(.site-tab-link),
-    :global(.site-tab-close),
-    :global(.site-tab-tip) {
-      transition: none;
-    }
-  }
-</style>
+      <SiteTabsRuntime />
+      <SiteTabsStyles />
+    </>
+  )
+}
