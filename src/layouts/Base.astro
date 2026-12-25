@@ -486,42 +486,6 @@ const websiteLd = {
     />
 
     {
-      /* LCP: preload only the body face (Rubik) — it is the face the LCP
-         element is set in (the hero value paragraph on `/`), so it is the one
-         that must not queue behind anything.
-         Cormorant (display headings) is deliberately NOT preloaded any more.
-         It used to be, "so the hero heading renders in the final font as early
-         as possible", and that cost more than it bought: 58 KB of preload
-         competing with the document on a throttled link delayed first paint by
-         ~260 ms — median of 3 runs, mobile 4G + 4× CPU, FCP/LCP 1 756 ms with
-         the Cormorant preloads vs 1 492 ms without. CLS stayed 0.000, and the
-         display face still resolved before first paint: the h1 sits early
-         enough in the document that the browser requests it on its own.
-         On case pages the trim also drops a subset outright — `cormorant-
-         cyrillic` (22 KB) is never fetched once nothing forces it.
-         Rubik and Cormorant are variable fonts — one woff2 per subset covers
-         all weights. Latin is always needed ("Nikita Boyarkin") and Cyrillic
-         carries the RU body copy, so RU pages preload latin + cyrillic; EN
-         pages swap the cyrillic file for latin-ext, which they do render.
-         crossorigin is required for font preloads. */
-      [
-        'rubik-latin-wght-normal.woff2',
-        ...(lang === 'ru'
-          ? ['rubik-cyrillic-wght-normal.woff2']
-          : ['rubik-latin-ext-wght-normal.woff2']),
-      ].map(
-        (f) => (
-          <link
-            rel="preload"
-            as="font"
-            type="font/woff2"
-            crossorigin="anonymous"
-            href={withBase(`fonts/${f}`)}
-          />
-        )
-      )
-    }
-    {
       /* LCP: the hero image is the largest-contentful element on `/` and `/en/`,
          but it sits deep in a ~75 KB document — without a hint the browser only
          starts fetching it after parsing past the hero copy, which cost ~1.1 s

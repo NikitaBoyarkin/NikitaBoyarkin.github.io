@@ -31,10 +31,8 @@
     text-wrap: balance;
   }
   /* The count is a tally, not an action and not a result — it keeps the text
-     ink and relies on the display size for its weight. `lining-nums` matters:
-     Cormorant ships oldstyle figures by default, so «154» rendered short and
-     low against cap-height «книги» and read as a footnote rather than the
-     headline number. */
+     ink and relies on the display size for its weight. `lining-nums tabular-nums`
+     keeps digits even in the monospace face. */
   .catalog-total {
     color: var(--text-normal);
     font-variant-numeric: lining-nums tabular-nums;

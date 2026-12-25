@@ -69,12 +69,11 @@ export interface PlaceLabelOptions {
   obstacles?: LabelObstacle[];
 }
 
-/** Per-glyph advance width in `em`, measured on the built page with
- *  `CanvasRenderingContext2D.measureText` in Rubik 600 @ 11px — the family,
- *  weight and size `.kg-label` resolves to (Rubik is self-hosted and is the
- *  first entry of `--font-sans`, see global.css). Covers U+0020–U+007E, the
- *  two Cyrillic blocks and the marks the labels use, each value rounded up
- *  at the 4th decimal.
+/** Per-glyph advance width in `em`, originally measured with
+ *  `CanvasRenderingContext2D.measureText` in Rubik 600 @ 11px and kept as a
+ *  conservative upper bound after the switch to Menlo (monospace ≈ 0.602em).
+ *  Covers U+0020–U+007E, the two Cyrillic blocks and the marks the labels use,
+ *  each value rounded up at the 4th decimal.
  *
  *  A per-glyph table, not glyph classes: inside "lowercase latin" alone the
  *  advances run 0.27em (`i`) to 0.91em (`m`). One value per class either
