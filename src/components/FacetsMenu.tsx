@@ -11,6 +11,7 @@
 // independent single-choice groups, and a Select holds only one value.
 import { Menu } from '@base-ui/react/menu';
 import { useEffect, useRef, useState } from 'react';
+import { ICON } from '../lib/icons';
 
 interface Option {
   value: string;
@@ -103,10 +104,8 @@ export default function FacetsMenu({
             strokeLinejoin="round"
             aria-hidden="true"
             focusable="false"
-          >
-            <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
-            <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
-          </svg>
+            dangerouslySetInnerHTML={{ __html: ICON.tag }}
+          />
           <span className="facets-summary">
             <span className="facets-summary-sphere">{sphereLabel}</span>
             <span className="facets-summary-dot" aria-hidden="true">·</span>
@@ -124,9 +123,8 @@ export default function FacetsMenu({
             strokeLinejoin="round"
             aria-hidden="true"
             focusable="false"
-          >
-            <path d="m6 9 6 6 6-6" />
-          </svg>
+            dangerouslySetInnerHTML={{ __html: ICON['chevron-down'] }}
+          />
         </Menu.Trigger>
 
         <Menu.Portal>
@@ -137,9 +135,7 @@ export default function FacetsMenu({
                 {spheres.map((item) => (
                   <Menu.RadioItem key={item.value} value={item.value} className="facets-item">
                     <Menu.RadioItemIndicator className="facets-check">
-                      <svg viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="m5 12.5 4.5 4.5L19 7.5" />
-                      </svg>
+                      <svg viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICON.check }} />
                     </Menu.RadioItemIndicator>
                     <span className="facets-item-label">{item.label}</span>
                     {item.count !== undefined && <span className="filter-count">{item.count}</span>}
@@ -159,9 +155,7 @@ export default function FacetsMenu({
                     disabled={disabledTools.includes(item.value)}
                   >
                     <Menu.RadioItemIndicator className="facets-check">
-                      <svg viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="m5 12.5 4.5 4.5L19 7.5" />
-                      </svg>
+                      <svg viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICON.check }} />
                     </Menu.RadioItemIndicator>
                     <span className="facets-item-label">{item.label}</span>
                   </Menu.RadioItem>

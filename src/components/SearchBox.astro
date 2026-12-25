@@ -6,6 +6,7 @@
 import { withBase } from "../lib/path";
 import { TOPICS } from "../lib/topics";
 import { localePrefix, pick, type Locale } from "../lib/i18n";
+import { ICON } from "../lib/icons";
 import Icon from "./Icon.astro";
 
 interface Props {
@@ -57,10 +58,6 @@ const i18n = {
   }),
 };
 
-// Search toggle icons (stroke, 24×24): magnifier ↔ close. Raw `d` strings so
-// the bundled script can morph between them without a lucide dependency.
-const SEARCH_D = "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M21 21l-4.35-4.35";
-const X_D = "M6 6l12 12M6 18L18 6";
 ---
 
 <div
@@ -82,10 +79,11 @@ const X_D = "M6 6l12 12M6 18L18 6";
     aria-keyshortcuts="Control+K Meta+K /"
   >
     {/* Magnifier ↔ close, swapped by CSS on the button's own `aria-expanded`
-        (see `.glyph` rules in global.css). Was a `morphicons` element, which
-        pulled a 20 KB path parser into every page for a 16×16 icon. */}
-    <svg class="glyph glyph-search" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={SEARCH_D} /></svg>
-    <svg class="glyph glyph-x" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={X_D} /></svg>
+        (see `.glyph` rules in global.css); each carries both icon families, so
+        the theme switches stroke ↔ pixel without JavaScript. Was a `morphicons`
+        element, which pulled a 20 KB path parser into every page for 16×16. */}
+    <svg class="glyph glyph-search" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.search} />
+    <svg class="glyph glyph-x" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.close} />
   </button>
 
   <div id="search-panel" class="search-panel" hidden>

@@ -13,6 +13,7 @@
 // swap. HTML is still the deliverable — see the Astro skill's core model.
 import { Select } from '@base-ui/react/select';
 import { useEffect, useRef, useState } from 'react';
+import { ICON } from '../lib/icons';
 
 interface TrackOption {
   value: string;
@@ -91,10 +92,8 @@ export default function TrackSelect({ options, label }: Props) {
                     strokeLinejoin="round"
                     aria-hidden="true"
                     focusable="false"
-                  >
-                    <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
-                    <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
-                  </svg>
+                    dangerouslySetInnerHTML={{ __html: ICON.tag }}
+                  />
                   {option.label}
                   <span className="filter-count">{option.count}</span>
                 </>
@@ -113,9 +112,8 @@ export default function TrackSelect({ options, label }: Props) {
               strokeLinejoin="round"
               aria-hidden="true"
               focusable="false"
-            >
-              <path d="m6 9 6 6 6-6" />
-            </svg>
+              dangerouslySetInnerHTML={{ __html: ICON['chevron-down'] }}
+            />
           </Select.Icon>
         </Select.Trigger>
         <Select.Portal>
@@ -135,9 +133,8 @@ export default function TrackSelect({ options, label }: Props) {
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         aria-hidden="true"
-                      >
-                        <path d="m5 12.5 4.5 4.5L19 7.5" />
-                      </svg>
+                        dangerouslySetInnerHTML={{ __html: ICON.check }}
+                      />
                     </Select.ItemIndicator>
                     <Select.ItemText className="track-select-item-text">
                       {option.label}

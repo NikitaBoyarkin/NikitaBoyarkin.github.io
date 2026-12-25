@@ -21,6 +21,7 @@ import {
 import { buildGraphTooltips, nodeKindOf } from '../lib/graph-tooltip';
 import { LABEL_HALO, placeLabels } from '../lib/graph-labels';
 import { pick, type Locale } from '../lib/i18n';
+import { ICON } from '../lib/icons';
 
 interface Props {
   lang?: Locale;
@@ -421,23 +422,23 @@ const json = JSON.stringify(clientData).replace(/</g, '\\u003c');
             ))}
           </div>
         </div>
-        <!-- Inline SVG, not text glyphs (`+ − ⟲ ⛶`): those come from whatever font
-             wins the fallback chain, so weight and optical size drifted between
-             platforms and `⟲`/`⛶` risked a tofu box. The paths are 16×16 and
-             stroked with `currentColor`, so hover/focus still recolour them. -->
+        <!-- Inline SVG from the shared icon contract (`ICON`), not text glyphs
+             (`+ − ⟲ ⛶`): those come from whatever font wins the fallback chain,
+             so weight and optical size drifted between platforms. Each carries
+             both families, so the controls follow the theme's icon style. -->
         <div class="kg-zoom" role="group" aria-label={t.zoomGroup}>
           <button type="button" class="kg-btn" data-kg-action="zoom-in" aria-label={t.zoomIn} title={t.zoomIn}>
-            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6" /><path d="M8 5.4v5.2M5.4 8h5.2" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={ICON['zoom-in']} />
           </button>
           <button type="button" class="kg-btn" data-kg-action="zoom-out" aria-label={t.zoomOut} title={t.zoomOut}>
-            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6" /><path d="M5.4 8h5.2" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={ICON['zoom-out']} />
           </button>
           <button type="button" class="kg-btn" data-kg-action="reset" aria-label={t.reset} title={t.reset}>
-            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.9 8a6 6 0 1 1-6-6c1.68 0 3.29.67 4.49 1.83L13.9 5.4" /><path d="M13.9 2.1v3.3h-3.3" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={ICON.reset} />
           </button>
         </div>
         <button type="button" class="kg-btn" data-kg-action="fullscreen" aria-label={t.fullscreen} title={t.fullscreen} data-label-fs={t.fullscreen} data-label-fs-exit={t.fullscreenExit}>
-          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.6 6V2.6H6M10 2.6h3.4V6M13.4 10v3.4H10M6 13.4H2.6V10" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={ICON.fullscreen} />
         </button>
       </div>
     </div>

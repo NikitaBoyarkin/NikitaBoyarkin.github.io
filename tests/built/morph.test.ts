@@ -172,6 +172,18 @@ describe("chrome icons are CSS-driven (no morph parser)", () => {
       );
     });
 
+    it("ships both icon families on the search toggle's glyphs", () => {
+      // The theme swaps stroke ↔ pixel by CSS; a hardcoded `<path>` in either
+      // SVG would leave the button vector-only under cyberpunk.
+      const glyphs =
+        html.match(/<svg class="glyph glyph-(?:search|x)"[^>]*>[\s\S]*?<\/svg>/g) ?? [];
+      expect(glyphs.length, 'search toggle glyphs').toBe(2);
+      for (const glyph of glyphs) {
+        expect(glyph).toContain('class="i-vec"');
+        expect(glyph).toContain('class="i-px"');
+      }
+    });
+
     it("keeps the drawer and search toggles accessible", () => {
       // The swap is visual; the control still needs a name and a state.
       expect(html).toMatch(/id="nav-toggle"[^>]*aria-expanded="false"/);

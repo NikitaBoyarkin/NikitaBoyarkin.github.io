@@ -10,6 +10,7 @@
 // and `keepMounted` keeps them in the DOM while closed for that same reason.
 import { Collapsible } from '@base-ui/react/collapsible';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ICON } from '../lib/icons';
 
 interface Props {
   label: string;
@@ -72,9 +73,8 @@ export default function FilterMoreCollapsible({ label, idPrefix = '', children }
           strokeLinejoin="round"
           aria-hidden="true"
           focusable="false"
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+          dangerouslySetInnerHTML={{ __html: ICON['chevron-down'] }}
+        />
       </Collapsible.Trigger>
       <Collapsible.Panel keepMounted className="project-more-panel" id={panelId}>
         {children}

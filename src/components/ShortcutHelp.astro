@@ -6,6 +6,7 @@
 // which is worth re-implementing. With JS off the element never opens and the
 // page is unchanged — the shortcuts are an addition, not an affordance.
 import { pick, type Locale } from '../lib/i18n';
+import { ICON } from '../lib/icons';
 import { shortcutRows } from '../lib/shortcuts';
 
 interface Props {
@@ -30,9 +31,7 @@ const hint = pick(lang, {
   <div class="shortcut-help-head">
     <h2 id="shortcut-help-title">{title}</h2>
     <button class="shortcut-help-close" type="button" data-shortcut-close aria-label={closeLabel}>
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
-        <path d="M6 6l12 12M18 6L6 18" />
-      </svg>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.close} />
     </button>
   </div>
   <dl class="shortcut-help-list">

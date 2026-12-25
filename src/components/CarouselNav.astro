@@ -7,6 +7,7 @@
 // reveals the nav once it has measured one and hides it again on the widths
 // where the same markup is a plain grid.
 import { pick, type Locale } from '../lib/i18n';
+import { ICON } from '../lib/icons';
 
 interface Props {
   /** Must match the track's `data-carousel-track` value. */
@@ -32,8 +33,7 @@ const nextLabel = pick(lang, { ru: 'Вперёд', en: 'Scroll forward', fr: 'D�
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
-      aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg
-    >
+      aria-hidden="true" set:html={ICON['chevron-left']} />
   </button>
   <div class="carousel-dots" data-carousel-dots></div>
   <button class="carousel-arrow" type="button" data-carousel-next aria-label={nextLabel}>
@@ -46,8 +46,7 @@ const nextLabel = pick(lang, { ru: 'Вперёд', en: 'Scroll forward', fr: 'D�
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
-      aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg
-    >
+      aria-hidden="true" set:html={ICON['chevron-right']} />
   </button>
 </div>
 

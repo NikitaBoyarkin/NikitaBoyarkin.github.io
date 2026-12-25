@@ -101,8 +101,16 @@ export const GLYPH = {
   tag: '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   'chevron-down': '<path d="m6 9 6 6 6-6"/>',
+  'chevron-left': '<path d="m15 18-6-6 6-6"/>',
   'chevron-right': '<path d="m9 18 6-6-6-6"/>',
   'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  // Graph control buttons (/graph/): the same 16×16 drawings scaled onto the
+  // 24-unit grid so they join the pixel family like every other button glyph.
+  'zoom-in':
+    '<circle cx="12" cy="12" r="8.4"/><path d="M12 8.1v7.8"/><path d="M8.1 12h7.8"/>',
+  'zoom-out': '<circle cx="12" cy="12" r="8.4"/><path d="M8.1 12h7.8"/>',
+  fullscreen:
+    '<path d="M3.9 9V3.9H9M15 3.9h5.1V9M20.1 15v5.1H15M9 20.1H3.9V15"/>',
   external:
     '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   list: '<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>',

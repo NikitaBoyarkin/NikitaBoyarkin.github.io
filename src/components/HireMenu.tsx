@@ -11,6 +11,7 @@
 // is why the homepage wraps its content in `.root { isolation: isolate }`.
 import { Menu } from '@base-ui/react/menu';
 import { localePrefix, type Locale } from '../lib/i18n';
+import { ICON } from '../lib/icons';
 import { withBase } from '../lib/path';
 
 interface Props {
@@ -82,18 +83,18 @@ export default function HireMenu({ lang = 'ru' }: Props) {
       >
         <svg
           className="nt-hire-icon"
-          width="14"
-          height="14"
-          viewBox="0 0 16 16"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.5"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
           aria-hidden="true"
-        >
-          <circle cx="6" cy="5" r="2.25" />
-          <path d="M2.25 13c0-2.1 1.7-3.5 3.75-3.5s3.75 1.4 3.75 3.5" />
-          <path d="M10.5 3.4a2.25 2.25 0 0 1 0 4.3M11.5 9.8c1.4.4 2.25 1.6 2.25 3.2" />
-        </svg>
+          focusable="false"
+          dangerouslySetInnerHTML={{ __html: ICON.colleague }}
+        />
         <span className="nt-hire-eyebrow">{t.eyebrow}</span>
         <span className="nt-hire-hint">
           <span className="nt-hire-hint-text">{t.hint}</span>
