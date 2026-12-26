@@ -51,7 +51,7 @@ const { Content } = await render(entry);
       decoding="async"
     />
     <div>
-      <h1>{pick(lang, { ru: 'Обо мне', en: 'About Me', fr: 'À propos' })}</h1>
+      <h1 class="visually-hidden">{pick(lang, { ru: 'Обо мне', en: 'About Me', fr: 'À propos' })}</h1>
       <p class="about-sub">Data Analyst / Product Analyst</p>
     </div>
   </header>
