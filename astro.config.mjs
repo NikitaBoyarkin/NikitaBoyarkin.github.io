@@ -202,15 +202,14 @@ export default defineConfig({
   redirects: {
     "/whois/": "/about/#who",
     "/work-with-me/": "/about/#work",
-    "/now/": "/about/#now",
+    // 2026-12-26: the «Сейчас» and «Ценность» tabs were removed from /about.
+    "/now/": "/about/",
     "/start/": "/about/#start",
-    // 2026-10-06: /value/ was the last standalone page of the personal layer;
-    // its offers block now lives at /about#value (see about/ValueOffers.astro).
-    "/value/": "/about/#value",
+    "/value/": "/about/",
     "/en/whois/": "/en/about/#who",
     "/en/work-with-me/": "/en/about/#work",
     "/en/start/": "/en/about/#start",
-    "/en/value/": "/en/about/#value",
+    "/en/value/": "/en/about/",
     // S1.3 (PRD v6): /guides/ merged into the parameterised /notes/ route.
     "/guides/": "/notes/guides/",
     // 2026-11-01: there is no /posts/ index — the list of posts lives at

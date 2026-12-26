@@ -28,13 +28,13 @@ const PAGES = [
 ];
 
 /** Anchors the redirect map in astro.config.mjs resolves to. */
-const REDIRECT_ANCHORS = ['start', 'who', 'now', 'work', 'value'];
+const REDIRECT_ANCHORS = ['start', 'who', 'work'];
 
 /** Values Analytics.astro observes via [data-analytics-section]. */
-const ANALYTICS_SECTIONS = ['who', 'now', 'work', 'location', 'value'];
+const ANALYTICS_SECTIONS = ['who', 'work'];
 
 /** Tab ids in SSR order — the frozen /about tab contract. */
-const TAB_IDS = ['profile', 'now', 'value', 'work', 'stack'];
+const TAB_IDS = ['profile', 'work', 'stack'];
 
 function page(path: string): string {
   const file = resolve(DIST, `.${path}`);
@@ -145,9 +145,9 @@ describe.each(PAGES)('about page contract ($label)', ({ path }) => {
     expect(label.length).toBeGreaterThan(0);
   });
 
-  it('wires the five tab buttons to their panels', () => {
+  it('wires the three tab buttons to their panels', () => {
     const tabs = [...html.matchAll(/<button\b[^>]*\brole="tab"[^>]*>/g)].map((m) => m[0]);
-    expect(tabs.length).toBe(5);
+    expect(tabs.length).toBe(3);
 
     const ids: string[] = [];
     for (const tab of tabs) {
@@ -164,9 +164,9 @@ describe.each(PAGES)('about page contract ($label)', ({ path }) => {
     expect(ids).toEqual(TAB_IDS);
   });
 
-  it('renders five tabpanels with only the profile panel revealed', () => {
+  it('renders three tabpanels with only the profile panel revealed', () => {
     const panels = [...html.matchAll(/<section\b[^>]*\brole="tabpanel"[^>]*>/g)].map((m) => m[0]);
-    expect(panels.length).toBe(5);
+    expect(panels.length).toBe(3);
 
     let visible = 0;
     let visibleId = '';
@@ -201,8 +201,8 @@ describe.each(PAGES)('about page contract ($label)', ({ path }) => {
     expect(focusable.length).toBe(1);
     expect(selected[0]).toBe(focusable[0]);
     expect(/(?:^|\s)data-tab="profile"/.test(selected[0])).toBe(true);
-    expect(unselected.length).toBe(4);
-    expect(unfocusable.length).toBe(4);
+    expect(unselected.length).toBe(2);
+    expect(unfocusable.length).toBe(2);
   });
 
   it('keeps every redirect anchor and analytics section inside a tab panel', () => {

@@ -39,17 +39,12 @@ describe('«Сейчас» — one list, two surfaces', () => {
     }
   });
 
-  it('is not re-listed in the about MDX beside the component', () => {
-    // A distinctive fragment from each locale's list. If the bullets return to
-    // the MDX, the card and the prose are two sources again.
-    const fingerprints: Record<string, string> = {
-      'src/content/about/ru.mdx': 'Развиваю этот сайт',
-      'src/content/about/en.mdx': 'Building out this site',
-    };
-    for (const [file, needle] of Object.entries(fingerprints)) {
+  it('is not mounted in the about MDX (the «Сейчас» tab was removed 2026-12-26)', () => {
+    for (const file of ['src/content/about/ru.mdx', 'src/content/about/en.mdx', 'src/content/about/fr.mdx']) {
       const body = read(file);
-      expect(body, `${file} renders the card`).toContain('<NowCard');
-      expect(body, `${file} still hardcodes the list`).not.toContain(needle);
+      expect(body, `${file} mounts NowCard again`).not.toContain('<NowCard');
+      expect(body, `${file} hardcodes the list`).not.toContain('Развиваю этот сайт');
+      expect(body, `${file} hardcodes the list`).not.toContain('Building out this site');
     }
   });
 

@@ -20,7 +20,7 @@ lang: en
 
 <AboutTabs
   label="Page sections"
-  tabs={[{ id: 'profile', label: 'Profile', anchor: 'who' }, { id: 'now', label: 'Now', anchor: 'now' }, { id: 'value', label: 'Value', anchor: 'value' }, { id: 'work', label: 'Format', anchor: 'work' }, { id: 'stack', label: 'Stack', anchor: 'stack' }]}
+  tabs={[{ id: 'profile', label: 'Profile', anchor: 'who' }, { id: 'work', label: 'Format', anchor: 'work' }, { id: 'stack', label: 'Stack', anchor: 'stack' }]}
 >
 
 <TabPanel id="profile" active>
@@ -38,39 +38,7 @@ lang: en
   </div>
 </div>
 
-<CareerSnapshot lang="en" />
-
-</TabPanel>
-
-<TabPanel id="now">
-
-<h2 id="now" data-analytics-section="now">Now</h2>
-
-<NowCard lang="en" />
-
-<NowReading lang="en" />
-
-<h2 id="location" data-analytics-section="location">Location / format</h2>
-
-<ul class="location-list">
-  <li>Moscow, UTC+3.</li>
-  <li>Remote or hybrid — by arrangement.</li>
-  <li>Full-time. Open to offers.</li>
-</ul>
-
-</TabPanel>
-
-<TabPanel id="value">
-
-<h2 id="value" data-analytics-section="value">What I can help with</h2>
-
-What I can help with, and what backs it up. One contact channel — Telegram.
-
-<ValueOffers lang="en" />
-
-Cases with code, SQL and methodology live under [Projects](/en/projects/).
-
-<TelegramCta text='Hi! I read the "What I can help with" section — let us discuss working together.' analytics="value_cta">Message me on Telegram →</TelegramCta>
+<CareerSnapshot lang="en" showExperience={false} />
 
 </TabPanel>
 

@@ -20,7 +20,7 @@ lang: ru
 
 <AboutTabs
   label="Разделы страницы"
-  tabs={[{ id: 'profile', label: 'Профиль', anchor: 'who' }, { id: 'now', label: 'Сейчас', anchor: 'now' }, { id: 'value', label: 'Ценность', anchor: 'value' }, { id: 'work', label: 'Формат', anchor: 'work' }, { id: 'stack', label: 'Стек', anchor: 'stack' }]}
+  tabs={[{ id: 'profile', label: 'Профиль', anchor: 'who' }, { id: 'work', label: 'Формат', anchor: 'work' }, { id: 'stack', label: 'Стек', anchor: 'stack' }]}
 >
 
 <TabPanel id="profile" active>
@@ -38,39 +38,7 @@ lang: ru
   </div>
 </div>
 
-<CareerSnapshot lang="ru" />
-
-</TabPanel>
-
-<TabPanel id="now">
-
-<h2 id="now" data-analytics-section="now">Сейчас</h2>
-
-<NowCard lang="ru" />
-
-<NowReading lang="ru" />
-
-<h2 id="location" data-analytics-section="location">Локация / формат</h2>
-
-<ul class="location-list">
-  <li>Москва, UTC+3.</li>
-  <li>Удалёнка или гибрид — по договорённости.</li>
-  <li>Полная занятость. Открыт к предложениям.</li>
-</ul>
-
-</TabPanel>
-
-<TabPanel id="value">
-
-<h2 id="value" data-analytics-section="value">Чем могу быть полезен</h2>
-
-С чем могу помочь — и чем это подтверждено. Один контакт — Telegram.
-
-<ValueOffers lang="ru" />
-
-Кейсы с кодом, SQL и методологией — в разделе [«Проекты»](/projects/).
-
-<TelegramCta text="Привет! Прочитал раздел «Чем могу быть полезен» — обсудим сотрудничество." analytics="value_cta">Написать в Telegram →</TelegramCta>
+<CareerSnapshot lang="ru" showExperience={false} />
 
 </TabPanel>
 
