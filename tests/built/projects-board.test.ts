@@ -77,39 +77,39 @@ describe('/projects/ — four lenses', () => {
       expect(source).toMatch(/<noscript><style>\.pview-bar\{display:none !important\}<\/style><\/noscript>/);
     });
 
-    it(`${page} groups the board by track, cover on every card`, () => {
+    it(`${page} groups the board by track, compact button per project`, () => {
       const tracks = panel(html.get(page)!, 'tracks');
       // Four non-empty tracks, each a section with a visible heading — the
       // Bases `groupBy` made a page. An empty track must not render a heading.
       const groups = [...tracks.matchAll(/data-group="([a-z]+)"/g)].map((m) => m[1]);
       expect(groups).toEqual(['experiments', 'analytics', 'product', 'engineering']);
       expect(count(tracks, /class="project-group-heading"/g)).toBe(4);
-      // The group heading is the h2 level: card titles are h3, so an h3 heading
-      // would make every card a sibling of its own section. The board's extra
-      // "Все проекты" h2 is dropped in grouped mode for the same reason.
+      // The group heading is the h2 level above the list; the board's extra
+      // "Все проекты" h2 is dropped in grouped mode so the outline is not said twice.
       expect(count(tracks, /<h2[^>]*class="project-group-heading"/g)).toBe(4);
       expect(tracks).not.toContain('id="projects-heading"');
-      // 6 + 15 + 3 + 7 — the taxonomy's bucket sizes, recomputed per build.
+      // 7 + 16 + 4 + 8 — the taxonomy's bucket sizes, recomputed per build.
       const perGroup = groups.map((key) => {
         const from = tracks.indexOf(`data-group="${key}"`);
         const nextKeys = groups.slice(groups.indexOf(key) + 1);
         const to = nextKeys.length
           ? tracks.indexOf(`data-group="${nextKeys[0]}"`, from)
           : tracks.length;
-        return count(tracks.slice(from, to), /class="project reveal compact"/g);
+        return count(tracks.slice(from, to), /class="project project-button reveal"/g);
       });
       expect(perGroup).toEqual([7, 16, 4, 8]);
       expect(perGroup.reduce((a, b) => a + b, 0)).toBe(35);
-      // One cover per card: the catalogue is a preview of the work.
-      expect(count(tracks, /<img src="[^"]*images\/[^"]*"/g)).toBe(35);
-      // No Result / Task rows on this board; the case owns them.
+      // A button, not a card: no cover, no description, no Result / Task rows.
+      expect(count(tracks, /<img src="[^"]*images\/[^"]*"/g)).toBe(0);
       expect(tracks).not.toMatch(/data-star=/);
-      // The track is stated once per section, not on every card: the badge line
-      // survives only where it carries something the heading cannot — the
-      // provenance pill on the five real-data cases.
-      expect(count(tracks, /class="project-track-badge"/g)).toBe(6);
+      expect(count(tracks, /class="project-track-badge"/g)).toBe(0);
+      // Provenance stays on the button: the six non-synthetic cases keep their badge.
       expect(count(tracks, /class="project-dataset-badge"/g)).toBe(6);
+      // Each button is the case link itself and keeps every facet hook.
+      expect(count(tracks, /data-project-buttons/g)).toBe(4);
       expect(count(tracks, /data-track="[a-z]+"/g)).toBe(35);
+      expect(count(tracks, /data-tools="/g)).toBe(35);
+      expect(count(tracks, /data-analytics-project="[a-z-]+"/g)).toBe(35);
       // The board's own controls moved with it, unchanged.
       expect(tracks).toContain('id="board-sort"');
       expect(tracks).toContain('data-track-filter=');
@@ -122,7 +122,11 @@ describe('/projects/ — four lenses', () => {
       const real = panel(html.get(page)!, 'real');
       const slugs = [...real.matchAll(/data-slug="([a-z-]+)"/g)].map((m) => m[1]).sort();
       expect(slugs).toEqual(['gmv-drop-rca', 'oss-catalog', 'portfolio-pulse', 'sql', 'tiny', 'vacancy-map']);
-      expect(count(real, /class="project reveal compact"/g)).toBe(6);
+      // Same compact button shape as the default lens — no cards, no covers.
+      expect(count(real, /class="project project-button reveal"/g)).toBe(6);
+      expect(count(real, /class="project reveal compact"/g)).toBe(0);
+      expect(real).not.toMatch(/data-star=/);
+      expect(real).toContain('data-project-buttons');
 
       // The badge claims "this number is not synthetic". If it ever rendered on
       // every card the claim dies silently, and if it rendered on none the two

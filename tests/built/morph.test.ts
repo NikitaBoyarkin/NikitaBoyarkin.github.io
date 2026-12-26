@@ -97,10 +97,12 @@ const PAGES = [
   { label: "RU 404", path: "/404.html", lang: "ru" },
 ];
 
-/** Pages that render ArrowMorph inside ProjectCard. */
+/** Pages that still render ArrowMorph inside ProjectCard. `/projects/` now
+ *  draws its catalogue as pill buttons (no arrow), so the role boards on
+ *  `/hire/` — whose cards keep the open/demo/GitHub links — carry the arrows. */
 const ARROW_PAGES = [
-  { label: "RU projects", path: "/projects/index.html" },
-  { label: "EN projects", path: "/en/projects/index.html" },
+  { label: "RU hire", path: "/hire/index.html" },
+  { label: "EN hire", path: "/en/hire/index.html" },
 ];
 
 /** Pages that render the AskMe widget. */

@@ -47,11 +47,16 @@ interface Props {
   /** Render the sphere (business domain) chips. The catalogue opts in; role
    *  landings do not — they are curated sequences, not a browse surface. */
   sphereFilter?: boolean;
+  /** Render the grouped catalogue as compact pill buttons (title only) instead
+   *  of cards. The catalogue's default lens opts in: the card's cover and
+   *  description belong to the case page, and the index reads faster as buttons.
+   *  Role landings keep their cards. */
+  buttons?: boolean;
   /** Namespace for every id the board writes — the board can share its document
    *  with two filtered lists on `/hire/`. Empty on the catalogue pages. */
   idPrefix?: string;
 }
-const { collection = 'projects', linkPrefix = '', slugs, ordered = false, starPreview = 'result', grouped = false, groupByYear: yearGrouped = false, sphereFilter = false, idPrefix = '' } = Astro.props;
+const { collection = 'projects', linkPrefix = '', slugs, ordered = false, starPreview = 'result', grouped = false, groupByYear: yearGrouped = false, sphereFilter = false, buttons = false, idPrefix = '' } = Astro.props;
 const p = idPrefix ? `${idPrefix}-` : '';
 const lang: Locale = asLocale(linkPrefix.replace(/\/$/, ''));
 
@@ -263,9 +268,9 @@ const sphereChips = sphereFilter ? projectSphereFilters(projects.map(({ id }) =>
               {section.label}
               <span class="filter-count">{section.projects.length}</span>
             </h2>
-            <div class="project-grid">
+            <div class="project-grid" data-project-buttons={buttons ? '' : undefined}>
               {section.projects.map((project, index) => (
-                <ProjectCard {...cardProps(project, index)} />
+                <ProjectCard {...cardProps(project, index)} buttons={buttons} />
               ))}
             </div>
           </section>

@@ -107,8 +107,8 @@ export default function FacetsMenu({
             dangerouslySetInnerHTML={{ __html: ICON.tag }}
           />
           <span className="facets-summary">
-            <span className="facets-summary-sphere">{sphereLabel}</span>
-            <span className="facets-summary-dot" aria-hidden="true">·</span>
+            <span className="facets-summary-sphere">{sphereLabel}</span>{' '}
+            <span className="facets-summary-dot" aria-hidden="true">·</span>{' '}
             <span className="facets-summary-tool">{toolLabel}</span>
           </span>
           <svg

@@ -61,9 +61,13 @@ interface Props {
   /** Which STAR rows the compact teaser keeps (`result` by default); `none`
    *  leaves the card with its `description`. */
   starPreview?: StarPreview;
+  /** Render the project as a compact pill button (title only) instead of the
+   *  full card. The catalogue's default lens uses this so `/projects/` reads
+   *  as an index: covers and descriptions live on the case pages. */
+  buttons?: boolean;
 }
 
-const { slug, title, description, image, star, impact, tools, github, demo, private: isPrivate = false, linkPrefix = '', lang = 'ru', track, trackLabel, sphere, date, draggable = false, compact = false, priority = false, starPreview = 'result', dataset = 'synthetic' } = Astro.props;
+const { slug, title, description, image, star, impact, tools, github, demo, private: isPrivate = false, linkPrefix = '', lang = 'ru', track, trackLabel, sphere, date, draggable = false, compact = false, priority = false, starPreview = 'result', dataset = 'synthetic', buttons = false } = Astro.props;
 const impactText = impact?.join(', ');
 // The compact (board) card shows the first few tools and counts the rest, so
 // the chip row is one line tall; the project page lists them all. Two, not
@@ -106,6 +110,23 @@ const i18n = {
 const datasetLabel = dataset === 'real' ? i18n.datasetReal : dataset === 'mixed' ? i18n.datasetMixed : null;
 ---
 
+{buttons ? (
+  <a
+    class="project project-button reveal"
+    href={withBase(`${linkPrefix}projects/${slug}/`)}
+    data-tools={(tools ?? []).join(',').toLowerCase()}
+    data-track={track}
+    data-sphere={sphere}
+    data-date={date}
+    data-slug={slug}
+    data-analytics-project={slug}
+    data-analytics-surface="card"
+    title={description}
+  >
+    <span class="project-button-title">{title}</span>
+    {datasetLabel && <span class="project-dataset-badge">{datasetLabel}</span>}
+  </a>
+) : (
 <article class={`project reveal${compact ? ' compact' : ''}`} data-tools={(tools ?? []).join(',').toLowerCase()} data-track={track} data-sphere={sphere} data-date={date} data-slug={slug} data-reorder={draggable ? 'true' : undefined} tabindex={draggable ? '0' : undefined}>
   <span class="project-grip" aria-hidden="true"><span></span><span></span><span></span></span>
   {draggable && (
@@ -202,3 +223,4 @@ const datasetLabel = dataset === 'real' ? i18n.datasetReal : dataset === 'mixed'
   {!compact && isPrivate && <p class="repo-private-note">{i18n.privateNote}</p>}
   </div>
 </article>
+)}

@@ -2723,6 +2723,7 @@ footer p {
      element. Reset the decorative lifts so only colour changes remain. */
   .project:hover,
   .project:hover img,
+  .project.project-button:hover,
   .blog-card:hover,
   .button:hover,
   .bento-cell:hover,
@@ -3611,7 +3612,7 @@ textarea::placeholder {
 
 .track-select-item {
   display: grid;
-  grid-template-columns: 18px 1fr;
+  grid-template-columns: 18px minmax(0, 1fr);
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
@@ -3628,14 +3629,25 @@ textarea::placeholder {
   color: var(--text-accent);
 }
 
+/* Same explicit placement as `.facets-item`: the unchecked item has no
+   indicator, and auto-placement would put its label in the 18px check column. */
 .track-select-check {
+  grid-column: 1;
+  grid-row: 1;
   display: inline-flex;
   color: var(--text-accent);
 }
 
 .track-select-item-text {
+  grid-column: 2;
+  grid-row: 1;
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.track-select-item-text .filter-count {
+  margin-left: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3689,10 +3701,11 @@ textarea::placeholder {
   outline-offset: 2px;
 }
 
+/* Plain inline text, not inline-flex: flex items are blockified, so Chrome's
+   innerText (copy, selection, AT text) split the summary into three lines —
+   sphere, dot, tool on separate lines. Inline keeps one readable string. */
 .facets-summary {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.3rem;
+  display: inline;
   white-space: nowrap;
 }
 
@@ -3744,7 +3757,7 @@ textarea::placeholder {
 
 .facets-item {
   display: grid;
-  grid-template-columns: 18px 1fr auto;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
@@ -3766,9 +3779,28 @@ textarea::placeholder {
   cursor: not-allowed;
 }
 
+/* Explicit grid placement: Base UI unmounts the indicator on an unchecked item,
+   so auto-placement handed the label to the 18px check column and crushed it
+   into a vertical stack of words. Pinning check → 1, label → 2, count → 3
+   keeps the row intact whichever items carry a check, and align-items: center
+   centers the text and number on the same line. */
 .facets-check {
+  grid-column: 1;
+  grid-row: 1;
   display: inline-flex;
   color: var(--text-accent);
+}
+
+.facets-item-label {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.facets-item > .filter-count {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  margin-left: 0;
 }
 
 .facets-separator {
@@ -4028,6 +4060,60 @@ textarea::placeholder {
 .project-grid .project.compact .project-body {
   flex: none;
   width: 100%;
+}
+
+/* Catalogue buttons (`ProjectBoard buttons`): the default lens of /projects/
+   renders each case as a compact pill instead of a card. The owner's call —
+   the index reads faster as buttons, and the cover + description belong to the
+   case page. Same 44px pill recipe as the board's section buttons (`rpg-card`):
+   one line, title only, ellipsis when the column is narrower than the title. */
+.project.project-button {
+  flex-direction: row;
+  align-items: center;
+  block-size: 2.75rem;
+  max-inline-size: 100%;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  background: var(--gradient-surface);
+  color: var(--text-normal);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.project.project-button:hover,
+.project.project-button:focus-visible {
+  border-color: var(--border-active);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px var(--shadow-color);
+}
+
+.project.project-button:focus-visible {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 2px;
+}
+
+.project-button-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.project.project-button .project-dataset-badge {
+  flex: none;
+  font-size: 0.72rem;
+}
+
+/* A wrapping row of content-sized pills, not fixed columns: each button takes
+   exactly its title width and long titles ellipsize only when a single pill
+   runs wider than the page (phone). */
+.project-grid[data-project-buttons] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
 }
 
 @media (min-width: 1140px) {

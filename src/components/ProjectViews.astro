@@ -177,9 +177,10 @@ const activeView = DEFAULT_PROJECT_VIEW;
     <p class="pview-lead">{t.realLead}</p>
     {
       real.length > 0 ? (
-        <div class="project-grid">
+        <div class="project-grid" data-project-buttons>
           {real.map((project) => (
             <ProjectCard
+              buttons
               slug={stripExt(project.id)}
               title={project.data.title}
               description={project.data.description}
