@@ -127,9 +127,7 @@ const circleOverlap = (a: Box, c: { x: number; y: number; r: number }): number =
 
 /**
  * Nearest node first: it is the largest and the most legible, so it gets its
- * preferred direction. `texts` is keyed by node; a node without text (the
- * slotted «Найм», whose label sits inside its circle) is not placed but still
- * blocks.
+ * preferred direction.
  */
 export function placeLabels(
   nodes: readonly GraphNodeView[],

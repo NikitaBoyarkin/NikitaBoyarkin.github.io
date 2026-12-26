@@ -215,25 +215,31 @@ export default defineConfig({
     "/guides/": "/notes/guides/",
     // 2026-11-01: there is no /posts/ index — the list of posts lives at
     // /writing/. The bare prefix is what a visitor types after trimming a slug.
-    // 2026-11-13: the three persona landings collapsed into one section
-    // (`/hire/`) with per-audience sub-pages. The old top-level URLs are linked
-    // from CVs and old chats, so each forwards instead of 404ing.
-    // 2026-11-15: the sub-pages merged too — the three bodies are tab panels on
-    // one page, so every old URL points at its panel's hash. Astro's redirect
-    // pages carry the fragment through (`/whois/` above is the precedent), and
-    // the pre-paint script on `/hire/` reads it before the first paint.
-    "/hr/": "/hire/#hr",
-    "/manager/": "/hire/#manager",
-    "/colleague/": "/hire/#colleague",
-    "/hire/hr/": "/hire/#hr",
-    "/hire/manager/": "/hire/#manager",
-    "/hire/colleague/": "/hire/#colleague",
-    "/en/hr/": "/en/hire/#hr",
-    "/en/manager/": "/en/hire/#manager",
-    "/en/colleague/": "/en/hire/#colleague",
-    "/en/hire/hr/": "/en/hire/#hr",
-    "/en/hire/manager/": "/en/hire/#manager",
-    "/en/hire/colleague/": "/en/hire/#colleague",
+    // 2026-12-26: the «Найм» section was removed. Its own URLs and the two
+    // older generations of persona landings (`/hr/`, `/manager/`, `/colleague/`
+    // and their `/hire/{role}/` sub-pages, RU and EN) still get forwarded,
+    // since they were linked from CVs and old chats — now to /about/, which
+    // carries the CV-facing summary.
+    "/hire/": "/about/",
+    "/en/hire/": "/en/about/",
+    "/fr/hire/": "/fr/about/",
+    "/hr/": "/about/",
+    "/manager/": "/about/",
+    "/colleague/": "/about/",
+    "/hire/hr/": "/about/",
+    "/hire/manager/": "/about/",
+    "/hire/colleague/": "/about/",
+    "/en/hr/": "/en/about/",
+    "/en/manager/": "/en/about/",
+    "/en/colleague/": "/en/about/",
+    "/en/hire/hr/": "/en/about/",
+    "/en/hire/manager/": "/en/about/",
+    "/en/hire/colleague/": "/en/about/",
+    // 2026-12-27: the «Навигация» section was removed; its three URLs forward
+    // to the matching locale's home.
+    "/navigation/": "/",
+    "/en/navigation/": "/en/",
+    "/fr/navigation/": "/fr/",
     "/posts/": "/writing/",
     "/en/posts/": "/en/writing/",
     // 2026-11-03: legacy base path from before the repo rename (S1.1). Every

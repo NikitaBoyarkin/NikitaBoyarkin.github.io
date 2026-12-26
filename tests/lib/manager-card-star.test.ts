@@ -3,19 +3,16 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// `/manager/` card describes a case as Task → Result.
+// `/projects/` catalogues the cases; `starPreview` lets a caller pick how much
+// of the STAR block a card prints (`result`, `task-result`, or `none`).
 //
-// The defect this binds: the board card previewed the Result row alone
-// (`StarBlock compact`), so on the one landing whose reader asks "what was
-// asked, and what moved?" a number appeared with no brief in front of it — the
-// reader had to open the case to find out what the number was even a result of.
-// `/manager/` now previews Task + Result; `/projects/`, `/colleague/` and the HR
-// board keep the outcome-only teaser or no teaser at all, because there the card
-// is an index entry.
+// The defect this binds: with `grouped` or `buttons` leaking onto a board that
+// is not the catalogue, a flat curated board loses its own shape. The
+// `starPreview` plumbing is still asserted board → card → block below so a
+// removed prop cannot silently fall back to the Result row everywhere.
 //
 // What fails when the claim stops being true:
-//   - `RoleLanding` stops passing `starPreview`, and every board silently falls
-//     back to the Result row only
+//   - `groupByYear` stops rendering year groups on a board that asks for them;
 //   - the manager/colleague conditional collapses, so `/colleague/` and
 //     `/projects/` grow a second row too
 //   - `ProjectBoard` / `ProjectCard` drop the prop, and the value never reaches
@@ -27,31 +24,12 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf8');
 
-const landing = read('src/components/RoleLanding.astro');
 const board = read('src/components/ProjectBoard.astro');
 const card = read('src/components/ProjectCard.astro');
 const star = read('src/components/StarBlock.astro');
 const lib = read('src/lib/projects.ts');
 
-describe('manager landing — card previews Task + Result', () => {
-  it('asks the manager board for the two-row teaser inline', () => {
-    // The board is the manager's lane alone now, so the teaser is a literal on
-    // the one call that renders it rather than a role-derived const.
-    expect(landing).toMatch(/<ProjectBoard[\s\S]*?starPreview="task-result"/);
-    expect(landing).toMatch(/\{role === 'manager' \? \(\s*<ProjectBoard/);
-  });
-
-  it('gives each board its own teaser, and the colleague no card at all', () => {
-    // The manager and the HR lane are both boards; the manager previews
-    // Task → Result, the HR board shows no STAR at all (the year groups are its
-    // only framing — see 2026-11-15). The colleague lane left the catalogue on
-    // 2026-11-16 for a grid of section cards, so no STAR prop reaches it.
-    expect(landing).toMatch(/<ProjectBoard[\s\S]*?starPreview="task-result"/);
-    expect(landing).toMatch(/<ProjectBoard[\s\S]*?starPreview="none"/);
-    expect(landing).toMatch(/\) : \(\s*<section[\s\S]*?<SectionGrid keys=\{COLLEAGUE_SECTIONS\}/);
-    expect(landing).not.toMatch(/starPreview[\s\S]{0,200}?colleague/);
-  });
-
+describe('project board — card previews Task + Result when asked', () => {
   it('threads the prop board → card → block', () => {
     expect(board).toMatch(/starPreview\?: StarPreview;/);
     expect(board).toMatch(/starPreview = 'result'/);

@@ -32,10 +32,12 @@
 //
 // 2026-12-25: the RPG board (section buttons + 3D graph) left the homepage on
 // the owner's call — «убери кнопки разделов с главной» — followed by the «Найм»
-// pill — «убери кнопку найм». Every section, including `/hire/`, stays reachable
-// from the header drawer (`src/lib/sections.ts`), so no destination was lost.
-// `HomeRpgMap.astro`, `HireMenu.tsx` and `src/lib/rpg-*` remain in the repo,
-// unwired from `/`.
+// pill — «убери кнопку найм». Every section stays reachable from the header
+// drawer (`src/lib/sections.ts`). `HomeRpgMap.astro` and `src/lib/rpg-*` remain
+// in the repo, unwired from `/`.
+//
+// 2026-12-26: the whole «Найм» section (`/hire/`, RU/EN/FR) was removed; its
+// old URLs redirect to /about/ from `astro.config.mjs`.
 import HeroShader from './HeroShader.astro';
 import HomeBento from './HomeBento.astro';
 import type { Locale } from '../lib/i18n';

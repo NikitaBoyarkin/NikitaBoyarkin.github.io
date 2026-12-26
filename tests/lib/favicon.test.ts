@@ -15,7 +15,9 @@ describe('faviconForPath', () => {
     expect(faviconForPath('/projects/')).toBe('/icons/favicon-projects.svg');
     expect(faviconForPath('/projects/volta/retention/')).toBe('/icons/favicon-projects.svg');
     expect(faviconForPath('/en/projects/volta/retention/')).toBe('/icons/favicon-projects.svg');
-    expect(faviconForPath('/hire/')).toBe('/icons/favicon-hire.svg');
+    // The retired «Найм» and «Навигация» sections fall back to the brand mark.
+    expect(faviconForPath('/hire/')).toBe('/favicon.svg');
+    expect(faviconForPath('/navigation/')).toBe('/favicon.svg');
     expect(faviconForPath('/en/glossary/window-function/')).toBe('/icons/favicon-glossary.svg');
   });
 

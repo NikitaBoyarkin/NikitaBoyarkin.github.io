@@ -104,10 +104,8 @@ const ICON_STROKE = SS / ICON_SCALE; // one cell wide
 // one-cell rule and a 5px caption cannot carry.
 const SECTION_RAMP = {
   home: ACCENT,
-  navigation: RAMP[0],
   projects: ACCENT,
   demos: RAMP[0],
-  hire: RAMP[2],
   about: INK,
   networking: RAMP[1],
   glossary: RAMP[2],

@@ -29,14 +29,6 @@ const PAGES = [
   { file: 'en/projects/index.html', surface: 'projects_index', contact: '/en/contact/' },
   { file: 'writing/index.html', surface: 'writing_index', contact: '/contact/' },
   { file: 'en/writing/index.html', surface: 'writing_index', contact: '/en/contact/' },
-  // All three persona asks now live in the panels of one page (2026-11-15), so
-  // each row names the same file and a different surface.
-  { file: 'hire/index.html', surface: 'role_hr_contact', contact: '/contact/' },
-  { file: 'hire/index.html', surface: 'role_manager_contact', contact: '/contact/' },
-  { file: 'hire/index.html', surface: 'role_colleague_contact', contact: '/contact/' },
-  { file: 'en/hire/index.html', surface: 'role_hr_contact', contact: '/en/contact/' },
-  { file: 'en/hire/index.html', surface: 'role_manager_contact', contact: '/en/contact/' },
-  { file: 'en/hire/index.html', surface: 'role_colleague_contact', contact: '/en/contact/' },
 ] as const;
 
 const html = new Map<string, string>();
@@ -68,7 +60,7 @@ function anchorWith(source: string, surface: string): string | undefined {
     .find((chunk) => chunk.slice(0, chunk.indexOf('>')).includes(`data-analytics-surface="${surface}"`));
 }
 
-describe('contact ask inside <main> on catalog pages and role landings', () => {
+describe('contact ask inside <main> on catalog pages', () => {
   for (const page of PAGES) {
     it(`${page.file} carries the ${page.surface} contact ask`, () => {
       const anchor = anchorWith(mainOf(html.get(page.file)!), page.surface);

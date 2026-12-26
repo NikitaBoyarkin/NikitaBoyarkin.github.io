@@ -7,8 +7,6 @@ import {
   PROJECT_ORDER,
   PROJECT_SPHERES,
   SPHERES,
-  ROLE_COPY,
-  ROLE_CURATION,
   ALL_SPHERES,
   ALL_TOOLS,
   emptyToolKeys,
@@ -252,51 +250,7 @@ describe('sortSlugsByNewest', () => {
   });
 });
 
-describe('ROLE_CURATION', () => {
-  // The curation is data, and a test is what binds it: `PROJECT_ORDER` is a
-  // plain `string[]`, so a slug typo in `ROLE_CURATION` would otherwise only
-  // surface as a role landing that silently renders a shorter board.
-  it('curates only slugs that exist in PROJECT_ORDER', () => {
-    for (const role of AUDIENCES) {
-      for (const slug of ROLE_CURATION[role]) {
-        expect(PROJECT_ORDER, `${role}: "${slug}" is not a project`).toContain(slug);
-      }
-    }
-  });
-
-  it('never repeats a slug inside one role', () => {
-    for (const role of AUDIENCES) {
-      const slugs = ROLE_CURATION[role];
-      expect(new Set(slugs).size, `${role}: duplicate slug`).toBe(slugs.length);
-    }
-  });
-
-  it('keeps every project on every role landing — only the entry order differs', () => {
-    // A role is an angle, not a filter (2026-10-11): nothing may be hidden. The
-    // angle is the order a reader meets the work in (2026-10-20): a manager
-    // starts at the cases with a result, a colleague at the method toolkits.
-    // Both invariants are asserted here — reintroducing a subset turns the
-    // first red, collapsing the orders back into one turns the second red.
-    for (const role of AUDIENCES) {
-      const curated = [...ROLE_CURATION[role]].sort();
-      expect(curated, `${role} hides a project`).toEqual([...PROJECT_ORDER].sort());
-    }
-    expect(ROLE_CURATION.manager, 'manager and colleague read the same order').not.toEqual(
-      ROLE_CURATION.colleague,
-    );
-  });
-
-  it('gives every role a copy entry in both locales', () => {
-    for (const lang of ['ru', 'en'] as const) {
-      for (const role of AUDIENCES) {
-        const copy = ROLE_COPY[lang][role];
-        for (const key of ['title', 'description', 'h1'] as const) {
-          expect(copy[key]?.length, `${lang}/${role}.${key} is empty`).toBeGreaterThan(0);
-        }
-      }
-    }
-  });
-
+describe('AUDIENCES', () => {
   // The pre-paint script in `Base.astro` picks which stored value to trust
   // before any module can run, so it cannot import `AUDIENCES` — it repeats the
   // three literals. This is the mechanism that keeps the copy honest.

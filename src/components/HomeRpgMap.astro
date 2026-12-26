@@ -12,15 +12,15 @@
 // (2026-09-20) keeps 3D off the critical path; the full rationale is in
 // `docs/prd-homepage-graph.md`.
 //
-// «Найм» is a `<slot>` so `HomeNewTab` keeps its literal `class="nt-hire"`, which
-// `tests/built/homepage-gate.test.ts` greps for; slot content keeps the parent's
-// scope id, so its own `.nt-hire` rules still apply.
+// The former «Найм» slot left with its section on 2026-12-26; every board
+// cell now comes from `MAP_LOCATIONS`.
 import { getCollection } from 'astro:content';
 import Icon from './Icon.astro';
 import { withBase } from '../lib/path';
 import { pick, type Locale } from '../lib/i18n';
 import { METRICS } from '../lib/metrics';
-import { HIRE_CELL, MAP_LOCATIONS, sectionDef } from '../lib/rpg-map';
+import { MAP_LOCATIONS, sectionDef } from '../lib/rpg-map';
+import { SECTIONS } from '../lib/sections';
 import {
   CAMERA,
   SCENE_NODE_RATIO,
@@ -81,9 +81,9 @@ const t = {
       fr: 'tirets — la page est construite à partir de cette section',
     }),
     navigation: pick(lang, {
-      ru: 'точки — перечислено в навигации',
-      en: 'dotted — listed on /navigation/',
-      fr: 'points — listé sur /navigation/',
+      ru: 'точки — пункт меню на каждой странице',
+      en: 'dotted — a menu row on every page',
+      fr: 'points — une entrée du menu sur chaque page',
     }),
   },
 };
@@ -115,12 +115,9 @@ const depthOpacity = (scale: number) => Math.min(1, 0.42 + (0.58 * (scale - 0.82
 const depthIndex = (depth: number) => Math.round((3.4 - depth) * 100);
 // `--ldx`/`--ldy` are the label's centre relative to its node, in scene percent
 // — a slot clear of every circle and every other label, not «under the dot».
-// «Найм» is slotted, not in `MAP_LOCATIONS`, so its text is added by hand: a
-// node missing from this map gets no placement and its label lands dead centre.
 const labelTexts = new Map<string, string>(
-  MAP_LOCATIONS.map((location) => [location.key, sectionDef(location.key).label[lang]]),
+  SECTIONS.map((section) => [section.key, section.label[lang]]),
 );
-labelTexts.set('hire', sectionDef('hire').label[lang]);
 const placements = placeLabels(
   graph.points.map((point) => ({ key: point.key, ...at(point.key) })),
   labelTexts,
@@ -207,44 +204,6 @@ const legend = (['link', 'composition', 'navigation'] as const).map((kind) => ({
       }
     </svg>
     <ul class="rpg-world">
-      {/* «Найм» opens the board (owner's call, 2026-11-29): it is the first row
-          of the plan, full width, and the first thing Tab and a screen reader
-          reach. `HIRE_CELL` owns the cell, `rpg-map.test.ts` the order. */}
-      <li
-        class="rpg-loc rpg-loc-hire"
-        data-key="hire"
-        style={`--rpg-col:${HIRE_CELL.col};--rpg-row:${HIRE_CELL.row};--rpg-span:${HIRE_CELL.cols};${sceneVars('hire')}`}
-      >
-        {/* 2026-12-23: «Найм» came back to the board beside the other buttons
-            (owner's call — «перенеси кнопку найм к остальным кнопкам»). The Base
-            UI Menu island is slotted from `HomeNewTab`, so its literal
-            `class="nt-hire"` and `aria-haspopup="menu"` still satisfy
-            `homepage-gate.test.ts`, and every registry section stays linked
-            inside `<nav data-rpg-map>`. */}
-        <slot />
-        {/* The graph node is a bare circle, so «Найм» needs the same text label
-            the other twelve carry: `.rpg-name-graph` is `display: none` in the
-            flat board (the button already says «Найм») and shown in the 3D
-            state, where `sceneVars('hire')` has given this `<li>` its
-            `--ldx`/`--ldy`. */}
-        <span class="rpg-line">
-          <span class="rpg-name-graph">{labelOf('hire')}</span>
-        </span>
-        <div class="rpg-tip">
-          <span class="rpg-tip-title">{labelOf('hire')}</span>
-          <ul class="rpg-tip-list">
-            {(relations.get('hire') ?? []).map((relation) => (
-              <li>
-                <span class="rpg-tip-arrow" aria-hidden="true">
-                  {relation.kind === 'link' ? '↔' : '←'}
-                </span>
-                <span class="rpg-tip-other">{labelOf(relation.other)}</span>
-                <span class="rpg-tip-why">{relation.why}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </li>
       {
         MAP_LOCATIONS.map((location) => {
           const def = sectionDef(location.key);
@@ -253,7 +212,7 @@ const legend = (['link', 'composition', 'navigation'] as const).map((kind) => ({
             <li
               class="rpg-loc"
               data-key={location.key}
-              style={`--rpg-col:${location.col};--rpg-row:${location.row};${sceneVars(location.key)}`}
+              style={`--rpg-col:${location.col};--rpg-row:${location.row};--rpg-span:${location.span ?? 1};${sceneVars(location.key)}`}
             >
               <a
                 class="rpg-card"
@@ -396,7 +355,7 @@ const legend = (['link', 'composition', 'navigation'] as const).map((kind) => ({
      rather than four stretched tiles (owner's call, 2026-11-28). */
   .rpg-world {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-2) var(--space-3);
     margin: 0;
     padding: 0;
@@ -404,15 +363,9 @@ const legend = (['link', 'composition', 'navigation'] as const).map((kind) => ({
   }
 
   .rpg-loc {
-    grid-column: var(--rpg-col);
+    grid-column: var(--rpg-col) / span var(--rpg-span);
     grid-row: var(--rpg-row);
     min-inline-size: 0;
-  }
-
-  /* «Найм» opens the first row across two columns; Achievements and Networking
-     take the rest, so the grid closes with no holes: 2 + 14 = `MAP_COLS × MAP_ROWS`. */
-  .rpg-loc-hire {
-    grid-column: var(--rpg-col) / span var(--rpg-span);
   }
 
   /* A pill, not a card: one line, icon → name → count. The two-line flavour
@@ -489,16 +442,10 @@ const legend = (['link', 'composition', 'navigation'] as const).map((kind) => ({
     }
 
     /* Reading order takes over: explicit cells on a 2-column board would leave
-       holes, and a projected sphere of thirteen nodes is unreadable at phone
-       width anyway. */
-    .rpg-loc,
-    .rpg-loc-hire {
+       holes, and a projected sphere is unreadable at phone width anyway. */
+    .rpg-loc {
       grid-column: auto;
       grid-row: auto;
-    }
-
-    .rpg-loc-hire {
-      grid-column: span 2;
     }
 
     /* The 3D layer is media-gated to `min-width: 761px`, so on a phone the
@@ -571,7 +518,7 @@ const legend = (['link', 'composition', 'navigation'] as const).map((kind) => ({
       }
 
       /* Solid = counted cross-links, dashed = built from that collection,
-         dotted = listed on /navigation/. `non-scaling-stroke` keeps the pixel
+         dotted = a menu row on every page. `non-scaling-stroke` keeps the pixel
          weight whatever the box size; the thickness follows `--w`, the line's
          weight, and the span is deliberately wide enough to read: a texture
          spoke lands near 1.3 px while the busiest cross-link reaches 3.3 px. */
@@ -794,57 +741,6 @@ const legend = (['link', 'composition', 'navigation'] as const).map((kind) => ({
         font-weight: 600;
         line-height: 1.2;
         text-shadow: 0 1px 4px var(--background-primary);
-      }
-
-      /* «Найм» rides in the board as a slot, so its card lives in HomeNewTab's
-         scope — the one place a `:global()` is unavoidable. It is the one
-         primary ask on the page, so in the graph it is the brightest node: an
-         accent fill, a wider ring and a halo the other twelve do not get, and
-         no depth fade. */
-      .rpg:has(input:checked) :global(.nt-hire) {
-        inline-size: 3.75rem;
-        block-size: 3.75rem;
-        padding: 0;
-        justify-content: center;
-        align-items: center;
-        border-radius: 50%;
-        border-color: var(--text-accent);
-        background:
-          radial-gradient(
-            120% 120% at 50% 20%,
-            color-mix(in srgb, var(--text-accent) 34%, transparent),
-            transparent 72%
-          ),
-          color-mix(in srgb, var(--text-accent) 14%, var(--background-primary));
-        box-shadow:
-          0 0 0 6px color-mix(in srgb, var(--text-accent) 20%, transparent),
-          0 0 26px color-mix(in srgb, var(--text-accent) 40%, transparent),
-          0 8px 22px var(--shadow-color);
-        text-align: center;
-      }
-
-      .rpg:has(input:checked) .rpg-loc-hire {
-        opacity: 1;
-      }
-
-      .rpg:has(input:checked) :global(.nt-hire):hover,
-      .rpg:has(input:checked) :global(.nt-hire):focus-visible {
-        transform: none;
-      }
-
-      /* The icon is the only thing inside the circle, so it takes the accent
-         like every other 3D node's `.rpg-icon`. */
-      .rpg:has(input:checked) :global(.nt-hire-icon) {
-        color: var(--text-accent);
-      }
-
-      .rpg:has(input:checked) :global(.nt-hire-headline),
-      .rpg:has(input:checked) :global(.nt-hire-hint),
-      /* The eyebrow is text, and the graph node is a bare circle like the other
-         thirteen: inside 3.75rem it overflowed the halo and read as a label
-         printed on the node. The hover card names the section. */
-      .rpg:has(input:checked) :global(.nt-hire-eyebrow) {
-        display: none;
       }
 
       /* The hover/focus card: what this section is connected to, and why. */

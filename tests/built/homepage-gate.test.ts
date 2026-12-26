@@ -45,12 +45,12 @@ beforeAll(() => {
 });
 
 /**
- * The header contract for `/` and `/en/`: the two inline links, and the drawer's
+ * The header contract for `/` and `/en/`: the inline link, and the drawer's
  * full row set.
  *
- * The inline pair is pinned literally — it is the top bar's own choice, not a
+ * The inline link is pinned literally — it is the top bar's own choice, not a
  * section list. The drawer is computed from `src/lib/sections.ts`, the ONE
- * section registry: a 15th section is one registry entry, and this file follows
+ * section registry: a new section is one registry entry, and this file follows
  * it instead of going red on a stale copy. What stays asserted is the equality
  * itself — the built drawer must carry exactly the registry's rows, in order.
  *
@@ -67,24 +67,15 @@ const drawerFor = (lang: 'ru' | 'en' | 'fr') =>
 
 const NAV = {
   ru: {
-    inline: [
-      { href: '/', label: 'Главная' },
-      { href: '/navigation/', label: 'Навигация' },
-    ],
+    inline: [{ href: '/', label: 'Главная' }],
     drawer: drawerFor('ru'),
   },
   en: {
-    inline: [
-      { href: '/en/', label: 'Home' },
-      { href: '/en/navigation/', label: 'Navigation' },
-    ],
+    inline: [{ href: '/en/', label: 'Home' }],
     drawer: drawerFor('en'),
   },
   fr: {
-    inline: [
-      { href: '/fr/', label: 'Accueil' },
-      { href: '/fr/navigation/', label: 'Navigation' },
-    ],
+    inline: [{ href: '/fr/', label: 'Accueil' }],
     drawer: drawerFor('fr'),
   },
 } as const;
@@ -303,7 +294,7 @@ describe('homepage new tab (built HTML)', () => {
       );
     });
 
-    it(`${file}: the inline bar is «Главная»/«Home» then «Навигация»/«Navigation», each with an icon`, () => {
+    it(`${file}: the inline bar is «Главная»/«Home»/«Accueil», with an icon`, () => {
       // `NAV` is `as const`, so the two locales' tuples are distinct types —
       // widen to one shape first, or the union of array types is not callable.
       const expected = (NAV[lang].inline as readonly { href: string; label: string }[]).map(

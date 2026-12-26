@@ -176,24 +176,11 @@ describe('audience storage (AC2)', () => {
 // nothing else fails if the component stops tracking.
 // ---------------------------------------------------------------------------
 describe('wiring (PRD §6, §9, §10)', () => {
-  it('RoleTabs tracks a tab-sourced selection and stores it', () => {
-    // 2026-11-15: the three bodies merged onto `/hire/`, so the surface that owns
-    // the choice is the tab strip. It must do what `RoleSwitch` did — write the
-    // choice and emit the event — and it is the only place that may.
-    const s = src('src/components/RoleTabs.astro');
-    expect(s).toContain("track('persona_selected'");
-    expect(s).toMatch(/source:\s*'tab'/);
-    expect(s, 'the tab strip must write the choice').toContain('writeAudience');
-  });
-
-  it('mounts the new-tab surface on / and /en/, and keeps the landings linked', () => {
+  it('mounts the new-tab surface on / and /en/, with no hiring links', () => {
     // The three gate cards left the homepage on 2026-10-24 by the owner's call.
     // The guard moves with the surface rather than disappearing: the homepage
-    // must mount the new-tab hero, and the persona landings it used to open must
-    // still be one tap away. On 2026-11-13 the header's three role buttons became
-    // one «Найм» anchor; on 2026-12-21 that anchor left the bar; on 2026-12-25
-    // the homepage pill left too, so the drawer now owns the hiring route. This
-    // test pins both removals instead of an anchor that no longer exists.
+    // must mount the new-tab hero, and neither the homepage nor the header may
+    // bring back the removed «Найм» pill, menu or persona routes.
     expect(src('src/pages/index.astro')).toMatch(/HomeNewTab[^>]*lang="ru"/);
     expect(src('src/pages/en/index.astro')).toMatch(/HomeNewTab[^>]*lang="en"/);
     expect(src('src/components/HomeNewTab.astro'), 'the homepage hiring pill is back').not.toContain(
@@ -204,8 +191,7 @@ describe('wiring (PRD §6, §9, §10)', () => {
     expect(base, 'the hiring button came back to the header').not.toContain('class="nav-hire"');
 
     // The built pages matter here: a source grep cannot tell a rendered anchor
-    // from a comment, and scoping to `<header>` keeps the persona landings'
-    // legitimate links from satisfying the assertion.
+    // from a comment.
     for (const [file, lang] of [
       ['index.html', 'ru'],
       ['en/index.html', 'en'],
@@ -231,64 +217,16 @@ describe('wiring (PRD §6, §9, §10)', () => {
     }
   });
 
-  it('keeps role-awareness on the merged hiring page', () => {
-    // The binding the retired header role-buttons component carried: a page must
-    // still know which role it is. It now lives in `RoleTabs`, mounted by `/hire/`
-    // and its EN twin, which names all three roles and marks the active one, so
-    // dropping role-awareness from the site still fails here.
-    for (const page of ['src/pages/hire/index.astro', 'src/pages/en/hire/index.astro']) {
-      expect(src(page), `${page} stopped mounting the tab strip`).toContain('<RoleTabs lang={lang} />');
-      expect(src(page), `${page} stopped rendering the panel per role`).toMatch(
-        /AUDIENCES\.map\(\(role\) => \(\s*<section[\s\S]*?data-role-panel=\{role\}/,
-      );
-    }
-
-    const tabs = src('src/components/RoleTabs.astro');
-    expect(tabs, 'the tab strip stopped naming every role').toMatch(/AUDIENCES\.map/);
-    expect(tabs, 'the tab strip stopped publishing the selection').toContain("'aria-selected'");
-    // The role survives a reload and a shared link in two places: `localStorage`
-    // (via `writeAudience`) and the hash.
-    expect(tabs).toContain('readAudience');
-    expect(tabs).toMatch(/history\.replaceState\(null, '', `#\$\{role\}`\)/);
-  });
-
-  it('ships one merged hiring page and forwards the six old routes', () => {
-    // 2026-11-15: the three persona routes merged into `/hire/` (and its EN twin),
-    // where the bodies are tab panels. The old URLs are linked from CVs and old
-    // chats, so they cannot 404 — the redirect map has to name each one, and it
-    // has to point at the panel's hash rather than at the merged page's top.
-    for (const r of ['src/pages/hire/index.astro', 'src/pages/en/hire/index.astro']) {
-      expect(existsSync(join(ROOT, r)), `missing route ${r}`).toBe(true);
-    }
-
-    const retired = [
-      'src/pages/hire/hr/index.astro',
-      'src/pages/hire/manager/index.astro',
-      'src/pages/hire/colleague/index.astro',
-      'src/pages/en/hire/hr/index.astro',
-      'src/pages/en/hire/manager/index.astro',
-      'src/pages/en/hire/colleague/index.astro',
-      'src/components/RoleSwitch.astro',
-    ];
-    for (const r of retired) {
+  it('keeps the removed hiring routes out of the source tree', () => {
+    for (const r of [
+      'src/pages/hire/index.astro',
+      'src/pages/en/hire/index.astro',
+      'src/pages/fr/hire/index.astro',
+      'src/components/RoleLanding.astro',
+      'src/components/RoleTabs.astro',
+    ]) {
       expect(existsSync(join(ROOT, r)), `${r} came back`).toBe(false);
     }
-
-    const config = src('astro.config.mjs');
-    for (const [from, to] of [
-      ['/hr/', '/hire/#hr'],
-      ['/manager/', '/hire/#manager'],
-      ['/colleague/', '/hire/#colleague'],
-      ['/hire/hr/', '/hire/#hr'],
-      ['/hire/manager/', '/hire/#manager'],
-      ['/hire/colleague/', '/hire/#colleague'],
-      ['/en/hire/colleague/', '/en/hire/#colleague'],
-    ]) {
-      expect(config, `${from} no longer forwards to ${to}`).toContain(`"${from}": "${to}"`);
-    }
-  });
-
-  it('keeps the default branch on colleague', () => {
     expect(DEFAULT_AUDIENCE).toBe('colleague');
   });
 

@@ -44,21 +44,17 @@ describe('/projects/ catalogue — cover on, Result off, grouped by track', () =
     expect(EN).toMatch(/<ProjectBoard[^>]*starPreview="none" grouped sphereFilter buttons \/>/);
   });
 
-  it('scopes track grouping and buttons to the catalogue, never to a role board', () => {
+  it('scopes track grouping and buttons to the catalogue', () => {
     expect(BOARD).toMatch(/grouped\?: boolean;/);
     expect(BOARD).toMatch(/buttons\?: boolean;/);
     expect(BOARD).toMatch(/const sectioned = grouped \|\| yearGrouped;/);
     expect(BOARD).toMatch(/class="project-group"/);
     expect(BOARD).toMatch(/class="project-grid"/);
     expect(CARD).toMatch(/buttons\?: boolean;/);
-    // Track grouping and buttons stay the catalogue's. The HR lane renders a
-    // board too (2026-11-15), but it groups by year — one axis per board, so the
-    // `grouped` and `buttons` props must not reach a role landing. `[^>]*`
-    // matches the prop, not the word: the body comment says "grouped by
-    // publication year" about the HR lane.
-    expect(read('src/components/RoleLanding.astro')).not.toMatch(/<ProjectBoard[^>]*\bgrouped\b/);
-    expect(read('src/components/RoleLanding.astro')).not.toMatch(/<ProjectBoard[^>]*\bbuttons\b/);
-    expect(read('src/components/RoleLanding.astro')).toMatch(/<ProjectBoard[^>]*\bgroupByYear\b/);
+    // Track grouping and buttons stay the catalogue's. A grouped board and a
+    // button list are catalogue views, so no other page passes them.
+    expect(RU).toMatch(/<ProjectBoard[^>]*\bgrouped\b/);
+    expect(EN).toMatch(/<ProjectBoard[^>]*\bgrouped\b/);
   });
 
   it('renders the description when the preview is `none`', () => {

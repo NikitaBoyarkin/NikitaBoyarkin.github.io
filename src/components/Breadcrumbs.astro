@@ -55,7 +55,6 @@ const t = {
   glossary: pick(uiLang, { ru: 'Словарь', en: 'Glossary', fr: 'Glossaire' }),
   library: pick(uiLang, { ru: 'Библиотека', en: 'Library', fr: 'Bibliothèque' }),
   demos: pick(uiLang, { ru: 'Демо', en: 'Demos', fr: 'Démos' }),
-  hire: pick(uiLang, { ru: 'Найм', en: 'Hiring', fr: 'Recrutement' }),
   talks: pick(uiLang, { ru: 'Доклады', en: 'Talks', fr: 'Talks' }),
   'repo-audit': pick(uiLang, {
     ru: 'Аудит репозиториев',
@@ -134,13 +133,6 @@ switch (section) {
   case 'demos': {
     const hub: Crumb = { label: t.demos, href: href('demos/') };
     crumbs = second ? [home, hub, { label: humanize(second) }] : [home, hub];
-    break;
-  }
-  case 'hire': {
-    // One page since 2026-11-15 — the three personas are tab panels, not routes,
-    // so there is no `second` segment to render.
-    const hub: Crumb = { label: t.hire, href: href('hire/') };
-    crumbs = [home, hub];
     break;
   }
   case 'talks': {

@@ -1,7 +1,7 @@
 // The section registry against the routes it claims to describe.
 //
 // Why this file exists: `src/lib/sections.ts` is the site's ONE list of
-// top-level sections — the drawer, `/navigation/`, the per-section OG banner and
+// top-level sections — the drawer, the per-section OG banner and
 // `sectionForPath` all read it — and nothing tested it. The only other place the
 // list appeared was a hand-written 14-row copy of the drawer in
 // `tests/built/homepage-gate.test.ts`, so a new section could ship with the
@@ -49,8 +49,8 @@ function enTwinBuilt(ruHref: string): boolean {
 }
 
 describe('section registry (src/lib/sections.ts)', () => {
-  it('declares sixteen sections', () => {
-    expect(SECTIONS.length).toBe(16);
+  it('declares fourteen sections', () => {
+    expect(SECTIONS.length).toBe(14);
   });
 
   it('gives every section a unique key', () => {
@@ -115,8 +115,14 @@ describe('section registry (src/lib/sections.ts)', () => {
     // "first match wins" walk over `SECTIONS` would swallow these routes.
     expect(sectionForPath('/projects/volta/retention/')).toBe('projects');
     expect(sectionForPath('/en/projects/volta/retention/')).toBe('projects');
-    expect(sectionForPath('/hire/manager/')).toBe('hire');
+    expect(sectionForPath('/topics/ab-testing/')).toBe('topics');
     expect(sectionForPath('/en/glossary/window-function/')).toBe('glossary');
+    // The retired «Найм» and «Навигация» sections are no longer in the registry.
+    expect(sectionForPath('/hire/')).toBeNull();
+    expect(sectionForPath('/en/hire/')).toBeNull();
+    expect(sectionForPath('/navigation/')).toBeNull();
+    expect(sectionForPath('/en/navigation/')).toBeNull();
+    expect(sectionForPath('/fr/navigation/')).toBeNull();
     // Segment boundaries matter: `graph` must not claim `/graphics/`.
     expect(sectionForPath('/graphics/')).toBeNull();
   });

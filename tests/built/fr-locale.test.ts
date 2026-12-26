@@ -30,6 +30,9 @@ function frenchPages(dir = FR, prefix = '/fr'): string[] {
     if (statSync(full).isDirectory()) {
       out.push(...frenchPages(full, `${prefix}/${name}`));
     } else if (name === 'index.html') {
+      // Legacy aliases are Astro `<meta http-equiv="refresh">` stubs, not
+      // French pages: they carry no `<html lang>` or OG tags by design.
+      if (/<meta http-equiv="refresh"/i.test(readFileSync(full, 'utf8'))) continue;
       out.push(`${prefix}/`);
     }
   }
@@ -99,6 +102,7 @@ describe('Language picker on Russian pages', () => {
         if (statSync(full).isDirectory()) {
           if (name !== 'fr' && name !== 'en') walk(full, `${prefix}/${name}`);
         } else if (name === 'index.html') {
+          if (/<meta http-equiv="refresh"/i.test(readFileSync(full, 'utf8'))) continue;
           ruPages.push(prefix === '' ? '/' : `${prefix}/`);
         }
       }

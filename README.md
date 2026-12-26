@@ -256,13 +256,13 @@ Lighthouse CI работает отдельно — см. [CI/CD](#cicd).
 │   ├── content.config.ts   # схемы Zod, 22 коллекции
 │   ├── content/            # Markdown и MDX всех коллекций
 │   ├── layouts/            # Base.astro, Post.astro, Term.astro
-│   ├── components/         # 96 компонентов
+│   ├── components/         # 93 компонентов
 │   ├── lib/                # чистая логика: metrics, graph…
-│   ├── pages/              # 109 модулей маршрутов
+│   ├── pages/              # 103 модулей маршрутов
 │   ├── data/               # данные графиков, github-activity
 │   └── styles/             # global.css, blog.css
 ├── scripts/                # OG, синхронизация, check_site
-├── tests/lib/              # 109 файлов bun:test
+├── tests/lib/              # 108 файлов bun:test
 ├── docs/                   # PRD, ADR, SPEC
 ├── monitoring/             # RED-стек: Prometheus, Grafana
 └── public/                 # картинки, шрифты, демо

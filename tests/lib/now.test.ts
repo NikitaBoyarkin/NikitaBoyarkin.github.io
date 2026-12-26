@@ -67,7 +67,6 @@ describe('«Сейчас» — one list, two surfaces', () => {
     // its library/now cell along with the graph and the featured case — the
     // guard is here so neither removal can quietly revert.
     for (const file of [
-      'src/components/RoleLanding.astro',
       'src/pages/index.astro',
       'src/pages/en/index.astro',
     ]) {

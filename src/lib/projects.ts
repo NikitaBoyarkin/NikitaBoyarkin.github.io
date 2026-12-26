@@ -14,127 +14,18 @@ export const PROJECT_ORDER = ['volta', 'ab', 'games', 'supabase', 'posthog', 'st
 // ones by repeating an order the reader can already see.
 
 // ---------------------------------------------------------------------------
-// Audience taxonomy — `docs/prd-persona-landing.md` §5. The three personas the
-// site splits into at the gate (`/`), replacing the never-written
-// recruiter|analyst|learner set. The same three literals are mirrored in one
-// place that cannot import them — the pre-paint script in `Base.astro` — and
-// `tests/lib/projects.test.ts` binds the copy.
+// Audience taxonomy — the stored persona value used by analytics. The old
+// `/hire/` role landings that once rendered these as tabs were removed; the
+// three literals are mirrored in one place that cannot import them — the
+// pre-paint script in `Base.astro` — and `tests/lib/projects.test.ts` binds the
+// copy. Kept here while the audience super-property is still read by analytics.
 // ---------------------------------------------------------------------------
 
 export const AUDIENCES = ['hr', 'manager', 'colleague'] as const;
 export type Audience = (typeof AUDIENCES)[number];
 
-/** Landing for a visitor with no stored choice (PRD Q11 — gate never redirects). */
+/** Legacy default for a visitor with no stored persona choice. */
 export const DEFAULT_AUDIENCE: Audience = 'colleague';
-
-/**
- * Entry order per role. Slugs must exist in `PROJECT_ORDER`, and every role
- * must list the WHOLE catalogue — a role is an angle on the portfolio, not a
- * filter over it, so no version hides a project (2026-10-11).
- *
- * What changed on 2026-10-20: the angle is the *order*, not the copy. Until
- * then all three roles read `PROJECT_ORDER`, so `/manager/` and `/colleague/`
- * were the same board behind two different headings — a reader switching
- * versions saw the same first card. Now:
- *   - `hr`       reads the year board (`ProjectBoard groupByYear`) — chronology is
- *                the order, strength is not shown;
- *   - `manager`  reads results first: the cases with a number to show lead;
- *   - `colleague` reads method first: the toolkits and the causal work lead.
- * `RoleLanding` passes the sequence to `ProjectBoard` with `ordered`, which
- * keeps this order instead of regrouping by track. Membership is still the
- * full catalogue, and `tests/lib/projects.test.ts` binds both invariants.
- *
- * Validity is bound by `tests/lib/projects.test.ts`, not by the type system:
- * `PROJECT_ORDER` is a plain `string[]`, and `as const` would force casts at
- * four call sites (`sortByProjectOrder`, `HeadlineCases.astro`, both
- * `projects/[slug].astro`) for a check a test covers more cheaply.
- */
-const RESULT_FIRST: readonly string[] = [
-  'volta',
-  'ab',
-  'cohort',
-  'rfm',
-  'churn',
-  'sql',
-  'clickhouse',
-  'delivery',
-  'gmv-drop-rca',
-  'marketplace-liquidity',
-  'causal',
-  'crm-experiment-lab',
-  'catboost-bakeoff',
-  'serp-rank',
-  'sales-calls',
-  'ml',
-  'rag',
-  'posthog',
-  'supabase',
-  'streamlit',
-  'airflow',
-  'bot',
-  'python',
-  'games',
-  'scrolly',
-  'garden',
-  'linkedin',
-  'promo',
-  'product-ab-funnel',
-  'vacancy-map',
-  'portfolio-pulse',
-  'oss-catalog',
-  'mm-program-page',
-  'site',
-  'tiny',
-];
-
-const METHOD_FIRST: readonly string[] = [
-  'ab',
-  'sql',
-  'clickhouse',
-  'delivery',
-  'gmv-drop-rca',
-  'marketplace-liquidity',
-  'causal',
-  'crm-experiment-lab',
-  'serp-rank',
-  'catboost-bakeoff',
-  'rag',
-  'cohort',
-  'rfm',
-  'churn',
-  'volta',
-  'ml',
-  'python',
-  'airflow',
-  'portfolio-pulse',
-  'posthog',
-  'supabase',
-  'streamlit',
-  'sales-calls',
-  'games',
-  'scrolly',
-  'garden',
-  'linkedin',
-  'promo',
-  'bot',
-  'product-ab-funnel',
-  'vacancy-map',
-  'oss-catalog',
-  'mm-program-page',
-  'site',
-  'tiny',
-];
-
-export const ROLE_CURATION: Record<Audience, readonly string[]> = {
-  hr: PROJECT_ORDER,
-  manager: RESULT_FIRST,
-  colleague: METHOD_FIRST,
-};
-
-/** Curated slugs for a role, in display order. */
-export function curatedSlugs(role: Audience): readonly string[] {
-  return ROLE_CURATION[role];
-}
 
 /**
  * Which rows of the STAR skeleton a board card teases (the full four-row block
@@ -153,95 +44,6 @@ export function curatedSlugs(role: Audience): readonly string[] {
  *                     skeleton belongs to the case page.
  */
 export type StarPreview = 'result' | 'task-result' | 'none';
-
-export interface RoleCopy {
-  /** `<title>` — the visible page title. */
-  title: string;
-  /** `<meta name="description">`. */
-  description: string;
-  /** The hero `<h1>`. Role-specific, so the heading carries the persona. */
-  h1: string;
-  /** One-line role pitch rendered under the `h1`. */
-  lead: string;
-}
-
-// Per-role copy for the three landings (PRD §8: HR reads role/stack, a manager
-// reads impact/decisions, a colleague reads how it is made). One record, read
-// by the route wrappers for the `<Base>` head and by `RoleLanding` for the body.
-// The `h1` is role-specific: three pages that all announced "Продуктовый
-// аналитик" gave the heading no information (the persona lived only in the small
-// role-switch label), so each now names its own angle.
-export const ROLE_COPY: Record<Locale, Record<Audience, RoleCopy>> = {
-  ru: {
-    hr: {
-      title: 'Никита Бояркин — продуктовый аналитик, найм',
-      description:
-        'Продуктовый аналитик: 5 лет в исследованиях, SQL, Python, A/B-тесты. Стек и метрики — для скрининга по вакансии.',
-      h1: 'Продуктовый аналитик — для найма',
-      lead: 'Роль, стек и метрики — чтобы сверить с вакансией.',
-    },
-    manager: {
-      title: 'Никита Бояркин — продуктовый аналитик, результаты',
-      description:
-        'Кейсы продуктовой аналитики с результатом: +5,72 п.п. KYC-конверсии, retention, RFM-сегментация, причинные эффекты.',
-      h1: 'Продуктовый аналитик — результат',
-      lead: 'Кейсы с решением и результатом: что изменилось и почему.',
-    },
-    colleague: {
-      title: 'Никита Бояркин | Продуктовый аналитик',
-      description:
-        'Портфолио Никиты Бояркина — продуктовый аналитик. A/B-тесты и retention: SQL, Python, воспроизводимая методология.',
-      h1: 'Продуктовый аналитик — как это сделано',
-      lead: 'Код, данные, метод и граф знаний — весь путь до решения.',
-    },
-  },
-  en: {
-    hr: {
-      title: 'Nikita Boyarkin — Product Analyst, hiring',
-      description:
-        'Product analyst: 5 years in research, SQL, Python, A/B testing. Stack and metrics — for screening against a vacancy.',
-      h1: 'Product Analyst — for hiring',
-      lead: 'Role, stack and metrics — to match against a vacancy.',
-    },
-    manager: {
-      title: 'Nikita Boyarkin — Product Analyst, impact',
-      description:
-        'Product analytics cases with a result: +5.72 pp KYC conversion, retention, RFM segmentation, causal effects.',
-      h1: 'Product Analyst — impact',
-      lead: 'Cases with the decision and the result: what changed, and why.',
-    },
-    colleague: {
-      title: 'Nikita Boyarkin — Product Analyst, how it is made',
-      description:
-        'Portfolio of Nikita Boyarkin — product analyst. A/B testing and retention: SQL, Python, reproducible methodology.',
-      h1: 'Product Analyst — how it is made',
-      lead: 'Code, data, method and the knowledge graph — the whole path to the decision.',
-    },
-  },
-  fr: {
-    hr: {
-      title: 'Nikita Boyarkine — analyste produit, recrutement',
-      description:
-        'Analyste produit : 5 ans de recherche, SQL, Python, tests A/B. Stack et métriques — pour un tri rapide sur votre poste.',
-      h1: 'Analyste produit — pour le recrutement',
-      lead: 'Rôle, stack et métriques — pour confronter à votre fiche de poste.',
-    },
-    manager: {
-      title: 'Nikita Boyarkine — analyste produit, résultats',
-      description:
-        'Études d’analytique produit avec résultat : +5,72 pts de conversion KYC, rétention, segmentation RFM, effets causaux.',
-      h1: 'Analyste produit — le résultat',
-      lead: 'Des cas avec la décision et le résultat : ce qui a changé, et pourquoi.',
-    },
-    colleague: {
-      title: 'Nikita Boyarkine | Analyste produit',
-      description:
-        'Portfolio de Nikita Boyarkine — analyste produit. Tests A/B et rétention : SQL, Python, méthodologie reproductible.',
-      h1: 'Analyste produit — comment c’est fait',
-      lead: 'Code, données, méthode et graphe de connaissances — tout le chemin jusqu’à la décision.',
-    },
-  },
-};
 
 const TRACKS = {
   ru: [

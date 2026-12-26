@@ -26,7 +26,7 @@ export interface SectionEdge {
   from: SectionKey;
   to: SectionKey;
   /** `link` = counted cross-links, `composition` = the page is built from that
-   *  collection, `navigation` = `/navigation/` lists the section. */
+   *  collection, `navigation` = the site menu lists the section. */
   kind: GraphEdgeKind;
   /** 0..1 — line thickness. */
   weight: number;
@@ -58,14 +58,12 @@ export interface Projected {
   scale: number;
 }
 
-/** Every section except `home`: the reader is already standing on it. */
-export const GRAPH_NODES: readonly SectionKey[] = SECTIONS.map((section) => section.key).filter(
-  (key) => key !== 'home',
-);
+/** Every section in the registry, `home` included: it is the graph's centre. */
+export const GRAPH_NODES: readonly SectionKey[] = SECTIONS.map((section) => section.key);
 
-/** The centre. `/navigation/` is rendered from `SECTIONS` itself, so «the map of
- *  every section» is a real hub rather than a decorative one. */
-export const GRAPH_ROOT: SectionKey = 'navigation';
+/** The centre: `home`, whose site menu (`Base.astro`'s drawer) lists every
+ *  section from the same registry. */
+export const GRAPH_ROOT: SectionKey = 'home';
 
 /** Shell radii in world units: 0 = the root, 1 = the busiest sections.
  *  Two shells, because one sphere of every section has no readable hierarchy. */
@@ -124,13 +122,13 @@ export function structuralEdges(): SectionEdge[] {
       to: key,
       kind: 'navigation',
       // `weight` is the line's thickness, and this line is texture, not signal:
-      // all twelve nodes carry it, so a heavy spoke would say nothing while
+      // every other node carries it, so a heavy spoke would say nothing while
       // out-weighing the four counted cross-links. Kept below every other kind.
       weight: 0.12,
       why: {
-        ru: 'перечислен на /navigation/',
-        en: 'listed on /navigation/',
-        fr: 'listé sur /navigation/',
+        ru: 'пункт меню на каждой странице',
+        en: 'a menu row on every page',
+        fr: 'une entrée du menu sur chaque page',
       },
     });
   }
@@ -244,23 +242,8 @@ export function seedSectionGraph(edges: readonly SectionEdge[]): SectionPoint[] 
     }
   }
 
-  // Owner's call (2026-11-29): «Найм» sits where `repo-audit` was seeded — the
-  // top of the picture, the first thing the eye lands on. The two swap seats
-  // rather than «Найм» simply overwriting one: both stay on a declared shell,
-  // the picture keeps its density, and the swap is a permutation, so the layout
-  // stays deterministic.
-  const hire = points.find((point) => point.key === 'hire');
-  const anchor = points.find((point) => point.key === HIRE_ANCHOR);
-  if (hire && anchor) {
-    [hire.x, anchor.x] = [anchor.x, hire.x];
-    [hire.y, anchor.y] = [anchor.y, hire.y];
-    [hire.z, anchor.z] = [anchor.z, hire.z];
-  }
-
   return points;
 }
-/** The node «Найм» takes its seat from — see the swap in `seedSectionGraph()`. */
-const HIRE_ANCHOR: SectionKey = 'repo-audit';
 
 /** Clear space kept between two circles, in radii: `relaxPoints()` pushes a pair
  *  apart until their distance is this multiple of the two radii summed. */

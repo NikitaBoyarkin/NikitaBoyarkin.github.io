@@ -21,7 +21,11 @@ describe('dev-source', () => {
   });
 
   it('maps a static page to its .astro file', () => {
-    expect(sourceForPath('/hire/')?.rel).toBe('src/pages/hire/index.astro');
+    expect(sourceForPath('/explorer/')?.rel).toBe('src/pages/explorer.astro');
+  });
+
+  it('has no source for the retired /hire/ route', () => {
+    expect(sourceForPath('/hire/')).toBeNull();
   });
 
   it('returns an absolute path under the repo root', () => {

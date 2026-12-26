@@ -68,8 +68,6 @@ interface Props {
     | 'library'
     | 'explorer'
     | 'topics'
-    | 'navigation'
-    | 'hire'
     | null;
   jsonLd?: Record<string, unknown>;
   lang?: Locale;
@@ -136,7 +134,7 @@ const siteUrl = (Astro.site?.toString() || 'https://nikitaboyarkin.github.io').r
 const pageUrl = canonical ? `${siteUrl}${canonical}` : Astro.url.toString();
 /* A section route with no explicit banner falls back to its own section banner
    (`bun run og:sections` writes `public/images/og/section-<key>.png`), so one
-   registry entry feeds both the `/navigation/` card and the social preview.
+   registry entry feeds both the section card and the social preview.
    The existsSync guard is load-bearing: `assetVersion()` below hashes the file,
    and a missing PNG would fail the build instead of degrading quietly. */
 const sectionKey = sectionForPath(Astro.url.pathname);
@@ -214,8 +212,8 @@ const ogDisplayTitle = ogTitle ?? displayTitle;
 const aboutHref = withBase(`${lang === 'ru' ? '' : `${lang}/`}about/`);
 const contactHref = withBase(`${lang === 'ru' ? '' : `${lang}/`}contact/`);
 // Every other section href now comes from `src/lib/sections.ts` — see `navLinks`
-// below. Keeping a second copy here is exactly how the drawer, `/navigation/` and
-// the OG banner name drift apart.
+// below. Keeping a second copy here is exactly how the drawer and the OG
+// banner name drift apart.
 
 // Which inline/drawer entry the current URL belongs to. The topics and explorer
 // routes inherit `activeNav="home"`, so without this their own drawer row would
@@ -301,8 +299,8 @@ const t = {
 
 // The drawer's links, in order, each with a 24×24 stroke glyph — straight from
 // the ONE section registry (`src/lib/sections.ts`). Adding a section is one entry
-// there; the drawer, `/navigation/`, the section's OG banner and the drawer
-// contract in `tests/built/homepage-gate.test.ts` all follow from it.
+// there; the drawer, the section's OG banner and the drawer contract in
+// `tests/built/homepage-gate.test.ts` all follow from it.
 //
 // All three locales carry every destination, `/topics/` included; `/repo-audit/`
 // is a shared standalone static page without locale twins.
@@ -313,11 +311,10 @@ const navLinks = SECTIONS.map((section) => ({
   icon: ICON[section.icon],
 }));
 
-// The destinations rendered inline in the top bar. The bar used to surface one
-// (the way home) and leave the rest to the drawer; `/navigation/` earns a second
-// slot because it is the index of everything the drawer holds. Every other row
-// stays reachable in the drawer, so the bar's width budget is the only cost.
-const INLINE_NAV_KEYS = ['home', 'navigation'] as const;
+// The destinations rendered inline in the top bar. The bar surfaces one — the
+// way home — and leaves every other row to the drawer, so the bar's width
+// budget is the only cost.
+const INLINE_NAV_KEYS = ['home'] as const;
 const inlineNavLinks = INLINE_NAV_KEYS.map((key) => navLinks.find((l) => l.key === key)!);
 
 // The theme picker's rows — the same three themes the boot script knows, each
@@ -1621,8 +1618,7 @@ const websiteLd = {
       /* The homepage bar is the new-tab surface (owner's call, 2026-11-28):
          portrait, clock, search, the outbound chips and the Telegram CTA take
          the row, so only the two navigation lists step aside. Both keep their
-         rows in the drawer — the inline pair («Главная», «Навигация») is what
-         `/navigation/` exists for — so nothing becomes unreachable. Scoped to
+         rows in the drawer, so nothing becomes unreachable. Scoped to
          `.is-home .nav-mobile` so the other pages keep the bar they had. */
       .is-home .nav-mobile .nav-inline {
         display: none;

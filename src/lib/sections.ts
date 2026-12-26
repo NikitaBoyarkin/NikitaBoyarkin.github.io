@@ -6,11 +6,10 @@
  * in `tests/built/homepage-gate.test.ts`, the "Core pages" lines in
  * `src/lib/llms-txt.ts`, and the trailing-slash cases in `Breadcrumbs.astro`.
  * Adding a section meant editing all of them and hoping. This is the authority
- * for: the drawer (`src/layouts/Base.astro`), `/navigation/` in both locales,
- * the per-section OG banner path and name (`sectionOgPath`, consumed by
- * `SectionCard.astro` and `scripts/generate-section-og.mjs`), and
- * `sectionForPath`, which resolves the current URL to the section whose banner
- * `Base.astro` emits.
+ * for: the drawer (`src/layouts/Base.astro`), the per-section OG banner path
+ * and name (`sectionOgPath`, consumed by `SectionCard.astro` and
+ * `scripts/generate-section-og.mjs`), and `sectionForPath`, which resolves the
+ * current URL to the section whose banner `Base.astro` emits.
  *
  * It is NOT the sitemap's source: `astro.config.mjs` builds the sitemap from
  * the pages Astro finds on disk and never imports this module. `Breadcrumbs.astro`
@@ -20,8 +19,8 @@
  *   - `href` is relative and locale-aware. `home` differs between locales
  *     (`/` vs `en/` vs `fr/`); `repo-audit` is a static RU-only page under
  *     `public/`, so all three locales still carry the same string.
- *   - `description` is one line, used verbatim as the card subtitle on
- *     `/navigation/`. It is NOT painted on the OG banner: `generate-section-og`
+ *   - `description` is one line, used verbatim as the section card subtitle.
+ *     It is NOT painted on the OG banner: `generate-section-og`
  *     draws the pixel identity block, the icon and the label only.
  *   - `icon` is a NAME from `src/lib/icons.ts`, never a path.
  */
@@ -31,10 +30,8 @@ import { LOCALES } from './i18n';
 
 export type SectionKey =
   | 'home'
-  | 'navigation'
   | 'projects'
   | 'demos'
-  | 'hire'
   | 'about'
   | 'achievements'
   | 'networking'
@@ -55,31 +52,18 @@ export interface SectionDef {
   icon: IconName;
 }
 
-/** Drawer order. Personas (`/hire/*`) sit with the sections, not beside them. */
+/** Drawer order. */
 export const SECTIONS: readonly SectionDef[] = [
   {
     key: 'home',
     href: { ru: '/', en: 'en/', fr: 'fr/' },
     label: { ru: 'Главная', en: 'Home', fr: 'Accueil' },
     description: {
-      ru: 'Кто я и три версии портфолио под задачу читателя.',
-      en: 'Who I am, and three versions of the portfolio for three readers.',
-      fr: 'Qui je suis, et trois versions du portfolio selon le lecteur.',
+      ru: 'Кто я, кейсы, демо и граф знаний.',
+      en: 'Who I am, plus cases, demos and the knowledge graph.',
+      fr: 'Qui je suis, avec les cas, démos et le graphe de connaissances.',
     },
     icon: 'home',
-  },
-  {
-    key: 'navigation',
-    href: { ru: 'navigation/', en: 'en/navigation/', fr: 'fr/navigation/' },
-    label: { ru: 'Навигация', en: 'Navigation', fr: 'Navigation' },
-    description: {
-      ru: 'Все разделы сайта одной лентой: что где лежит.',
-      en: 'Every section of the site in one row: what lives where.',
-      fr: 'Toutes les sections du site en une ligne : qui se trouve où.',
-    },
-    // Reuses the existing 2x2 `grid` glyph: `/navigation/` is a grid of section
-    // cards, and a second near-identical drawing would only drift from it.
-    icon: 'grid',
   },
   {
     key: 'projects',
@@ -102,17 +86,6 @@ export const SECTIONS: readonly SectionDef[] = [
       fr: 'Tableaux de bord sur les données de chaque projet : certains interactifs, d\'autres statiques.',
     },
     icon: 'demos',
-  },
-  {
-    key: 'hire',
-    href: { ru: 'hire/', en: 'en/hire/', fr: 'fr/hire/' },
-    label: { ru: 'Найм', en: 'Hire', fr: 'Recrutement' },
-    description: {
-      ru: 'Три входа в портфолио: HR, менеджер, коллега.',
-      en: 'Three ways in: HR, manager, colleague.',
-      fr: 'Trois entrées dans le portfolio : RH, manager, collègue.',
-    },
-    icon: 'users',
   },
   {
     key: 'about',
@@ -145,8 +118,8 @@ export const SECTIONS: readonly SectionDef[] = [
       en: 'Photos and short notes from meetups and events.',
       fr: 'Photos et notes courtes prises lors de rencontres et d\'événements.',
     },
-    // Linked nodes, not `users` — the Hire tile already owns that drawing and
-    // `tests/lib/icons.test.ts` rejects two tabs with the same glyph.
+    // Linked nodes, not `users` — one tab glyph per section
+    // (`tests/lib/icons.test.ts` rejects two tabs with the same glyph).
     icon: 'network',
   },
   {
@@ -187,9 +160,9 @@ export const SECTIONS: readonly SectionDef[] = [
     href: { ru: 'library/', en: 'en/library/', fr: 'fr/library/' },
     label: { ru: 'Библиотека', en: 'Library', fr: 'Bibliothèque' },
     description: {
-      ru: 'Книги, курсы и статьи, на которых стоит методология.',
-      en: 'The books, courses and papers the methodology stands on.',
-      fr: 'Les livres, cours et articles sur lesquels repose la méthodologie.',
+      ru: 'Книги, на которых стоит методология, и то, как устроены организации.',
+      en: 'The books the methodology rests on, and how organisations work.',
+      fr: 'Les livres sur lesquels repose la méthodologie, et le fonctionnement des organisations.',
     },
     icon: 'library',
   },

@@ -153,7 +153,7 @@ export async function buildLlmsTxt(site: string): Promise<string> {
   add("## Core pages");
   add(`- [Home (RU)](${abs("")}): intro, featured project (${featuredProject?.data.title ?? "Product analytics"}), skill taxonomy.`);
   add(`- [Home (EN)](${abs("en/")}): English mirror.`);
-  add(`- [Home (FR)](${abs("fr/")}): French mirror — three readings of the portfolio.`);
+  add(`- [Home (FR)](${abs("fr/")}): French mirror.`);
   add(`- [About (RU)](${abs("about/")}): background and focus — who I am, how I work, what I enjoy, collaboration format, and the offers (hiring + collaboration) with quantified proof — A/B, retention, RFM, automation.`);
   add(`- [About (EN)](${abs("en/about/")}): English mirror of the background and focus page.`);
   add(`- [About (FR)](${abs("fr/about/")}): French version of the background and focus page.`);
@@ -182,18 +182,12 @@ export async function buildLlmsTxt(site: string): Promise<string> {
   add(`- [Talks graph (RU)](${abs("talks/")}): 91 talks of the Matemarketing 2026 programme and the links between them.`);
   add(`- [Talks graph (EN)](${abs("en/talks/")}): the English talks graph.`);
   add(`- [Talks graph (FR)](${abs("fr/talks/")}): the French talks graph, with French programme titles.`);
-  add(`- [Library (RU)](${abs("library/")}): the books, courses and papers the methodology stands on.`);
+  add(`- [Library (RU)](${abs("library/")}): the books the methodology rests on, and how organisations work.`);
   add(`- [Library (EN)](${abs("en/library/")}): the English shelf index.`);
   add(`- [Library (FR)](${abs("fr/library/")}): the French shelf index.`);
   add(`- [Explorer (RU)](${abs("explorer/")}): every project, article, glossary term, library source, Volta module and topic in one filterable list — with addressable filters and a relation panel.`);
   add(`- [Explorer (EN)](${abs("en/explorer/")}): the English content explorer.`);
   add(`- [Explorer (FR)](${abs("fr/explorer/")}): the French content explorer.`);
-  add(`- [Navigation (RU)](${abs("navigation/")}): every section of the site in one row.`);
-  add(`- [Navigation (EN)](${abs("en/navigation/")}): the English section index.`);
-  add(`- [Navigation (FR)](${abs("fr/navigation/")}): the French section index.`);
-  add(`- [Hiring (RU)](${abs("hire/")}): three ways in — HR screening, manager impact, colleague method.`);
-  add(`- [Hiring (EN)](${abs("en/hire/")}): the English hiring hub.`);
-  add(`- [Hiring (FR)](${abs("fr/hire/")}): the French hiring hub.`);
   add(`- [Contact (RU)](${abs("contact/")}): how to reach me.`);
   add(`- [Contact (EN)](${abs("en/contact/")}): English contact page.`);
   add(`- [Contact (FR)](${abs("fr/contact/")}): French contact page.`);
@@ -207,7 +201,7 @@ export async function buildLlmsTxt(site: string): Promise<string> {
   // RU-only ones (topics, repo-audit, notes, games) have no FR twin, and a
   // llms.txt line pointing at a 404 is worse than a shorter list.
   add("## French");
-  add(`- [Accueil (FR)](${abs("fr/")}): front page of the French version — three readings of the portfolio.`);
+  add(`- [Accueil (FR)](${abs("fr/")}): front page of the French version.`);
   add(`- [À propos (FR)](${abs("fr/about/")}): background, stack, current work, collaboration format.`);
   add(`- [Distinctions (FR)](${abs("fr/achievements/")}): certificates and intensives, one page per certificate.`);
   add(`- [Réseau (FR)](${abs("fr/networking/")}): photos and short notes from meetups and events.`);
@@ -218,8 +212,6 @@ export async function buildLlmsTxt(site: string): Promise<string> {
   add(`- [Graphe des conférences (FR)](${abs("fr/talks/")}): the Matemarketing 2026 programme graph, with French talk titles.`);
   add(`- [Bibliothèque (FR)](${abs("fr/library/")}): the shelf in French.`);
   add(`- [Explorateur (FR)](${abs("fr/explorer/")}): every entity in one filterable list.`);
-  add(`- [Navigation (FR)](${abs("fr/navigation/")}): every section of the site in one row.`);
-  add(`- [Recrutement (FR)](${abs("fr/hire/")}): the three readings — HR, manager, colleague.`);
   add(`- [Contact (FR)](${abs("fr/contact/")}): how to reach me.`);
   add(`- [Démos (FR)](${abs("fr/demos/")}): the demo index with French chrome.`);
   add();

@@ -51,7 +51,7 @@ function get(path: string): Promise<{ status: number; body: string }> {
 
 /** Hrefs of the server-rendered results, in document order. */
 function resultHrefs(html: string): string[] {
-  const container = /<div id="search-page-results"[^>]*>([\s\S]*?)<p class="srch-foot"/.exec(html)?.[1];
+  const container = /<div id="search-page-results"[^>]*>([\s\S]*?)<\/div>/.exec(html)?.[1];
   if (!container) return [];
   return [...container.matchAll(/<a class="srch-hit-link" href="([^"]+)"/g)].map((m) => m[1]);
 }

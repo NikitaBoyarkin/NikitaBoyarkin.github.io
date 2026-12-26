@@ -9,13 +9,9 @@
  * invariants (unique cells, every registry section accounted for, both locales
  * named).
  *
- * Two sections are deliberately absent:
+ * One section is deliberately absent:
  *   - `home` — the reader is standing on it;
- *   - `hire` — it is a `<slot>` supplied by `HomeNewTab`, because the one
-
- *     primary ask keeps its literal `class="nt-hire"` markup and
- *     `tests/built/homepage-gate.test.ts` greps for exactly that attribute.
- *     `MAPPED_KEYS` lists both as accounted so `everySectionMapped()` stays an
+ *     `SLOT_KEYS` lists it as accounted so `everySectionMapped()` stays an
  *     honest check rather than a list of excuses.
  *
  * Names are RPG-flavoured on purpose («Город кейсов», «Башня связей»), but the
@@ -25,8 +21,8 @@
 import type { Locale } from './i18n';
 import { SECTIONS, type SectionKey } from './sections';
 
-export const MAP_COLS = 4;
-export const MAP_ROWS = 4;
+export const MAP_COLS = 2;
+export const MAP_ROWS = 7;
 
 /** Which honest figure a tile may print. `null`/absent = no number: a made-up
  *  count is worse than no count (`claim-mechanism.md`). */
@@ -39,6 +35,9 @@ export interface MapLocation {
    *  comes from `layoutSectionGraph()` in `rpg-graph.ts`. */
   col: number;
   row: number;
+  /** Columns the flat tile covers, default 1. Used by the closing tile so the
+   *  2×7 board fills exactly with an odd number of sections. */
+  span?: number;
   /** RPG name, per locale. Not the drawer label — this is the place, not the page. */
   name: Record<Locale, string>;
   /** The button's tooltip, per locale — one line of flavour. It used to print
@@ -55,12 +54,12 @@ export interface MapLocation {
  * stay in agreement if this array is written in that order.
  */
 export const MAP_LOCATIONS: readonly MapLocation[] = [
-  // The hire bar opens row 1 over its first two cells; achievements and
-  // networking take the other two, so the 4×4 board closes with no holes
-  // (2 + 14 = 16). Найм is still the first control a keyboard reaches.
+  // Thirteen locations fill the 2×7 board exactly, row-major, after the «Найм»
+  // and «Навигация» sections were removed from the registry (2026-12-26). The
+  // closing tile spans the last row so the grid has no hole.
   {
     key: 'achievements',
-    col: 3,
+    col: 1,
     row: 1,
     name: { ru: 'Зал наград', en: 'Trophy hall', fr: 'Salle des trophées' },
     flavour: {
@@ -71,7 +70,7 @@ export const MAP_LOCATIONS: readonly MapLocation[] = [
   },
   {
     key: 'networking',
-    col: 4,
+    col: 2,
     row: 1,
     name: { ru: 'Места встреч', en: 'Meeting grounds', fr: 'Lieux de rencontre' },
     flavour: {
@@ -81,19 +80,8 @@ export const MAP_LOCATIONS: readonly MapLocation[] = [
     },
   },
   {
-    key: 'navigation',
-    col: 1,
-    row: 2,
-    name: { ru: 'Карта земель', en: 'Realm map', fr: 'Carte du royaume' },
-    flavour: {
-      ru: 'Все разделы одной лентой',
-      en: 'Every section in one row',
-      fr: 'Toutes les sections sur une ligne',
-    },
-  },
-  {
     key: 'about',
-    col: 2,
+    col: 1,
     row: 2,
     name: { ru: 'Таверна', en: 'The tavern', fr: 'La taverne' },
     flavour: {
@@ -104,7 +92,7 @@ export const MAP_LOCATIONS: readonly MapLocation[] = [
   },
   {
     key: 'projects',
-    col: 3,
+    col: 2,
     row: 2,
     name: { ru: 'Город кейсов', en: 'Case city', fr: 'Cité des cas' },
     flavour: {
@@ -116,15 +104,15 @@ export const MAP_LOCATIONS: readonly MapLocation[] = [
   },
   {
     key: 'glossary',
-    col: 4,
-    row: 2,
+    col: 1,
+    row: 3,
     name: { ru: 'Словарь', en: 'Lexicon', fr: 'Lexique' },
     flavour: { ru: 'Термины и их связи', en: 'Terms and their links', fr: 'Termes et leurs liens' },
     metric: 'terms',
   },
   {
     key: 'graph',
-    col: 1,
+    col: 2,
     row: 3,
     name: { ru: 'Башня связей', en: 'Link tower', fr: 'Tour des liens' },
     flavour: {
@@ -135,8 +123,8 @@ export const MAP_LOCATIONS: readonly MapLocation[] = [
   },
   {
     key: 'demos',
-    col: 2,
-    row: 3,
+    col: 1,
+    row: 4,
     name: { ru: 'Арена демо', en: 'Demo arena', fr: 'Arène des démos' },
     flavour: {
       ru: 'Доски на данных проектов',
@@ -146,8 +134,8 @@ export const MAP_LOCATIONS: readonly MapLocation[] = [
   },
   {
     key: 'talks',
-    col: 3,
-    row: 3,
+    col: 2,
+    row: 4,
     name: { ru: 'Зал докладов', en: 'Talks hall', fr: 'Salle des conférences' },
     flavour: {
       ru: 'Программа Матемаркетинг 2026',
@@ -157,8 +145,8 @@ export const MAP_LOCATIONS: readonly MapLocation[] = [
   },
   {
     key: 'writing',
-    col: 4,
-    row: 3,
+    col: 1,
+    row: 5,
     name: { ru: 'Полка статей', en: 'Article shelf', fr: 'Rayon des articles' },
     flavour: {
       ru: 'Метрики, эксперименты, данные',
@@ -169,8 +157,8 @@ export const MAP_LOCATIONS: readonly MapLocation[] = [
   },
   {
     key: 'library',
-    col: 1,
-    row: 4,
+    col: 2,
+    row: 5,
     name: { ru: 'Библиотека', en: 'Library', fr: 'Bibliothèque' },
     flavour: {
       ru: 'Книги и курсы методологии',
@@ -180,8 +168,8 @@ export const MAP_LOCATIONS: readonly MapLocation[] = [
   },
   {
     key: 'explorer',
-    col: 2,
-    row: 4,
+    col: 1,
+    row: 6,
     name: { ru: 'Обозреватель', en: 'Explorer', fr: 'Explorateur' },
     flavour: {
       ru: 'Всё в одном фильтре',
@@ -191,36 +179,27 @@ export const MAP_LOCATIONS: readonly MapLocation[] = [
   },
   {
     key: 'topics',
-    col: 3,
-    row: 4,
+    col: 2,
+    row: 6,
     name: { ru: 'Темы', en: 'Topics', fr: 'Thèmes' },
     flavour: { ru: 'Подборки по темам', en: 'Collections by topic', fr: 'Collections par thème' },
   },
   {
     key: 'repo-audit',
-    col: 4,
-    row: 4,
+    col: 1,
+    row: 7,
+    span: 2,
     name: { ru: 'Аудит репозиториев', en: 'Repo audit', fr: 'Audit de dépôts' },
     flavour: { ru: 'Что держится, а что ломается', en: 'What holds, what breaks', fr: 'Ce qui tient, ce qui casse' },
   },
 ] as const;
 
 /**
- * Cells the slot-rendered «Найм» bar occupies. Since 2026-11-29 it is the
- * board's first row and spans its first columns (owner's call: «в body кнопка
- * найм должна быть первой») — one CTA before the equal pills, and the grid is
- * exactly full: 2 hire cells + 14 locations = `MAP_COLS × MAP_ROWS`.
- * `HomeRpgMap` renders it before the locations so DOM order follows the plan;
- * `tests/lib/rpg-map.test.ts` binds both the order and the full grid.
- */
-export const HIRE_CELL = { col: 1, row: 1, cols: 2 } as const;
-
-/**
  * Sections the map accounts for without a `MAP_LOCATIONS` entry. Kept as an
  * explicit list so `everySectionMapped()` reports a real gap instead of
  * silently passing on a section nobody remembered to place.
  */
-export const SLOT_KEYS: readonly SectionKey[] = ['home', 'hire'];
+export const SLOT_KEYS: readonly SectionKey[] = ['home'];
 
 export const MAPPED_KEYS: readonly SectionKey[] = [
   ...MAP_LOCATIONS.map((location) => location.key),

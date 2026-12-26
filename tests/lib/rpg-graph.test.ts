@@ -141,8 +141,8 @@ describe('rpg graph — edges', () => {
     expect(lonely, 'a node nobody connects to is a decoration, not a section').toEqual([]);
   });
 
-  it('centres the graph on /navigation/, which reaches every other section', () => {
-    expect(GRAPH_ROOT).toBe('navigation');
+  it('centres the graph on home, whose menu lists every other section', () => {
+    expect(GRAPH_ROOT).toBe('home');
     const reached = new Set(
       structuralEdges()
         .filter((edge) => edge.from === GRAPH_ROOT)
@@ -194,8 +194,8 @@ const COLLECTION: Partial<Record<SectionKey, string>> = {
 };
 
 describe('rpg graph — declared edges name a real mechanism', () => {
-  it('/navigation/ is rendered from the section registry itself', () => {
-    expect(read('src/pages/navigation/index.astro')).toContain("from '../../lib/sections'");
+  it('the navigation spokes are the site menu drawn from the section registry itself', () => {
+    expect(read('src/layouts/Base.astro')).toContain('const navLinks = SECTIONS.map');
   });
 
   it('every composition edge is backed by the page that builds it', () => {
@@ -340,13 +340,10 @@ const sceneViews = (lang: 'ru' | 'en'): GraphNodeView[] =>
     };
   });
 
-/** «Найм» carries its name inside its own circle (the slotted card), so it has
- *  no label box to place — it still blocks everybody else's. */
+/** Every registry section, home included, has a label placed in the scene. */
 const labelsFor = (lang: 'ru' | 'en') =>
   new Map(
-    SECTIONS.filter((section) => section.key !== 'home' && section.key !== 'hire').map(
-      (section) => [section.key as string, section.label[lang]],
-    ),
+    SECTIONS.map((section) => [section.key as string, section.label[lang]]),
   );
 
 interface LabelBox {
@@ -406,7 +403,7 @@ describe('rpg graph — label placement', () => {
     it(`places every ${lang} label clear of every circle and every other label`, () => {
       const views = sceneViews(lang);
       const boxes = placedBoxes(lang);
-      expect(boxes.length, 'every node with a label got one').toBe(GRAPH_NODES.length - 1);
+      expect(boxes.length, 'every node with a label got one').toBe(GRAPH_NODES.length);
       expect(collisions(boxes, views)).toEqual([]);
     });
   }

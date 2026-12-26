@@ -316,10 +316,6 @@ const jsonLd = {
         }
       </div>
     </div>
-
-    <p class="srch-foot">
-      <a href={withBase(locale === "ru" ? "navigation/" : `${locale}/navigation/`)}>{pick(locale, { ru: "Все разделы →", en: "All sections →", fr: "Toutes les sections →" })}</a>
-    </p>
   </section>
 </Base>
 
@@ -555,8 +551,5 @@ const jsonLd = {
     background: color-mix(in srgb, var(--text-accent) 22%, transparent);
     color: inherit;
     border-radius: 2px;
-  }
-  .srch-foot {
-    margin-top: var(--space-10);
   }
 </style>

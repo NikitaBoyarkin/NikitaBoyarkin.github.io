@@ -6,7 +6,6 @@ import { fileURLToPath } from 'node:url';
 import { SECTIONS } from '../../src/lib/sections';
 import { METRICS } from '../../src/lib/metrics';
 import {
-  HIRE_CELL,
   MAP_COLS,
   MAP_LOCATIONS,
   MAP_ROWS,
@@ -16,8 +15,8 @@ import {
 } from '../../src/lib/rpg-map';
 
 // The homepage's RPG board (`src/components/HomeRpgMap.astro`) reads every
-// location from `src/lib/rpg-map.ts`, and `HomeNewTab` renders «Найм» through a
-// slot. Two claims follow from that shape and both are checkable here:
+// location from `src/lib/rpg-map.ts`. Two claims follow from that shape and
+// both are checkable here:
 //
 //   1. every registry section is either placed or explicitly slotted — a new
 //      section must not silently vanish from the page's navigation board;
@@ -59,50 +58,35 @@ describe('rpg map — coverage', () => {
 
 describe('rpg map — plan geometry', () => {
   it('keeps every tile inside the declared grid and on its own cell', () => {
-    const cells = MAP_LOCATIONS.map(({ col, row }) => `${col}:${row}`);
+    const cells = MAP_LOCATIONS.flatMap(({ col, row, span = 1 }) =>
+      Array.from({ length: span }, (_, offset) => `${col + offset}:${row}`),
+    );
     expect(new Set(cells).size, 'two locations share a grid cell').toBe(cells.length);
-    for (const { key, col, row } of MAP_LOCATIONS) {
+    for (const { key, col, row, span = 1 } of MAP_LOCATIONS) {
       expect(col, `${key}: column out of range`).toBeGreaterThanOrEqual(1);
-      expect(col, `${key}: column out of range`).toBeLessThanOrEqual(MAP_COLS);
+      expect(col + span - 1, `${key}: column out of range`).toBeLessThanOrEqual(MAP_COLS);
       expect(row, `${key}: row out of range`).toBeGreaterThanOrEqual(1);
       expect(row, `${key}: row out of range`).toBeLessThanOrEqual(MAP_ROWS);
     }
   });
 
-  it('declares the locations in reading order, after the hire bar', () => {
+  it('declares the locations in reading order', () => {
     // DOM order is what Tab and a screen reader walk. Placement is explicit
     // (`col`/`row`), so the array is the only thing that keeps the two in step —
     // a location inserted in the wrong spot silently makes Tab jump backwards.
     const order = MAP_LOCATIONS.map(({ row, col }) => row * MAP_COLS + col);
     expect(order).toEqual([...order].sort((a, b) => a - b));
-
-    // «Найм» opens the board (owner's call, 2026-11-29: «в body кнопка найм
-    // должна быть первой»), so its cells are the first row — the plan is only
-    // honest if every location still sits after them in reading order.
-    const hireCells = Array.from(
-      { length: HIRE_CELL.cols },
-      (_, index) => HIRE_CELL.row * MAP_COLS + HIRE_CELL.col + index,
-    );
-    expect(HIRE_CELL.col + HIRE_CELL.cols - 1, 'the hire bar runs off the grid').toBeLessThanOrEqual(
-      MAP_COLS,
-    );
-    expect(hireCells, 'the hire bar is not in the first row').toEqual([5, 6]);
-    expect(order[0], 'a location is placed before the hire bar').toBeGreaterThan(
-      hireCells[hireCells.length - 1],
-    );
-    expect(order.filter((cell) => hireCells.includes(cell)), 'a location sits on the hire bar').toEqual(
-      [],
-    );
+    expect(order[0]).toBe(MAP_COLS + 1);
   });
 
   it('fills the grid exactly — no empty cell on the board', () => {
-    // 2 hire cells + 14 locations = 4 × 4. A board with a hole reads as a
-    // half-finished plan, which is the defect this pins (2026-11-29).
-    const occupied = new Set<number>();
-    for (let offset = 0; offset < HIRE_CELL.cols; offset += 1) {
-      occupied.add(HIRE_CELL.row * MAP_COLS + HIRE_CELL.col + offset);
-    }
-    for (const { row, col } of MAP_LOCATIONS) occupied.add(row * MAP_COLS + col);
+    // 13 locations fill the 2 × 7 board exactly (the closing tile spans two
+    // cells); a board with a hole reads as a half-finished plan.
+    const occupied = new Set(
+      MAP_LOCATIONS.flatMap(({ col, row, span = 1 }) =>
+        Array.from({ length: span }, (_, offset) => row * MAP_COLS + col + offset),
+      ),
+    );
     expect(occupied.size).toBe(MAP_COLS * MAP_ROWS);
   });
 

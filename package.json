@@ -17,7 +17,6 @@
     "serve-dist": "bun run scripts/serve-dist.mjs",
     "verify:writing-filter": "bun run scripts/verify-writing-filter.mjs",
     "verify:glossary-filter": "bun run scripts/verify-glossary-filter.mjs",
-    "verify:carousel": "bun run scripts/verify-carousel.mjs",
     "verify:views": "bun run scripts/verify-project-views.mjs",
     "verify:talks-mobile": "bun run scripts/verify-talks-mobile.mjs",
     "verify:talks-analytics": "bun run scripts/verify-talks-analytics.mjs",

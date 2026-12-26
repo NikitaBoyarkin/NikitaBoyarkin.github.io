@@ -1049,20 +1049,22 @@ pushed the hiring route above the fold.
 
 ### RPG map
 
-`/` and `/en/` carry a second navigation surface below the hero: `HomeRpgMap.astro` renders
-one `<ul>` holding every section except `home`, plus «Найм», which stays a `<slot>`.
+`HomeRpgMap.astro` is the retired RPG navigation board (unwired from `/` on 2026-12-25);
+`src/lib/rpg-*` and their unit tests stay in the repo. It renders one `<ul>` holding every
+section except `home`.
 
-- The flat board is a 4×4 plan in `src/lib/rpg-map.ts`: compact buttons — icon, name, count
+- The flat board is a 2×7 plan in `src/lib/rpg-map.ts`: compact buttons — icon, name, count
   — in a full-radius pill, capped by the board's own `min(100%, 56rem)`. The long flavour
-  string lives in `title`. «Найм» takes the top row and spans all four columns.
+  string lives in `title`. The closing tile spans the last row.
 - The 3D state is a graph of sections, not a camera over the grid. `rpg-graph.ts` is pure
   (edge model, two-shell layout, `project()`), `rpg-graph-data.ts` is build-time (real
   cross-links from `link-index`), `rpg-graph-client.ts` is the 2.1 KB drag-to-orbit chunk
   loaded on first toggle. SSR and browser call the same `project()` at the same `CAMERA`.
 - Every edge has a mechanism: `link` edges are counted cross-links; `composition` edges name
-  the page built from another section's collection; `navigation` edges are `/navigation/`.
-  Each carries a one-line `why` in the hover card, and `tests/lib/rpg-graph.test.ts` reads
-  the named page off disk — an edge cannot outlive its mechanism.
+  the page built from another section's collection; `navigation` edges are the site menu
+  rows from `Base.astro` (`SECTIONS`). Each carries a one-line `why` in the hover card, and
+  `tests/lib/rpg-graph.test.ts` reads the named page off disk — an edge cannot outlive its
+  mechanism.
 - No three.js, no WebGPU: nodes are `<li>` links translated by `left`/`top`/`scale`; edges
   are `<line>`s in one `viewBox="0 0 100 100"` SVG. 3D is opt-in and SSR ships the flat
   grid; the switch is a visually hidden checkbox read through `:has()`, so it costs no JS.
@@ -1071,7 +1073,7 @@ one `<ul>` holding every section except `home`, plus «Найм», which stays a
   (forced-colors: none)`; the switch hides wherever that gate fails.
 - Depth is a fade 0.42 → 1 applied to the **circle**, not the node box: at 0.42 the label
   dropped under 4.5:1 in the back of the sphere. `.is-dim` keeps a 0.55 floor.
-- Layout is deterministic, not simulated: `seedSectionGraph()` puts `navigation` at the
+- Layout is deterministic, not simulated: `seedSectionGraph()` puts `home` at the
   origin and spreads the rest by degree with the golden angle; `relaxPoints()` separates
   overlaps and `fitPoints()` fills 92% of the scene box. A force simulation would make the
   built HTML untestable and the picture different on every build.
