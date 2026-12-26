@@ -1,21 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
-import ReadingBlock from '../components/ReadingBlock.astro';
 import LibraryCatalog from '../components/LibraryCatalog.astro';
-import { loadCatalogue, loadMethodology, shelfHref, sourceHref } from '../lib/library';
+import { loadAllBooks, shelfHref, sourceHref } from '../lib/library';
 import { withBase } from '../lib/path';
 
-// Two shelves, one page, one collection. The methodology shelf is the handful of
-// sources the cases actually rest on — hand-authored notes with prose and an
-// «Применил в» block computed from a project's `sources:`. The catalogue below
-// it is the wider reading list behind that work: 154 books imported from the
-// «Моя библиотека» artifact (`scripts/import-library-catalog.mjs`), one page per
-// book. `status` is what separates them (`loadMethodology` / `loadCatalogue`).
-//
-// The page owns the <h1>, not ReadingBlock: the component renders tiles only
-// (`variant="cell"`), because a section heading is not a page title.
-const sources = await loadMethodology('ru');
-const books = await loadCatalogue('ru');
+// One shelf, one page, one collection. The two hand-authored methodology sources
+// the cases actually rest on sit at the top of the same catalogue as the 154
+// books imported from the «Моя библиотека» artifact
+// (`scripts/import-library-catalog.mjs`) — one heading, one filter, 156 cards.
+const books = await loadAllBooks('ru');
 
 const siteUrl = (Astro.site?.toString() || 'https://nikitaboyarkin.github.io').replace(/\/$/, '');
 const shelfUrl = `${siteUrl}${withBase('library/')}`;
@@ -44,7 +37,7 @@ const shelfJsonLd = {
 
 <Base
   title="Библиотека | Nikita Boyarkin"
-  description="Книги, курсы и статьи, на которых стоит методология, — и полка из 154 книг про то, как устроены организации."
+  description={`Библиотека: ${books.length} книг — на чём стоит методология и как устроены организации.`}
   canonical={shelfHref('ru')}
   counterpartHref={shelfHref('en')}
   activeNav="library"
@@ -52,52 +45,8 @@ const shelfJsonLd = {
   jsonLd={shelfJsonLd}
 >
   <div class="container">
-    <header class="library-head">
-      <h1 class="visually-hidden">Библиотека</h1>
-      <p class="library-lede">
-        Источники, на которых стоят кейсы портфолио, — и полка книг про то, как устроены
-        организации: операционный менеджмент, системное мышление, стратегия, культура команд.
-      </p>
-    </header>
-
-    <section class="library-shelf" aria-labelledby="methodology-title">
-      <h2 class="library-shelf-title" id="methodology-title">На чём стоит методология</h2>
-      <ReadingBlock sources={sources} lang="ru" variant="cell" />
-    </section>
+    <h1 class="visually-hidden">Библиотека</h1>
 
     <LibraryCatalog books={books} lang="ru" />
   </div>
 </Base>
-
-<style>
-  .library-head {
-    margin: var(--space-6) 0 var(--space-8);
-  }
-  /* Registered heading level, not a literal size: `--type-page-title` is what
-     keeps the page <h1> above the section <h2> at every viewport (REQ-008). */
-  .library-h1 {
-    margin: 0 0 var(--space-4);
-    font-family: var(--font-display);
-    font-size: var(--type-page-title);
-    font-weight: 700;
-    line-height: 1.05;
-    color: var(--text-normal);
-  }
-  .library-lede {
-    max-width: 62ch;
-    margin: 0;
-    color: var(--text-muted);
-    font-size: var(--text-body);
-    line-height: 1.5;
-    text-wrap: pretty;
-  }
-  .library-shelf-title {
-    margin: 0 0 var(--space-4);
-    font-family: var(--font-display);
-    font-size: 1.2rem;
-    font-weight: 700;
-    letter-spacing: 0.01em;
-    text-transform: uppercase;
-    color: var(--text-normal);
-  }
-</style>

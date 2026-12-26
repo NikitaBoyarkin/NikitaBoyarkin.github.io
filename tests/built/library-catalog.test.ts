@@ -31,7 +31,7 @@ const PAGES: Array<{
     localeRoot: '',
     h1: 'Библиотека',
     firstSection: 'Базовые книги и методологии',
-    countLine: '24 книги',
+    countLine: '26 книг',
   },
   {
     label: 'EN',
@@ -40,7 +40,7 @@ const PAGES: Array<{
     localeRoot: '/en',
     h1: 'Library',
     firstSection: 'Foundations and methodologies',
-    countLine: '24 books',
+    countLine: '26 books',
   },
 ];
 
@@ -65,6 +65,24 @@ function catalogueNotes(dir: string): Array<{ slug: string; order: number }> {
 
 const catalogueSlugs = (dir: string): string[] => catalogueNotes(dir).map((note) => note.slug);
 
+/** Every published note on the index shelf: the 154 catalogue books plus the
+ *  hand-authored methodology sources, which now share the one catalogue. */
+function publishedSlugs(dir: string): string[] {
+  const full = join(CONTENT, dir);
+  if (!existsSync(full)) return [];
+  return readdirSync(full)
+    .filter((f) => /\.mdx?$/.test(f))
+    .flatMap((f) => {
+      const raw = readFileSync(join(full, f), 'utf8');
+      const block = /^---\r?\n([\s\S]*?)\r?\n---/.exec(raw);
+      if (!block || /^draft:\s*true\s*$/m.test(block[1])) return [];
+      const order = Number(/^order:\s*(\d+)/m.exec(block[1])?.[1] ?? 0);
+      return [{ slug: f.replace(/\.mdx?$/, ''), order }];
+    })
+    .sort((a, b) => a.order - b.order)
+    .map((note) => note.slug);
+}
+
 function page(path: string): string {
   const file = resolve(DIST, `.${path}`);
   if (!existsSync(file)) {
@@ -76,19 +94,22 @@ function page(path: string): string {
 describe.each(PAGES)('library catalogue ($label)', ({ path, dir, localeRoot, h1, firstSection, countLine }) => {
   let html = '';
   let slugs: string[] = [];
+  let catalogue: string[] = [];
   beforeAll(() => {
     html = page(path);
-    slugs = catalogueSlugs(dir);
+    slugs = publishedSlugs(dir);
+    catalogue = catalogueSlugs(dir);
   });
 
-  it('renders one card per catalogue note, server-side', () => {
-    const cards = html.match(/data-catalog-card/g) ?? [];
-    expect(cards.length).toBe(slugs.length);
-    expect(cards.length).toBe(154);
+  it('renders one button per published note — methodology sources included — server-side', () => {
+    const buttons = html.match(/data-catalog-button/g) ?? [];
+    expect(buttons.length).toBe(slugs.length);
+    expect(buttons.length).toBe(156);
+    expect(catalogue.length).toBe(154);
   });
 
-  it('makes every card a link into this locale', () => {
-    const hrefs = [...html.matchAll(/<a\b[^>]*class="catalog-card"[^>]*>/g)].map(
+  it('makes every button a link into this locale', () => {
+    const hrefs = [...html.matchAll(/<a\b[^>]*class="catalog-button"[^>]*>/g)].map(
       (tag) => /href="([^"]*)"/.exec(tag[0])?.[1] ?? '',
     );
     expect(hrefs.length).toBe(slugs.length);
@@ -114,27 +135,16 @@ describe.each(PAGES)('library catalogue ($label)', ({ path, dir, localeRoot, h1,
     expect(html).toContain(countLine);
   });
 
-  it('emits every cover with an intrinsic size, lazy loading and empty alt', () => {
-    // A cover with no `width`/`height` reflows the grid as it arrives; one with
-    // a descriptive `alt` is read twice, because the title is the next node.
-    const imgs = [...html.matchAll(/<img\b[^>]*images\/library\/[^>]*>/g)].map((m) => m[0]);
-    expect(imgs.length).toBeGreaterThanOrEqual(slugs.length);
-    for (const tag of imgs) {
-      expect(tag, tag).toMatch(/width="\d+"/);
-      expect(tag, tag).toMatch(/height="\d+"/);
-      expect(tag, tag).toMatch(/decoding="async"/);
-      expect(tag, tag).toMatch(/loading="(lazy|eager)"/);
-      expect(tag, tag).toMatch(/alt=""/);
+  it('renders compact title buttons — no cover images, no card markup', () => {
+    expect(html).not.toContain('images/library/');
+    expect(html).not.toContain('catalog-card');
+    expect(html).not.toContain('catalog-cover');
+    const buttons = [...html.matchAll(/<a\b[^>]*class="catalog-button"[^>]*>/g)].map((m) => m[0]);
+    expect(buttons.length).toBe(156);
+    for (const tag of buttons) {
+      expect(tag, tag).toMatch(/title="[^"]+ — [^"]+"/);
     }
-  });
-
-  it('serves a real file behind every cover reference', () => {
-    const covers = new Set(
-      [...html.matchAll(/images\/library\/([^"']+\.(?:webp|jpg))/g)].map((m) => m[1]),
-    );
-    for (const cover of covers) {
-      expect(existsSync(join(DIST, 'images', 'library', cover)), cover).toBe(true);
-    }
+    expect(html.match(/class="catalog-button-title"/g)?.length).toBe(156);
   });
 
   it('ships the section control in HTML — one select with every section and its count', () => {
@@ -228,18 +238,21 @@ describe('book pages — every card lands on a page that renders the edition', (
 
 describe('library catalogue — the two locales describe the same shelf', () => {
   it('names the same number of books on both pages', () => {
-    const ru = (page('/library/index.html').match(/data-catalog-card/g) ?? []).length;
-    const en = (page('/en/library/index.html').match(/data-catalog-card/g) ?? []).length;
+    const ru = (page('/library/index.html').match(/data-catalog-button/g) ?? []).length;
+    const en = (page('/en/library/index.html').match(/data-catalog-button/g) ?? []).length;
     expect(ru).toBe(en);
   });
 
-  it('keeps the methodology shelf above the catalogue on both pages', () => {
+  it('puts the methodology sources inside the same catalogue on both pages', () => {
     for (const { path } of PAGES) {
       const html = page(path);
-      const shelf = html.indexOf('class="book-tile');
-      const catalogue = html.indexOf('data-catalog-card');
-      expect(shelf, path).toBeGreaterThan(-1);
-      expect(catalogue, path).toBeGreaterThan(shelf);
+      // No second shelf: one heading, one grid, one filter.
+      expect(html, path).not.toContain('class="book-tile');
+      expect(html, path).not.toContain('id="methodology-title"');
+      expect(html.match(/data-catalog-group/g)?.length, path).toBe(7);
+      // The two hand-authored sources lead the base group as the same buttons.
+      const firstButton = /<a[^>]*class="catalog-button"[^>]*href="([^"]*)"/.exec(html)?.[1] ?? '';
+      expect(firstButton, path).toContain('designing-machine-learning-systems');
     }
   });
 

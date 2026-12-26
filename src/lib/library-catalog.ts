@@ -45,12 +45,15 @@ export interface CatalogBook {
   author: string;
   section: LibrarySectionId;
   /** Site-relative, under `public/` — `withBase()` at the edge, never authored
-   *  with a locale or a leading slash. */
+   *  with a locale or a leading slash. Empty for the hand-authored methodology
+   *  sources that have no cover art; the card then prints `mono` instead. */
   cover: string;
   /** Intrinsic size, measured at import. Printed on `<img>` so the grid does
    *  not reflow as covers arrive. */
   w: number;
   h: number;
+  /** One- or two-character monogram, the fallback cover for a source without art. */
+  mono: string;
 }
 
 /** The seven section names, in the artifact's order. The ids are not trusted
@@ -98,6 +101,7 @@ export interface CatalogEntryLike {
   data: {
     title: string;
     author: string;
+    mono?: string;
     section?: LibrarySectionId;
     cover?: string;
     coverW?: number;
@@ -123,6 +127,7 @@ export function toCatalogBook(entry: CatalogEntryLike): CatalogBook {
     cover: entry.data.cover ?? '',
     w: entry.data.coverW ?? 246,
     h: entry.data.coverH ?? 360,
+    mono: entry.data.mono ?? entry.data.title.slice(0, 1).toUpperCase(),
   };
 }
 

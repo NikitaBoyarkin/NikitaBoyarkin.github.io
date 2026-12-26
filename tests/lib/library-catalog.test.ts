@@ -162,11 +162,25 @@ describe('catalogue status — the shelf claims nothing it cannot support', () =
   it('separates a catalogue card from a source mid-authoring', () => {
     const full = {
       id: 'x.mdx',
-      data: { title: 'T', author: 'A', section: 'base' as const, cover: 'c.webp', coverW: 246, coverH: 360 },
+      data: { title: 'T', author: 'A', mono: 'T', section: 'base' as const, cover: 'c.webp', coverW: 246, coverH: 360 },
     };
     expect(isCatalogEntry(full)).toBe(true);
     expect(isCatalogEntry({ id: 'x.mdx', data: { title: 'T', author: 'A' } })).toBe(false);
     expect(isCatalogEntry({ id: 'x.mdx', data: { title: 'T', author: 'A', section: 'base' } })).toBe(false);
+  });
+
+  it('turns a hand-authored source into the same card shape, with its monogram as the cover fallback', () => {
+    // The methodology sources have no `section` and no cover art; the merged
+    // index puts them at the top of the `base` group and prints their monogram
+    // instead of a jacket, so the card type must not require either field.
+    const book = toCatalogBook({
+      id: 'trustworthy-online-controlled-experiments.mdx',
+      data: { title: 'Trustworthy Online Controlled Experiments', author: 'Ron Kohavi', mono: 'K' },
+    });
+    expect(book.section).toBe('base');
+    expect(book.cover).toBe('');
+    expect(book.mono).toBe('K');
+    expect(book.slug).toBe('trustworthy-online-controlled-experiments');
   });
 });
 
@@ -283,15 +297,18 @@ describe('catalogue wiring — the page cannot quietly drop a mechanism', () => 
     expect(component).not.toContain('<dialog');
   });
 
-  it('resolves every cover through withBase', () => {
-    expect(component).toContain('withBase(book.cover)');
-    expect(component).not.toContain('src={`');
+  it('renders no cover images — every book is a compact title button', () => {
+    expect(component).not.toContain('withBase(book.cover)');
+    expect(component).not.toContain('<img');
+    expect(component).toContain('class="catalog-button"');
+    expect(component).toContain('catalog-button-title');
+    expect(component).toContain('title={`${book.title} — ${book.author}`}');
   });
 
-  it('server-renders the sections, the cards and the counts', () => {
+  it('server-renders the sections, the buttons and the counts', () => {
     expect(component).toContain('groupSections(books, lang)');
     expect(component).toContain('data-catalog-group');
-    expect(component).toContain('data-catalog-card');
+    expect(component).toContain('data-catalog-button');
     expect(component).toContain('data-catalog-count');
   });
 
@@ -321,6 +338,23 @@ describe('catalogue wiring — the page cannot quietly drop a mechanism', () => 
 
   it('takes its books from the collection loader, never from the network', () => {
     expect(component).not.toMatch(/fetch\(/);
-    expect(read('src/pages/library.astro')).toContain('loadCatalogue(');
+    expect(read('src/pages/library.astro')).toContain('loadAllBooks(');
+  });
+
+  it('styles the library buttons with the shared 44px pill recipe', () => {
+    const css = read('src/styles/library-catalog.css');
+    expect(css).toContain('.catalog-button {');
+    expect(css).toContain('block-size: 2.75rem');
+    expect(css).toContain('border-radius: var(--radius-full)');
+    expect(css).toContain('flex-wrap: wrap');
+    expect(css).toContain('prefers-reduced-motion: reduce');
+    expect(css).not.toContain('.catalog-card');
+    expect(css).not.toContain('.catalog-cover');
+  });
+
+  it('keeps the search + sections bar static — not pinned under the sticky header', () => {
+    const css = read('src/styles/library-catalog.css');
+    expect(css).not.toContain('position: sticky');
+    expect(css).toContain('.catalog-bar {');
   });
 });

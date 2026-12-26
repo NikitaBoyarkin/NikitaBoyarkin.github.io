@@ -55,11 +55,11 @@ function tileHrefs(html: string): string[] {
   );
 }
 
-/** hrefs of every catalogue card. The index has two renderers since the import:
- *  the methodology shelf is `ReadingBlock` tiles, the 154 imported books are
- *  `LibraryCatalog` cards — and both are links to the same kind of page. */
+/** hrefs of every catalogue button. Since the buttons change, the index has
+ *  ONE renderer: the methodology sources and the 154 imported books are all
+ *  `LibraryCatalog` pills, links to the same kind of page. */
 function cardHrefs(html: string): string[] {
-  return [...html.matchAll(/<a\b[^>]*class="catalog-card"[^>]*>/g)].map(
+  return [...html.matchAll(/<a\b[^>]*class="catalog-button"[^>]*>/g)].map(
     (tag) => /href="([^"]*)"/.exec(tag[0])?.[1] ?? '',
   );
 }
@@ -73,11 +73,12 @@ describe.each(PAGES)('library page contract ($label)', ({ path, dir, localeRoot 
     hrefs = tileHrefs(html);
   });
 
-  it('indexes every published note — a tile for the shelf, a card for the catalogue', () => {
-    // Every note is reachable from the index exactly once; which renderer it
-    // gets is decided by `status` (shelf notes are the imported catalogue).
+  it('indexes every published note — one card per book on the merged shelf', () => {
+    // Every note is reachable from the index exactly once; the old separate
+    // shelf tiles are gone, so every one of them is a catalogue card.
     const cards = cardHrefs(html);
-    expect(hrefs.length + cards.length).toBe(publishedCount(dir));
+    expect(hrefs.length).toBe(0);
+    expect(cards.length).toBe(publishedCount(dir));
   });
 
   it('emits every tile and card with a real destination', () => {

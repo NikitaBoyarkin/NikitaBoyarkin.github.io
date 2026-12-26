@@ -1,15 +1,14 @@
 ---
 import Base from '../../layouts/Base.astro';
-import ReadingBlock from '../../components/ReadingBlock.astro';
 import LibraryCatalog from '../../components/LibraryCatalog.astro';
-import { loadCatalogue, loadMethodology, shelfHref, sourceHref } from '../../lib/library';
+import { loadAllBooks, shelfHref, sourceHref } from '../../lib/library';
 import { withBase } from '../../lib/path';
 
-// The EN twin of `/library/`: same two shelves, same collection. The books are
-// the editions on the shelf, so their titles do not change with the reader's
+// The EN twin of `/library/`: same one shelf, same collection — the methodology
+// sources and the 154 catalogue books in one filtered grid. The books are the
+// editions on the shelf, so their titles do not change with the reader's
 // language. Only the chrome does (section names, counts, filter).
-const sources = await loadMethodology('en');
-const books = await loadCatalogue('en');
+const books = await loadAllBooks('en');
 
 const siteUrl = (Astro.site?.toString() || 'https://nikitaboyarkin.github.io').replace(/\/$/, '');
 const shelfUrl = `${siteUrl}${withBase('en/library/')}`;
@@ -38,7 +37,7 @@ const shelfJsonLd = {
 
 <Base
   title="Library | Nikita Boyarkin"
-  description="The books, courses and papers the methodology rests on — plus a shelf of 154 books on how organisations work."
+  description={`Library: ${books.length} books — what the methodology rests on, and how organisations work.`}
   canonical={shelfHref('en')}
   alternates={{ ru: shelfHref('ru'), en: shelfHref('en'), fr: shelfHref('fr') }}
   activeNav="library"
@@ -46,51 +45,8 @@ const shelfJsonLd = {
   jsonLd={shelfJsonLd}
 >
   <div class="container">
-    <header class="library-head">
-      <h1 class="visually-hidden">Library</h1>
-      <p class="library-lede">
-        The sources the portfolio's cases rest on — and a shelf of books on how organisations
-        work: operations management, systems thinking, strategy, team culture.
-      </p>
-    </header>
-
-    <section class="library-shelf" aria-labelledby="methodology-title">
-      <h2 class="library-shelf-title" id="methodology-title">What the methodology rests on</h2>
-      <ReadingBlock sources={sources} lang="en" variant="cell" />
-    </section>
+    <h1 class="visually-hidden">Library</h1>
 
     <LibraryCatalog books={books} lang="en" />
   </div>
 </Base>
-
-<style>
-  .library-head {
-    margin: var(--space-6) 0 var(--space-8);
-  }
-  /* Registered heading level — see the RU page's note (REQ-008). */
-  .library-h1 {
-    margin: 0 0 var(--space-4);
-    font-family: var(--font-display);
-    font-size: var(--type-page-title);
-    font-weight: 700;
-    line-height: 1.05;
-    color: var(--text-normal);
-  }
-  .library-lede {
-    max-width: 62ch;
-    margin: 0;
-    color: var(--text-muted);
-    font-size: var(--text-body);
-    line-height: 1.5;
-    text-wrap: pretty;
-  }
-  .library-shelf-title {
-    margin: 0 0 var(--space-4);
-    font-family: var(--font-display);
-    font-size: 1.2rem;
-    font-weight: 700;
-    letter-spacing: 0.01em;
-    text-transform: uppercase;
-    color: var(--text-normal);
-  }
-</style>

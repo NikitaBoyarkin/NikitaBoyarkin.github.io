@@ -225,9 +225,13 @@ describe('library wiring', () => {
     expect(component).not.toContain('href={`');
   });
 
-  it('mounts on both locales of /library/', () => {
-    expect(read('src/pages/library.astro')).toContain('<ReadingBlock');
-    expect(read('src/pages/en/library.astro')).toContain('<ReadingBlock');
+  it('mounts the one unified shelf on all three locales of /library/', () => {
+    for (const page of ['src/pages/library.astro', 'src/pages/en/library.astro', 'src/pages/fr/library.astro']) {
+      const source = read(page);
+      expect(source, page).toContain('loadAllBooks(');
+      expect(source, page).not.toContain('<ReadingBlock');
+      expect(source, page).not.toContain('loadMethodology');
+    }
   });
 
   it('keeps the shelf off the homepage — /library/ is the only index', () => {

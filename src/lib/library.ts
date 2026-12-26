@@ -80,6 +80,17 @@ export async function loadCatalogue(lang: Lang): Promise<CatalogBook[]> {
     .map((entry) => toCatalogBook(entry));
 }
 
+/** The /library/ index shelf: the two hand-authored sources and the 154-book
+ *  catalogue as one ordered list, the same 156 cards behind one heading and one
+ *  filter. The order values already interleave them (methodology at 1–2, the
+ *  catalogue at 3–156), and a source without `section` falls into `base`, so the
+ *  split the page used to draw between two shelves disappears here. */
+export async function loadAllBooks(lang: Lang): Promise<CatalogBook[]> {
+  return (await loadSources(lang))
+    .filter((entry) => entry.data.status !== CATALOG_STATUS || isCatalogEntry(entry))
+    .map((entry) => toCatalogBook(entry));
+}
+
 /** The shelf as the homepage cell shows it: the first few, in shelf order. */
 export async function loadFeaturedSources(lang: Lang, limit = 3): Promise<SourceEntry[]> {
   return (await loadSources(lang)).slice(0, limit);
