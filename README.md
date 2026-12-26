@@ -261,7 +261,7 @@ Lighthouse CI работает отдельно — см. [CI/CD](#cicd).
 │   ├── data/               # данные графиков, github-activity
 │   └── styles/             # global.css, blog.css
 ├── scripts/                # OG, синхронизация, check_site
-├── tests/lib/              # 111 файлов bun:test
+├── tests/lib/              # 112 файлов bun:test
 ├── docs/                   # PRD, ADR, SPEC
 ├── monitoring/             # RED-стек: Prometheus, Grafana
 └── public/                 # картинки, шрифты, демо

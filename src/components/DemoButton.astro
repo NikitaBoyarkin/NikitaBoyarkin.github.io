@@ -1,0 +1,35 @@
+---
+// One board on /demos/, rendered as a compact pill button.
+//
+// The hub is an index, not a preview: a grid of live iframes would load every
+// board at once, and a grid of cards made the reader scan descriptions before
+// opening anything. The pill carries the board's title and opens the board on
+// its own URL in a new tab; the description stays available as its tooltip.
+import { pick, type Locale } from '../lib/i18n';
+
+interface Props {
+  href: string;
+  title: string;
+  description?: string;
+  lang?: Locale;
+}
+
+const { href, title, description, lang = 'ru' } = Astro.props;
+
+const opensIn = pick(lang, {
+  ru: 'откроется в новой вкладке',
+  en: 'opens in a new tab',
+  fr: 's’ouvre dans un nouvel onglet',
+});
+---
+
+<a
+  class="demo-button reveal"
+  href={href}
+  target="_blank"
+  rel="noopener noreferrer"
+  title={description || undefined}
+>
+  <span class="demo-button-title">{title}</span>
+  <span class="visually-hidden"> ({opensIn})</span>
+</a>

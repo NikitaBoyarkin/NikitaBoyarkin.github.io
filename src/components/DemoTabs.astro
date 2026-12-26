@@ -5,7 +5,8 @@
 // Why tabs and not the old `<h2>` + grid stack: the hub had grown to 25 boards
 // in four tracks, so a reader met twenty-five cards and three headings before
 // scrolling to the ones they wanted, and nothing on the page said how many
-// boards each track held. The tabs are the index.
+// boards each track held. The tabs are the index; each panel is a row of
+// compact pill buttons rather than a grid of cards.
 //
 // It is the site's existing dashboard (`SectionTabs.astro` +
 // `SectionPanel.astro` + `lib/section-tabs-controller.ts`), not a second tab
@@ -18,12 +19,12 @@
 //    `<h2>` used to carry (`demo-group-analytics`), so a bookmarked
 //    `#demo-group-analytics` opens that panel instead of falling back to the
 //    first one — the controller maps a hash to a panel by id.
-// 2. **Every card is in the served HTML.** Panels are hidden with `hidden`,
+// 2. **Every button is in the served HTML.** Panels are hidden with `hidden`,
 //    not removed, so a crawler and a no-JS reader still get all 25 boards, and
 //    the page's `ItemList` JSON-LD keeps agreeing with the rendered list.
 import SectionTabs from './SectionTabs.astro';
 import SectionPanel from './SectionPanel.astro';
-import DemoCard from './DemoCard.astro';
+import DemoButton from './DemoButton.astro';
 import { withBase } from '../lib/path';
 import { pick, type Locale } from '../lib/i18n';
 import type { DemoGroup } from '../lib/demos';
@@ -31,10 +32,8 @@ import type { DemoGroup } from '../lib/demos';
 interface Props {
   groups: DemoGroup[];
   lang?: Locale;
-  /** Locale prefix for case links: `` on RU, `en/` on EN. */
-  linkPrefix?: string;
 }
-const { groups, lang = 'ru', linkPrefix = '' } = Astro.props;
+const { groups, lang = 'ru' } = Astro.props;
 const label = pick(lang, { ru: 'Категории демо', en: 'Demo categories', fr: 'Catégories de démos' });
 
 // The count rides in the tab label because it is the whole reason to choose a
@@ -53,16 +52,12 @@ const tabs = groups.map((group) => ({
         <h2 class="visually-hidden">
           {group.label} <span class="filter-count">{group.demos.length}</span>
         </h2>
-        <div class="project-grid">
+        <div class="demo-buttons">
           {group.demos.map((demo) => (
-            <DemoCard
+            <DemoButton
               href={withBase(demo.href)}
               title={demo.title}
               description={demo.description}
-              caseHref={
-                demo.caseSlug ? withBase(`${linkPrefix}projects/${demo.caseSlug}/`) : undefined
-              }
-              caseTitle={demo.caseTitle ?? undefined}
               lang={lang}
             />
           ))}
@@ -71,3 +66,13 @@ const tabs = groups.map((group) => ({
     ))
   }
 </SectionTabs>
+
+<style>
+  /* Content-sized pills that wrap: each button is exactly as wide as its title
+     until a single title is wider than the page (phone), where it ellipsizes. */
+  .demo-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+  }
+</style>

@@ -19,8 +19,8 @@ if (demos.length === 0) throw new Error('demos hub: no boards found under public
 
 const siteUrl = (Astro.site?.toString() || 'https://nikitaboyarkin.github.io').replace(/\/$/, '');
 
-// One ListItem per rendered card, in the same order the page prints them
-// (track order, then the unassigned group), so the markup and the page agree.
+// One ListItem per rendered button, in the same order the page prints them
+// (track order, then the group order), so the markup and the page agree.
 const collectionJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',

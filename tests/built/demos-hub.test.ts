@@ -8,7 +8,7 @@
 //   2. two panels render open, so categories stack under the strip again;
 //   3. a panel is dropped, so a whole track of boards disappears while the tab
 //      that names it still renders;
-//   4. the count in a tab label stops matching the cards behind it;
+//   4. the count in a tab label stops matching the buttons behind it;
 //   5. the `<noscript>` reveal is lost, so a no-JS visitor sees the strip and
 //      one panel out of four;
 //   6. the board scan reads nothing and the page ships an empty catalogue.
@@ -49,7 +49,7 @@ beforeAll(() => {
 
 interface ParsedPage {
   tabs: { id: string; controls: string; label: string }[];
-  panels: { id: string; key: string; hidden: boolean; cards: number; hrefs: string[] }[];
+  panels: { id: string; key: string; hidden: boolean; buttons: number; hrefs: string[] }[];
 }
 
 function parse(source: string): ParsedPage {
@@ -72,8 +72,10 @@ function parse(source: string): ParsedPage {
         id: /id="([^"]+)"/.exec(attrs)?.[1] ?? '',
         key: /data-panel="([^"]+)"/.exec(attrs)?.[1] ?? '',
         hidden: /\shidden(?:\s|>|$)/.test(attrs),
-        cards: [...body.matchAll(/<article class="demo-card/g)].length,
-        hrefs: [...body.matchAll(/href="([^"]*\/demos\/[^"]*)"/g)].map((m) => m[1]),
+        buttons: [...body.matchAll(/<a[^>]*class="demo-button[^"]*"/g)].length,
+        hrefs: [...body.matchAll(/<a[^>]*class="demo-button[^"]*"[^>]*href="([^"]+)"/g)].map(
+          (m) => m[1],
+        ),
       };
     },
   );
@@ -104,22 +106,37 @@ describe.each(PAGES)('demos hub tabs (%s)', (path) => {
     expect(panels.filter((panel) => !panel.hidden).map((panel) => panel.key)).toEqual([TAB_IDS[0]]);
   });
 
-  it('renders every board exactly once, with the tab count telling the truth', () => {
-    const { tabs, panels } = parse(html.get(path)!);
-    const cards = panels.reduce((sum, panel) => sum + panel.cards, 0);
-    expect(cards).toBe(BOARD_COUNT);
+  it('renders every board as a pill button, exactly once, with the tab count telling the truth', () => {
+    const source = html.get(path)!;
+    const { tabs, panels } = parse(source);
+    const buttons = panels.reduce((sum, panel) => sum + panel.buttons, 0);
+    expect(buttons).toBe(BOARD_COUNT);
 
     const hrefs = panels.flatMap((panel) => panel.hrefs);
-    // Two links per card (title + "Open board"), so the unique set is the
-    // interesting figure: a board duplicated across panels would pass a count.
+    // One link per button, so the unique set is the interesting figure: a board
+    // duplicated across panels would pass a count.
     expect(new Set(hrefs).size).toBe(BOARD_COUNT);
+
+    // The old bento card is gone; the index is buttons only.
+    expect(source).not.toContain('class="demo-card');
+    expect(source).not.toContain('demo-card-desc');
+    expect(source).not.toContain('demo-card-open');
+
+    // Every button opens its board in a new tab and keeps the description as a tooltip.
+    const tags = [...source.matchAll(/<a[^>]*class="demo-button[^"]*"[^>]*>/g)].map((m) => m[0]);
+    expect(tags).toHaveLength(BOARD_COUNT);
+    for (const tag of tags) {
+      expect(tag).toContain('target="_blank"');
+      expect(tag).toContain('rel="noopener noreferrer"');
+      expect(tag).toMatch(/\shref="[^"]*\/demos\/[^"]+\/"/);
+    }
 
     for (const tab of tabs) {
       const panel = panels.find((candidate) => `panel-${candidate.key}` === `panel-${tab.id}`);
       expect(panel).toBeDefined();
       const announced = Number(/(\d+)$/.exec(tab.label)?.[1]);
-      expect(announced).toBe(panel!.cards);
-      expect(panel!.cards).toBeGreaterThan(0);
+      expect(announced).toBe(panel!.buttons);
+      expect(panel!.buttons).toBeGreaterThan(0);
     }
   });
 

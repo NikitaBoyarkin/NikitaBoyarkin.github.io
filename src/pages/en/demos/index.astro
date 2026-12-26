@@ -3,8 +3,8 @@
 //
 // The boards are authored in Russian and are not translated: this page is the
 // English chrome around them. It reads the `projects-en` collection so the
-// "Case study" link and the group labels are the English ones — the project
-// slugs are identical in both collections, so the join is the same one.
+// group labels and localized titles are the English ones — the project slugs
+// are identical in both collections, so the join is the same one.
 import Base from '../../../layouts/Base.astro';
 import DemoTabs from '../../../components/DemoTabs.astro';
 import { withBase } from '../../../lib/path';
@@ -64,7 +64,7 @@ const collectionJsonLd = {
       /* One tab per track. The shared component owns the ARIA tablist, the
          panels and the count-in-label, so the RU and EN hubs cannot drift. */
     }
-    <DemoTabs groups={groups} lang="en" linkPrefix="en/" />
+    <DemoTabs groups={groups} lang="en" />
   </div>
 </Base>
 
