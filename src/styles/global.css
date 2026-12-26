@@ -4542,6 +4542,188 @@ html.bleed .breadcrumbs {
   min-width: 0;
 }
 
+/* --- Язык / Тип as Base UI Select buttons over the server-rendered rows.
+   Hidden until the island mounts (no-JS keeps the honest tag rows visible);
+   once ready the panel swaps the two facet groups for these triggers. */
+.xp-selects {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.xp-panel[data-xp-selects-ready] .xp-selects {
+  display: flex;
+}
+
+.xp-panel[data-xp-selects-ready] .xp-facets {
+  display: none;
+}
+
+.xp-select {
+  min-width: 0;
+}
+
+.xp-select-label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.xp-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  inline-size: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--background-tertiary);
+  color: var(--text-normal);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.xp-select-trigger:hover,
+.xp-select-trigger[data-pressed] {
+  border-color: var(--border-active);
+  color: var(--text-accent);
+}
+
+.xp-select-trigger:focus-visible {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 2px;
+}
+
+.xp-select-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.xp-select-value-text {
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.xp-select-count {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.xp-select-trigger:hover .xp-select-count,
+.xp-select-trigger[data-pressed] .xp-select-count {
+  color: var(--text-normal);
+}
+
+.xp-select-icon {
+  display: inline-flex;
+  flex: none;
+  transition: transform 0.18s ease;
+}
+
+.xp-select-trigger[data-pressed] .xp-select-icon {
+  transform: rotate(180deg);
+}
+
+/* Above the sticky top bar (`.nav-mobile` uses `--z-dialog`): a long tag/tool
+   popup on a lower trigger flips upward and its top rows would sit under the
+   bar, intercepting clicks. */
+.xp-select-positioner {
+  z-index: calc(var(--z-dialog) + 1);
+  outline: none;
+}
+
+.xp-select-popup {
+  min-width: var(--anchor-width);
+  max-height: var(--available-height);
+  overflow-y: auto;
+  padding: var(--space-1);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  transform-origin: var(--transform-origin);
+  transition: opacity 120ms ease-out, transform 120ms ease-out;
+}
+
+.xp-select-popup[data-starting-style],
+.xp-select-popup[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.98);
+}
+
+.xp-select-list {
+  display: grid;
+  gap: 2px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* Explicit grid placement: Base UI unmounts the check indicator on an
+   unchecked item, so auto-placement would hand the label to the 18px check
+   column and put the count in the middle column. */
+.xp-select-item {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--text-normal);
+  font-size: 0.85rem;
+  cursor: default;
+  outline: none;
+  user-select: none;
+}
+
+.xp-select-item[data-highlighted] {
+  background: var(--background-tertiary);
+  color: var(--text-accent);
+}
+
+.xp-select-check {
+  grid-column: 1;
+  grid-row: 1;
+  display: inline-flex;
+  color: var(--text-accent);
+}
+
+.xp-select-item-label {
+  grid-column: 2;
+  grid-row: 1;
+  min-inline-size: 0;
+}
+
+.xp-select-item-count {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.xp-select-item[data-highlighted] .xp-select-item-count {
+  color: var(--text-normal);
+}
+
 /* Group heading — uppercase micro-label at the 0.72rem floor (muted:
    metadata, not body). */
 .xp-facet-title {
@@ -4731,6 +4913,10 @@ html.bleed .breadcrumbs {
   .xp-item,
   .xp-item:hover {
     transform: none;
+    transition: none;
+  }
+  .xp-select-icon,
+  .xp-select-popup {
     transition: none;
   }
 }

@@ -159,7 +159,7 @@ const dirGlyph = pageDefaults.dir === 'asc' ? '↑' : '↓';
   data-xp-defaults={JSON.stringify(defaults)}
   data-xp-i18n={JSON.stringify(i18n)}
 >
-  <ExplorerFacets facets={facets} lang={lang} active={activeMap} />
+  <ExplorerFacets facets={facets} lang={lang} active={activeMap} total={index.records.length} />
 
   <section aria-labelledby="xp-results-heading">
     <h2 class="visually-hidden" id="xp-results-heading">{i18n.resultsLabel}</h2>

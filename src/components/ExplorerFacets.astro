@@ -13,15 +13,18 @@
 import type { ExplorerFacet, FacetKey } from '../lib/explorer';
 import { pick, type Locale } from '../lib/i18n';
 import Icon from './Icon.astro';
+import ExplorerSelects from './ExplorerSelects.tsx';
 
 interface Props {
   facets: ExplorerFacet[];
   lang?: Locale;
   /** Active values, mirrored from the page's canonical state (SSR paint). */
   active?: Partial<Record<FacetKey, string[]>>;
+  /** Whole-index record count — the honest count for each «all» choice. */
+  total: number;
 }
 
-const { facets, lang = 'ru', active = {} } = Astro.props;
+const { facets, lang = 'ru', active = {}, total } = Astro.props;
 const isActive = (key: FacetKey, value: string): boolean => (active[key] ?? []).includes(value);
 const panelLabel = pick(lang, { ru: 'Фильтры', en: 'Filters', fr: 'Filtres' });
 const emptyLabel = pick(lang, {
@@ -29,6 +32,28 @@ const emptyLabel = pick(lang, {
   en: 'No facets available yet.',
   fr: 'Aucun filtre disponible pour le moment.',
 });
+const ALL_LABELS: Record<FacetKey, Record<Locale, string>> = {
+  locale: { ru: 'Все языки', en: 'All languages', fr: 'Toutes les langues' },
+  kind: { ru: 'Все типы', en: 'All types', fr: 'Tous les types' },
+  group: { ru: 'Все разделы', en: 'All sections', fr: 'Toutes les sections' },
+  topic: { ru: 'Все темы', en: 'All topics', fr: 'Tous les sujets' },
+  tag: { ru: 'Все теги', en: 'All tags', fr: 'Toutes les étiquettes' },
+  tool: { ru: 'Все инструменты', en: 'All tools', fr: 'Tous les outils' },
+  year: { ru: 'Все годы', en: 'All years', fr: 'Toutes les années' },
+};
+// Every facet becomes one Base UI Select button with JS. The tag rows below
+// stay server-rendered — they are the no-JS control and the source of truth
+// the select island clicks.
+const selectGroups = facets.map((facet) => ({
+  key: facet.key,
+  label: facet.label,
+  allLabel: ALL_LABELS[facet.key][lang],
+  options: facet.values.map((value) => ({
+    value: value.value,
+    label: value.label,
+    count: value.count,
+  })),
+}));
 ---
 
 <aside class="xp-panel">
@@ -36,10 +61,11 @@ const emptyLabel = pick(lang, {
   {
     facets.length === 0 && <p class="xp-facet-title">{emptyLabel}</p>
   }
+  {selectGroups.length > 0 && <ExplorerSelects groups={selectGroups} total={total} client:load />}
   <div class="xp-facets">
     {
       facets.map((facet) => (
-        <div class="xp-facet">
+        <div class="xp-facet" data-xp-facet-group={facet.key}>
           <h3 class="xp-facet-title">{facet.label}</h3>
           <ul>
             {facet.values.map((value) => {
