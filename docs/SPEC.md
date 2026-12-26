@@ -165,7 +165,7 @@ Conventions:
 | Level | Tool | Location | Purpose |
 |---|---|---|---|
 | Unit / logic | `bun test` (bun:test) | `tests/lib/*.test.ts` | pure functions: graph, charts, metrics, dates, topics, fuzzy, theme |
-| Drift guards | `bun test` | `tests/lib/metrics.test.ts`, `brand.test.ts`, `qa-corpus.test.ts` | fail when a source-of-truth value diverges from disk reality |
+| Drift guards | `bun test` | `tests/lib/metrics.test.ts`, `brand.test.ts` | fail when a source-of-truth value diverges from disk reality |
 | Type-check | `astro check` + `tsc` | whole repo | `bun run check` |
 | DOM / component | jsdom / happy-dom | `tests/preload.ts` (registered globally) | DOM-dependent logic |
 | Integration (built site) | Python 3 | `scripts/check_site.py` (`make check`) | required pages exist, all internal links resolve, referenced images exist |
@@ -268,5 +268,5 @@ This project is "done" for a change when all of the following hold:
 6. **Remaining homepage-orphan components (deferred).** Beyond `CapabilitiesGrid` (Open Q2), four
    more components have zero imports and no route: `Manifesto`, `TopicMap`, `ProjectTimeline`,
    `CollaborationFormats`. (`HomeBoard`, `Testimonials`, `AudienceBar` are already deleted;
-   `AskMe` and `MaterialStrip` are live.) Deferred out of the Q2 cleanup by decision 2026-09-20 —
+   `MaterialStrip` is live.) Deferred out of the Q2 cleanup by decision 2026-09-20 —
    decide in a later pass whether to sweep them.

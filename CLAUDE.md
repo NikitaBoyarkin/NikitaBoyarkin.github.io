@@ -410,7 +410,7 @@ instead (homepage headline cases and `ProjectCard`). Existing named attributes:
 `telegram_contact` (contact main Telegram link),
 `github_footer` / `linkedin_footer` / `telegram_footer` / `writing_footer`
 (Base footer), `search_open`
-(SearchBox), plus `ask_me_open`, `booking_click`, `value_cta` / `value_github`,
+(SearchBox), plus `booking_click`, `value_cta` / `value_github`,
 `whois_cta`, `work_with_me_cta`, `projects_reset`. `lang_switch_*` is
 special-cased into the structured
 `lang_switched` event above. New CTA elements should reuse this pattern instead

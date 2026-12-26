@@ -15,15 +15,12 @@
 // cannot drift apart.
 import type { CollectionEntry } from 'astro:content';
 import { render } from 'astro:content';
-import AskMe from './AskMe.astro';
 import CareerSnapshot from './CareerSnapshot.astro';
-import GithubActivity from './GithubActivity.astro';
 import NowReading from './NowReading.astro';
 import NowCard from './NowCard.astro';
 import SkillIcon from './SkillIcon.astro';
 import AboutTabs from './about/AboutTabs.astro';
 import TabPanel from './about/TabPanel.astro';
-import TelegramCta from './about/TelegramCta.astro';
 import ValueOffers from './about/ValueOffers.astro';
 import { pick } from '../lib/i18n';
 import { withBase } from '../lib/path';
@@ -59,8 +56,6 @@ const { Content } = await render(entry);
   <Content
     components={{
       CareerSnapshot,
-      GithubActivity,
-      TelegramCta,
       ValueOffers,
       NowReading,
       NowCard,
@@ -268,8 +263,8 @@ const { Content } = await render(entry);
   /* ── Stack: auto-fit cards ──────────────────────────────────── */
   .about-body :global(.stack-groups) {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--space-3);
   }
   /* global.css:1208 lays .stack-group out as an inline label+chips row for a
      bento cell; a card needs the label stacked above the chips instead. */
@@ -277,8 +272,8 @@ const { Content } = await render(entry);
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--space-3);
-    padding: var(--space-5);
+    gap: var(--space-2);
+    padding: var(--space-4);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
     background: var(--background-secondary);
@@ -288,26 +283,22 @@ const { Content } = await render(entry);
   .about-body :global(.stack-group .skills) {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    gap: 0.375rem;
   }
   .about-body :global(.stack-group h3) {
-    margin: 0 0 var(--space-3);
+    margin: 0;
     font-family: var(--font-display);
-    font-size: 0.95rem;
+    font-size: 0.8rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     color: var(--text-muted);
   }
-
-  /* Closing links row. Not a titled section: a rule + inline links, so the page
-     ends on a footer inside the stack panel; the dashboard keeps every anchor
-     reachable through its tab. */
-  .about-body :global(.about-links) {
-    margin: var(--space-10) 0 var(--space-4);
-    padding-top: var(--space-5);
-    border-top: 1px solid var(--border-color);
-    line-height: 2.2;
-    font-size: 0.95rem;
+  /* Compact chips inside the stack cards: the global `.skill-badge` is sized
+     for the intro strip and made each bento card taller than its content. */
+  .about-body :global(.stack-group .skill-badge) {
+    gap: 0.35em;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.78rem;
   }
 
   @media (max-width: 640px) {
@@ -327,6 +318,3 @@ const { Content } = await render(entry);
     }
   }
 </style>
-
-<!-- AI-ассистент «Спроси меня» (static, client-side) -->
-<AskMe lang={lang} />

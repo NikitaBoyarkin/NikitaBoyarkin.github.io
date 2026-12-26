@@ -105,17 +105,10 @@ const ARROW_PAGES = [
   { label: "EN topic", path: "/en/topics/sql/index.html" },
 ];
 
-/** Pages that render the AskMe widget. */
-const ASKME_PAGES = [
-  { label: "RU about", path: "/about/index.html" },
-  { label: "EN about", path: "/en/about/index.html" },
-];
-
 // The client chunk that calls defineMorphIcon() for the Astro shell. Astro emits
 // one per component; the hash rotates on every build, so match the stem only.
 const SHELL_CHUNK = /_astro\/MorphIcon\.astro_astro_type_script_index_0_lang\.[\w-]+\.js/;
 const ARROW_CHUNK = /_astro\/ArrowMorph\.astro_astro_type_script_index_0_lang\.[\w-]+\.js/;
-const ASKME_CHUNK = /_astro\/AskMe\.astro_astro_type_script_index_0_lang\.[\w-]+\.js/;
 
 /** Concatenated CSS of every stylesheet a page links. */
 function pageCss(html: string): string {
@@ -135,7 +128,7 @@ function pageCss(html: string): string {
 // They are now plain SVGs plus three attribute selectors on state the DOM
 // already carries (`data-theme` from the pre-paint boot script, `aria-expanded`
 // flipped by each toggle). The morph stays where it is the interaction, not
-// chrome: the arrows on project cards and the AskMe bubble.
+// chrome: the arrows on project cards.
 // ---------------------------------------------------------------------------
 describe("chrome icons are CSS-driven (no morph parser)", () => {
   describe.each(PAGES)("$label", ({ path }) => {
@@ -249,29 +242,6 @@ describe("chrome icons are CSS-driven (no morph parser)", () => {
     });
   });
 
-  describe.each(ASKME_PAGES)("ask-me toggle ($label)", ({ path }) => {
-    let html = "";
-    let icons: MorphElement[] = [];
-
-    beforeAll(() => {
-      html = page(path);
-      icons = parseMorphIcons(html);
-    });
-
-    it("opens as a chat bubble and morphs to a close cross", () => {
-      const icon = icons.find((i) => i.attrs.id === "askme-icon");
-      expect(icon).toBeDefined();
-      expect(icon?.attrs.icon).toBe(attrBefore(html, "askme-icon", "data-icon-chat"));
-      expect(attrBefore(html, "askme-icon", "data-icon-close")).not.toBe(
-        attrBefore(html, "askme-icon", "data-icon-chat"),
-      );
-    });
-
-    it("ships the toggle chunk", () => {
-      expect(html).toMatch(ASKME_CHUNK);
-    });
-  });
-
   describe("labelled morph coverage", () => {
     it("exercises the role=img + <title> branch on at least one page", () => {
       // Guards F1: before this, no morph passed `label`, so the labelled branch
@@ -297,11 +267,7 @@ describe("chrome icons are CSS-driven (no morph parser)", () => {
       expect(page("/index.html")).not.toMatch(ARROW_CHUNK);
     });
 
-    it("keeps the ask-me widget off pages with no panel", () => {
-      expect(page("/index.html")).not.toMatch(ASKME_CHUNK);
-    });
-
-    it("keeps the morph parser off every page without an arrow or bubble", () => {
+    it("keeps the morph parser off every page without an arrow", () => {
       // The homepage carries no morph-icon at all, so it must not ship the
       // parser; a future component importing `morphicons/astro` into Base or
       // SearchBox puts it back on 223 pages and fails here.

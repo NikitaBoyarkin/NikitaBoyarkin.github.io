@@ -255,13 +255,13 @@ Lighthouse CI работает отдельно — см. [CI/CD](#cicd).
 │   ├── content.config.ts   # схемы Zod, 22 коллекции
 │   ├── content/            # Markdown и MDX всех коллекций
 │   ├── layouts/            # Base.astro, Post.astro, Term.astro
-│   ├── components/         # 94 компонентов
+│   ├── components/         # 93 компонентов
 │   ├── lib/                # чистая логика: metrics, graph…
 │   ├── pages/              # 100 модулей маршрутов
 │   ├── data/               # данные графиков, github-activity
 │   └── styles/             # global.css, blog.css
 ├── scripts/                # OG, синхронизация, check_site
-├── tests/lib/              # 109 файлов bun:test
+├── tests/lib/              # 111 файлов bun:test
 ├── docs/                   # PRD, ADR, SPEC
 ├── monitoring/             # RED-стек: Prometheus, Grafana
 └── public/                 # картинки, шрифты, демо
@@ -286,7 +286,6 @@ Lighthouse CI работает отдельно — см. [CI/CD](#cicd).
 | `brand.ts` | Токены палитры и проверка контраста по WCAG (общая с рендерером OG) |
 | `path.ts` | `withBase()` — нужен каждой внутренней ссылке и пути к ассету |
 | `llms-txt.ts` | Генератор `llms.txt` на этапе сборки, общий для `/llms.txt` и `/.well-known/llms.txt`, чтобы они не разъезжались |
-| `qa-corpus.ts` | Двуязычный корпус вопросов и ответов для виджета «Ask me» (`AskMe.astro`) |
 
 ## Контент
 
@@ -392,7 +391,7 @@ Lighthouse CI работает отдельно — см. [CI/CD](#cicd).
 и не теряет ранние.
 
 Типизированные события (`AnalyticsEventMap`): `project_viewed`,
-`post_read`, `lang_switched`, `theme_change`, `ask_me_used`,
+`post_read`, `lang_switched`, `theme_change`,
 `random_post_click`, `section_viewed`, `outbound_click`, `search_used`,
 `search_no_results`, `read_depth`, `filter_applied`,
 `projects_track_filter`, `contact_page_view`, `talk_open`,

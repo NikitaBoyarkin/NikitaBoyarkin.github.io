@@ -15,7 +15,7 @@ identical page bodies are progressively consolidated behind `lang`-prop componen
 
 ## Content: authored, not machine-translated
 
-Every collection has a `-fr` twin with the same schema and the same slugs (`projects-fr`, `posts-fr`, `glossary-fr`, `library-fr`, `volta-parts-fr`, `networking-fr`, `achievements-fr`), plus `src/content/about/fr.mdx`. All 24 posts, 35 project cases, 23 Volta parts, 27 glossary terms, 156 shelf notes, 9 topic pages, talks (`src/data/talks-fr.json`), the AskMe Q&A corpus (`src/lib/qa-corpus.ts`), feedback questions (`FEEDBACK_QUESTIONS_FR`), chart data labels (`DATA_LABEL_FR`) and demo hub cards are authored in French.
+Every collection has a `-fr` twin with the same schema and the same slugs (`projects-fr`, `posts-fr`, `glossary-fr`, `library-fr`, `volta-parts-fr`, `networking-fr`, `achievements-fr`), plus `src/content/about/fr.mdx`. All 24 posts, 35 project cases, 23 Volta parts, 27 glossary terms, 156 shelf notes, 9 topic pages, talks (`src/data/talks-fr.json`), feedback questions (`FEEDBACK_QUESTIONS_FR`), chart data labels (`DATA_LABEL_FR`) and demo hub cards are authored in French.
 
 The French H2 skeleton is a first-class contract, bound in `tests/lib/content-skeleton.test.ts`; slug parity, bounds and no-CJK corruption are bound in `tests/lib/i18n-fr.test.ts`.
 

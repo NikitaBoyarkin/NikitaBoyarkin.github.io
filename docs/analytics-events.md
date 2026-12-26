@@ -18,7 +18,6 @@ allowlist and retention: `docs/supabase-analytics.md`.
 | `post_read` | `{ slug, locale }` | a blog post page loads | `Analytics.astro` |
 | `lang_switched` | `{ from, to, path }` | any RU/EN/FR switch is clicked (`to ∈ {ru, en, fr}`) | `Analytics.astro` (special-cases `data-analytics="lang_switch_*"`) |
 | `theme_change` | `{ theme }` | the theme toggle is clicked | `Base.astro` (bundled script) |
-| `ask_me_used` | `{ matched_id, answer_matched, locale, question_source }` | a question is submitted in the Ask-me widget. `matched_id` is the corpus pair id or `null`; `question_source` is `typed` or `chip`. **No free text is sent** — the typed question stays in the browser | `AskMe.astro` |
 | `random_post_click` | `{ slug, path }` | the random-post button is clicked | `BlogFilter.astro` |
 | `section_viewed` | `{ section, path }` | an `/about` section enters the viewport at 50% (once per section), or is already above the mid-viewport when the lazy SDK init finishes (lazy-init credit). On `/about` the section now enters the viewport when its **tab becomes active** — including via a `#anchor` deep link — and sections inside inactive tabs are **not** emitted at page load | `Analytics.astro`, via `[data-analytics-section]` |
 | `outbound_click` | `{ domain, url, surface, path, link }` | a link leaving the site is clicked. `link` is `host+path` (the sibling site narrows its own to `social:` / `cta:` / `portfolio:` slugs), so a cross-site tile groups on `domain` | `Analytics.astro` (delegated) |
@@ -112,7 +111,6 @@ These keep their historical names (they are the slider for the "hard naming" cas
 | `value_cta`, `work_with_me_cta`, `whois_cta` | `about/{ru,en}.mdx` via `TelegramCta.astro`, in the `/about` tab panels — `value_cta` → `#value`, `work_with_me_cta` → `#work`, `whois_cta` → `#stack` |
 | `value_github` | `ValueOffers.astro` on `/about#value` |
 | `search_open` | `SearchBox.astro` |
-| `ask_me_open` | `AskMe.astro` |
 | `hero_avatar_3d` | `HeroAvatar.astro` (hero avatar interaction) |
 | `project_demo_<slug>`, `project_github_<slug>` | `ProjectCard.astro`, `ProjectTable.astro` (the table's GitHub column) |
 | `projects_reset` | `ProjectBoard.astro` |
