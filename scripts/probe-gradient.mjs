@@ -14,7 +14,7 @@
  * (or a later vision pass) still owns the aesthetic judgement.
  *
  * Route note: the surfaces no longer sit on `/`. `#intro` lives on the persona
- * routes, `.blog-card` on the writing/notes routes, and `.project` on
+ * routes, `.blog-card` on the topic routes, and `.project` on
  * `/projects/` (grep over dist/*.html, 2026-10-11). `/colleague/` is not used
  * for the card surface: its single `.featured-card` is also
  * `.featured-card-hero`, which is unfilled by design. Hence PAGES below.
@@ -62,7 +62,7 @@ const PAGES = [
     ],
   },
   {
-    path: '/notes/',
+    path: '/topics/retention/',
     views: ['desktop'],
     surfaces: [
       { label: 'blog card', token: 'gradient-surface', sels: ['.blog-card'], required: true },

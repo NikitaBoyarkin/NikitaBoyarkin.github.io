@@ -61,8 +61,8 @@ describe('built sitemap', () => {
   });
 
   it('leaves URLs with no content date undated', () => {
-    expect(lastmods.has('/notes/')).toBe(true);
-    expect(lastmods.get('/notes/')).toBeNull();
+    expect(lastmods.has('/writing/')).toBe(true);
+    expect(lastmods.get('/writing/')).toBeNull();
   });
 
   it('emits only parseable lastmod values', () => {

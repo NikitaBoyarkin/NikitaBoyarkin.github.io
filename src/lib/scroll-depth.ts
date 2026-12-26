@@ -71,10 +71,10 @@ export function caseStudySlug(path: string): string | null {
  *
  * - `/projects/<slug>/…` → case_study
  * - `/posts/<slug>/…`    → post
- * - `/notes/<slug>/…`, `/topics/<slug>/…` → note
+ * - `/topics/<slug>/…`   → note
  */
 export function contentInfo(path: string): ContentInfo | null {
-  const m = path.match(/^\/(?:en\/)?(projects|posts|notes|topics)\/([^/]+)/);
+  const m = path.match(/^\/(?:en\/)?(projects|posts|topics)\/([^/]+)/);
   if (!m) return null;
   const section = m[1];
   const slug = m[2];

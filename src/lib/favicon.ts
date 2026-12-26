@@ -9,8 +9,8 @@
  * The registry (`SECTIONS` via `sectionForPath`) answers for every route the
  * drawer names. The exceptions below are routes that are pages without being
  * sections: the article permalinks live under `/posts/` while the section route
- * is `/writing/`, the RU note indexes sit at `/notes/`, and contact, search and
- * feedback are single pages. `demos/<slug>/` is a standalone board while
+ * is `/writing/`, and contact, search and feedback are single pages.
+ * `demos/<slug>/` is a standalone board while
  * `/demos/` is the hub — the hub keeps the demos glyph, the board gets its own.
  */
 import { sectionForPath } from './sections';
@@ -27,9 +27,8 @@ export function faviconKeyForPath(pathname: string): string | null {
   if (rest === 'contact') return 'contact';
   if (rest === 'search') return 'search';
   if (rest === 'feedback') return 'feedback';
-  /* `/posts/<slug>/` is an article; `/writing/` is its section route. The RU
-     note and guide indexes belong to the same family. */
-  if (rest === 'posts' || rest === 'notes') return 'writing';
+  /* `/posts/<slug>/` is an article; `/writing/` is its section route. */
+  if (rest === 'posts') return 'writing';
   /* A standalone board under `public/demos/<slug>/` gets the chart glyph; the
      hub at `/demos/` is matched by the registry below and keeps the demos one. */
   if (rest === 'demos' && segments.length > (en ? 2 : 1)) return 'board';

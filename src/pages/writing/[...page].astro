@@ -1,14 +1,15 @@
 ---
 // Writing index with static pagination (REQ-033): page 1 at /writing/, pages
 // 2..N at /writing/N/. Zero-JS by default — each page is a static slice of
-// BlogCards laid out as a vertical archive list (`blog-list--rows`), not the
-// sideways snap track the notes and topic surfaces use: 40 posts are scanned
-// top-down, and a list shows the date and category without a scroll gesture.
+// compact pill buttons (`PostButton`, `.post-buttons`), one per post, title
+// only with the excerpt as its tooltip. Same 44px pill recipe as the
+// glossary, demos and projects indexes: the index is for choosing a post, the
+// excerpt and date live on the post page.
 // The full post list is embedded as JSON for the client-side tag filter
 // (REQ-034) and 🎲 random post (REQ-035); keyboard nav (REQ-036) lives in
 // BlogFilter's bundled script.
 import Base from '../../layouts/Base.astro';
-import BlogCard from '../../components/BlogCard.astro';
+import PostButton from '../../components/PostButton.astro';
 import BlogFilter from '../../components/BlogFilter.astro';
 import NextStep from '../../components/NextStep.astro';
 import { estimateReadTime, formatDate } from '../../lib/date';
@@ -94,28 +95,24 @@ const alternates = {
 >
   <h1 class="visually-hidden">Статьи</h1>
 
-  <p class="reveal page-intro">
-    Всё вместе выше. Можно читать по типу:
-    <a href={withBase('notes/guides/')}>гайды</a> (evergreen-методология) ·
-    <a href={withBase('notes/')}>заметки</a> (decision-логи).
-  </p>
-
   <BlogFilter lang="ru" tags={tags} />
 
-  <div class="blog-list blog-list--rows reveal reveal-delay-2" id="blog-list">
+  <div class="post-buttons reveal reveal-delay-2" id="blog-list">
     {
-      pagePosts.map((post) => (
-        <BlogCard
-          slug={post.id.replace(/\.md$/, '')}
-          title={post.data.title}
-          category={post.data.category}
-          date={post.data.date}
-          updated={post.data.updated}
-          excerpt={post.data.excerpt}
-          readTime={estimateReadTime(post.body ?? '')}
-          filterableTag
-        />
-      ))
+      pagePosts.map((post) => {
+        const slug = post.id.replace(/\.md$/, '');
+        const readTime = estimateReadTime(post.body ?? '');
+        return (
+          <PostButton
+            href={withBase(`posts/${slug}/`)}
+            title={post.data.title}
+            categoryLabel={categoryLabel(post.data.category, 'ru')}
+            dateLabel={formatDate(post.data.date)}
+            readTimeLabel={readTime ? ` · ${readTime} мин` : ''}
+            excerpt={post.data.excerpt}
+          />
+        );
+      })
     }
   </div>
 

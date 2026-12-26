@@ -170,17 +170,14 @@ const randomLabel = pick(lang, { ru: 'Случайный пост', en: 'Random 
         .replace(/"/g, '&quot;');
     }
 
-    // Mirrors BlogCard.astro markup so the client-rendered filtered list looks
-    // identical to the static paginated one.
-    function cardHtml(p: Post): string {
-      return `<article class="blog-card" data-category="${escapeHtml(p.category)}">
-        <div class="blog-card-body">
-          <button class="blog-card-tag" type="button" data-card-category="${escapeHtml(p.category)}">${escapeHtml(p.categoryLabel)}</button>
-          <a class="blog-card-link blog-card-title" href="${escapeHtml(p.href)}">${escapeHtml(p.title)}</a>
-          <div class="blog-card-meta">${escapeHtml(p.dateLabel)}${escapeHtml(p.readTimeLabel)}</div>
-          <div class="blog-card-excerpt">${escapeHtml(p.excerpt)}</div>
-        </div>
-      </article>`;
+    // Mirrors PostButton.astro markup so the client-rendered filtered list
+    // looks identical to the static paginated one: compact pill button, title
+    // on the face, excerpt as the tooltip, meta in the visually-hidden label.
+    function postButtonHtml(p: Post): string {
+      return `<a class="post-button" href="${escapeHtml(p.href)}" title="${escapeHtml(p.excerpt)}">
+        <span class="post-button-title">${escapeHtml(p.title)}</span>
+        <span class="visually-hidden"> — ${escapeHtml(p.categoryLabel)} · ${escapeHtml(p.dateLabel)}${escapeHtml(p.readTimeLabel)}</span>
+      </a>`;
     }
 
     function statusText(n: number, filter: string): string {
@@ -239,13 +236,13 @@ const randomLabel = pick(lang, { ru: 'Случайный пост', en: 'Random 
         if (!results) {
           results = document.createElement('div');
           results.id = 'blog-filter-results';
-          // The same two classes the static list carries: the writing index is
-          // an archive list, so a filtered view must not fall back to the card
+          // The same container class the static row carries: a filtered view
+          // must render the same wrapping pill row, not fall back to the card
           // track. No `data-carousel-track` — the index has no carousel.
-          results.className = 'blog-list blog-list--rows';
+          results.className = 'post-buttons';
           listEl?.insertAdjacentElement('afterend', results);
         }
-        results.innerHTML = filtered.map(cardHtml).join('');
+        results.innerHTML = filtered.map(postButtonHtml).join('');
         if (statusEl) {
           statusEl.textContent = statusText(
             filtered.length,
@@ -254,7 +251,7 @@ const randomLabel = pick(lang, { ru: 'Случайный пост', en: 'Random 
         }
       } else {
         if (results) results.remove();
-        const n = listEl ? listEl.querySelectorAll('.blog-card').length : 0;
+        const n = listEl ? listEl.querySelectorAll('.post-button').length : 0;
         if (statusEl) statusEl.textContent = statusText(n, 'all');
       }
 
@@ -294,24 +291,6 @@ const randomLabel = pick(lang, { ru: 'Случайный пост', en: 'Random 
       syncUrl();
     });
 
-    // A card's category badge (BlogCard `filterableTag`) is a real button, so
-    // clicking it filters by that category instead of opening the post.
-    document.addEventListener('click', (e) => {
-      const badge = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-card-category]');
-      if (!badge) return;
-      const category = badge.dataset.cardCategory;
-      if (!category) return;
-      e.preventDefault();
-      activeCategory = category;
-      activeTag = null;
-      applyFilter();
-      // The badge lives inside the list `applyFilter()` hides, so the clicked
-      // control is gone by now and focus fell to <body>. Hand it to the select
-      // that carries the filter the visitor just applied.
-      categorySelect?.focus();
-      syncUrl();
-    });
-
     // Search ships hidden so a no-JS visitor never meets a field that cannot
     // answer; the same progressive-enhancement rule as the 🎲 button below.
     if (searchWrap) searchWrap.hidden = false;
@@ -335,14 +314,14 @@ const randomLabel = pick(lang, { ru: 'Случайный пост', en: 'Random 
       });
     }
 
-    // Keyboard nav (REQ-036): ↑↓ move focus across cards, Enter opens (native
-    // link activation), Esc clears the active filter. Only fires when focus is
-    // on a card, so it never collides with SearchBox's `/` hotkey or its own
-    // ↑↓/Esc handling inside the search panel.
+    // Keyboard nav (REQ-036): ↑↓ move focus across buttons, Enter opens
+    // (native link activation), Esc clears the active filter. Only fires when
+    // focus is on a post button, so it never collides with SearchBox's `/`
+    // hotkey or its own ↑↓/Esc handling inside the search panel.
     document.addEventListener('keydown', (e) => {
       const active = document.activeElement;
-      if (!active || !active.classList.contains('blog-card-link')) return;
-      const cards = Array.from(document.querySelectorAll<HTMLElement>('.blog-card-link')).filter(
+      if (!active || !active.classList.contains('post-button')) return;
+      const cards = Array.from(document.querySelectorAll<HTMLElement>('.post-button')).filter(
         (c) => !c.closest('[hidden]'),
       );
       const idx = cards.indexOf(active as HTMLElement);

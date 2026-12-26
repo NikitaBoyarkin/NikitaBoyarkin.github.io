@@ -147,8 +147,8 @@ export async function buildLlmsTxt(site: string): Promise<string> {
   add();
 
   // Every route that carries content, not just the ones a sitemap would list.
-  // Bilingual pages get one line per locale; `/topics/`, `/repo-audit/`,
-  // `/notes*` and `/games/` are RU-only (no `/en/` twin is built), so they
+  // Bilingual pages get one line per locale; `/topics/`, `/repo-audit/`
+  // and `/games/` are RU-only (no `/en/` twin is built), so they
   // carry a `(RU)` marker and no invented EN URL.
   add("## Core pages");
   add(`- [Home (RU)](${abs("")}): intro, featured project (${featuredProject?.data.title ?? "Product analytics"}), skill taxonomy.`);
@@ -166,8 +166,6 @@ export async function buildLlmsTxt(site: string): Promise<string> {
   add(`- [Projects (RU)](${abs("projects/")}): case catalogue — A/B tests, retention, dashboards, four views.`);
   add(`- [Projects (EN)](${abs("en/projects/")}): the English case catalogue.`);
   add(`- [Projects (FR)](${abs("fr/projects/")}): the French case catalogue.`);
-  add(`- [Notes (RU)](${abs("notes/")}): short notes and decision logs — why a decision was made and what came of it.`);
-  add(`- [Guides (RU)](${abs("notes/guides/")}): evergreen guides on product analytics — cohort analysis, RFM segmentation, SQL, experiment statistics.`);
   add(`- [Writing (RU)](${abs("writing/")}): articles on SQL, A/B testing, retention, segmentation, automation.`);
   add(`- [Writing (EN)](${abs("en/writing/")}): the same articles in English.`);
   add(`- [Writing (FR)](${abs("fr/writing/")}): the French article index.`);
@@ -198,7 +196,7 @@ export async function buildLlmsTxt(site: string): Promise<string> {
   add();
 
   // French surface: the pages a French reader lands on. Not every route — the
-  // RU-only ones (topics, repo-audit, notes, games) have no FR twin, and a
+  // RU-only ones (topics, repo-audit, games) have no FR twin, and a
   // llms.txt line pointing at a 404 is worse than a shorter list.
   add("## French");
   add(`- [Accueil (FR)](${abs("fr/")}): front page of the French version.`);

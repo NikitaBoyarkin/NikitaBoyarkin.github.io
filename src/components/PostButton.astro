@@ -1,0 +1,26 @@
+---
+// One article on the writing index, rendered as a compact pill button.
+//
+// The index is a catalogue, not a preview: the archive used to be a list of
+// cards carrying the excerpt, and forty posts meant scanning forty paragraphs
+// before opening one. The pill carries the title and opens the post; the
+// excerpt stays available as its tooltip, and the category / date / read time
+// stay in the visually-hidden label for screen readers.
+import '../styles/blog.css';
+
+interface Props {
+  href: string;
+  title: string;
+  categoryLabel: string;
+  dateLabel: string;
+  readTimeLabel?: string;
+  excerpt: string;
+}
+
+const { href, title, categoryLabel, dateLabel, readTimeLabel = '', excerpt } = Astro.props;
+---
+
+<a class="post-button" href={href} title={excerpt || undefined}>
+  <span class="post-button-title">{title}</span>
+  <span class="visually-hidden"> — {categoryLabel} · {dateLabel}{readTimeLabel}</span>
+</a>

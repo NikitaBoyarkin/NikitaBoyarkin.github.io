@@ -124,7 +124,6 @@ def check_required_pages() -> int:
         DIST / "en" / "writing" / "index.html",
         DIST / "en" / "explorer" / "index.html",
         DIST / "en" / "topics" / "index.html",
-        DIST / "en" / "notes" / "index.html",
         DIST / "en" / "404" / "index.html",
         # FR locale (prefixDefaultLocale: false → FR under /fr/)
         DIST / "fr" / "index.html",
@@ -146,7 +145,6 @@ def check_required_pages() -> int:
         DIST / "fr" / "writing" / "index.html",
         DIST / "fr" / "explorer" / "index.html",
         DIST / "fr" / "topics" / "index.html",
-        DIST / "fr" / "notes" / "index.html",
         DIST / "fr" / "feedback" / "index.html",
         DIST / "fr" / "nbxplay" / "index.html",
         DIST / "fr" / "404" / "index.html",

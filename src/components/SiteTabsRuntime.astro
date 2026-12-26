@@ -47,7 +47,7 @@
             const rest = en ? segments[1] : segments[0];
             let key = null;
             if (rest === 'contact' || rest === 'search' || rest === 'feedback') key = rest;
-            else if (rest === 'posts' || rest === 'notes') key = 'writing';
+            else if (rest === 'posts') key = 'writing';
             else if (rest === 'demos' && segments.length > (en ? 2 : 1)) key = 'board';
             else if (rest === 'games') key = 'games';
             else if (rest === 'diagrams') key = 'diagram';

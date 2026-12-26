@@ -109,8 +109,10 @@
 /* The author `display` above beats the UA `[hidden] { display: none }` rule, so
    the `hidden` attribute the writing filter toggles would not actually hide the
    list — the static cards stayed visible and the filtered results were appended
-   below the fold. Same fix as `.kg-edge-panel[hidden]` in KnowledgeGraph. */
+   below the fold. Same fix as `.kg-edge-panel[hidden]` in KnowledgeGraph, and
+   the same guard for the writing index's `.post-buttons[hidden]` row. */
 .blog-list[hidden],
+.post-buttons[hidden],
 .pagination[hidden] {
   display: none;
 }
@@ -236,128 +238,61 @@ button.blog-card-tag:hover {
   max-width: 66ch;
 }
 
-/* ── Writing index: the archive list ─────────────────────────────────────────
+/* ── Writing index: compact pill buttons ─────────────────────────────────────
 
-   `/writing/` was a horizontal snap track: at 1440px it showed three cards and
-   sliced the fourth at the viewport edge, at 390px one card and a sliver of the
-   next, so an archive of 40 posts was browsed sideways with no sense of where
-   the reader was. An archive is scanned top-down, so the index is a list: one
-   row per post, a hairline between rows, the category / date / reading time in
-   a left gutter, the title and excerpt in the reading column.
+   `/writing/` went from a horizontal snap track to a vertical archive list of
+   BlogCards, and is a row of compact pill buttons now. The index is a
+   catalogue: one 44px pill per post, title on the face, excerpt as the `title`
+   tooltip, category / date / read time in the visually-hidden label — the same
+   recipe as the glossary (`term-button`), demos (`demo-button`) and library
+   (`catalog-button`) indexes. `/notes/`, `/topics/` and the post page keep
+   `.blog-card` unchanged.
 
-   Only the articles index carries `blog-list--rows` — `/notes/`, `/topics/`
-   and the project boards keep the card track they were designed for, and the
-   filter's results container is built with both classes so a filtered view and
-   the static paginated one share one shape.
-
-   The card's blueprint (its border, `--gradient-surface`, the shared
-   `--card-padding` / `--card-radius`, the lifted hover) is neutralised here
-   instead of removed from the base rule, because the other surfaces still use
-   it. `.blog-card` stays the unit: the writing-filter gate counts it, and
-   `tests/lib/card-recipe.test.ts` reads the base block. */
-.blog-list--rows {
+   Plain selectors, not scoped in `PostButton.astro`: BlogFilter re-renders the
+   filtered results into `#blog-filter-results` with the same `.post-button`
+   markup, and component-scoped styles would leave that injected list
+   unstyled. The `[hidden]` guard lives beside `.blog-list[hidden]` above, for
+   the same cascade reason. */
+.post-buttons {
   display: flex;
-  flex-direction: column;
-  gap: 0;
-  /* The track above is `overflow-x: auto`; a list must not be a scrollport, or
-     the page grows a second, invisible scroll context. */
-  overflow: visible;
-  padding-block: 0;
-  border-top: 1px solid var(--border-color);
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
 }
 
-/* After `.blog-list > .blog-card` in source order on purpose: that rule gives a
-   card its carousel basis (`flex: 0 0 min(340px, 82%)`) and both selectors weigh
-   the same, so a row only keeps its full width by coming later. */
-.blog-list--rows > .blog-card {
-  flex: 0 0 auto;
-  padding: var(--space-5) 0 var(--space-6);
-  border: 0;
-  border-bottom: 1px solid var(--border-color);
-  border-radius: 0;
-  background: none;
-}
-
-/* The lift belongs to a card floating in a row of cards; a list row is anchored
-   to its rule, so only the rule tints and the title is what answers the
-   pointer. */
-.blog-list--rows .blog-card:hover {
-  transform: none;
-  box-shadow: none;
-}
-
-.blog-list--rows .blog-card:hover .blog-card-title,
-.blog-list--rows .blog-card:focus-within .blog-card-title {
-  color: var(--text-accent);
-}
-
-/* Two columns: a fixed metadata gutter and the reading column. Fixed, not
-   fractional, so the dates line up down the whole page. */
-.blog-list--rows .blog-card-body {
-  display: grid;
-  grid-template-columns: 9.5rem minmax(0, 1fr);
-  column-gap: var(--space-6);
-  row-gap: var(--space-2);
-  align-items: start;
-}
-
-.blog-list--rows .blog-card-tag {
-  grid-column: 1;
-  grid-row: 1;
-  justify-self: start;
-  margin-bottom: 0;
-}
-
-.blog-list--rows .blog-card-title {
-  grid-column: 2;
-  grid-row: 1;
-  font-size: 1.3rem;
+.post-button {
+  display: inline-flex;
+  align-items: center;
+  block-size: 2.75rem;
+  max-inline-size: 100%;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  background: var(--gradient-surface);
+  color: var(--text-normal);
+  font-size: 0.875rem;
+  font-weight: 600;
   line-height: 1.3;
-  margin-bottom: 0;
-  text-wrap: balance;
+  text-decoration: none;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.blog-list--rows .blog-card-meta {
-  grid-column: 1;
-  grid-row: 2;
-  margin-bottom: 0;
-  font-variant-numeric: tabular-nums;
+.post-button:hover,
+.post-button:focus-visible {
+  border-color: var(--border-active);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px var(--shadow-color);
 }
 
-.blog-list--rows .blog-card-updated {
-  grid-column: 1;
-  grid-row: 3;
-  justify-self: start;
-  margin-bottom: 0;
+.post-button:focus-visible {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 2px;
 }
 
-.blog-list--rows .blog-card-excerpt {
-  grid-column: 2;
-  grid-row: 2;
-  max-width: 62ch;
-}
-
-/* Phones: one column in the order the DOM already carries — tag, title, date,
-   excerpt. Two columns at 390px would leave a gutter narrower than the date it
-   holds. */
-@media (max-width: 720px) {
-  .blog-list--rows .blog-card-body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .blog-list--rows > .blog-card {
-    padding-block: var(--space-4) var(--space-5);
-  }
-
-  .blog-list--rows .blog-card-title {
-    font-size: 1.125rem;
-  }
-
-  .blog-list--rows .blog-card-tag {
-    margin-bottom: var(--space-1);
-  }
+.post-button-title {
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* Page intro paragraphs with inline links — links must be accent, not UA blue. */

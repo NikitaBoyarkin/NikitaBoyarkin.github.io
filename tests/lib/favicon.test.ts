@@ -3,7 +3,7 @@
 // so a disagreement here shows up as two different glyphs for one page.
 //
 // The cases pinned below are the seams: routes that are pages without being
-// sections (article permalinks, the RU note indexes, contact/search/feedback),
+// sections (article permalinks, contact/search/feedback),
 // the demos hub against a standalone board, and the home page, which has no
 // generated icon because the NB lettermark is its icon.
 import { describe, it, expect } from 'bun:test';
@@ -27,11 +27,9 @@ describe('faviconForPath', () => {
     expect(faviconForPath('/unrouted-page/')).toBe('/favicon.svg');
   });
 
-  it('maps the pages that are not sections: articles, notes, contact, search, feedback', () => {
+  it('maps the pages that are not sections: articles, contact, search, feedback', () => {
     expect(faviconForPath('/posts/cohort-retention-guide/')).toBe('/icons/favicon-writing.svg');
     expect(faviconForPath('/en/posts/cohort-retention-guide/')).toBe('/icons/favicon-writing.svg');
-    expect(faviconForPath('/notes/')).toBe('/icons/favicon-writing.svg');
-    expect(faviconForPath('/notes/guides/')).toBe('/icons/favicon-writing.svg');
     expect(faviconForPath('/contact/')).toBe('/icons/favicon-contact.svg');
     expect(faviconForPath('/en/contact/')).toBe('/icons/favicon-contact.svg');
     expect(faviconForPath('/search/')).toBe('/icons/favicon-search.svg');

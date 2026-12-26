@@ -2,18 +2,19 @@
 //
 // Two things this guards.
 //
-// 1. The shape. `/writing/` is an archive list (`blog-list--rows`): one row per
-//    post, stacked top-down. It used to be a horizontal snap track, and the
-//    regression is silent — the markup still renders, the arrows are just gone
-//    or the cards win back their 340px basis and the archive reads sideways. So
-//    the list is measured in a real browser: no horizontal scrollport, every row
-//    at the same left edge, every row as wide as the list.
+// 1. The shape. `/writing/` is a row of compact pill buttons
+//    (`post-buttons` / `post-button`): one 44px pill per post, title only,
+//    wrapping in a flex row. It used to be a horizontal snap track, then a
+//    vertical list of BlogCards, and the regression is silent — the markup
+//    still renders, the pills just win back a card recipe or the row turns
+//    into a sideways scrollport. So the row is measured in a real browser:
+//    no horizontal scrollport, every child is a pill-shaped link with a title.
 //
-// 2. The CSS-cascade bug fixed in `src/styles/blog.css`: `.blog-list` and
-//    `.pagination` set an author `display`, which beats the UA `[hidden] {
-//    display: none }` rule. Without the explicit `[hidden]` guard the static list
-//    stayed visible after a filter click and the filtered results were appended
-//    below the fold — so the click looked like it did nothing.
+// 2. The CSS-cascade bug fixed in `src/styles/blog.css`: `.post-buttons`,
+//    `.blog-list` and `.pagination` set an author `display`, which beats the UA
+//    `[hidden] { display: none }` rule. Without the explicit `[hidden]` guard the
+//    static row stayed visible after a filter click and the filtered results were
+//    appended below the fold — so the click looked like it did nothing.
 //
 // Run against a served build (dist), e.g.:
 //   bun run serve-dist &            # http://localhost:4321
@@ -40,17 +41,29 @@ page.on('pageerror', (e) => errors.push(e.message));
 try {
   await page.goto(`${baseUrl}${path}`, { waitUntil: 'networkidle', timeout: 30000 });
 
-  // ---- Shape: a vertical archive list, not a sideways track --------------
+  // ---- Shape: a wrapping row of pill buttons, not cards or a track -------
   const list = await page.$eval('#blog-list', (el) => {
-    const rows = Array.from(el.children).map((c) => c.getBoundingClientRect());
+    const cs = getComputedStyle(el);
+    const buttons = Array.from(el.children).map((c) => {
+      const r = c.getBoundingClientRect();
+      const bs = getComputedStyle(c);
+      return {
+        tag: c.tagName,
+        isPill: c.classList.contains('post-button'),
+        title: (c.textContent || '').replace(/\s+/g, ' ').trim().length,
+        top: Math.round(r.top),
+        left: Math.round(r.left),
+        width: Math.round(r.width),
+        height: Math.round(r.height),
+        radius: parseFloat(bs.borderRadius) || 0,
+      };
+    });
     return {
-      display: getComputedStyle(el).display,
+      display: cs.display,
+      flexWrap: cs.flexWrap,
       scrollWidth: el.scrollWidth,
       clientWidth: el.clientWidth,
-      width: Math.round(el.getBoundingClientRect().width),
-      tops: rows.map((r) => Math.round(r.top)),
-      lefts: rows.map((r) => Math.round(r.left)),
-      widths: rows.map((r) => Math.round(r.width)),
+      buttons,
     };
   });
   check(
@@ -58,17 +71,24 @@ try {
     list.scrollWidth <= list.clientWidth + 1,
     `${list.scrollWidth}px in ${list.clientWidth}px`,
   );
-  check('the index renders rows', list.tops.length > 0, `${list.tops.length} rows`);
   check(
-    'rows stack downward',
-    list.tops.every((top, i) => i === 0 || top > list.tops[i - 1]),
-    list.tops.join(', '),
+    'the index is a wrapping flex row',
+    list.display === 'flex' && list.flexWrap === 'wrap',
+    `${list.display} / ${list.flexWrap}`,
   );
-  check('rows share one left edge', new Set(list.lefts).size === 1, list.lefts.join(', '));
+  check('the index renders buttons', list.buttons.length > 0, `${list.buttons.length} buttons`);
   check(
-    'every row spans the list width',
-    list.widths.every((w) => Math.abs(w - list.width) <= 1),
-    `${[...new Set(list.widths)].join(', ')}px in ${list.width}px`,
+    'every child is a post-button link with a title',
+    list.buttons.every((b) => b.tag === 'A' && b.isPill && b.title > 0),
+  );
+  check(
+    'buttons are 44px pills, not full-width rows',
+    list.buttons.every((b) => b.height === 44 && b.radius >= 22 && b.width < list.clientWidth),
+    list.buttons.map((b) => `${b.width}x${b.height}@${b.radius}`).join(', '),
+  );
+  check(
+    'buttons flow left to right',
+    list.buttons.some((b, i) => i > 0 && b.top === list.buttons[i - 1].top && b.left > list.buttons[i - 1].left),
   );
   check(
     'no carousel controls on the index',
@@ -120,16 +140,16 @@ try {
 
   const results = page.locator('#blog-filter-results');
   check('filtered results container exists', (await results.count()) === 1);
-  const cards = await page.locator('#blog-filter-results .blog-card').count();
-  check('filtered results are non-empty', cards > 0, `${cards} cards`);
+  const resultButtons = await page.locator('#blog-filter-results .post-button').count();
+  check('filtered results are non-empty', resultButtons > 0, `${resultButtons} buttons`);
 
   const status = (await page.locator('#blog-filter-status').textContent())?.trim() ?? '';
   check('status announces the filter', status.includes(tag), JSON.stringify(status));
 
   // The whole point: results must be visible in place, not pushed far below the
-  // (previously still-visible) static list.
+  // (previously still-visible) static row.
   const firstTop = await page
-    .locator('#blog-filter-results .blog-card')
+    .locator('#blog-filter-results .post-button')
     .first()
     .evaluate((el) => Math.round(el.getBoundingClientRect().top));
   check('first result sits at the top of the list, not below the fold', firstTop < 1500, `top=${firstTop}px`);
@@ -155,43 +175,52 @@ try {
   if (needle) {
     await searchInput.fill(needle);
     await page.waitForTimeout(200);
-    const searchCards = await page.locator('#blog-filter-results .blog-card').count();
-    check('typed query filters the archive', searchCards > 0, `${needle} → ${searchCards} cards`);
+    const searchButtons = await page.locator('#blog-filter-results .post-button').count();
+    check('typed query filters the archive', searchButtons > 0, `${needle} → ${searchButtons} buttons`);
     const q = new URL(page.url()).searchParams.get('q');
     check('query is mirrored into ?q=', q === needle, JSON.stringify(q));
     await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
     await page.waitForTimeout(200);
     check(
       'reload restores the typed query',
-      (await page.locator('#blog-filter-results .blog-card').count()) === searchCards &&
+      (await page.locator('#blog-filter-results .post-button').count()) === searchButtons &&
         (await page.locator('[data-search-input]').inputValue()) === needle,
     );
   }
 
-  // Category badge on a card: must filter, not navigate.
+  // Category select: filters the row and mirrors the choice into the hash.
   await page.goto(`${baseUrl}${path}`, { waitUntil: 'networkidle', timeout: 30000 });
-  const badge = page.locator('.blog-card [data-card-category]').first();
-  check('card category badge is a filter control', (await badge.count()) > 0);
-  const category = await badge.getAttribute('data-card-category');
+  const categoryOptions = await categorySelect.evaluate((el) =>
+    Array.from(el.options).map((o) => o.value),
+  );
+  const category = categoryOptions.find((value) => value && value !== 'all') ?? '';
+  check('category select lists at least one category', category !== '', categoryOptions.join(', '));
   const pathBefore = new URL(page.url()).pathname;
-  await badge.click();
+  await categorySelect.selectOption(category);
   await page.waitForTimeout(300);
-  check('badge click does not navigate', new URL(page.url()).pathname === pathBefore, page.url());
-  check('badge click filters the list', (await page.locator('#blog-filter-results .blog-card').count()) > 0);
-  const badgeStatus = (await page.locator('#blog-filter-status').textContent())?.trim() ?? '';
-  check('badge status reflects the category', category ? badgeStatus.includes(category) : true, JSON.stringify(badgeStatus));
+  check('category select does not navigate', new URL(page.url()).pathname === pathBefore, page.url());
+  check(
+    'category select filters the list',
+    (await page.locator('#blog-filter-results .post-button').count()) > 0,
+  );
+  const categoryStatus = (await page.locator('#blog-filter-status').textContent())?.trim() ?? '';
+  check(
+    'status reflects the category',
+    category ? categoryStatus.includes(category) : true,
+    JSON.stringify(categoryStatus),
+  );
 
   // URL state: category in the hash, typed text in `?q=`. A reload of the URL
   // the reader is on must rebuild the filtered view, not the full list.
   const hashNow = await page.evaluate(() => location.hash);
   await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
   await page.waitForTimeout(300);
-  const reloadedCards = await page.locator('#blog-filter-results .blog-card').count();
+  const reloadedButtons = await page.locator('#blog-filter-results .post-button').count();
   const reloadedStaticHidden = (await page.locator('#blog-list').getAttribute('hidden')) !== null;
   check(
     'reload of the category hash restores the filtered view',
-    hashNow.length > 1 && reloadedCards > 0 && reloadedStaticHidden,
-    `hash ${JSON.stringify(hashNow)}, ${reloadedCards} cards`,
+    hashNow.length > 1 && reloadedButtons > 0 && reloadedStaticHidden,
+    `hash ${JSON.stringify(hashNow)}, ${reloadedButtons} buttons`,
   );
 
   check('no page errors', errors.length === 0, errors.join(' | '));

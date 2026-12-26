@@ -1,10 +1,10 @@
 ---
 // FR writing index — the French twin of /en/writing/ (REQ-033): the same
-// paginated structure and the same vertical archive list (`blog-list--rows`).
-// With only 2 FR posts and PER_PAGE=10 this resolves to a single page at
-// /fr/writing/.
+// paginated structure and the same compact pill buttons (`PostButton`,
+// `.post-buttons`). With only 2 FR posts and PER_PAGE=10 this resolves to a
+// single page at /fr/writing/.
 import Base from '../../../layouts/Base.astro';
-import BlogCard from '../../../components/BlogCard.astro';
+import PostButton from '../../../components/PostButton.astro';
 import BlogFilter from '../../../components/BlogFilter.astro';
 import NextStep from '../../../components/NextStep.astro';
 import { estimateReadTime, formatDate } from '../../../lib/date';
@@ -79,24 +79,25 @@ const nextUrl = page < totalPages ? `${siteUrl}${withBase(pageHref(page + 1))}` 
 
   <BlogFilter lang="fr" tags={tags} />
 
-  <div class="blog-list blog-list--rows reveal reveal-delay-2" id="blog-list">
+  <div class="post-buttons reveal reveal-delay-2" id="blog-list">
     {
       pagePosts.length === 0 ? (
         <p style="color: var(--text-muted);">Aucun article en français pour l'instant.</p>
       ) : (
-        pagePosts.map((post) => (
-          <BlogCard
-            slug={post.id.replace(/\.md$/, '')}
-            title={post.data.title}
-            category={post.data.category}
-            date={post.data.date}
-            updated={post.data.updated}
-            excerpt={post.data.excerpt}
-            readTime={estimateReadTime(post.body ?? '')}
-            lang="fr"
-            filterableTag
-          />
-        ))
+        pagePosts.map((post) => {
+          const slug = post.id.replace(/\.md$/, '');
+          const readTime = estimateReadTime(post.body ?? '');
+          return (
+            <PostButton
+              href={withBase(`fr/posts/${slug}/`)}
+              title={post.data.title}
+              categoryLabel={categoryLabel(post.data.category, 'fr')}
+              dateLabel={formatDate(post.data.date, 'fr')}
+              readTimeLabel={readTime ? ` · ${readTime} min` : ''}
+              excerpt={post.data.excerpt}
+            />
+          );
+        })
       )
     }
   </div>

@@ -23,15 +23,6 @@ const CARD_BADGES = 6;
   <h1 class="visually-hidden">
     {pick(lang, { ru: 'Достижения', en: 'Achievements', fr: 'Distinctions' })}
   </h1>
-  <p class="achievements-lead">
-    {
-      pick(lang, {
-        ru: 'Сертификаты с интенсивов и курсов. У каждого своя страница: что я делал и какие навыки применял.',
-        en: 'Certificates from intensives and courses. Each one has its own page with what I did and the skills I used.',
-        fr: 'Certificats de programmes intensifs et de cours. Chacun a sa page : ce que j’ai fait et les compétences mobilisées.',
-      })
-    }
-  </p>
   <ul class="achievements-grid">
     {
       certificates.map((certificate) => {
@@ -87,13 +78,6 @@ const CARD_BADGES = 6;
     line-height: 1.05;
     margin: 0 0 var(--space-3);
     color: var(--text-normal);
-  }
-  .achievements-lead {
-    color: var(--text-muted);
-    margin: 0 0 var(--space-5);
-    max-width: 62ch;
-    line-height: 1.5;
-    text-wrap: pretty;
   }
   .achievements-grid {
     display: grid;

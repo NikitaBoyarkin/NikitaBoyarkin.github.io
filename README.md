@@ -108,7 +108,6 @@
 | `/projects/<slug>/` | Страница кейса (RU / EN / FR) |
 | `/projects/volta/<part>/` | 23 связанные части кейса Volta |
 | `/about/` | О себе и переходы к якорям `#who`, `#work`, `#now`, `#start`, `#value` |
-| `/notes/` | Хаб заметок с фильтрами по категориям (поглотил `/guides/`) |
 | `/writing/` | Архив статей с пагинацией |
 | `/topics/`, `/topics/<tag>/` | Таксономия тем и группировка по уровню |
 | `/graph/` | Граф знаний по заметкам: сообщества, force-раскладка, зум |
@@ -256,13 +255,13 @@ Lighthouse CI работает отдельно — см. [CI/CD](#cicd).
 │   ├── content.config.ts   # схемы Zod, 22 коллекции
 │   ├── content/            # Markdown и MDX всех коллекций
 │   ├── layouts/            # Base.astro, Post.astro, Term.astro
-│   ├── components/         # 93 компонентов
+│   ├── components/         # 94 компонентов
 │   ├── lib/                # чистая логика: metrics, graph…
-│   ├── pages/              # 103 модулей маршрутов
+│   ├── pages/              # 100 модулей маршрутов
 │   ├── data/               # данные графиков, github-activity
 │   └── styles/             # global.css, blog.css
 ├── scripts/                # OG, синхронизация, check_site
-├── tests/lib/              # 108 файлов bun:test
+├── tests/lib/              # 109 файлов bun:test
 ├── docs/                   # PRD, ADR, SPEC
 ├── monitoring/             # RED-стек: Prometheus, Grafana
 └── public/                 # картинки, шрифты, демо
@@ -364,7 +363,8 @@ Lighthouse CI работает отдельно — см. [CI/CD](#cicd).
 
 Старые адреса схлопываются в кластер якорей `/about`
 (`astro.config.mjs`): `/whois/`, `/work-with-me/`, `/now/`, `/start/` →
-`/about/#…` (у первых трёх есть пары `/en/`); `/guides/` → `/notes/guides/`.
+`/about/#…` (у первых трёх есть пары `/en/`); `/guides/`, `/notes/` и
+`/notes/guides/` → `/writing/`.
 
 ## Аналитика
 

@@ -65,8 +65,6 @@ async function buildFrRoutes(): Promise<Set<string>> {
   // Dynamic FR page families whose getStaticPaths do not come from a content
   // collection. `STATIC_FR_ROUTES` above covers every .astro file without a
   // bracket, so only these parameterised routes need naming here.
-  routes.add('fr/notes/');
-  routes.add('fr/notes/guides/');
   routes.add('fr/topics/');
   for (const topic of TOPICS) routes.add(`fr/topics/${topic.key}/`);
   routes.add('fr/dev/break-catalogue/');

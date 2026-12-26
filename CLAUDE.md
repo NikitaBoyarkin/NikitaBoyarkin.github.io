@@ -105,7 +105,7 @@ bun run sync:activity
 │   │   └── Analytics.astro   # PostHog (inert until PUBLIC_POSTHOG_KEY env var is set) + custom events (project_viewed, post_read, lang_switched)
 │   ├── pages/
 │   │   ├── index.astro / about.astro / contact.astro / graph.astro
-│   │   ├── writing/ / notes/          # section directories, not single pages
+│   │   ├── writing/                   # section directory, not a single page
 │   │   ├── projects/[slug].astro   # RU project pages
 │   │   ├── posts/[slug].astro      # blog post pages
 │   │   ├── topics/                 # topic pages
@@ -350,7 +350,7 @@ import { withBase } from '../lib/path';
 - English mirrors live in `src/pages/en/` and render the `projects-en` collection.
 - Each `Base` page declares `lang` and `counterpartHref` (the URL of the other-language version); `LangSwitch.astro` toggles between them and `<link rel="alternate" hreflang>` tags are emitted for SEO.
 - When adding a page or project, add **both** language versions and keep `counterpartHref` wired on both sides.
-- Pages that are intentionally RU-only (no EN mirror): `guides`, `notes`, `now`, `404`. Do not pass `counterpartHref` on these — `LangSwitch` is hidden and no hreflang alternates are emitted.
+- Pages that are intentionally RU-only (no EN mirror): static pages under `public/` such as `repo-audit/` and `games/`. Do not pass `counterpartHref` on these — `LangSwitch` is hidden and no hreflang alternates are emitted.
 - Writing has an EN mirror: `en/writing` lists the `posts-en` collection, `en/posts/[slug]` renders EN post pages, and posts link to each other via `counterpartHref` when an EN version exists. EN posts currently: the two evergreen guides (`ab-calibration-simulation`, `cohort-triangles-retention`).
 
 ## Theme System

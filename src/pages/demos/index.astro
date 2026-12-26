@@ -64,12 +64,6 @@ const collectionJsonLd = {
          many boards sit behind it. */
     }
     <DemoTabs groups={groups} lang="ru" />
-
-    <p class="demo-footer">
-      <a href={withBase('projects/')}>Кейсы, из которых эти доски собраны →</a>
-      <span class="demo-footer-sep" aria-hidden="true">·</span>
-      <a href={withBase('games/')}>Аркада мини-игр →</a>
-    </p>
   </div>
 </Base>
 
@@ -91,32 +85,6 @@ const collectionJsonLd = {
     line-height: 1.6;
   }
 
-  /* The tab strip is SectionTabs' own; it already carries the border, the
-     selected underline and the sticky behaviour on a phone. Nothing to restyle
-     here — only the footer needs the gap the old group blocks used to give. */
-  .demo-footer {
-    margin: var(--space-10) 0 0;
-    font-weight: 600;
-  }
-
-  .demo-footer a {
-    color: var(--text-accent);
-    text-decoration: none;
-  }
-
-  .demo-footer a:hover {
-    color: var(--text-accent-hover);
-    text-decoration: underline;
-  }
-
-  .demo-footer a:focus-visible {
-    outline: 2px solid var(--text-accent);
-    outline-offset: 2px;
-    border-radius: var(--radius-sm);
-  }
-
-  .demo-footer-sep {
-    margin: 0 var(--space-2);
-    color: var(--text-muted);
-  }
+  /* The tab strip is SectionTabs' own; it carries the border, the selected
+     underline and the sticky behaviour on a phone. */
 </style>

@@ -210,8 +210,16 @@ export default defineConfig({
     "/en/work-with-me/": "/en/about/#work",
     "/en/start/": "/en/about/#start",
     "/en/value/": "/en/about/",
-    // S1.3 (PRD v6): /guides/ merged into the parameterised /notes/ route.
-    "/guides/": "/notes/guides/",
+    // 2026-12-27: the «Заметки» (/notes/) and «Гайды» (/notes/guides/) sections
+    // were removed; their URLs — and the pre-merge /guides/ — forward to the
+    // writing index, where every post already lives.
+    "/guides/": "/writing/",
+    "/notes/": "/writing/",
+    "/notes/guides/": "/writing/",
+    "/en/notes/": "/en/writing/",
+    "/en/notes/guides/": "/en/writing/",
+    "/fr/notes/": "/fr/writing/",
+    "/fr/notes/guides/": "/fr/writing/",
     // 2026-11-01: there is no /posts/ index — the list of posts lives at
     // /writing/. The bare prefix is what a visitor types after trimming a slug.
     // 2026-12-26: the «Найм» section was removed. Its own URLs and the two
