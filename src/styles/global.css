@@ -4542,14 +4542,16 @@ html.bleed .breadcrumbs {
   min-width: 0;
 }
 
-/* --- Язык / Тип as Base UI Select buttons over the server-rendered rows.
-   Hidden until the island mounts (no-JS keeps the honest tag rows visible);
-   once ready the panel swaps the two facet groups for these triggers. */
+/* --- Facets as one horizontal bar of Base UI Select buttons over the
+   server-rendered rows. Hidden until the island mounts (no-JS keeps the honest
+   tag rows visible); once ready the panel swaps the tag stack for these
+   triggers, sitting full-width above the toolbar and results. */
 .xp-selects {
   display: none;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin-bottom: var(--space-5);
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-3);
 }
 
 .xp-panel[data-xp-selects-ready] .xp-selects {
@@ -4561,7 +4563,9 @@ html.bleed .breadcrumbs {
 }
 
 .xp-select {
+  flex: 0 1 auto;
   min-width: 0;
+  max-inline-size: 100%;
 }
 
 .xp-select-label {
@@ -4579,8 +4583,8 @@ html.bleed .breadcrumbs {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  inline-size: 100%;
-  padding: var(--space-2) var(--space-3);
+  max-inline-size: 100%;
+  padding: var(--space-2);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   background: var(--background-tertiary);
@@ -4890,22 +4894,18 @@ html.bleed .breadcrumbs {
   border-radius: var(--radius-lg);
 }
 
-/* ≥1000px: panel gets its own rail and sticks below the top bar. Below this
-   width the panel is static and collapses above the list (single-column grid,
-   panel first in the DOM), so a phone never pins a facet panel under the bar. */
-@media (min-width: 1000px) {
-  .xp {
-    grid-template-columns: 260px minmax(0, 1fr);
+/* Narrow screens: the filter buttons stay on one horizontally scrollable
+   row instead of growing into a tall stack above the results. */
+@media (max-width: 999px) {
+  .xp-selects {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: var(--space-1);
+    scrollbar-width: thin;
   }
 
-  .xp-panel {
-    position: sticky;
-    top: calc(var(--nav-mobile-h) + var(--space-4));
-    max-height: calc(100dvh - var(--nav-mobile-h) - var(--space-8));
-    overflow-y: auto;
-    /* The panel is its own scroll container, so the scrollbar needs a gutter
-       of its own to keep off the facet labels. */
-    padding-inline-end: var(--space-2);
+  .xp-select {
+    flex: 0 0 auto;
   }
 }
 

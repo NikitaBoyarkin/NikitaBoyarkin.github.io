@@ -48,7 +48,13 @@ describe('explorer — facets as select buttons', () => {
     expect(CSS).toMatch(
       /\.xp-panel\[data-xp-selects-ready\] \.xp-selects \{\s*display: flex;\s*\}/,
     );
-    expect(CSS).toMatch(/\.xp-select-trigger \{[\s\S]*?inline-size: 100%;/);
+    expect(CSS).toMatch(/\.xp-select-trigger \{[\s\S]*?max-inline-size: 100%;/);
     expect(CSS).toMatch(/\.xp-facets \{\s*display: flex;/);
+  });
+
+  it('lays the facet selects out as one horizontal bar above the results', () => {
+    expect(CSS).toMatch(/\.xp-selects \{[\s\S]*?flex-direction: row;[\s\S]*?flex-wrap: wrap;/);
+    expect(CSS).not.toMatch(/grid-template-columns: 260px minmax\(0, 1fr\)/);
+    expect(CSS).not.toMatch(/\.xp-panel \{[\s\S]*?position: sticky;/);
   });
 });
