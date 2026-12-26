@@ -11,6 +11,11 @@ import InnerTOC from '../components/InnerTOC.astro';
 import InlineTOC from '../components/InlineTOC.astro';
 import RelatedBoard from '../components/RelatedBoard.astro';
 import Backlinks from '../components/Backlinks.astro';
+// Term pages render the same `.post-body.prose` column as Post.astro. Without
+// prose.css the definition runs edge to edge of the 1180px frame with no
+// measure and no paragraph/heading styles; the sheet's `max-width: 66ch;
+// margin-inline: auto` is what centers the prose in the content box.
+import '../styles/prose.css';
 import { formatDate, estimateReadTime } from '../lib/date';
 import { withBase } from '../lib/path';
 import { pick, type Alternates, type Locale } from '../lib/i18n';
@@ -141,7 +146,7 @@ const pageJsonLd = { '@context': 'https://schema.org', '@graph': [termJsonLd, br
     </div>
 
     {relatedGroups.length > 0 && (
-      <RelatedBoard heading={relatedLabel} groups={relatedGroups} />
+      <RelatedBoard heading={relatedLabel} groups={relatedGroups} buttons />
     )}
 
     {backlinks.length > 0 && (
@@ -154,6 +159,7 @@ const pageJsonLd = { '@context': 'https://schema.org', '@graph': [termJsonLd, br
         }))}
         label={backlinksLabel}
         lang={lang}
+        buttons
       />
     )}
 

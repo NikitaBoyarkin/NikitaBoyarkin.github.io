@@ -246,14 +246,12 @@ const alphaLabel = pick(lang, { ru: 'Перейти к букве', en: 'Jump to
         .replace(/"/g, '&quot;');
     }
 
-    // Mirrors the static markup in glossary/index.astro so a filtered grid is
-    // indistinguishable from the unfiltered one.
-    function cardHtml(t: Term): string {
-      return `<a class="term-card" href="${escapeHtml(t.href)}">
-        <span class="term-card-inner">
-          <span class="term-label">${escapeHtml(t.title)}</span>
-          <span class="term-blurb">${escapeHtml(t.description)}</span>
-        </span>
+    // Mirrors the static markup in GlossaryIndexPage.astro so a filtered list is
+    // indistinguishable from the unfiltered one: compact pill, title only, the
+    // definition stays reachable as the tooltip and on the term page.
+    function buttonHtml(t: Term): string {
+      return `<a class="term-button" href="${escapeHtml(t.href)}" title="${escapeHtml(t.description)}">
+        <span class="term-button-title">${escapeHtml(t.title)}</span>
       </a>`;
     }
 
@@ -272,7 +270,7 @@ const alphaLabel = pick(lang, { ru: 'Перейти к букве', en: 'Jump to
               <h2 class="level-name">${escapeHtml(labelOf.get(key) ?? key)}</h2>
               <span class="level-blurb">${items.length}</span>
             </div>
-            <div class="term-grid">${items.map(cardHtml).join('')}</div>
+            <div class="term-buttons">${items.map(buttonHtml).join('')}</div>
           </div>`;
         })
         .join('');
@@ -351,7 +349,7 @@ const alphaLabel = pick(lang, { ru: 'Перейти к букве', en: 'Jump to
       if (statusEl) {
         const n = isFiltered
           ? filtered.length
-          : (staticEl?.querySelectorAll('.term-card').length ?? 0);
+          : (staticEl?.querySelectorAll('.term-button').length ?? 0);
         statusEl.textContent = statusText(n);
       }
 

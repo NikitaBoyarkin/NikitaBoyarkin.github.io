@@ -47,15 +47,15 @@ try {
 
     check(`[${lang}] static sections visible on load`, await visible('#glossary-static'));
     check(`[${lang}] results container hidden on load`, !(await visible('#glossary-results')));
-    const staticCards = await count('#glossary-static .term-card');
-    check(`[${lang}] static term cards rendered`, staticCards > 0, `${staticCards} cards`);
+    const staticCards = await count('#glossary-static .term-button');
+    check(`[${lang}] static term buttons rendered`, staticCards > 0, `${staticCards} buttons`);
 
     // Category axis: one group, heading count == cards in it.
     await page.locator('.filter-tag[data-filter="statistics"]').click();
     await page.waitForTimeout(250);
     check(`[${lang}] static list actually hidden after category click`, !(await visible('#glossary-static')));
     check(`[${lang}] results visible after category click`, await visible('#glossary-results'));
-    const catCards = await count('#glossary-results .term-card');
+    const catCards = await count('#glossary-results .term-button');
     const catGroups = await count('#glossary-results .level-group');
     const catHeading = await page.locator('#glossary-results .level-blurb').first().textContent();
     check(
@@ -74,7 +74,7 @@ try {
     check(`[${lang}] no tag chips beside it`, (await count('.tag-chip')) === 0);
     await page.selectOption('[data-tag-select]', tag);
     await page.waitForTimeout(250);
-    const tagCards = await count('#glossary-results .term-card');
+    const tagCards = await count('#glossary-results .term-button');
     const blurbSum = await page
       .locator('#glossary-results .level-blurb')
       .evaluateAll((els) => els.reduce((n, e) => n + Number(e.textContent || 0), 0));
@@ -116,12 +116,14 @@ try {
     const alphaBtns = await count('#glossary-alpha .alpha-btn');
     check(`[${lang}] A–Z strip renders letter buttons`, alphaBtns > 1, `${alphaBtns} letters`);
 
+    // Descriptions moved from the card body into the button's tooltip; derive
+    // the search probe from that `title` so the query still hits a real term.
     const probe =
-      (await page.locator('#glossary-static .term-blurb').first().textContent())?.trim().slice(0, 30) || '';
+      (await page.locator('#glossary-static .term-button').first().getAttribute('title'))?.trim().slice(0, 30) || '';
     await page.locator('#glossary-search').fill(probe);
     await page.waitForTimeout(300);
     check(`[${lang}] search hides the static list`, !(await visible('#glossary-static')));
-    const searchCards = await count('#glossary-results .term-card');
+    const searchCards = await count('#glossary-results .term-button');
     check(
       `[${lang}] search narrows to matching terms`,
       searchCards >= 1 && searchCards < staticCards,
@@ -140,7 +142,7 @@ try {
     await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
     await page.waitForTimeout(400);
     const reloadedInput = await page.locator('#glossary-search').inputValue();
-    const reloadedCards = await count('#glossary-results .term-card');
+    const reloadedCards = await count('#glossary-results .term-button');
     check(
       `[${lang}] reload restores the query from ?q=`,
       reloadedInput === probe && !(await visible('#glossary-static')) && reloadedCards === searchCards,
@@ -152,7 +154,7 @@ try {
     await page.waitForTimeout(200);
     await page.locator('#glossary-alpha .alpha-btn').first().click();
     await page.waitForTimeout(250);
-    const letterCards = await count('#glossary-results .term-card');
+    const letterCards = await count('#glossary-results .term-button');
     check(
       `[${lang}] letter filter narrows to that letter`,
       letterCards >= 1 && letterCards < staticCards,

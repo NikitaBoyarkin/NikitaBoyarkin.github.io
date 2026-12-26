@@ -29,8 +29,6 @@ const copy = pick(lang, {
       'Словарь продуктовой аналитики: A/B-тестирование, статистика, продуктовые и бизнес-метрики — краткие определения со связями.',
     setName: 'Словарь терминов',
     h1: 'Словарь',
-    intro:
-      'Краткие определения терминов продуктовой аналитики. Сгруппированы по темам; счётчик — число понятий в разделе.',
   },
   en: {
     title: 'Glossary | Nikita Boyarkin',
@@ -38,8 +36,6 @@ const copy = pick(lang, {
       'Product analytics glossary: A/B testing, statistics, product and business metrics — short definitions with connections.',
     setName: 'Glossary',
     h1: 'Glossary',
-    intro:
-      'Short definitions of product analytics terms, grouped by topic; the count is the number of terms in the section.',
   },
   fr: {
     title: 'Glossaire | Nikita Boyarkin',
@@ -47,8 +43,6 @@ const copy = pick(lang, {
       "Glossaire d'analytique produit : tests A/B, statistiques, métriques produit et business — définitions courtes et connexions.",
     setName: 'Glossaire',
     h1: 'Glossaire',
-    intro:
-      "Définitions courtes des termes d'analytique produit, regroupées par thème ; le nombre affiché est celui des termes de la section.",
   },
 });
 
@@ -126,9 +120,6 @@ const alternates = {
 >
   <section class="container reveal">
     <h1 class="visually-hidden">{copy.h1}</h1>
-    <p style="color: var(--text-muted); margin-bottom: var(--space-4); max-width: 60ch;">
-      {copy.intro}
-    </p>
     <GlossaryFilter lang={lang} categories={categoriesFacet} tags={tagFacets} />
     <div id="glossary-static">
       {
@@ -138,13 +129,14 @@ const alternates = {
               <h2 class="level-name">{g.label}</h2>
               <span class="level-blurb">{g.items.length}</span>
             </div>
-            <div class="term-grid">
+            <div class="term-buttons">
               {g.items.map((t) => (
-                <a class="term-card" href={withBase(termHref(t.slug, lang))}>
-                  <span class="term-card-inner">
-                    <span class="term-label">{t.title}</span>
-                    <span class="term-blurb">{t.description}</span>
-                  </span>
+                <a
+                  class="term-button"
+                  href={withBase(termHref(t.slug, lang))}
+                  title={t.description}
+                >
+                  <span class="term-button-title">{t.title}</span>
                 </a>
               ))}
             </div>
@@ -161,58 +153,3 @@ const alternates = {
     />
   </section>
 </Base>
-
-<style>
-  .level-group {
-    margin-bottom: var(--space-8);
-  }
-  .level-heading {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-3);
-    margin-bottom: var(--space-3);
-  }
-  .level-name {
-    margin: 0;
-    font-size: 1.15rem;
-    font-weight: 600;
-    color: var(--text-normal);
-  }
-  .level-blurb {
-    font-size: 0.85rem;
-    color: var(--text-muted);
-  }
-  .term-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: var(--space-3);
-  }
-  .term-card {
-    display: block;
-    padding: var(--space-4);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    background: var(--background-secondary);
-    text-decoration: none;
-    transition: border-color 0.2s ease, transform 0.2s ease;
-  }
-  .term-card:hover {
-    border-color: var(--text-accent);
-    transform: translateY(-2px);
-  }
-  .term-card-inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-  }
-  .term-label {
-    font-weight: 500;
-    color: var(--text-normal);
-  }
-  /* The definition is the card's whole payload, not its metadata: 12.8px muted
-     read as a caption for a term the reader came to look up. */
-  .term-blurb {
-    font-size: var(--text-body);
-    color: var(--text-normal);
-  }
-</style>

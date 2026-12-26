@@ -61,7 +61,6 @@ const ROLES: Array<[file: string, selector: string]> = [
   ['src/components/charts/ChartCard.astro', '.chart-description'],
   ['src/components/charts/ChartCard.astro', '.chart-conclusions li'],
   ['src/components/ExplorerApp.astro', '.xp-item > a > p'],
-  ['src/components/pages/GlossaryIndexPage.astro', '.term-blurb'],
   ['src/pages/topics/index.astro', '.topic-blurb'],
 ];
 

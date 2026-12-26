@@ -1,8 +1,8 @@
 // A glossary term page carries two cross-reference blocks — «Связанные понятия»
-// and «Упоминается в» — and both now render as the same board as «Смотрите
-// также»: one column per kind, each card carrying the target's own one-line
-// description. `tests/lib/glossary.test.ts` proves the helpers carry the brief;
-// this proves the built page actually shows one on every card.
+// and «Упоминается в» — and both render as compact pill buttons, grouped by
+// kind: title only, the target's own one-line description kept as the button's
+// tooltip. `tests/lib/glossary.test.ts` proves the helpers carry the brief;
+// this proves the built page renders one button per target with that tooltip.
 //
 // Requires `bun run build` first (reads dist/). Skips cleanly without it.
 import { describe, it, expect, beforeAll } from "bun:test";
@@ -29,6 +29,10 @@ function board(html: string, label: string): string | null {
 /** Astro scopes styles by attribute, so these classes stay verbatim. */
 const count = (block: string, cls: string) =>
   [...block.matchAll(new RegExp(`class="${cls}"`, "g"))].length;
+
+/** Buttons carrying a non-empty `title` tooltip. */
+const tooltips = (block: string) =>
+  [...block.matchAll(/<a\b[^>]*class="related-board-button"[^>]*\btitle="[^"]+"/g)].length;
 
 interface Page {
   path: string;
@@ -66,21 +70,24 @@ suite("built term cross-reference boards", () => {
   });
 
   for (const locale of ["ru", "en"] as const) {
-    it(`${locale}: «${LABELS[locale].related}» is a board, every card described`, () => {
+    it(`${locale}: «${LABELS[locale].related}» renders buttons, every one with a tooltip`, () => {
       const { path, related } = pages[locale];
-      expect(count(related, "related-board-card"), `page ${path}`).toBeGreaterThan(0);
+      const buttons = count(related, "related-board-button");
+      expect(buttons, `page ${path}`).toBeGreaterThan(0);
       expect(count(related, "related-board-label"), `page ${path}`).toBeGreaterThan(0);
-      expect(count(related, "related-board-line"), `page ${path}`).toBe(
-        count(related, "related-board-card"),
-      );
+      expect(tooltips(related), `page ${path}`).toBe(buttons);
+      // The card board is gone from term pages.
+      expect(count(related, "related-board-card")).toBe(0);
+      expect(count(related, "related-board-line")).toBe(0);
     });
 
-    it(`${locale}: «${LABELS[locale].back}» is a board, every card described`, () => {
+    it(`${locale}: «${LABELS[locale].back}» renders buttons, every one with a tooltip`, () => {
       const { path, back } = pages[locale];
-      expect(count(back, "related-board-card"), `page ${path}`).toBeGreaterThan(0);
-      expect(count(back, "related-board-line"), `page ${path}`).toBe(
-        count(back, "related-board-card"),
-      );
+      const buttons = count(back, "related-board-button");
+      expect(buttons, `page ${path}`).toBeGreaterThan(0);
+      expect(tooltips(back), `page ${path}`).toBe(buttons);
+      expect(count(back, "related-board-card")).toBe(0);
+      expect(count(back, "related-board-line")).toBe(0);
     });
   }
 
@@ -94,12 +101,14 @@ suite("built term cross-reference boards", () => {
     expect(board(stripped, LABELS.ru.related)).toBeNull();
   });
 
-  it("the gate can fail when a card loses its description (mutation control)", () => {
+  it("the gate can fail when a button loses its tooltip (mutation control)", () => {
     const { related } = pages.ru;
-    const stripped = related.replace(/class="related-board-line"/, 'class="not-a-line"');
-    expect(stripped).not.toBe(related);
-    expect(count(stripped, "related-board-line")).toBeLessThan(
-      count(stripped, "related-board-card"),
+    const buttons = count(related, "related-board-button");
+    const stripped = related.replace(
+      /(<a\b[^>]*class="related-board-button"[^>]*?)\s+title="[^"]+"/,
+      "$1",
     );
+    expect(stripped).not.toBe(related);
+    expect(tooltips(stripped)).toBeLessThan(buttons);
   });
 });
