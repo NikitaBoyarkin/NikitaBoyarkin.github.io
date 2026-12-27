@@ -8,9 +8,9 @@ web
 
 ## Users
 
-Три аудитории, **равноправные**. Ветки `/hr/`, `/manager/`, `/colleague/` и их EN-зеркала существуют; переключатель — `NavRoles` в шапке, `data-audience` по умолчанию `colleague`.
+Три аудитории, **равноправные** — рамка сохраняется в тоне, контенте и фидбек-форме; отдельных роль-лендингов нет, сайт один для всех. Ветки `/hr/`, `/manager/`, `/colleague/` и `/hire/*` (RU/EN/FR) удалены 2026-12-26 и редиректят на `/about/`; переключателя `NavRoles` больше нет. `localStorage['audience']` (`data-audience` на `<html>`, по умолчанию `colleague`) ещё выставляется, но веток под него нет. Подтверждено владельцем 2026-10-30; формулировка обновлена 2026-12-28.
 
-Главная `/` **не является** персона-гейтом: `src/pages/index.astro` рендерит `src/components/HomeNewTab.astro` (оболочка «новой вкладки браузера» — часы, поиск, ярлыки). Гейт снят владельцем; упоминания `HeroGate` в `HomeNewTab.astro` — это комментарий о замене, а не действующая логика. `src/lib/canvas-layout.ts`, на который ссылается `DESIGN.md:429`, не существует.
+Главная `/` **не является** персона-гейтом: `src/pages/index.astro` рендерит `src/components/HomeNewTab.astro` — `HeroShader` + `HomeBento` (бенто-поверхность); часы, поиск и аватар живут в топбаре. Упоминания `HeroGate` в `HomeNewTab.astro` — это история замены, а не действующая логика.
 
 | Аудитория | Вопрос, на который ищет ответ |
 |---|---|
@@ -18,7 +18,7 @@ web
 | Нанимающий менеджер | Impact и решения: какой результат, какие trade-offs, умеет ли думать |
 | Коллега-аналитик | Как сделано: код, данные, метод, граф знаний |
 
-Приоритета между ветками нет: угол подачи выбирает посетитель, сайт не подталкивает к одному. Подтверждено владельцем 2026-10-30.
+Приоритета между аудиториями нет: угол подачи выбирает посетитель, сайт не подталкивает к одному. Подтверждено владельцем 2026-10-30.
 
 ## Product Purpose
 
@@ -41,10 +41,10 @@ web
 
 ## Operating Context
 
-- Двуязычный: RU первичен, `en/` — параллельное дерево страниц, а не общий i18n. EN пишется независимо (паритет смысла, не перевод).
+- Трёхъязычный: RU первичен (`/`), `en/` и `fr/` — параллельные деревья страниц с полным паритетом, а не общий i18n (ADR-0004, ADR-0005; `docs/locale-fr.md`). EN и FR пишутся независимо — весь контент авторский, не машинный перевод; у каждой коллекции есть `-en`/`-fr`-близнец с теми же слагами.
 - Контент авторится в Markdown + YAML frontmatter; сборка Astro в `dist/`; деплой на GitHub Pages из `master` через `deploy.yml`.
 - Кейсы следуют STAR-скелету: `Ситуация → Задача → Действия → Результат → Ограничения → Документация`. Action — не меньше половины тела. `Ограничения` — обязательная секция.
-- Аналитика: PostHog грузится отложенно, после первого взаимодействия, и никогда на localhost. События: `project_viewed`, `post_read`, `lang_switched`, `theme_change`, `persona_selected`, `persona_gate_view`.
+- Аналитика: PostHog грузится отложенно, после первого взаимодействия (`pointerdown`/`keydown`/`scroll`/`touchstart`), и никогда на localhost. Канонический список событий — `docs/analytics-events.md` (зеркало `AnalyticsEventMap` в `src/lib/analytics.ts`), ретайр — `docs/analytics-retired-events.md`. Каждое событие дублируется в собственный Supabase-приёмник (`docs/supabase-analytics.md`). `persona_selected` и `persona_gate_view` в каноне отсутствуют.
 - Смежные поверхности системы (коллекция проектов, GitHub-профиль, CV, каналы дистрибуции) существуют отдельно; доктрина в виде PRD принадлежит репозиторию сайта и остальные поверхности ей подчиняются.
 
 ## Capabilities and Constraints
@@ -54,27 +54,34 @@ web
 - **Числа заморожены.** `bun run audit:content` диффит каждый числовой токен в `src/content/**` против `docs/content-baseline.json` и падает на любом добавленном или убранном значении. Правка меняет презентацию, никогда — метрику.
 - `description:` проектов — 120–200 символов, обеспечено Zod-схемой; `bun run build` падает вне диапазона.
 - Ветка `impact:` (кейс без `star`) — живой код, но спящий: у всех текущих файлов есть `star`.
-- Контентные коллекции: `projects`, `projects-en`, `volta-parts`, `volta-parts-en`, `posts`, `posts-en`, `glossary`, `glossary-en`, `library`, `library-en`.
+- Контентные коллекции: `projects`, `volta-parts`, `posts`, `glossary`, `library`, `networking`, `achievements` — каждая с `-en`- и `-fr`-близнецом, — плюс `about` (mdx по локалям).
+- Поверхности: кейсы (`projects`), статьи (`writing`/`posts`), глоссарий, полка (`library`), темы, граф знаний, Explorer (`/explorer/`), поиск (QuickFind в шапке + Pagefind), доклады Матемаркетинг 2026 (`/talks/`), Networking (`/networking/`), достижения-сертификаты (`/achievements/`), демо-доски (`/demos/`), сообщество NBxPlay (`/nbxplay/`), опрос обратной связи (`/feedback/`, noindex), `/about/`, `/contact/`.
 - **Учёная степень не заявляется.** Сайт говорит об образовании так: BSc (бизнес-информатика, 2016–2020), MSc (психология труда, 2020–2022) и **аспирантура** (психология труда, 2022–2025). Аспирантура названа программой, а не степенью: диссертация не защищена, поэтому «PhD · Психология труда» — утверждение, которое рекрутер может проверить и опровергнуть, а «Аспирантура» — это факт пройденных лет и ничего не обещает. Строка «PhD · Психология труда, 2022–2025» удалена 2026-10-31 и не возвращается; 2026-11-01 владелец попросил показать докторантуру снова, и формой выбрана аспирантура. Держит это `tests/built/about.test.ts` («shows the doctoral programme, and claims no degree from it»): появление `PhD ·` в блоке образования или `PhD, Work psychology` в JSON-LD роняет сборку. Из слова «аспирантура» степень не выводить.
 
 ## Brand Commitments
 
 - Имя: Никита Бояркин. Тон — инженерный и честный; никакого заявленного стажа.
-- Русский — язык по умолчанию; английские страницы самостоятельны.
+- Русский — язык по умолчанию; английские и французские страницы самостоятельны (авторские, не машинный перевод).
 - Синтетические данные всегда помечены как синтетические; это заявление о качестве, а не оговорка.
 
 ## Evidence on Hand
 
 | Что | Где |
 |---|---|
-| Кейсы проектов | `src/content/projects/`, `src/content/projects-en/` |
-| Подкейсы Volta | `src/content/volta-parts/` (23 RU + 23 EN) |
-| Статьи, глоссарий, полка источников | `src/content/posts*/`, `glossary*/`, `library*/` |
+| Кейсы проектов | `src/content/projects*/` (35 RU + 35 EN + 35 FR) |
+| Подкейсы Volta | `src/content/volta-parts*/` (23 RU + 23 EN + 23 FR) |
+| Статьи, глоссарий, полка источников | `src/content/posts*/`, `glossary*/`, `library*/` (у каждой коллекции `-en` и `-fr`-близнец) |
 | Интерактивные доски на демо-данных | `public/demos/<slug>/` |
 | Диаграммы кейсов | `public/diagrams/` |
 | Живая активность GitHub | `src/data/github-activity.json` |
 | Граф знаний | `src/pages/graph.json.ts`, `src/components/KnowledgeGraph.astro` |
 | Профильное фото | `public/images/00_profile.jpg` |
+| Доклады Матемаркетинг 2026 | `src/data/talks*.json` (91 доклад, 11 треков, 11 тем), `src/components/TalksBoard.astro`, `/talks/` |
+| Networking-встречи | `src/content/networking*/` (Coffee & Code 05.12.26, IT & AI 13.12.26; фото — `public/images/networking/`), `/networking/` |
+| Сертификаты | `src/content/achievements*/` (AI Analytics Week, Яндекс ШАД), PDF — `public/certificates/`, `/achievements/` |
+| Сообщество NBxPlay | `src/pages/nbxplay.astro`, `CommunityPage.astro`, OG-баннер `public/images/og/community-nbxplay.png` |
+| Explorer | `src/pages/explorer.astro`, `explorer-index.json.ts` — фасетный обзор всех сущностей |
+| Опрос обратной связи | `src/pages/feedback/` + `FeedbackForm.astro` + `src/lib/feedback.ts` (5 вопросов, noindex, Supabase Edge Function) |
 
 **Отсутствует и не должно появляться:** отзывы, рекомендатели, логотипы клиентов, кейсы «для компании X», вымышленные наниматели. Подтверждено владельцем 2026-10-30.
 
