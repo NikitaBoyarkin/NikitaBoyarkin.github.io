@@ -1,0 +1,223 @@
+{
+  "summary": {
+    "fails": 3,
+    "reflex": 13,
+    "warns": 7,
+    "waived": 0,
+    "rejected": 0,
+    "answered": 0,
+    "dismissed": 0,
+    "notes": 0,
+    "files": 0,
+    "render": "ran"
+  },
+  "findings": [
+    {
+      "gate": "44d",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://127.0.0.1:4399/en/",
+      "line": 1,
+      "evidence": "[1920px] hero text starts 19px from the edge at 1920",
+      "fix": "Cap the container at 1360 to 1520px and centre it"
+    },
+    {
+      "gate": "58",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://127.0.0.1:4399/en/",
+      "line": 1,
+      "evidence": "[1440px] 298 words on one screen (from y=300)",
+      "fix": "One idea per screen: cut to about 80 words, make the section an object"
+    },
+    {
+      "gate": "58",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://127.0.0.1:4399/projects/",
+      "line": 1,
+      "evidence": "[1440px] 97 words on one screen (from y=200)",
+      "fix": "One idea per screen: cut to about 80 words, make the section an object"
+    },
+    {
+      "gate": "39b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://127.0.0.1:4399/about/",
+      "line": 1,
+      "evidence": "[1440px] control height outside 44 to 52px: a.button 34px",
+      "fix": "Marketing controls stand 44 to 52px; app UI 32 to 40px with a 44px hit target"
+    },
+    {
+      "gate": "39b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://127.0.0.1:4399/en/",
+      "line": 1,
+      "evidence": "[1440px] control height outside 44 to 52px: a.button 34px",
+      "fix": "Marketing controls stand 44 to 52px; app UI 32 to 40px with a 44px hit target"
+    },
+    {
+      "gate": "39b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://127.0.0.1:4399/projects/",
+      "line": 1,
+      "evidence": "[1440px] control height outside 44 to 52px: button.track-select-trigger 31px, button.facets-trigger 31px, button.filter…",
+      "fix": "Marketing controls stand 44 to 52px; app UI 32 to 40px with a 44px hit target"
+    },
+    {
+      "gate": "44c",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://127.0.0.1:4399/about/",
+      "line": 1,
+      "evidence": "[1440px] hero ends at 326px of a 900px screen",
+      "fix": "Fill the first screen with the visual or the headline, not with copy"
+    },
+    {
+      "gate": "44c",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://127.0.0.1:4399/en/",
+      "line": 1,
+      "evidence": "[1440px] hero ends at 77px of a 900px screen",
+      "fix": "Fill the first screen with the visual or the headline, not with copy"
+    },
+    {
+      "gate": "44c",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://127.0.0.1:4399/projects/",
+      "line": 1,
+      "evidence": "[1440px] hero ends at 77px of a 900px screen",
+      "fix": "Fill the first screen with the visual or the headline, not with copy"
+    },
+    {
+      "gate": "59",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://127.0.0.1:4399/projects/",
+      "line": 1,
+      "evidence": "[1440px] smallest gap between sections is 73px (gaps: 73)",
+      "fix": "120px or more between sections, by the --section-gap steps"
+    },
+    {
+      "gate": "72",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://127.0.0.1:4399/about/",
+      "line": 1,
+      "evidence": "[1440px] text crowds the edge of its box: a.nav-brand top 3px",
+      "fix": "Pad the box: max(8px, 0.5em) at the sides, max(4px, 0.3em) above and below"
+    },
+    {
+      "gate": "72",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://127.0.0.1:4399/en/",
+      "line": 1,
+      "evidence": "[1440px] text crowds the edge of its box: a.nav-brand top 3px",
+      "fix": "Pad the box: max(8px, 0.5em) at the sides, max(4px, 0.3em) above and below"
+    },
+    {
+      "gate": "72",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://127.0.0.1:4399/projects/",
+      "line": 1,
+      "evidence": "[1440px] text crowds the edge of its box: a.nav-brand top 3px",
+      "fix": "Pad the box: max(8px, 0.5em) at the sides, max(4px, 0.3em) above and below"
+    },
+    {
+      "gate": "78",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://127.0.0.1:4399/en/",
+      "line": 1,
+      "evidence": "[1440px] section heads render at 33px under a 36px hero head",
+      "fix": "h2 at --text-section (about 52px at 1440), item titles at --text-title (layout.md § 2)"
+    },
+    {
+      "gate": "78",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://127.0.0.1:4399/projects/",
+      "line": 1,
+      "evidence": "[1440px] section heads render at 17px under a 36px hero head",
+      "fix": "h2 at --text-section (about 52px at 1440), item titles at --text-title (layout.md § 2)"
+    },
+    {
+      "gate": "79",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://127.0.0.1:4399/about/",
+      "line": 1,
+      "evidence": "[1440px] 599px of nothing between the hero's last content (y 301) and the fold",
+      "fix": "Centre the content in the screen and grow the visual or the head (layout.md § 6); never fill it with copy"
+    },
+    {
+      "gate": "77",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "http://127.0.0.1:4399/about/",
+      "line": 1,
+      "evidence": "[1440px] 2 sections, hero and footer included",
+      "fix": "A landing strip, not a page: six to nine sections, five on a thin prompt (layout.md § 3)"
+    },
+    {
+      "gate": "77",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "http://127.0.0.1:4399/en/",
+      "line": 1,
+      "evidence": "[1440px] 2 sections, hero and footer included",
+      "fix": "A landing strip, not a page: six to nine sections, five on a thin prompt (layout.md § 3)"
+    },
+    {
+      "gate": "77",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "http://127.0.0.1:4399/projects/",
+      "line": 1,
+      "evidence": "[1440px] 2 sections, hero and footer included",
+      "fix": "A landing strip, not a page: six to nine sections, five on a thin prompt (layout.md § 3)"
+    },
+    {
+      "gate": "F19",
+      "grade": "WARN",
+      "tier": "finish",
+      "file": "http://127.0.0.1:4399/about/",
+      "line": 1,
+      "evidence": "[1440px] 4 font weights in running use (400, 500, 600, 700)",
+      "fix": "Three weights at most, display and body together, picked as extremes"
+    },
+    {
+      "gate": "F19",
+      "grade": "WARN",
+      "tier": "finish",
+      "file": "http://127.0.0.1:4399/en/",
+      "line": 1,
+      "evidence": "[1440px] 4 font weights in running use (400, 500, 600, 700)",
+      "fix": "Three weights at most, display and body together, picked as extremes"
+    },
+    {
+      "gate": "F19",
+      "grade": "WARN",
+      "tier": "finish",
+      "file": "http://127.0.0.1:4399/projects/",
+      "line": 1,
+      "evidence": "[1440px] 4 font weights in running use (400, 500, 600, 700)",
+      "fix": "Three weights at most, display and body together, picked as extremes"
+    },
+    {
+      "gate": "F20",
+      "grade": "WARN",
+      "tier": "finish",
+      "file": "http://127.0.0.1:4399/projects/",
+      "line": 1,
+      "evidence": "[1440px] div.project-grid leaves one item alone on its last row (3 + 1)",
+      "fix": "Change the count or the columns so the last row is not an orphan"
+    }
+  ]
+}

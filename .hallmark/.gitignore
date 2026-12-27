@@ -1,0 +1,8 @@
+shots/
+before/
+before.json
+before.txt
+compare.html
+# full static-tier reports exceed the 5k-token pre-commit guard; rerun sloplint to regenerate
+slop.json
+slop.txt
