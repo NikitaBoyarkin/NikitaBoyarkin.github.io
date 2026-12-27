@@ -40,12 +40,50 @@
 // old URLs redirect to /about/ from `astro.config.mjs`.
 import HeroShader from './HeroShader.astro';
 import HomeBento from './HomeBento.astro';
-import type { Locale } from '../lib/i18n';
+import { LOCALES, localePrefix, pick, type Locale } from '../lib/i18n';
+import { withBase } from '../lib/path';
+import { METRICS } from '../lib/metrics';
+import { formatNumber } from '../lib/format';
 
 interface Props {
   lang?: Locale;
 }
 const { lang = 'ru' } = Astro.props;
+
+const projectsHref = withBase(`${localePrefix(lang)}projects/`);
+const contactHref = withBase(`${localePrefix(lang)}contact/`);
+const t = {
+  name: 'Никита Бояркин',
+  role: pick(lang, {
+    ru: 'продуктовый аналитик · A/B и retention',
+    en: 'product analyst · A/B and retention',
+    fr: 'analyste produit · A/B et rétention',
+  }),
+  proposition: pick(lang, {
+    ru: 'Помогаю продуктовой команде принимать решения на данных: гипотеза → эксперимент → метрика → решение. Каждый кейс воспроизводим — с кодом, методом и честными ограничениями.',
+    en: 'I help product teams decide on data: hypothesis → experiment → metric → decision. Every case is reproducible — code, method and honest limitations included.',
+    fr: 'J’aide les équipes produit à décider sur les données : hypothèse → expérimentation → métrique → décision. Chaque cas est reproductible — code, méthode et limites assumées.',
+  }),
+  cases: pick(lang, {
+    ru: 'кейсов с открытым кодом',
+    en: 'cases with open code',
+    fr: 'cas au code ouvert',
+  }),
+  wedge: pick(lang, {
+    ru: 'эксперименты и retention',
+    en: 'experiments and retention',
+    fr: 'expérimentation et rétention',
+  }),
+  locales: pick(lang, {
+    ru: 'языка: RU · EN · FR',
+    en: 'languages: RU · EN · FR',
+    fr: 'langues : RU · EN · FR',
+  }),
+  viewCases: pick(lang, { ru: 'Смотреть кейсы', en: 'View cases', fr: 'Voir les cas' }),
+  write: pick(lang, { ru: 'Написать', en: 'Message me', fr: 'Écrire' }),
+};
+const casesCount = formatNumber(METRICS.portfolio.projects, undefined, lang);
+const localesCount = String(LOCALES.length);
 
 ---
 
@@ -53,12 +91,28 @@ const { lang = 'ru' } = Astro.props;
 <section class="newtab" data-nt>
   <HeroShader />
   <div class="nt-center">
-    {/* 2026-12-01: the GEO proposition strip (`.nt-lede`, 2026-11-29) is gone
-        on the owner's call. The property it protected — propositional text a
-        JS-less crawler can read, outside any `<nav>` and inside `<main>` — is
-        now carried by the bento's «Кто я» cell below, which
-        `homepage-gate.test.ts` pins in its place. */}
-    {/* The bento spans the full column inside this centred grid. */}
+    {/* Handshake first: name, role, proposition, three proof points, two
+        actions. The AJTBD bento follows below as the "how I work" argument. */}
+    <header class="nt-handshake">
+      <h1 class="nt-name" id="nt-name">{t.name}</h1>
+      <p class="nt-role">{t.role}</p>
+      <p class="nt-proposition">{t.proposition}</p>
+      <ul class="nt-proof" aria-label={pick(lang, { ru: 'Коротко', en: 'At a glance', fr: 'En bref' })}>
+        <li><b>{casesCount}</b><span>{t.cases}</span></li>
+        <li><b>A/B</b><span>{t.wedge}</span></li>
+        <li><b>{localesCount}</b><span>{t.locales}</span></li>
+      </ul>
+      <div class="nt-actions">
+        <a class="button" href={projectsHref}>{t.viewCases} <span aria-hidden="true">→</span></a>
+        <a
+          class="button button-secondary"
+          href={contactHref}
+          data-analytics="contact_page_click"
+          data-analytics-surface="home_handshake">{t.write}</a>
+      </div>
+    </header>
+
+    {/* The bento spans the bottom of the column inside this centred grid. */}
     <div class="nt-bento">
       <HomeBento lang={lang} />
     </div>
@@ -203,8 +257,90 @@ const { lang = 'ru' } = Astro.props;
   .nt-center {
     display: grid;
     justify-items: center;
-    gap: var(--space-3);
+    gap: var(--space-8);
     inline-size: 100%;
+    max-width: var(--content-max);
+    margin-inline: auto;
+  }
+
+  .nt-handshake {
+    inline-size: 100%;
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-8) var(--space-2);
+  }
+
+  .nt-name {
+    margin: 0;
+    font-size: var(--type-page-title);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--text-normal);
+  }
+
+  .nt-role {
+    margin: calc(var(--space-4) * -1) 0 0;
+    color: var(--text-accent);
+    font-size: 1.05rem;
+    line-height: 1.4;
+  }
+
+  .nt-proposition {
+    max-width: 62ch;
+    margin: 0;
+    color: var(--text-normal);
+    font-size: var(--text-body);
+    line-height: 1.55;
+  }
+
+  .nt-proof {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nt-proof li {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  .nt-proof b {
+    color: var(--text-accent-figure);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nt-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+
+  @media (max-width: 767px) {
+    .nt-center {
+      gap: var(--space-6);
+    }
+
+    .nt-handshake {
+      padding-top: var(--space-4);
+    }
+
+    .nt-proof {
+      gap: var(--space-2) var(--space-4);
+    }
+
+    .nt-actions .button {
+      min-height: 44px;
+    }
   }
 
   /* The bento is a full-width band, not a centred chip: it opts out of the

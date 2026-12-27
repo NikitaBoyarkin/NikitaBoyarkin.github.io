@@ -1,4 +1,19 @@
 // Shared SVG geometry helpers for the hand-built chart components.
+// Browser-safe on purpose: no node:*, no zod, no astro imports.
+import type { Locale } from './i18n';
+
+export interface LocalizedText {
+  ru: string;
+  en: string;
+  fr?: string;
+}
+
+/** The label in `lang`, falling back to EN when a chart has no French wording. */
+export function localizedText(value: LocalizedText, lang: Locale): string {
+  if (lang === 'ru') return value.ru;
+  if (lang === 'fr') return value.fr ?? value.en;
+  return value.en;
+}
 
 export function round(x: number): number {
   return Math.round(x * 100) / 100;

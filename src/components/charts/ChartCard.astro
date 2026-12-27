@@ -11,9 +11,9 @@
 // `<noscript>` hides the controls row, because an inert slider is worse than no
 // slider. With JS off the reader still gets the full chart, its `<title>`
 // tooltips and the complete data table.
-import { localizedText, type ChartObject } from '../../lib/charts';
+import type { ChartObject } from '../../lib/charts';
 import { buildChartSvg, rangeWindowMax } from '../../lib/chart-svg-build';
-import { fmt } from '../../lib/chart-svg';
+import { fmt, localizedText } from '../../lib/chart-svg';
 import { pick, type Locale } from '../../lib/i18n';
 import FigureText from '../FigureText.astro';
 import '../../styles/charts.css';

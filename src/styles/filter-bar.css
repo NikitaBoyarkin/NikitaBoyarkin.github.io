@@ -104,6 +104,14 @@
   .tag-select-input {
     font-size: 1rem;
   }
+
+  .tag-select {
+    min-height: 44px;
+  }
+
+  .random-post {
+    min-height: 44px;
+  }
 }
 
 /* Writing toolbar: the five category buttons became one native select in the

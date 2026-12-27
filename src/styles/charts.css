@@ -51,6 +51,12 @@
   fill: var(--text-normal);
   font-size: 12px;
 }
+/* Series chips above the chart already name every series; the in-SVG legend
+   would repeat the same labels twice. Keep it for the compact `viz` variant,
+   which has no controls. */
+.chart-card:not(.is-viz) .chart-svg .legend-series {
+  display: none;
+}
 .chart-svg .row-label {
   fill: var(--text-normal);
   font-size: 11px;

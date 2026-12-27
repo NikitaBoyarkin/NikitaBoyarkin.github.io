@@ -262,16 +262,14 @@ describe('homepage primary CTA (docs/cta-inventory.md)', () => {
   const gate = () => src('src/components/HomeNewTab.astro');
   const bar = () => src('src/layouts/Base.astro');
 
-  it('offers no CV download, in the hero or in the drawer', () => {
-    for (const [name, source] of [
-      ['HomeNewTab', gate()],
-      ['Base', bar()],
-    ] as const) {
-      // The PDF still sits in `public/cv/` on disk; nothing links it. A link here
-      // is what makes it an offer, so the link is what this asserts against.
-      expect(source, `${name} links the CV again`).not.toContain('cv/nikita-boyarkin.pdf');
-      expect(source, `${name} emits the retired CV event`).not.toContain('cv_download');
-    }
+  it('keeps the CV out of the hero; the footer carries the one download', () => {
+    // The critique put the CV back as a footer affordance; the hero stays
+    // focused on the two handshake actions, and no retired CV event returns.
+    expect(gate(), 'the hero links the CV again').not.toContain('cv/nikita-boyarkin.pdf');
+    expect(gate(), 'HomeNewTab emits the retired CV event').not.toContain('cv_download');
+    expect(bar(), 'Base emits the retired CV event').not.toContain('cv_download');
+    const foot = bar().slice(bar().indexOf('<footer'));
+    expect(foot, 'the footer lost the CV download').toContain('cv/nikita-boyarkin.pdf');
   });
 
   it('carries the Telegram action in the top bar, not in the body', () => {

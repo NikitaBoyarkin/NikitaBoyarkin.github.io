@@ -149,6 +149,14 @@ const t = pick(lang, {
     border-radius: var(--radius-sm);
   }
 
+  @media (max-width: 767px), (pointer: coarse) {
+    .project-demo-open {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+
   /* The hub is the secondary exit: muted at rest, so the board's own
      "open full screen" keeps the accent (60-30-10). */
   .project-demo-all {

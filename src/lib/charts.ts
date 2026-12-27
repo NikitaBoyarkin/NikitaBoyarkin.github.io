@@ -3,6 +3,8 @@ import type { Locale } from './i18n';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
+export { localizedText, type LocalizedText } from './chart-svg';
+
 // Contract for src/data/charts/<slug>.json — the payload subagents produce per
 // project page. Every chart card renders as: title → description (above the
 // SVG) → chart → conclusions (below). All text fields are bilingual {ru, en}.
@@ -24,7 +26,6 @@ const localized = z.object({
   en: z.string().min(1),
   fr: z.string().min(1).optional(),
 });
-export type LocalizedText = z.infer<typeof localized>;
 
 /**
  * French wording for the DATA labels inside a chart — the x-axis categories, the
@@ -229,13 +230,6 @@ export function chartForLocale(chart: ChartObject, lang: Locale): ChartObject {
     }));
   }
   return { ...chart, data: next } as ChartObject;
-}
-
-/** The label in `lang`, falling back to EN when a chart has no French wording. */
-export function localizedText(value: LocalizedText, lang: Locale): string {
-  if (lang === 'ru') return value.ru;
-  if (lang === 'fr') return value.fr ?? value.en;
-  return value.en;
 }
 
 const barData = z.object({

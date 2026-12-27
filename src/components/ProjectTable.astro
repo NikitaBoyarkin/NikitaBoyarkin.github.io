@@ -80,20 +80,20 @@ const i18n = {
                 {row.title}
               </a>
             </td>
-            <td>{row.track}</td>
+            <td data-label={i18n.track}>{row.track}</td>
             {/* A badge only where provenance is the exception; a synthetic case
                 gets no label, because labelling the default turns a marker into
                 noise (ProjectCard's `dataset` makes the same call). */}
-            <td>
+            <td data-label={i18n.data}>
               {row.dataset ? (
                 <span class="project-dataset-badge">{row.dataset}</span>
               ) : (
                 <span class="table-empty"><span aria-hidden="true">—</span><span class="visually-hidden">{i18n.synthetic}</span></span>
               )}
             </td>
-            <td class="cell-num">{row.published ?? <span class="table-empty"><span aria-hidden="true">—</span><span class="visually-hidden">{i18n.notApplicable}</span></span>}</td>
-            <td class="cell-num">{row.updated ?? <span class="table-empty"><span aria-hidden="true">—</span><span class="visually-hidden">{i18n.notApplicable}</span></span>}</td>
-            <td>
+            <td class="cell-num" data-label={i18n.published}>{row.published ?? <span class="table-empty"><span aria-hidden="true">—</span><span class="visually-hidden">{i18n.notApplicable}</span></span>}</td>
+            <td class="cell-num" data-label={i18n.updated}>{row.updated ?? <span class="table-empty"><span aria-hidden="true">—</span><span class="visually-hidden">{i18n.notApplicable}</span></span>}</td>
+            <td data-label={i18n.github}>
               {row.github && !row.isPrivate ? (
                 <a href={row.github} target="_blank" rel="noopener noreferrer" aria-label={`${i18n.github}: ${row.title}, ${i18n.newTab}`} data-analytics={`project_github_${row.slug}`}>
                   {i18n.github}
@@ -102,8 +102,8 @@ const i18n = {
                 <span class="table-empty"><span aria-hidden="true">—</span><span class="visually-hidden">{i18n.notApplicable}</span></span>
               )}
             </td>
-            <td class="cell-repo">{row.isPrivate ? i18n.privateRepo : i18n.publicRepo}</td>
-            <td class="cell-stack">{row.tools.length > 0 ? row.tools.join(' · ') : <span class="table-empty"><span aria-hidden="true">—</span><span class="visually-hidden">{i18n.notApplicable}</span></span>}</td>
+            <td class="cell-repo" data-label={i18n.repo}>{row.isPrivate ? i18n.privateRepo : i18n.publicRepo}</td>
+            <td class="cell-stack" data-label={i18n.stack}>{row.tools.length > 0 ? row.tools.join(' · ') : <span class="table-empty"><span aria-hidden="true">—</span><span class="visually-hidden">{i18n.notApplicable}</span></span>}</td>
           </tr>
         ))
       }
@@ -236,5 +236,92 @@ const i18n = {
 
   .table-empty {
     color: var(--text-muted);
+  }
+
+  /* Phones: an 8-column table in a 358px scroller shows two columns and tall
+     blank rows. Stack each row as a labelled card instead; all values stay
+     visible and the page still never scrolls sideways. */
+  @media (max-width: 640px) {
+    .project-table-scroll {
+      overflow: visible;
+      border: 0;
+      border-radius: 0;
+    }
+
+    .project-table-scroll > .project-table {
+      display: block;
+      min-width: 0;
+    }
+
+    .project-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .project-table tbody {
+      display: grid;
+      gap: var(--space-3);
+    }
+
+    .project-table tbody tr {
+      display: grid;
+      gap: var(--space-1);
+      padding: var(--space-4);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      background: var(--gradient-surface);
+    }
+
+    .project-table tbody tr:not(:last-child) {
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .project-table tbody td {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: 0;
+      border: 0;
+      text-align: end;
+      white-space: normal;
+      font-size: 0.85rem;
+    }
+
+    .project-table tbody td::before {
+      content: attr(data-label);
+      flex: none;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-align: start;
+    }
+
+    .project-table tbody td[data-label] {
+      min-width: 0;
+    }
+
+    .project-table tbody td.cell-title {
+      justify-content: flex-start;
+      text-align: start;
+      font-size: 1rem;
+      font-weight: 600;
+      padding-bottom: var(--space-2);
+      border-bottom: 1px solid var(--surface-secondary);
+    }
+
+    .project-table tbody td.cell-title::before {
+      display: none;
+    }
+
+    .project-table .cell-stack,
+    .project-table .cell-repo {
+      min-width: 0;
+    }
   }
 </style>

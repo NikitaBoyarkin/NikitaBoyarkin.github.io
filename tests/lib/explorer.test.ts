@@ -3,6 +3,7 @@ import {
   activeFilterCount,
   buildExplorerQuery,
   buildFacets,
+  contextualFacetCounts,
   DEFAULT_STATE,
   indexById,
   matchTopic,
@@ -184,6 +185,19 @@ describe("buildFacets", () => {
     expect(locale.values.find((v) => v.value === "en")!.label).toBe("English");
     expect(buildFacets(both, "en").find((f) => f.key === "locale")!.label).toBe("Language");
   });
+
+  it("narrows facet counts by the other active facets, not the whole index", () => {
+    const records = [
+      rec({ id: "p:a", kind: "project", locale: "ru", tags: ["retention"] }),
+      rec({ id: "post:b", kind: "post", locale: "ru", tags: ["retention"] }),
+    ];
+    const state = { ...DEFAULT_STATE, locales: ["ru" as const], kinds: ["project" as const] };
+    const counts = contextualFacetCounts(records, state, "ru");
+    expect(counts.kind.total).toBe(2);
+    expect(counts.kind.values).toEqual({ post: 1, project: 1 });
+    expect(counts.tag.total).toBe(1);
+    expect(counts.tag.values.retention).toBe(1);
+  });
 });
 
 describe("relationsOf", () => {
@@ -254,6 +268,12 @@ describe("helpers", () => {
     expect(activeFilterCount(state)).toBe(2);
     expect(toggleValue(state.tags, "sql")).toEqual([]);
     expect(toggleValue(state.tags, "dbt")).toEqual(["sql", "dbt"]);
+  });
+
+  it("treats the page locale as scope, not as a user-changed filter", () => {
+    const pageDefaults = { locales: ["ru" as const] };
+    expect(activeFilterCount({ ...DEFAULT_STATE, locales: ["ru"] }, pageDefaults)).toBe(0);
+    expect(activeFilterCount({ ...DEFAULT_STATE, locales: ["ru", "en"] }, pageDefaults)).toBe(1);
   });
 
   it("matches topics by tag first, then by content signal", () => {

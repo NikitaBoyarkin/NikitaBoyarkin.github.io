@@ -34,7 +34,13 @@ interface Props {
   groups: ExplorerSelectGroup[];
   /** Whole-index record count — the honest count for the «all» choice. */
   total: number;
+  /** Disclosure label for the secondary facets. */
+  moreLabel: string;
 }
+
+type FacetCountMap = Record<string, { total: number; values: Record<string, number> }>;
+
+const PRIMARY_KEYS = ['locale', 'kind', 'topic'];
 
 interface Snapshot {
   value: string;
@@ -81,11 +87,27 @@ function snapshotFor(group: ExplorerSelectGroup, active: string[], total: number
   };
 }
 
-function FacetSelect({ group, total }: { group: ExplorerSelectGroup; total: number }) {
+function FacetSelect({
+  group,
+  total,
+  counts,
+}: {
+  group: ExplorerSelectGroup;
+  total: number;
+  counts?: { total: number; values: Record<string, number> };
+}) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const liveTotal = counts?.total ?? total;
+  const liveGroup: ExplorerSelectGroup = {
+    ...group,
+    options: group.options.map((option) => ({
+      ...option,
+      count: counts ? (counts.values[option.value] ?? 0) : option.count,
+    })),
+  };
   const items: ExplorerSelectOption[] = [
-    { value: ALL, label: group.allLabel, count: total },
-    ...group.options,
+    { value: ALL, label: group.allLabel, count: liveTotal },
+    ...liveGroup.options,
   ];
   const [snap, setSnap] = useState<Snapshot>(() => snapshotFor(group, [], total));
 
@@ -96,14 +118,22 @@ function FacetSelect({ group, total }: { group: ExplorerSelectGroup; total: numb
     const chips = Array.from(
       panel.querySelectorAll<HTMLButtonElement>(`[data-xp-facet="${group.key}"]`),
     );
-    const sync = (): void => setSnap(snapshotFor(group, activeValues(chips), total));
+    const currentGroup: ExplorerSelectGroup = {
+      ...group,
+      options: group.options.map((option) => ({
+        ...option,
+        count: counts ? (counts.values[option.value] ?? 0) : option.count,
+      })),
+    };
+    const currentTotal = counts?.total ?? total;
+    const sync = (): void => setSnap(snapshotFor(currentGroup, activeValues(chips), currentTotal));
     sync();
     const observer = new MutationObserver(sync);
     for (const chip of chips) {
       observer.observe(chip, { attributes: true, attributeFilter: ['aria-pressed'] });
     }
     return () => observer.disconnect();
-  }, [group, total]);
+  }, [group, total, counts]);
 
   const choose = (next: string | null): void => {
     if (!next) return;
@@ -221,21 +251,54 @@ function FacetSelect({ group, total }: { group: ExplorerSelectGroup; total: numb
   );
 }
 
-export default function ExplorerSelects({ groups, total }: Props) {
+export default function ExplorerSelects({ groups, total, moreLabel }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
+  const [counts, setCounts] = useState<FacetCountMap>({});
 
   useEffect(() => {
     // The hand-off attribute belongs on the panel, not on the island's own
     // root: the CSS hides the panel's tag rows only once this figure.
     const panel = wrapRef.current?.closest<HTMLElement>('.xp-panel');
     if (panel) panel.dataset.xpSelectsReady = '';
+    const scope = wrapRef.current?.closest<HTMLElement>('#xp-root') ?? panel;
+    if (!scope) return;
+    const onCounts = (event: Event): void => {
+      setCounts((event as CustomEvent<FacetCountMap>).detail);
+    };
+    scope.addEventListener('xp-facet-counts', onCounts);
+    return () => scope.removeEventListener('xp-facet-counts', onCounts);
   }, []);
+
+  const primary = groups.filter((group) => PRIMARY_KEYS.includes(group.key));
+  const secondary = groups.filter((group) => !PRIMARY_KEYS.includes(group.key));
 
   return (
     <div className="xp-selects" ref={wrapRef}>
-      {groups.map((group) => (
-        <FacetSelect key={group.key} group={group} total={total} />
+      {primary.map((group) => (
+        <FacetSelect
+          key={group.key}
+          group={group}
+          total={counts[group.key]?.total ?? total}
+          counts={counts[group.key]}
+        />
       ))}
+      {secondary.length > 0 && (
+        <details className="xp-more">
+          <summary className="xp-more-summary">
+            {moreLabel} <span className="xp-more-count">{secondary.length}</span>
+          </summary>
+          <div className="xp-selects-more">
+            {secondary.map((group) => (
+              <FacetSelect
+                key={group.key}
+                group={group}
+                total={counts[group.key]?.total ?? total}
+                counts={counts[group.key]}
+              />
+            ))}
+          </div>
+        </details>
+      )}
     </div>
   );
 }

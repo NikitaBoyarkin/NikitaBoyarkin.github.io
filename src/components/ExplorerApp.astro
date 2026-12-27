@@ -26,6 +26,7 @@ import {
   activeFilterCount,
   buildFacets,
   indexById,
+  relationsOf,
   selectRecords,
   type ExplorerIndex,
   type ExplorerRecord,
@@ -72,6 +73,12 @@ const byLocale: Record<'ru' | 'en', Map<string, ExplorerRecord>> = {
   ru: indexById(index.records.filter((rec) => rec.locale === 'ru')),
   en: indexById(index.records.filter((rec) => rec.locale === 'en')),
 };
+// The no-JS shell ships the first record's relation block under its button,
+// the same way the island moves the block under whichever button is active.
+const firstRecord = ssrRows[0];
+const firstHasRelations = firstRecord
+  ? relationsOf(firstRecord, byLocale[firstRecord.locale]).length > 0
+  : false;
 // Facet labels follow the PAGE's locale. The endpoint ships one facet table
 // localized to `ru` (contract §2); rebuilding it here is the same pure function
 // on the same records, and it is what makes the EN page read in English.
@@ -111,15 +118,12 @@ const i18n = {
     fr: 'Sens du tri\u00A0: décroissant',
   }),
   reset: pick(lang, { ru: 'Сбросить ({n})', en: 'Reset ({n})', fr: 'Réinitialiser ({n})' }),
+  resetClean: pick(lang, { ru: 'Сбросить', en: 'Reset', fr: 'Réinitialiser' }),
+  more: pick(lang, { ru: 'Показать ещё', en: 'Show more', fr: 'Afficher plus' }),
   count: pick(lang, {
-    ru: 'показано {shown} из {total} · за {ms} мс',
-    en: 'showing {shown} of {total} · in {ms} ms',
-    fr: 'affichés {shown} sur {total} · en {ms} ms',
-  }),
-  capped: pick(lang, {
-    ru: 'Показано первые {cap} из {shown}',
-    en: 'Showing the first {cap} of {shown}',
-    fr: 'Affichage des {cap} premiers sur {shown}',
+    ru: 'показано {shown} из {matched} · за {ms} мс',
+    en: 'showing {shown} of {matched} · in {ms} ms',
+    fr: 'affichés {shown} sur {matched} · en {ms} ms',
   }),
   empty: pick(lang, {
     ru: 'Ничего не нашлось. Сбросьте часть фильтров или измените запрос.',
@@ -132,10 +136,19 @@ const i18n = {
     en: 'Explorer results',
     fr: 'Résultats de l’explorateur',
   }),
+  relationsLabel: pick(lang, { ru: 'Связи записи', en: 'Record connections', fr: 'Liens de la fiche' }),
+  relationsEmpty: pick(lang, {
+    ru: 'Наведите курсор или выберите запись, чтобы увидеть её связи.',
+    en: 'Hover or focus a record to see its connections.',
+    fr: 'Survolez ou sélectionnez une fiche pour voir ses liens.',
+  }),
 };
 
 const fill = (template: string, values: Record<string, string | number>): string =>
   template.replace(/\{(\w+)\}/g, (_match, key: string) => String(values[key] ?? ''));
+
+const resetCount = activeFilterCount(pageDefaults, pageDefaults);
+const resetLabel = resetCount ? fill(i18n.reset, { n: resetCount }) : i18n.resetClean;
 
 /** The metadata row under a result: bucket · topic · year · edges. */
 const metaLine = (rec: ExplorerRecord): string =>
@@ -158,77 +171,96 @@ const dirGlyph = pageDefaults.dir === 'asc' ? '↑' : '↓';
   data-xp-index-url={indexUrl}
   data-xp-defaults={JSON.stringify(defaults)}
   data-xp-i18n={JSON.stringify(i18n)}
+  data-xp-rel-empty={i18n.relationsEmpty}
 >
   <ExplorerFacets facets={facets} lang={lang} active={activeMap} total={index.records.length} />
 
-  <section aria-labelledby="xp-results-heading">
-    <h2 class="visually-hidden" id="xp-results-heading">{i18n.resultsLabel}</h2>
+  <div class="xp-results-layout">
+    <section aria-labelledby="xp-results-heading">
+      <h2 class="visually-hidden" id="xp-results-heading">{i18n.resultsLabel}</h2>
 
-    <div class="xp-toolbar">
-      <input
-        id="xp-query"
-        class="search-input"
-        type="search"
-        aria-label={i18n.queryLabel}
-        placeholder={i18n.placeholder}
-        autocomplete="off"
-        spellcheck="false"
-      />
-      <label class="visually-hidden" for="xp-sort">{i18n.sortLabel}</label>
-      <select id="xp-sort">
+      <div class="xp-toolbar">
+        <input
+          id="xp-query"
+          class="search-input"
+          type="search"
+          aria-label={i18n.queryLabel}
+          placeholder={i18n.placeholder}
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <label class="visually-hidden" for="xp-sort">{i18n.sortLabel}</label>
+        <select id="xp-sort">
+          {
+            EXPLORER_SORT_KEYS.map((key) => (
+              <option value={key} selected={key === pageDefaults.sort}>
+                {SORT_LABELS[key][lang]}
+              </option>
+            ))
+          }
+        </select>
+        <button
+          type="button"
+          id="xp-dir"
+          class="button button-secondary"
+          aria-label={pageDefaults.dir === 'asc' ? i18n.dirAsc : i18n.dirDesc}
+        >
+          {dirGlyph}
+        </button>
+        <button
+          type="button"
+          class="button button-secondary"
+          data-xp-reset
+          disabled={resetCount === 0}
+        >
+          <Icon name="reset" size={16} class="btn-icon" />
+          <span class="btn-label">{resetLabel}</span>
+        </button>
+        <p class="xp-count" id="xp-count" aria-live="polite">
+          {fill(i18n.count, { shown: ssrRows.length, matched: matched.length, ms: '0.0' })}
+        </p>
+      </div>
+
+      <p class="xp-empty" id="xp-empty" hidden={index.records.length > 0}>{i18n.empty}</p>
+
+      <ul class="xp-buttons" id="xp-list" aria-label={i18n.resultsLabel}>
         {
-          EXPLORER_SORT_KEYS.map((key) => (
-            <option value={key} selected={key === pageDefaults.sort}>
-              {SORT_LABELS[key][lang]}
-            </option>
+          ssrRows.map((rec, position) => (
+            <li
+              class:list={['xp-entry', { 'is-active': position === 0 }]}
+              data-xp-id={rec.id}
+              data-xp-key={`${rec.locale}:${rec.id}`}
+            >
+              {/* A real anchor per visible record — the no-JS route through the
+                  hub, and the row's own keyboard target. Rows carry a visible
+                  kind badge and metadata line so a 200-item result set is
+                  scannable without opening every record. */}
+              <a class="xp-button" href={rec.href} title={rec.desc || undefined}>
+                <span class="xp-button-title">{rec.title}</span>
+                <span class="xp-kind">{KIND_LABELS[rec.kind][lang]}</span>
+                <span class="xp-meta">{metaLine(rec)}</span>
+              </a>
+            </li>
           ))
         }
-      </select>
-      <button
-        type="button"
-        id="xp-dir"
-        class="button button-secondary"
-        aria-label={pageDefaults.dir === 'asc' ? i18n.dirAsc : i18n.dirDesc}
-      >
-        {dirGlyph}
+      </ul>
+
+      <button type="button" id="xp-more" class="button button-secondary xp-more-btn" hidden>
+        {i18n.more}
       </button>
-      <button type="button" class="button button-secondary" data-xp-reset>
-        <Icon name="reset" size={16} class="btn-icon" />
-        <span class="btn-label">{fill(i18n.reset, { n: activeFilterCount(pageDefaults) })}</span>
-      </button>
-      <p class="xp-count" id="xp-count" aria-live="polite">
-        {fill(i18n.count, { shown: matched.length, total: index.records.length, ms: '0.0' })}
-      </p>
-    </div>
+    </section>
 
-    <p class="xp-count" id="xp-cap" hidden></p>
-
-    <p class="xp-empty" id="xp-empty" hidden={index.records.length > 0}>{i18n.empty}</p>
-
-    <ul class="xp-list" id="xp-list" aria-label={i18n.resultsLabel}>
-      {
-        ssrRows.map((rec, position) => (
-          <li
-            class:list={['xp-item', { 'is-active': position === 0 }]}
-            data-xp-id={rec.id}
-            data-xp-key={`${rec.locale}:${rec.id}`}
-          >
-            {/* A real anchor per visible record — the no-JS route through the
-                hub, and the row's own keyboard target. It is `strong` inside
-                the anchor because the row's title IS the emphasised text, and
-                because the chip is the only thing that needs a class. */}
-            <a href={rec.href}>
-              <span class="xp-item-kind">{KIND_LABELS[rec.kind][lang]}</span>
-              <strong>{rec.title}</strong>
-              <p>{rec.desc}</p>
-            </a>
-            <div class="xp-item-meta">{metaLine(rec)}</div>
-            <ExplorerRelations record={rec} byId={byLocale[rec.locale]} lang={lang} hidden={position > 0} />
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+    <aside class="xp-side" aria-label={i18n.relationsLabel}>
+      <h2 class="visually-hidden">{i18n.relationsLabel}</h2>
+      <div class="xp-rel-panel" id="xp-rel-panel">
+        {firstRecord && firstHasRelations ? (
+          <ExplorerRelations record={firstRecord} byId={byLocale[firstRecord.locale]} lang={lang} />
+        ) : (
+          <p class="xp-rel-empty">{i18n.relationsEmpty}</p>
+        )}
+      </div>
+    </aside>
+  </div>
 </div>
 
 <script>
@@ -243,6 +275,7 @@ const dirGlyph = pageDefaults.dir === 'asc' ? '↑' : '↓';
     SORT_DIRECTION,
     activeFilterCount,
     buildExplorerQuery,
+    contextualFacetCounts,
     indexById,
     readExplorerState,
     relationsOf,
@@ -257,8 +290,8 @@ const dirGlyph = pageDefaults.dir === 'asc' ? '↑' : '↓';
   } from "../lib/explorer";
   import { track, whenAnalyticsReady } from "../lib/analytics";
 
-  /** Rows rendered per interaction before the readout says "first N". */
-  const RESULT_CAP = 200;
+  /** Rows rendered per page; "Show more" grows the window in steps. */
+  const RESULT_CAP = 50;
 
   function init(): void {
     const rootEl = document.getElementById("xp-root");
@@ -266,8 +299,9 @@ const dirGlyph = pageDefaults.dir === 'asc' ? '↑' : '↓';
     const root = rootEl;
     const listEl = document.getElementById("xp-list");
     const countEl = document.getElementById("xp-count");
-    const capEl = document.getElementById("xp-cap");
     const emptyEl = document.getElementById("xp-empty");
+    const moreEl = document.getElementById("xp-more") as HTMLButtonElement | null;
+    const relPanel = document.getElementById("xp-rel-panel");
     const inputEl = document.getElementById("xp-query") as HTMLInputElement | null;
     const selectEl = document.getElementById("xp-sort") as HTMLSelectElement | null;
     const dirEl = document.getElementById("xp-dir") as HTMLButtonElement | null;
@@ -283,6 +317,7 @@ const dirGlyph = pageDefaults.dir === 'asc' ? '↑' : '↓';
     const input = inputEl;
 
     const defaults: Partial<ExplorerState> = JSON.parse(root.dataset.xpDefaults || "{}");
+    const pageDefaults: ExplorerState = { ...DEFAULT_STATE, ...defaults };
     const t: Record<string, string> = JSON.parse(root.dataset.xpI18n || "{}");
     const indexUrl = root.dataset.xpIndexUrl || "";
     // FR must not be read as RU — its facet labels and its `<html lang>` differ.
@@ -293,6 +328,7 @@ const dirGlyph = pageDefaults.dir === 'asc' ? '↑' : '↓';
     const hoverCapable = window.matchMedia?.("(hover: hover)")?.matches ?? false;
 
     let state: ExplorerState = readState(location.search);
+    let limit = RESULT_CAP;
     let records: ExplorerRecord[] = [];
     // Per-locale id indexes — see the note in the frontmatter: ids are shared
     // between an entity's RU and EN twins, so one global index would resolve an
@@ -378,12 +414,28 @@ const dirGlyph = pageDefaults.dir === 'asc' ? '↑' : '↓';
       return box;
     }
 
+    /** Render one record's relation groups into the fixed side panel. The list
+     *  itself never changes height, so hover/focus cannot move the pointer to a
+     *  different record. */
+    function renderRelations(rec: ExplorerRecord | null): void {
+      if (!relPanel) return;
+      const node = rec ? relationsNode(rec) : null;
+      if (node) {
+        relPanel.replaceChildren(node);
+        return;
+      }
+      const empty = el("p", "xp-rel-empty");
+      empty.textContent = root.dataset.xpRelEmpty || "";
+      relPanel.replaceChildren(empty);
+    }
+
     function rowNode(rec: ExplorerRecord, rank: number): HTMLElement {
-      const li = el("li", "xp-item");
+      const li = el("li", "xp-entry");
       li.dataset.xpKey = keyOf(rec);
 
-      const anchor = document.createElement("a");
+      const anchor = el("a", "xp-button") as HTMLAnchorElement;
       anchor.href = rec.href;
+      if (rec.desc) anchor.title = rec.desc;
       anchor.addEventListener("click", (event) => {
         // The list is the search result page here, so a row click is the same
         // signal as `search_result_click` from the header box — same wait for
@@ -403,24 +455,16 @@ const dirGlyph = pageDefaults.dir === 'asc' ? '↑' : '↓';
           window.location.href = href;
         });
       });
-      const kind = el("span", "xp-item-kind");
-      kind.textContent = KIND_LABELS[rec.kind][lang];
-      const title = document.createElement("strong");
+      const title = el("span", "xp-button-title");
       title.textContent = rec.title;
-      const desc = document.createElement("p");
-      desc.textContent = rec.desc;
-      anchor.append(kind, title, desc);
+      const kind = el("span", "xp-kind");
+      kind.textContent = KIND_LABELS[rec.kind][lang];
+      const meta = el("span", "xp-meta");
+      meta.textContent = metaLine(rec);
+      anchor.append(title, kind, meta);
       li.appendChild(anchor);
 
-      const meta = el("div", "xp-item-meta");
-      meta.textContent = metaLine(rec);
-      li.appendChild(meta);
-
-      if (keyOf(rec) === activeKey) {
-        li.classList.add("is-active");
-        const rel = relationsNode(rec);
-        if (rel) li.appendChild(rel);
-      }
+      if (keyOf(rec) === activeKey) li.classList.add("is-active");
       return li;
     }
 
@@ -501,22 +545,37 @@ const dirGlyph = pageDefaults.dir === 'asc' ? '↑' : '↓';
         dirEl.setAttribute("aria-label", asc ? t.dirAsc || "" : t.dirDesc || "");
       }
       if (resetEl) {
+        const activeCount = activeFilterCount(state, pageDefaults);
+        resetEl.disabled = activeCount === 0;
         const label = resetEl.querySelector<HTMLElement>(".btn-label");
-        if (label) label.textContent = fill(t.reset || "Reset ({n})", { n: activeFilterCount(state) });
+        if (label) {
+          label.textContent = activeCount
+            ? fill(t.reset || "Reset ({n})", { n: activeCount })
+            : t.resetClean || "Reset";
+        }
       }
     }
 
-    function syncCount(matched: number, elapsed: number): void {
-      count.textContent = fill(t.count || "{shown}/{total}", {
-        shown: matched,
-        total: records.length,
+    function syncCount(matched: number, shown: number, elapsed: number): void {
+      count.textContent = fill(t.count || "{shown}/{matched}", {
+        shown,
+        matched,
         ms: elapsed.toFixed(1),
       });
-      if (capEl) {
-        const over = matched > RESULT_CAP;
-        capEl.hidden = !over;
-        if (over) capEl.textContent = fill(t.capped || "", { cap: RESULT_CAP, shown: matched });
+      if (moreEl) moreEl.hidden = shown >= matched;
+    }
+
+    function syncFacetCounts(): void {
+      if (!ready) return;
+      const counts = contextualFacetCounts(records, state, lang);
+      for (const btn of facetButtons) {
+        const key = btn.dataset.xpFacet as FacetKey | undefined;
+        const value = btn.dataset.xpValue;
+        if (!key || value === undefined) continue;
+        const countNode = btn.querySelector<HTMLElement>(".xp-facet-count");
+        if (countNode) countNode.textContent = String(counts[key]?.values[value] ?? 0);
       }
+      root.dispatchEvent(new CustomEvent("xp-facet-counts", { detail: counts }));
     }
 
     /** Returns the match count so callers that report analytics do not have to
@@ -530,8 +589,10 @@ const dirGlyph = pageDefaults.dir === 'asc' ? '↑' : '↓';
       const rows = selectRecords(records, state);
       const elapsed = performance.now() - started;
 
-      renderRows(rows.slice(0, RESULT_CAP));
-      syncCount(rows.length, elapsed);
+      const shown = rows.slice(0, limit);
+      renderRows(shown);
+      syncCount(rows.length, shown.length, elapsed);
+      syncFacetCounts();
       if (emptyEl) emptyEl.hidden = rows.length > 0;
       syncFacets();
       syncControls();
@@ -546,26 +607,26 @@ const dirGlyph = pageDefaults.dir === 'asc' ? '↑' : '↓';
       );
     }
 
-    /** The relational panel follows the active record: hovering or focusing a
-     *  row moves the block into it, so only one row is ever expanded (and only
-     *  that row wears the `is-active` border axis D defines). */
+    /** The fixed relation panel follows the active record without reflowing the
+     *  result list; only the active row wears the border axis D defines. */
     function setActive(key: string | null): void {
       if (key === activeKey) return;
       activeKey = key;
       if (!ready) return;
-      for (const block of list.querySelectorAll(".xp-rel")) block.remove();
-      for (const item of list.querySelectorAll(".xp-item")) item.classList.remove("is-active");
-      if (!key) return;
+      for (const item of list.querySelectorAll(".xp-entry")) item.classList.remove("is-active");
+      if (!key) {
+        renderRelations(null);
+        return;
+      }
       const row = list.querySelector<HTMLElement>(`[data-xp-key="${cssEscape(key)}"]`);
       const rec = rendered.get(key);
       if (!row || !rec) return;
       row.classList.add("is-active");
-      const rel = relationsNode(rec);
-      if (rel) row.appendChild(rel);
+      renderRelations(rec);
     }
 
     const firstRowKey = (): string | null =>
-      list.querySelector<HTMLElement>(".xp-item")?.dataset.xpKey ?? null;
+      list.querySelector<HTMLElement>(".xp-entry")?.dataset.xpKey ?? null;
 
     /** Fetch the index ONCE. A failed or empty payload leaves the build-time
      *  shell exactly as it shipped — an error must never blank the page. */
@@ -592,6 +653,7 @@ const dirGlyph = pageDefaults.dir === 'asc' ? '↑' : '↓';
 
     const readInput = (): void => {
       state = { ...state, q: input.value };
+      limit = RESULT_CAP;
       writeUrl();
       const matched = apply();
       const query = state.q.trim();
@@ -613,6 +675,7 @@ const dirGlyph = pageDefaults.dir === 'asc' ? '↑' : '↓';
         const value = btn.dataset.xpValue;
         if (!key || value === undefined) return;
         state = toggleFacet(key, value);
+        limit = RESULT_CAP;
         writeUrl();
         const matched = apply();
         track("filter_applied", {
@@ -645,6 +708,7 @@ const dirGlyph = pageDefaults.dir === 'asc' ? '↑' : '↓';
         // Switching key adopts that key's natural direction (SORT_DIRECTION),
         // so "По названию" never lands on Z→A by surprise.
         state = { ...state, sort: key, dir: SORT_DIRECTION[key] };
+        limit = RESULT_CAP;
         writeUrl();
         apply();
       });
@@ -653,6 +717,7 @@ const dirGlyph = pageDefaults.dir === 'asc' ? '↑' : '↓';
     if (dirEl) {
       dirEl.addEventListener("click", () => {
         state = { ...state, dir: state.dir === "asc" ? "desc" : "asc" };
+        limit = RESULT_CAP;
         writeUrl();
         apply();
       });
@@ -661,18 +726,26 @@ const dirGlyph = pageDefaults.dir === 'asc' ? '↑' : '↓';
     if (resetEl) {
       resetEl.addEventListener("click", () => {
         state = { ...DEFAULT_STATE, ...defaults };
+        limit = RESULT_CAP;
         writeUrl();
         apply();
       });
     }
 
+    if (moreEl) {
+      moreEl.addEventListener("click", () => {
+        limit += RESULT_CAP;
+        apply();
+      });
+    }
+
     list.addEventListener("focusin", (event) => {
-      const row = (event.target as HTMLElement | null)?.closest<HTMLElement>(".xp-item");
+      const row = (event.target as HTMLElement | null)?.closest<HTMLElement>(".xp-entry");
       if (row?.dataset.xpKey) setActive(row.dataset.xpKey);
     });
     if (hoverCapable) {
       list.addEventListener("mouseover", (event) => {
-        const row = (event.target as HTMLElement | null)?.closest<HTMLElement>(".xp-item");
+        const row = (event.target as HTMLElement | null)?.closest<HTMLElement>(".xp-entry");
         if (row?.dataset.xpKey) setActive(row.dataset.xpKey);
       });
     }
@@ -682,7 +755,7 @@ const dirGlyph = pageDefaults.dir === 'asc' ? '↑' : '↓';
     list.addEventListener("keydown", (event) => {
       if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
       const target = event.target as HTMLElement | null;
-      const anchors = Array.from(list.querySelectorAll<HTMLAnchorElement>(".xp-item > a"));
+      const anchors = Array.from(list.querySelectorAll<HTMLAnchorElement>(".xp-entry > .xp-button"));
       if (!target || target.tagName !== "A") return;
       const index = anchors.indexOf(target as HTMLAnchorElement);
       if (index < 0) return;
@@ -693,6 +766,7 @@ const dirGlyph = pageDefaults.dir === 'asc' ? '↑' : '↓';
 
     window.addEventListener("popstate", () => {
       state = readState(location.search);
+      limit = RESULT_CAP;
       syncFacets();
       syncControls();
       apply();
@@ -733,11 +807,10 @@ const dirGlyph = pageDefaults.dir === 'asc' ? '↑' : '↓';
 <style is:global>
   /* Layout only, and globally emitted on purpose: the island's rows are built
      with `createElement`, so a scoped rule would style the build-time shell and
-     miss every client row. The `xp-*` surface and ink already live in
-     `global.css` (axis D) and are deliberately NOT repainted here — everything
-     below is structure for elements that sheet cannot know about (the row's
-     anchor and description), or geometry for the two controls the contract does
-     not name. Every colour is a token from `global.css`. */
+     miss every client row. The `xp-*` surfaces, pill buttons and relation
+     blocks already live in `global.css` (axis D) and are deliberately NOT
+     repainted here — everything below is geometry for the two toolbar controls
+     the contract does not name. Every colour is a token from `global.css`. */
 
   /* The query owns the free space in the toolbar; the sort controls size to
      their own labels so the count readout keeps its trailing edge. */
@@ -765,32 +838,5 @@ const dirGlyph = pageDefaults.dir === 'asc' ? '↑' : '↓';
   #xp-dir {
     inline-size: 2.75rem;
     padding-inline: 0;
-  }
-
-  /* The row's card surface is `.xp-item` (axis D); the ONE anchor inside it is
-     the link, so the row can also hold the relational panel without nesting
-     anchors. The UA underline has to go here — `.xp-item` cannot reach it. */
-  .xp-item > a {
-    display: block;
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .xp-item > a:focus-visible {
-    outline: 2px solid var(--text-accent);
-    outline-offset: 2px;
-  }
-
-  /* Chip / title on one line, description under them. The margin is why the
-     build-time markup and the island's `createElement` rows carry no stray
-     whitespace text node between the two. */
-  .xp-item > a > .xp-item-kind {
-    margin-inline-end: var(--space-2);
-  }
-
-  .xp-item > a > p {
-    margin: var(--space-1) 0 0;
-    color: var(--text-normal);
-    font-size: var(--text-body);
   }
 </style>

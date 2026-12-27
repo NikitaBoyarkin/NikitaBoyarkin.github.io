@@ -18,7 +18,7 @@ const DIST = resolve(__dirname, '../../dist');
 const PUBLIC = resolve(__dirname, '../../public');
 const SITE = 'https://nikitaboyarkin.github.io';
 const SHARED = ['/repo-audit/', '/games/'];
-const ASSET_PATH = /^\/(?:rss\.xml|robots\.txt|llms\.txt|search-index\.json|explorer-index\.json|graph(?:-en|-fr)?\.json|demos\/nav\.json|assets\/|images\/|icons\/|fonts\/|_astro\/|pagefind\/|diagrams\/|certificates\/|demos\/(?!$)|favicon\.svg|apple-touch-icon\.png|r\/|api\/|repo-audit\/|games\/)/;
+const ASSET_PATH = /^\/(?:rss\.xml|robots\.txt|llms\.txt|search-index\.json|explorer-index\.json|graph(?:-en|-fr)?\.json|demos\/nav\.json|assets\/|images\/|icons\/|fonts\/|_astro\/|pagefind\/|diagrams\/|certificates\/|cv\/|demos\/(?!$)|favicon\.svg|apple-touch-icon\.png|r\/|api\/|repo-audit\/|games\/)/;
 
 function walk(dir: string, fn: (rel: string, full: string) => void, prefix = ''): void {
   for (const name of readdirSync(dir)) {

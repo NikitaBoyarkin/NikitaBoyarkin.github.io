@@ -195,9 +195,30 @@
     text-overflow: ellipsis;
   }
 
-  @media (max-width: 600px) {
+  @media (max-width: 640px) {
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .catalog-item {
+      max-width: none;
+    }
+
     .catalog-button {
-      font-size: 0.8rem;
+      inline-size: 100%;
+      block-size: auto;
+      min-block-size: 2.75rem;
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-lg);
+      font-size: 0.875rem;
+    }
+
+    .catalog-button-title {
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+      line-height: 1.35;
     }
   }
 

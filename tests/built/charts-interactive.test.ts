@@ -25,6 +25,21 @@ const read = (p: string): string | null => {
   return existsSync(file) ? readFileSync(file, 'utf8') : null;
 };
 
+describe('chart client bundle', () => {
+  it('ships without node:fs, zod or a process reference that breaks in the browser', () => {
+    const html = read('/projects/cohort/index.html') ?? '';
+    if (!html) throw new Error('dist/projects/cohort/index.html missing — run `bun run build` first');
+    const match = html.match(/src="(\/_astro\/ChartCard[^"]+\.js)"/);
+    expect(match, 'the ChartCard client script is missing from the built page').not.toBeNull();
+    const file = resolve(DIST, `.${match![1]}`);
+    expect(existsSync(file), `chunk missing: ${match![1]}`).toBe(true);
+    const js = readFileSync(file, 'utf8');
+    expect(js).not.toMatch(/\bprocess\.[A-Za-z_]/);
+    expect(js).not.toMatch(/node:(?:fs|path)/);
+    expect(js).not.toMatch(/astro\/zod/);
+  });
+});
+
 describe.each(PAGES)('interactive charts (%s)', (path) => {
   const html = read(path) ?? '';
 

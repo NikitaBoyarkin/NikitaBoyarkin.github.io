@@ -614,17 +614,73 @@ export function buildExplorerQuery(state: ExplorerState): string {
   return query.length > 0 ? `?${query}` : "";
 }
 
-/** Count of active facet selections — the «Сбросить (N)» affordance. */
-export function activeFilterCount(state: ExplorerState): number {
-  return (
-    state.locales.length +
-    state.kinds.length +
-    state.groups.length +
-    state.topics.length +
-    state.tags.length +
-    state.tools.length +
-    state.years.length
-  );
+/** Count of facets that differ from the page defaults — the «Сбросить (N)»
+ *  affordance. The page locale is scope, not a user filter, so the default
+ *  RU/EN view counts as zero active filters. */
+export function activeFilterCount(
+  state: ExplorerState,
+  defaults: Partial<ExplorerState> = DEFAULT_STATE,
+): number {
+  const differs = <T>(a: readonly T[], b: readonly T[] = []): boolean =>
+    a.length !== b.length || a.some((item) => !b.includes(item)) || b.some((item) => !a.includes(item));
+  return [
+    differs(state.locales, defaults.locales),
+    differs(state.kinds, defaults.kinds),
+    differs(state.groups, defaults.groups),
+    differs(state.topics, defaults.topics),
+    differs(state.tags, defaults.tags),
+    differs(state.tools, defaults.tools),
+    differs(state.years, defaults.years),
+    state.q.trim() !== (defaults.q ?? ""),
+  ].filter(Boolean).length;
+}
+
+export interface ExplorerFacetCounts {
+  /** Records matching every other active facet + query, before this facet. */
+  total: number;
+  values: Record<string, number>;
+}
+
+/** Clear one facet so its own options stay visible while the others narrow. */
+function clearFacet(state: ExplorerState, key: FacetKey): ExplorerState {
+  switch (key) {
+    case "locale":
+      return { ...state, locales: [] };
+    case "kind":
+      return { ...state, kinds: [] };
+    case "group":
+      return { ...state, groups: [] };
+    case "topic":
+      return { ...state, topics: [] };
+    case "tag":
+      return { ...state, tags: [] };
+    case "tool":
+      return { ...state, tools: [] };
+    case "year":
+      return { ...state, years: [] };
+  }
+}
+
+/**
+ * Facet counts under the current filter state: every facet is counted over the
+ * records that match all OTHER active facets + the query, so selecting a value
+ * never leaves a stale global number beside a narrower result list.
+ */
+export function contextualFacetCounts(
+  records: readonly ExplorerRecord[],
+  state: ExplorerState,
+  lang: Locale,
+): Record<FacetKey, ExplorerFacetCounts> {
+  const out = {} as Record<FacetKey, ExplorerFacetCounts>;
+  for (const key of FACET_KEYS) {
+    const relaxed = clearFacet(state, key);
+    const subset = records.filter((rec) => matchesFilters(rec, relaxed));
+    const facet = buildFacets(subset, lang).find((f) => f.key === key);
+    const values: Record<string, number> = {};
+    for (const value of facet?.values ?? []) values[value.value] = value.count;
+    out[key] = { total: subset.length, values };
+  }
+  return out;
 }
 
 export function toggleValue<T>(list: readonly T[], value: T): T[] {

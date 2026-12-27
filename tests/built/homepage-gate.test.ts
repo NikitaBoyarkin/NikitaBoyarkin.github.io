@@ -26,9 +26,9 @@ import { SECTIONS } from '../../src/lib/sections';
 const DIST = resolve(__dirname, '../../dist');
 
 const PAGES = [
-  { file: 'index.html', lang: 'ru', h1: 'Продуктовый аналитик' },
-  { file: 'en/index.html', lang: 'en', h1: 'Product Analyst' },
-  { file: 'fr/index.html', lang: 'fr', h1: 'Analyste produit' },
+  { file: 'index.html', lang: 'ru', h1: 'Никита Бояркин' },
+  { file: 'en/index.html', lang: 'en', h1: 'Никита Бояркин' },
+  { file: 'fr/index.html', lang: 'fr', h1: 'Никита Бояркин' },
 ] as const;
 
 const html = new Map<string, string>();
@@ -151,48 +151,36 @@ describe('homepage new tab (built HTML)', () => {
       expect(d, `${lang}: a persona card is back`).not.toContain('nt-persona');
     });
 
-    it(`${file}: carries one proposition in <main>, outside the nav landmark`, () => {
-      // Added 2026-11-29 with the GEO strip. `/` had been cut back three times
-      // (04.11, 08.11, 28.11 — history in HomeNewTab.astro) and by 2026-11-28
-      // was 3 357 characters of text, ~92% navigation chrome: no proposition a
-      // JS-less crawler could read. This pins the property that makes the
-      // proposition worth having — OUTSIDE any `<nav>` landmark (extraction
-      // drops nav text as boilerplate), INSIDE `<main>` — plus identity and a
-      // receipt.
-      //
-      // 2026-12-01: the strip itself (`.nt-lede`) left on the owner's call; the
-      // AJTBD bento's «Кто я» cell carries the same answer, so this retargets
-      // onto it rather than dropping the guard. The figure check is gone with
-      // the strip — `METRICS` still binds the numbers through
-      // `tests/lib/metrics.test.ts`, and the bento reads them from the same
-      // single source.
-      //
-      // 2026-12-25: the RPG board left `/`; the proposition check no longer
-      // names `data-rpg-map` and instead proves the bento sits outside every
-      // `<nav>` block on the page.
+    it(`${file}: carries one handshake proposition in <main>, outside the nav landmark`, () => {
+      // The handshake sits BEFORE the AJTBD bento: visible name, role,
+      // proposition, proof points and two actions — all inside <main> and
+      // outside every <nav> block.
       const d = doc();
+      const handshake = d.indexOf('class="nt-handshake"');
       const bento = d.indexOf('class="home-bento"');
-      expect(bento, `${lang}: the proposition bento is gone`).toBeGreaterThan(-1);
+      expect(handshake, `${lang}: the handshake block is gone`).toBeGreaterThan(-1);
+      expect(bento, `${lang}: the AJTBD bento is gone`).toBeGreaterThan(handshake);
 
-      const navAt = d.lastIndexOf('<nav', bento);
+      const navAt = d.lastIndexOf('<nav', handshake);
       expect(
-        navAt > -1 && d.indexOf('</nav>', navAt) > bento,
-        `${lang}: proposition inside nav`,
+        navAt > -1 && d.indexOf('</nav>', navAt) > handshake,
+        `${lang}: handshake inside nav`,
       ).toBe(false);
       const mainAt = d.indexOf('id="main"');
       expect(
-        bento > mainAt && bento < d.indexOf('</main>', mainAt),
-        `${lang}: proposition outside main`,
+        handshake > mainAt && handshake < d.indexOf('</main>', mainAt),
+        `${lang}: handshake outside main`,
       ).toBe(true);
 
-      const block = d.slice(bento, d.indexOf('</section>', bento));
-      expect(block, `${lang}: proposition lost the identity`).toContain(
-        lang === 'en' ? 'Nikita Boyarkin — product analyst'
-          : lang === 'fr' ? 'Nikita Boyarkin — analyste produit'
-          : 'Никита Бояркин — продуктовый аналитик',
+      const block = d.slice(handshake, bento);
+      expect(block, `${lang}: handshake lost the identity`).toContain('Никита Бояркин');
+      expect(block, `${lang}: handshake lost its proposition`).toContain('nt-proposition');
+      expect(block, `${lang}: handshake lost its proof points`).toContain('class="nt-proof"');
+      expect(block, `${lang}: handshake lost the cases action`).toContain(
+        `href="${lang === 'ru' ? '/projects/' : `/${lang}/projects/`}"`,
       );
-      expect(block, `${lang}: proposition has no receipt`).toContain(
-        `href="${lang === 'ru' ? '/about/' : `/${lang}/about/`}"`,
+      expect(block, `${lang}: handshake lost the contact action`).toContain(
+        `href="${lang === 'ru' ? '/contact/' : `/${lang}/contact/`}"`,
       );
     });
 
@@ -233,20 +221,15 @@ describe('homepage new tab (built HTML)', () => {
       );
     });
 
-    it(`${file}: the heading, the clock and the search all live in the top bar`, () => {
+    it(`${file}: the handshake owns the <h1>; the clock and search live in the top bar`, () => {
       const d = doc();
       const barAt = d.indexOf('<header class="nav-mobile"');
       const barEnd = d.indexOf('</header>', barAt);
       expect(barAt, `${lang}: no top bar`).toBeGreaterThan(-1);
       expect(barEnd, `${lang}: the top bar is not closed`).toBeGreaterThan(barAt);
 
-      // The identity left the body on the owner's call (2026-11-28): «убери из
-      // body Никита Бояркин / Продуктовый аналитик / Telegram». The `<h1>` moved
-      // into the bar (visually hidden, so the page still has one), the clock and
-      // the search with it. Ids stay, so the analytics series and
-      // `search-quality.test.ts` keep working; the position moved.
       const bar = d.slice(barAt, barEnd);
-      expect(bar, `${lang}: no <h1> in the bar`).toContain('<h1');
+      expect(bar, `${lang}: the h1 is still in the bar`).not.toContain('<h1');
       expect(bar, `${lang}: the clock left the bar`).toContain('id="nt-clock"');
       expect(bar, `${lang}: the search field left the bar`).toContain('id="nt-input"');
       expect(bar, `${lang}: the portrait left the bar`).toContain('class="nav-portrait"');
@@ -255,13 +238,12 @@ describe('homepage new tab (built HTML)', () => {
       // event names keep their `_footer` suffix, so the PostHog series continues.
       expect(bar, `${lang}: the social chips came back to the bar`).not.toContain('class="nav-chips"');
 
-      // …and the body keeps none of them: a second heading, field or CTA below
-      // the bar is the duplication this asserts against.
       const body = d.slice(barEnd);
       expect(body, `${lang}: the hero clock is back`).not.toContain('id="nt-clock"');
       expect(body, `${lang}: the hero search is back`).not.toContain('id="nt-input"');
-      expect(body, `${lang}: the hero Telegram CTA is back`).not.toContain('telegram_hero');
-      expect(body, `${lang}: a second <h1> is back in the body`).not.toContain('<h1');
+      expect(body, `${lang}: the retired hero Telegram event is back`).not.toContain('telegram_hero');
+      expect(body, `${lang}: the handshake lost its single <h1>`).toContain('<h1');
+      expect((body.match(/<h1/g) ?? []).length, `${lang}: more than one <h1> in the body`).toBe(1);
 
       // The footer carries the five outbound chips, one row with the contact
       // button. The drawer's phone copy lives inside <nav id="site-nav"> —

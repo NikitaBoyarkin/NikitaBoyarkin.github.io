@@ -295,6 +295,31 @@ button.blog-card-tag:hover {
   text-overflow: ellipsis;
 }
 
+/* Phones: a pill truncated mid-word carries no information. Keep the 44px pill
+   on desktop; below 640px turn the same buttons into full-width wrapping rows. */
+@media (max-width: 640px) {
+  .post-buttons {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .post-button {
+    display: flex;
+    inline-size: 100%;
+    block-size: auto;
+    min-block-size: 2.75rem;
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius-lg);
+  }
+
+  .post-button-title {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.35;
+  }
+}
+
 /* Page intro paragraphs with inline links — links must be accent, not UA blue. */
 .page-intro a {
   color: var(--text-accent);

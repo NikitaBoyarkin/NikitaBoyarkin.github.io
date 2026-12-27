@@ -472,6 +472,19 @@ h4 {
   font-size: var(--type-page-title);
 }
 
+/* Shared page-title skin, usable on every index without importing blog.css.
+   The size lives only in the h1 registry above. */
+.page-title {
+  margin: 0 0 var(--space-5);
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--text-normal);
+  max-width: 20ch;
+  text-wrap: balance;
+}
+
 /* Baseline link colour.
  *
  * DESIGN.md: "The accent is semantic, not decorative: use it for links". Some
@@ -861,7 +874,7 @@ body.nav-open .nav-scrim {
    but a 32px circle is below the 44×44 touch floor and the chips sit in a row,
    so a thumb lands on the neighbour. Coarse pointers only: a mouse does not
    need the padding, and the bar would grow ~12px taller on desktop for nothing. */
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 767px) {
   #theme-toggle {
     width: 44px;
     height: 44px;
@@ -872,10 +885,22 @@ body.nav-open .nav-scrim {
     min-width: 44px;
     min-height: 44px;
   }
+  .nav-chip {
+    min-width: 44px;
+    min-height: 44px;
+  }
   /* The 44px targets make the bar taller than its 65px token, and everything
      pinned below it reads that token. Keep the two in step. */
   :root {
     --nav-mobile-h: calc(77px + env(safe-area-inset-top));
+  }
+}
+
+@media (max-width: 767px) {
+  .project-meta-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
 }
 
@@ -2292,7 +2317,7 @@ footer p {
   border-radius: 4px;
   background: none;
   font-family: var(--font-sans);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -3982,6 +4007,34 @@ textarea::placeholder {
   gap: var(--space-2) var(--space-3);
 }
 
+/* Phones: pills truncate their only label. Keep desktop pills; at <=640px a
+   project button becomes a full-width wrapping row with the badge underneath. */
+@media (max-width: 640px) {
+  .project-grid[data-project-buttons] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project.project-button {
+    inline-size: 100%;
+    block-size: auto;
+    min-block-size: 2.75rem;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius-lg);
+  }
+
+  .project-button-title {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.35;
+  }
+}
+
 /* Demo hub buttons (`DemoButton.astro`): the same compact pill recipe as the
    catalogue's project buttons. One line, title only, ellipsized when a single
    title runs wider than the page. */
@@ -4091,6 +4144,28 @@ textarea::placeholder {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+  .term-buttons {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .term-button {
+    inline-size: 100%;
+    block-size: auto;
+    min-block-size: 2.75rem;
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius-lg);
+  }
+
+  .term-button-title {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.35;
+  }
 }
 
 @media (min-width: 1140px) {
@@ -4585,6 +4660,95 @@ html.bleed .breadcrumbs {
   display: none;
 }
 
+.xp-more {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+
+.xp-more-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 2.75rem;
+  padding: 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.xp-more-summary::marker {
+  color: var(--text-muted);
+}
+
+.xp-more-summary:focus-visible {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.xp-more-count {
+  padding: 0 0.45rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.xp-selects-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-3);
+  padding-top: var(--space-2);
+}
+
+/* Results + relation panel: at wide widths the panel takes its own column so
+   changing the active record never reflows the list under the pointer. */
+.xp-results-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+  min-width: 0;
+}
+
+.xp-side {
+  min-width: 0;
+}
+
+.xp-rel-panel {
+  padding: var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--background-secondary);
+}
+
+.xp-rel-panel .xp-rel {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.xp-rel-empty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+@media (min-width: 1000px) {
+  .xp-results-layout {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+  }
+
+  .xp-side {
+    position: sticky;
+    top: calc(var(--nav-mobile-h) + var(--space-4));
+  }
+}
+
 .xp-select {
   flex: 0 1 auto;
   min-width: 0;
@@ -4824,71 +4988,96 @@ html.bleed .breadcrumbs {
   margin-inline-start: auto;
 }
 
-.xp-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+/* Explorer results are compact rows, not the catalogue pill cloud: title plus a
+   visible kind badge and a metadata line. The description stays reachable as
+   the tooltip; the active row's connections live in the fixed side panel. */
+.xp-buttons {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* One result row — the site's card language: gradient surface, hairline,
-   large corner. Hover lifts with translateY + the token shadow (never
-   scale/opacity alone). */
-.xp-item {
-  position: relative;
-  display: block;
-  padding: var(--space-4);
-  color: var(--text-normal);
-  text-decoration: none;
-  background: var(--gradient-surface);
+.xp-entry {
+  min-inline-size: 0;
+}
+
+.xp-button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.15rem var(--space-3);
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  transition:
-    transform 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+  border-radius: var(--radius-md);
+  background: var(--gradient-surface);
+  color: var(--text-normal);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.xp-item:hover {
-  transform: translateY(-3px);
-  border-color: color-mix(in srgb, var(--text-accent) 30%, transparent);
-  box-shadow: 0 12px 28px var(--shadow-color);
+.xp-button:hover {
+  border-color: var(--border-active);
+  box-shadow: 0 6px 16px var(--shadow-color);
 }
 
-.xp-item.is-active {
+.xp-button:focus-visible {
+  border-color: var(--border-active);
+  outline: 2px solid var(--text-accent);
+  outline-offset: 2px;
+}
+
+.xp-entry.is-active .xp-button {
   border-color: var(--text-accent);
 }
 
-/* Kind chip — accent-tinted pill with accent text (the site's badge recipe). */
-.xp-item-kind {
-  display: inline-block;
-  padding: 0.12rem 0.5rem;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--text-accent);
-  background: color-mix(in srgb, var(--text-accent) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--text-accent) 22%, transparent);
+.xp-button-title {
+  grid-column: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xp-kind {
+  grid-column: 2;
+  justify-self: end;
+  padding: 0.05rem var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--text-accent) 30%, transparent);
   border-radius: var(--radius-full);
+  color: var(--text-accent);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
-.xp-item-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
-  margin-top: var(--space-2);
-  font-size: 0.78rem;
+.xp-meta {
+  grid-column: 1 / -1;
   color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1.4;
 }
 
-/* Relations block inside a row. */
+.xp-more-btn {
+  margin-top: var(--space-4);
+}
+
+.xp-more-btn[hidden] {
+  display: none;
+}
+
+/* Relations block (side panel). */
 .xp-rel {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: var(--space-3);
   margin-top: var(--space-3);
   padding-top: var(--space-3);
@@ -4897,8 +5086,9 @@ html.bleed .breadcrumbs {
 
 .xp-rel-group {
   display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
   min-width: 0;
 }
 
@@ -4917,24 +5107,62 @@ html.bleed .breadcrumbs {
   border-radius: var(--radius-lg);
 }
 
-/* Narrow screens: the filter buttons stay on one horizontally scrollable
-   row instead of growing into a tall stack above the results. */
-@media (max-width: 999px) {
+/* Narrow screens: facets wrap in a two-column grid instead of hiding behind
+   a horizontal scroller with clipped labels. */
+@media (max-width: 640px) {
   .xp-selects {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: var(--space-1);
-    scrollbar-width: thin;
+    flex-wrap: wrap;
+    overflow: visible;
+    align-items: stretch;
   }
 
   .xp-select {
-    flex: 0 0 auto;
+    flex: 1 1 calc(50% - var(--space-3));
+    min-inline-size: min(12rem, 100%);
+  }
+
+  .xp-select-trigger {
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+  }
+
+  .xp-more {
+    flex-basis: 100%;
+  }
+
+  .xp-selects-more {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .xp-selects-more .xp-select {
+    flex: none;
+    min-inline-size: 0;
+  }
+
+  .xp-button-title {
+    white-space: normal;
+    text-overflow: clip;
+  }
+
+  .xp-button {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .xp-kind {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .xp-meta {
+    grid-column: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .xp-item,
-  .xp-item:hover {
+  .xp-button,
+  .xp-button:hover,
+  .xp-button:focus-visible {
     transform: none;
     transition: none;
   }

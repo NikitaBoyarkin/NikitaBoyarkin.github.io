@@ -3,28 +3,72 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Explorer («Обозреватель») — every facet in the left rail is a Base UI Select
-// button instead of a stack of tag rows. The island drives the hidden
-// server-rendered facet rows; this binds the wiring that keeps that true.
+// Explorer («Обозреватель») — results render as scannable rows with a visible
+// kind badge and metadata line, not a 200-pill word cloud. The active record's
+// relation block lives in a fixed side panel, so hover/focus cannot reflow the
+// list under the pointer. The first screen exposes three primary facets and
+// hides the rest behind «Ещё фильтры». Keep this file in step with the SSR
+// island and its CSS: a regression here is a silent UX failure first.
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf8');
 
+const APP = read('src/components/ExplorerApp.astro');
 const FACETS = read('src/components/ExplorerFacets.astro');
 const SELECTS = read('src/components/ExplorerSelects.tsx');
 const CSS = read('src/styles/global.css');
+const LIB = read('src/lib/explorer.ts');
 
-// Every facet in the left rail (язык, тип, раздел, тема, тег, инструмент, год)
-// stopped being stacks of tag rows: with JS each is one Base UI Select button
-// that drives the same hidden facet rows (the explorer island still owns
-// filtering, URL state and analytics). The rows stay in the server HTML for
-// no-JS and only disappear once the island marks the panel ready, so a failed
-// hydration never leaves the panel empty.
+describe('explorer — results as rows', () => {
+  it('renders each result with title, visible kind badge and metadata', () => {
+    expect(APP).toContain('class="xp-buttons"');
+    expect(APP).toContain('class="xp-button"');
+    expect(APP).toContain('class="xp-button-title"');
+    expect(APP).toContain('class="xp-kind"');
+    expect(APP).toContain('class="xp-meta"');
+    expect(APP).toContain('title={rec.desc || undefined}');
+    expect(APP).not.toContain('xp-rel-entry');
+    expect(APP).not.toContain('appendRelation');
+    expect(APP).toContain('class="xp-rel-panel"');
+  });
+
+  it('mirrors the same row markup in the client island', () => {
+    expect(APP).toContain('el("li", "xp-entry")');
+    expect(APP).toContain('el("a", "xp-button")');
+    expect(APP).toContain('el("span", "xp-button-title")');
+    expect(APP).toContain('el("span", "xp-kind")');
+    expect(APP).toContain('el("span", "xp-meta")');
+    expect(APP).toContain('anchor.title = rec.desc');
+    expect(APP).toContain('closest<HTMLElement>(".xp-entry")');
+    expect(APP).toContain('querySelectorAll<HTMLAnchorElement>(".xp-entry > .xp-button")');
+  });
+
+  it('styles the rows globally and keeps the relation panel out of the list', () => {
+    expect(CSS).toMatch(/\.xp-buttons \{[\s\S]*?display: grid;/);
+    expect(CSS).toMatch(/\.xp-button \{[\s\S]*?min-block-size: 2\.75rem;/);
+    expect(CSS).toMatch(/\.xp-button-title \{[\s\S]*?text-overflow: ellipsis;/);
+    expect(CSS).toMatch(/\.xp-kind \{[\s\S]*?color: var\(--text-accent\);/);
+    expect(CSS).toMatch(/\.xp-meta \{[\s\S]*?color: var\(--text-muted\);/);
+    expect(CSS).toContain('.xp-results-layout');
+    expect(CSS).toContain('.xp-rel-panel');
+    expect(CSS).not.toContain('.xp-rel-entry');
+  });
+
+  it('caps the rendered rows and exposes one matched/shown readout plus Show more', () => {
+    expect(APP).toContain('const RESULT_CAP = 50;');
+    expect(APP).toContain('id="xp-more"');
+    expect(APP).toContain('limit += RESULT_CAP');
+    expect(APP).toContain('syncCount(rows.length, shown.length, elapsed)');
+    expect(APP).toContain('showing {shown} of {matched}');
+    expect(APP).not.toContain('id="xp-cap"');
+  });
+});
+
 describe('explorer — facets as select buttons', () => {
   it('mounts the select island alongside the server-rendered facet rows', () => {
     expect(FACETS).toContain("import ExplorerSelects from './ExplorerSelects.tsx'");
     expect(FACETS).toContain('data-xp-facet-group={facet.key}');
-    expect(FACETS).toContain('<ExplorerSelects groups={selectGroups} total={total} client:load />');
+    expect(FACETS).toContain('moreLabel={moreLabel}');
     expect(FACETS).toContain('const selectGroups = facets.map');
     for (const label of ['Все разделы', 'Все темы', 'Все теги', 'Все инструменты', 'Все годы']) {
       expect(FACETS).toContain(label);
@@ -41,6 +85,15 @@ describe('explorer — facets as select buttons', () => {
     expect(SELECTS).toContain('FacetKey');
   });
 
+  it('shows three primary facets and discloses the rest behind More filters', () => {
+    expect(SELECTS).toContain("const PRIMARY_KEYS = ['locale', 'kind', 'topic'];");
+    expect(SELECTS).toContain('xp-more');
+    expect(SELECTS).toContain('xp-selects-more');
+    expect(SELECTS).toContain('moreLabel');
+    expect(CSS).toMatch(/\.xp-more-summary \{[\s\S]*?min-block-size: 2\.75rem;/);
+    expect(CSS).toMatch(/\.xp-selects-more \{[\s\S]*?flex-wrap: wrap;/);
+  });
+
   it('hides the tag stack only after the island is ready', () => {
     expect(CSS).toMatch(
       /\.xp-panel\[data-xp-selects-ready\] \.xp-facets \{\s*display: none;\s*\}/,
@@ -52,9 +105,24 @@ describe('explorer — facets as select buttons', () => {
     expect(CSS).toMatch(/\.xp-facets \{\s*display: flex;/);
   });
 
-  it('lays the facet selects out as one horizontal bar above the results', () => {
+  it('lays the facet selects out as one wrapping bar above the results', () => {
     expect(CSS).toMatch(/\.xp-selects \{[\s\S]*?flex-direction: row;[\s\S]*?flex-wrap: wrap;/);
     expect(CSS).not.toMatch(/grid-template-columns: 260px minmax\(0, 1fr\)/);
-    expect(CSS).not.toMatch(/\.xp-panel \{[\s\S]*?position: sticky;/);
+    expect(CSS).not.toMatch(/\.xp-panel \{[^}]*position: sticky;/);
+  });
+
+  it('counts facet options under the other active filters, not globally', () => {
+    expect(LIB).toContain('export function contextualFacetCounts');
+    expect(LIB).toContain('function clearFacet');
+    expect(APP).toContain('contextualFacetCounts');
+    expect(APP).toContain('xp-facet-counts');
+    expect(SELECTS).toContain("scope.addEventListener('xp-facet-counts'");
+  });
+
+  it('does not count the page locale as an active filter on first load', () => {
+    expect(LIB).toContain('activeFilterCount(');
+    expect(LIB).toContain('state.q.trim() !== (defaults.q ?? "")');
+    expect(APP).toContain('activeFilterCount(pageDefaults, pageDefaults)');
+    expect(APP).toContain('resetEl.disabled = activeCount === 0');
   });
 });

@@ -27,6 +27,7 @@ interface Props {
 const { facets, lang = 'ru', active = {}, total } = Astro.props;
 const isActive = (key: FacetKey, value: string): boolean => (active[key] ?? []).includes(value);
 const panelLabel = pick(lang, { ru: 'Фильтры', en: 'Filters', fr: 'Filtres' });
+const moreLabel = pick(lang, { ru: 'Ещё фильтры', en: 'More filters', fr: 'Plus de filtres' });
 const emptyLabel = pick(lang, {
   ru: 'Фильтры пока недоступны.',
   en: 'No facets available yet.',
@@ -61,7 +62,7 @@ const selectGroups = facets.map((facet) => ({
   {
     facets.length === 0 && <p class="xp-facet-title">{emptyLabel}</p>
   }
-  {selectGroups.length > 0 && <ExplorerSelects groups={selectGroups} total={total} client:load />}
+  {selectGroups.length > 0 && <ExplorerSelects groups={selectGroups} total={total} moreLabel={moreLabel} client:load />}
   <div class="xp-facets">
     {
       facets.map((facet) => (

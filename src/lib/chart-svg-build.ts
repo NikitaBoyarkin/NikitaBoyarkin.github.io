@@ -11,8 +11,20 @@
 // carries `data-i`/`data-s`/`data-v` so the controller reads values from the
 // DOM instead of a duplicated JSON payload; `<title>` stays, so with JS off
 // this is still the whole chart.
-import { localizedText, type ChartObject } from './charts';
-import { area, axisTicks, ticksFor, linearScale, fmt, round, el, text, escText, palette } from './chart-svg';
+import type { ChartObject } from './charts';
+import {
+  area,
+  axisTicks,
+  ticksFor,
+  linearScale,
+  fmt,
+  round,
+  el,
+  text,
+  escText,
+  palette,
+  localizedText,
+} from './chart-svg';
 
 import type { Locale } from './i18n';
 
@@ -81,7 +93,7 @@ function legendBarLine(ml: number, series: { name: string }[], marker: 'rect' | 
       return el('g', { transform: `translate(${ml + j * 140}, 12)`, 'data-legend': j }, glyph + tx);
     })
     .join('');
-  return el('g', { class: 'legend' }, items);
+  return el('g', { class: 'legend legend-series' }, items);
 }
 
 function axisCaptions(
@@ -93,11 +105,13 @@ function axisCaptions(
   const yLabel = chart.yLabel?.[lang];
   let out = '';
   if (xLabel) out += text({ x: a.ml + a.pw / 2, y: a.h - 6, 'text-anchor': 'middle', class: 'axis-caption' }, xLabel);
-  if (yLabel)
+  if (yLabel) {
+    const mid = Math.round(a.h / 2);
     out += text(
-      { x: 10, y: a.ml + 10, class: 'axis-caption', transform: `rotate(-90 10 ${a.ml + 10})` },
+      { x: 10, y: mid, class: 'axis-caption', 'text-anchor': 'middle', transform: `rotate(-90 10 ${mid})` },
       yLabel,
     );
+  }
   return out;
 }
 
