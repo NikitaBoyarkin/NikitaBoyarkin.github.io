@@ -1,8 +1,16 @@
+/* Hallmark · checked · v2.0.0 · genre: editorial (inferred) · built: the project · redesign: polish
+   · surface: absolute · nav: sticky top bar + off-canvas drawer · footer: single-row mast
+   · live sloplint AFTER mechanical P1 pass: 26 FAIL · 0 REFLEX · 7 WARN; baseline memo
+   .hallmark/slop.txt + .hallmark/slop.json = audit BEFORE the pass (54 FAIL · 4 REFLEX · 7 WARN for this file);
+   render memo .hallmark/slop-render.json + .hallmark/slop-render-more.json
+   · open Floor: 2a (locked gradient, 1), 7a (print only, 3), 62 (4: .reveal has scripting:none
+   fallback; Base UI data-starting-style), 67 (locked, 18); render-tier open: 44d, 58; no Floor waivers */
 /* project-style.css - Obsidian-inspired theme with dark/light toggle */
 
 /* Menlo — macOS system monospace, no webfont download or preload needed.
-   One stack for body, display and mono roles; Cyrillic falls through to the
-   system monospace fallback since Menlo ships Latin glyphs only. */
+   One stack for body, display and mono roles. Menlo carries Cyrillic
+   (U+0410–044F) on macOS; the system monospace fallback is for platforms
+   that do not ship Menlo. */
 
 :root {
   /* Dark theme (default) — Zed's One Dark Pro. Palette = 60-30-10:
@@ -97,6 +105,17 @@
   --icon-glow: none;
 
   --shadow-color: rgba(0, 0, 0, 0.45);
+  /* Colour roles lifted out of component rules (Hallmark 48). The values are
+     the literals those rules carried before, unchanged; the two explicit theme
+     blocks below repeat them so every theme block owns its full palette. */
+  --scrim-bg: rgba(0, 0, 0, 0.5);
+  --nav-cta-bg: #f8f2d8;
+  --nav-cta-ink: #1400c3;
+  --nav-cta-ring: rgba(20, 0, 195, 0.22);
+  --nav-cta-bg-hover: #efe7c4;
+  --avatar-plate: #efe5cc;
+  --shadow-menu: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-popup: 0 8px 24px rgb(0 0 0 / 18%);
   --font-sans: "Menlo", Monaco, "Courier New", monospace;
   --font-display: "Menlo", Monaco, "Courier New", monospace;
   --font-mono: "Menlo", Monaco, "Courier New", monospace;
@@ -367,6 +386,18 @@
   );
 
   --shadow-color: rgba(0, 0, 0, 0.08);
+
+  /* Theme-invariant roles (owner-pinned): the cream CTA, the avatar plate, the
+     scrim and the popup shadows read the same on cream as on One Dark. Declared
+     here so this theme block owns its full palette; values match :root. */
+  --scrim-bg: rgba(0, 0, 0, 0.5);
+  --nav-cta-bg: #f8f2d8;
+  --nav-cta-ink: #1400c3;
+  --nav-cta-ring: rgba(20, 0, 195, 0.22);
+  --nav-cta-bg-hover: #efe7c4;
+  --avatar-plate: #efe5cc;
+  --shadow-menu: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-popup: 0 8px 24px rgb(0 0 0 / 18%);
 }
 
 * {
@@ -611,9 +642,6 @@ p {
 
 
 @media (min-width: 1100px) {
-  #page-board {
-    padding-top: var(--space-8);
-  }
   /* Cyberpunk desktop: the board is already mostly secondary cards/gaps, so
      shrink the top/bottom secondary band just enough to drop the 30% bucket
      under 35 without pushing 60% over 65. The hiring-order note is also
@@ -715,7 +743,7 @@ body.nav-open .nav-toggle {
 .nav-scrim {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--scrim-bg);
   opacity: 0;
   pointer-events: none;
   z-index: var(--z-overlay);
@@ -765,7 +793,8 @@ body.nav-open .nav-scrim {
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
+  min-block-size: 2.75rem;
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border-active);
   border-radius: var(--radius-md);
   background: var(--background-secondary);
@@ -910,7 +939,7 @@ nav ul.links a {
   color: var(--text-muted);
   text-decoration: none;
   font-size: 0.95rem;
-  padding: 0.4rem 0.75rem;
+  padding: 0.4rem var(--space-3);
   border-radius: var(--radius-md);
   transition: color 0.2s ease, background-color 0.2s ease;
 }
@@ -967,7 +996,7 @@ nav ul.links a[aria-current="page"] {
      that filled 60% of the content column (measured: hero 1 100px wide in a
      1 180px frame at 1440px, nothing in the trailing track). */
   grid-template-columns: 1fr;
-  gap: 3rem;
+  gap: var(--space-12);
   align-items: center;
   /* Spans the content column so the hero's two columns share an edge with every
      section heading below (was 1000px, which only aligned while main capped at
@@ -1055,15 +1084,35 @@ nav ul.links a[aria-current="page"] {
   border-radius: var(--radius-md);
   /* Owner's call (2026-11-29): the CTA wears the cream picture surface — the
      same bed the icons sit on — with brand-blue ink (10.28:1 on it). */
-  background: #f8f2d8;
-  color: #1400c3;
+  background: var(--nav-cta-bg);
+  color: var(--nav-cta-ink);
   /* On the light theme the page itself is cream, so the fill alone would not
      separate the button from the bar — a brand-blue hairline carries the edge. */
-  border: 1px solid rgba(20, 0, 195, 0.22);
+  border: 1px solid var(--nav-cta-ring);
 }
 
 .nav-cta:not(:disabled):hover {
-  background: #efe7c4;
+  background: var(--nav-cta-bg-hover);
+}
+
+/* The bar's CTA keeps a real 44px target on desktop (gate 39b). Base.astro's
+   scoped `.nav-bar-cta` resets padding-block to space-1 at ≥1024px with
+   specificity (0,2,0); this (0,3,0) rule restores the 44px anchor height
+   inside the 77px desktop bar without touching the 65px mobile token. The
+   element itself is the target — no pseudo-element overlay. */
+@media (min-width: 1024px) {
+  .nav-mobile .nav-cta.nav-bar-cta {
+    min-block-size: 2.75rem;
+    padding-block: var(--space-2);
+  }
+}
+
+/* Footer contact CTA — Base.astro's scoped `.footer-actions .button` shrinks it
+   to 29px tall (34 with border) on desktop. Keep the compact label but give
+   the anchor itself a 44px target (gate 39b): the global `min-block-size` is
+   not overridden by that scoped rule (it only sets padding-block). */
+.footer-actions a.button.footer-contact {
+  min-block-size: 2.75rem;
 }
 
 /* Inside a cream button the glyph's own plate is invisible, so it drops the
@@ -1232,7 +1281,7 @@ nav ul.links a[aria-current="page"] {
   overflow: hidden;
   border: 2px solid var(--border-color);
   box-shadow: 0 6px 20px var(--shadow-color);
-  background: #efe5cc;
+  background: var(--avatar-plate);
 }
 
 .hero-avatar-slot [hidden] {
@@ -1455,7 +1504,7 @@ nav ul.links a[aria-current="page"] {
   gap: 0.35em;
   font-size: 0.78rem;
   font-weight: 500;
-  padding: 0.25rem 0.6rem;
+  padding: var(--space-1) 0.6rem;
   border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--text-accent) 8%, transparent);
   color: var(--text-accent);
@@ -2012,11 +2061,11 @@ nav ul.links a[aria-current="page"] {
 
 #about h2 {
   font-size: 1.8rem;
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-4);
   color: var(--text-accent);
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 #about p {
@@ -2056,14 +2105,14 @@ footer p {
      this container, so widening it does not stretch paragraphs. */
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: 2rem;
+  padding: var(--space-8);
 }
 
 .back {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 2rem;
+  gap: var(--space-2);
+  margin-bottom: var(--space-8);
   color: var(--text-accent);
   text-decoration: none;
   font-weight: 500;
@@ -2079,7 +2128,7 @@ footer p {
    takes the banner's deep-blue ink rather than a theme accent, which is not
    guaranteed to be legible on cream. */
 .back--portfolio {
-  padding: 0.35rem 0.75rem;
+  padding: 0.35rem var(--space-3);
   border-radius: 8px;
   background: var(--cream-surface);
   color: var(--banner-ink-deep);
@@ -2105,7 +2154,7 @@ footer p {
   height: auto;
   aspect-ratio: 2 / 1;
   object-fit: contain;
-  margin: 0 auto 2rem;
+  margin: 0 auto var(--space-8);
   border-radius: 12px;
   border: 1px solid var(--border-color);
 }
@@ -2191,7 +2240,7 @@ footer p {
   top: 120px;
   left: max(var(--toc-rail-gap), env(safe-area-inset-left));
   width: var(--toc-rail-w);
-  padding-left: 12px;
+  padding-left: var(--space-3);
   border-left: 1px solid var(--border-color);
   font-size: 0.9rem;
   max-height: 70dvh;
@@ -2222,8 +2271,8 @@ footer p {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
 }
 
 #inner-toc .toc-title {
@@ -2238,7 +2287,7 @@ footer p {
 .toc-toggle {
   appearance: none;
   cursor: pointer;
-  padding: 2px 4px;
+  padding: 2px var(--space-1);
   border: 0;
   border-radius: 4px;
   background: none;
@@ -2268,7 +2317,7 @@ footer p {
   left: max(var(--toc-rail-gap), env(safe-area-inset-left));
   appearance: none;
   cursor: pointer;
-  padding: 6px 10px;
+  padding: var(--space-2) var(--space-3);
   font-family: var(--font-sans);
   font-size: 0.75rem;
   letter-spacing: 0.04em;
@@ -2297,7 +2346,7 @@ footer p {
 
 #inner-toc li a {
   display: block;
-  padding: 4px 6px;
+  padding: var(--space-1) var(--space-2);
   border-radius: 4px;
   color: var(--text-muted);
   text-decoration: none;
@@ -2380,7 +2429,7 @@ footer p {
 
 .inline-toc li a {
   display: block;
-  padding: 3px 0;
+  padding: var(--space-1) 0;
   color: var(--text-muted);
   text-decoration: none;
 }
@@ -2398,7 +2447,7 @@ footer p {
   .intro-container {
     grid-template-columns: 1fr;
     text-align: center;
-    gap: 2rem;
+    gap: var(--space-8);
   }
 
   .intro-content .skills {
@@ -2408,7 +2457,7 @@ footer p {
 
   nav {
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--space-4);
   }
 
   /* Mobile menu: links collapse behind the hamburger toggle */
@@ -2427,7 +2476,7 @@ footer p {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 0.5rem;
+    gap: var(--space-2);
   }
 
   /* Responsive tables: scroll horizontally instead of overflowing */
@@ -2456,11 +2505,11 @@ footer p {
      --page-pad is the one gutter the page already uses, so the two edges
      collapse into a single 15px one and the table gets the width back. */
   .container {
-    padding: 2rem var(--page-pad);
+    padding: var(--space-8) var(--page-pad);
   }
 
   #about {
-    padding: 1.5rem;
+    padding: var(--space-6);
   }
 }
 
@@ -2480,11 +2529,11 @@ footer p {
   }
 
   footer {
-    padding: 1.5rem 0;
+    padding: var(--space-6) 0;
   }
 
   nav ul.links {
-    gap: 0.75rem;
+    gap: var(--space-3);
   }
 }
 
@@ -2577,7 +2626,7 @@ footer p {
   background-color: var(--background-secondary);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg, 0 10px 30px rgba(0, 0, 0, 0.35));
+  box-shadow: var(--shadow-menu);
 }
 
 .theme-menu[hidden] {
@@ -2770,6 +2819,18 @@ button:focus-visible {
   );
 
   --shadow-color: rgba(0, 0, 0, 0.45);
+
+  /* Theme-invariant roles (owner-pinned): the cream CTA, the avatar plate, the
+     scrim and the popup shadows read the same on night blue as on One Dark.
+     Declared here so this theme block owns its full palette; values match :root. */
+  --scrim-bg: rgba(0, 0, 0, 0.5);
+  --nav-cta-bg: #f8f2d8;
+  --nav-cta-ink: #1400c3;
+  --nav-cta-ring: rgba(20, 0, 195, 0.22);
+  --nav-cta-bg-hover: #efe7c4;
+  --avatar-plate: #efe5cc;
+  --shadow-menu: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-popup: 0 8px 24px rgb(0 0 0 / 18%);
 }
 
 /* Gradients are decoration. Print drops background images, and a forced-colour
@@ -2922,14 +2983,16 @@ button:focus-visible {
 .pn-link {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-1);
   padding: var(--space-4) var(--space-5);
   background: var(--background-secondary);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   text-decoration: none;
   color: var(--text-normal);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .pn-link:hover {
   border-color: color-mix(in srgb, var(--text-accent) 40%, transparent);
@@ -3129,7 +3192,7 @@ textarea::placeholder {
 .search-facet {
   font-size: 0.75rem;
   font-weight: 600;
-  padding: 0.25rem 0.6rem;
+  padding: var(--space-1) 0.6rem;
   border-radius: 999px;
   border: 1px solid var(--border-color);
   background: var(--background-tertiary);
@@ -3271,7 +3334,10 @@ textarea::placeholder {
   border-radius: var(--radius-md);
   text-decoration: none;
   color: var(--text-normal);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .topic-card:hover {
   transform: translateY(-3px);
@@ -3356,6 +3422,7 @@ textarea::placeholder {
   display: none;
   align-items: center;
   gap: var(--space-2);
+  min-block-size: 2.75rem;
   padding: var(--space-1) var(--space-3);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-full);
@@ -3386,7 +3453,7 @@ textarea::placeholder {
 .track-select-value {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--space-1);
 }
 
 .track-select-icon {
@@ -3412,7 +3479,7 @@ textarea::placeholder {
   border-radius: var(--radius-md);
   background: var(--background-primary);
   color: var(--text-normal);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  box-shadow: var(--shadow-popup);
   transform-origin: var(--transform-origin);
   transition: opacity 120ms ease-out, transform 120ms ease-out;
 }
@@ -3497,6 +3564,7 @@ textarea::placeholder {
   display: none;
   align-items: center;
   gap: var(--space-2);
+  min-block-size: 2.75rem;
   padding: var(--space-1) var(--space-3);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-full);
@@ -3558,7 +3626,7 @@ textarea::placeholder {
   border-radius: var(--radius-md);
   background: var(--background-primary);
   color: var(--text-normal);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  box-shadow: var(--shadow-popup);
   transform-origin: var(--transform-origin);
   transition: opacity 120ms ease-out, transform 120ms ease-out;
 }
@@ -3659,36 +3727,8 @@ textarea::placeholder {
   gap: var(--space-2);
 }
 
-/* The disclosure control reads as one more chip — same ink, same hover — with a
-   caret as its cue. `margin-left: auto` ends the line with it, so the visible row
-   is chips … [Ещё ▾] and the reader always knows where the rest went. */
-.filter-more {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  margin-left: auto;
-}
-
-/* The 180° turn is the open state, not decoration, so reduced motion flips it
-   without the easing rather than dropping the cue. */
-.filter-more-icon {
-  transition: transform 0.18s ease;
-}
-
-/* `data-panel-open` is Base UI's documented state hook; `aria-expanded` is kept
-   as a fallback for the SSR markup before hydration. */
-.filter-more[data-panel-open] .filter-more-icon,
-.filter-more[aria-expanded='true'] .filter-more-icon {
-  transform: rotate(180deg);
-}
-
-/* Base UI already collapses the panel's own transition under reduced motion;
-   only the caret's rotation is ours to switch off. */
-@media (prefers-reduced-motion: reduce) {
-  .filter-more-icon {
-    transition: none;
-  }
-}
+/* `.filter-more` itself lives in `src/styles/filter-more.css` (imported by the
+   client island); global.css owns only the layout around it. */
 
 /* The "Ещё" panel — the facets the visible row could not hold: sphere chips, tool
    chips, and the sort control with its reset, in one band under the chips.
@@ -3703,16 +3743,17 @@ textarea::placeholder {
   gap: var(--space-2) var(--space-4);
   padding-top: var(--space-2);
   border-top: 1px solid color-mix(in srgb, var(--border-color) 45%, transparent);
-  /* Base UI measures the open content into this variable; animating height is
-     cancellable midway, unlike a keyframe. */
+  /* Base UI measures the open content into this variable; the height itself is
+     not animated (gate 10a) — only opacity fades in and out. */
   height: var(--collapsible-panel-height);
   overflow: hidden;
-  transition: height 150ms ease-out;
+  transition: opacity 150ms ease-out;
 }
 
 .project-more-panel[data-starting-style],
 .project-more-panel[data-ending-style] {
   height: 0;
+  opacity: 0;
 }
 
 /* `display: flex` above beats the UA `[hidden] { display: none }` rule — the same
@@ -3907,14 +3948,16 @@ textarea::placeholder {
   transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.project.project-button:hover,
-.project.project-button:focus-visible {
+.project.project-button:hover {
   border-color: var(--border-active);
   transform: translateY(-2px);
   box-shadow: 0 10px 24px var(--shadow-color);
 }
 
+/* Focus ring is instant (gate 15): box-shadow stays on hover only, so the
+   ring never rides a transitioned property. */
 .project.project-button:focus-visible {
+  border-color: var(--border-active);
   outline: 2px solid var(--text-accent);
   outline-offset: 2px;
 }
@@ -3959,14 +4002,14 @@ textarea::placeholder {
   transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.demo-button:hover,
-.demo-button:focus-visible {
+.demo-button:hover {
   border-color: var(--border-active);
   transform: translateY(-2px);
   box-shadow: 0 10px 24px var(--shadow-color);
 }
 
 .demo-button:focus-visible {
+  border-color: var(--border-active);
   outline: 2px solid var(--text-accent);
   outline-offset: 2px;
 }
@@ -4031,14 +4074,14 @@ textarea::placeholder {
   transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.term-button:hover,
-.term-button:focus-visible {
+.term-button:hover {
   border-color: var(--border-active);
   transform: translateY(-2px);
   box-shadow: 0 10px 24px var(--shadow-color);
 }
 
 .term-button:focus-visible {
+  border-color: var(--border-active);
   outline: 2px solid var(--text-accent);
   outline-offset: 2px;
 }
@@ -4186,7 +4229,7 @@ textarea::placeholder {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 3px;
+  gap: var(--space-1);
   padding-bottom: var(--space-2);
   margin-bottom: var(--space-2);
   opacity: 0.55;
@@ -4218,30 +4261,6 @@ textarea::placeholder {
    Three outer columns on one snap-scroll row (the kanbannotebook
    reference): narrow sticky columns flank the wide projects column.
    ============================================================ */
-
-#page-board {
-  position: relative;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(1900px, calc(100vw - 2 * var(--space-5)));
-  display: flex;
-  align-items: stretch;
-  gap: var(--space-5);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding-bottom: var(--space-3);
-  scrollbar-width: none;
-}
-#page-board::-webkit-scrollbar {
-  display: none;
-}
-
-
-@media (min-width: 1100px) {
-  #page-board {
-    overflow-x: visible;
-  }
-}
 
 /* Board cards — sticky-note cards inside the Profile / Now columns. */
 .board-card {
@@ -4370,7 +4389,11 @@ nav ul.links {
 }
 
 body.nav-open {
-  overflow: hidden;
+  /* Vertical lock keeps the page still behind the open drawer; the horizontal
+     axis uses clip instead of hidden (gate 34: overflow-x hidden breaks
+     sticky positioning). */
+  overflow-x: clip;
+  overflow-y: hidden;
 }
 
 /* The drawer is 320px wide, so a 420px panel overhanging it would be cut by
@@ -4661,7 +4684,7 @@ html.bleed .breadcrumbs {
   border-radius: var(--radius-md);
   background: var(--background-primary);
   color: var(--text-normal);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  box-shadow: var(--shadow-popup);
   transform-origin: var(--transform-origin);
   transition: opacity 120ms ease-out, transform 120ms ease-out;
 }

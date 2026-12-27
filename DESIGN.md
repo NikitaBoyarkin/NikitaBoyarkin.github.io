@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Personal Projects Portfolio
-description: Bilingual (RU/EN) portfolio for a product/data analyst — a three-theme system (Zed One Dark Pro by default, cream paper, TokyoNight Moon), one blue action accent per theme, editorial serif display type, and a grouped project board.
+description: Bilingual (RU/EN) portfolio for a product/data analyst — a three-theme system (Zed One Dark Pro by default, cream paper, TokyoNight Moon), one blue action accent per theme, a single system Menlo monospace stack for display, body and code, and a grouped project board.
 colors:
   # 60% — dominant surfaces
   background-primary: "#23272e"
@@ -39,82 +39,82 @@ colors:
 
 typography:
   display-hero:
-    fontFamily: Cormorant, Georgia, Times New Roman, serif
+    fontFamily: '"Menlo", Monaco, "Courier New", monospace'
     fontSize: clamp(2.5rem, 2.5rem + 0.6vw, 3rem)
     fontWeight: 700
     lineHeight: 1.05
     letterSpacing: -0.03em
   section-h2:
-    fontFamily: Cormorant, Georgia, Times New Roman, serif
+    fontFamily: '"Menlo", Monaco, "Courier New", monospace'
     fontSize: clamp(1.9rem, 2.3vw, 2.4rem)
     fontWeight: 700
     lineHeight: 1.1
   page-title:
-    fontFamily: Cormorant, Georgia, Times New Roman, serif
+    fontFamily: '"Menlo", Monaco, "Courier New", monospace'
     fontSize: clamp(2.5rem, 2.5rem + 0.6vw, 3rem)
     fontWeight: 700
     lineHeight: 1.05
     letterSpacing: -0.02em
   prose-h1:
-    fontFamily: Rubik, system-ui, sans-serif
+    fontFamily: '"Menlo", Monaco, "Courier New", monospace'
     fontSize: clamp(2.5rem, 2.5rem + 0.6vw, 3rem)
     fontWeight: 700
     lineHeight: 1.2
     letterSpacing: -0.02em
   prose-h2:
-    fontFamily: Rubik, system-ui, sans-serif
+    fontFamily: '"Menlo", Monaco, "Courier New", monospace'
     fontSize: clamp(1.375rem, 1.1rem + 0.9vw, 2rem)
     fontWeight: 600
     lineHeight: 1.2
     letterSpacing: -0.015em
   prose-h3:
-    fontFamily: Rubik, system-ui, sans-serif
+    fontFamily: '"Menlo", Monaco, "Courier New", monospace'
     fontSize: clamp(1.125rem, 1.02rem + 0.35vw, 1.375rem)
     fontWeight: 700
     lineHeight: 1.25
   prose-h4:
-    fontFamily: Rubik, system-ui, sans-serif
+    fontFamily: '"Menlo", Monaco, "Courier New", monospace'
     fontSize: 1rem
     fontWeight: 600
     lineHeight: 1.6
     letterSpacing: 0.04em
   card-title:
-    fontFamily: Rubik, system-ui, sans-serif
+    fontFamily: '"Menlo", Monaco, "Courier New", monospace'
     fontSize: 1.25rem
     fontWeight: 600
     lineHeight: 1.5
   body:
-    fontFamily: Rubik, system-ui, sans-serif
+    fontFamily: '"Menlo", Monaco, "Courier New", monospace'
     fontSize: 1.125rem
     fontWeight: 400
     lineHeight: 1.5
   prose:
-    fontFamily: Rubik, system-ui, sans-serif
+    fontFamily: '"Menlo", Monaco, "Courier New", monospace'
     fontSize: 1.125rem
     fontWeight: 400
     lineHeight: 1.6
   body-sm:
-    fontFamily: Rubik, system-ui, sans-serif
+    fontFamily: '"Menlo", Monaco, "Courier New", monospace'
     fontSize: 0.9375rem
     fontWeight: 400
     lineHeight: 1.5
   label:
-    fontFamily: Rubik, system-ui, sans-serif
+    fontFamily: '"Menlo", Monaco, "Courier New", monospace'
     fontSize: 0.8125rem
     fontWeight: 400
     lineHeight: 1.4
   micro-label:
-    fontFamily: Rubik, system-ui, sans-serif
+    fontFamily: '"Menlo", Monaco, "Courier New", monospace'
     fontSize: 0.72rem
     fontWeight: 500
     lineHeight: 1.3
   button:
-    fontFamily: Rubik, system-ui, sans-serif
+    fontFamily: '"Menlo", Monaco, "Courier New", monospace'
     fontSize: 0.9rem
     fontWeight: 500
     lineHeight: 1.2
   mono:
-    fontFamily: SF Mono, Monaco, Cascadia Mono, Roboto Mono, monospace
+    fontFamily: '"Menlo", Monaco, "Courier New", monospace'
     fontSize: 1em
 
 rounded:
@@ -255,8 +255,8 @@ One Dark Pro (a neutral editor canvas, panel-toned cards, the theme's blue actio
 light cream paper with a sienna accent, and TokyoNight Moon for cyberpunk. Every theme keeps
 stepped surface roles and reserves one accent for interactive semantics. Projects are
 presented as a filterable board grouped by track; the homepage is a new-tab surface built
-around an RPG-style map of the site's sections. The reading surfaces are editorial — serif
-display type over a 66-character measure.
+around an RPG-style map of the site's sections. The reading surfaces are editorial — one system monospace stack
+(`"Menlo", Monaco, "Courier New", monospace`) over a 66-character measure.
 
 The site is **not** a dashboard of numbers. It is an argument: hypothesis → experiment →
 metric → growth. The visual system carries that argument by keeping decoration quiet
@@ -266,7 +266,7 @@ do the work.
 ### Atmosphere in one line
 
 Something between a technical notebook and a printed report: a quiet editor ground, neutral
-ink, editorial serif titles, flat cards held by a seam, and one blue thing per screen that
+ink, monospace (Menlo) titles, flat cards held by a seam, and one blue thing per screen that
 you can click.
 
 ### Key characteristics
@@ -278,8 +278,11 @@ you can click.
   TokyoNight, `#a8331a` sienna on cream) means "this is interactive". It is never a
   content fill, never a chart colour, never a decoration. Images, charts and results have
   their own ink families.
-- **Editorial type contrast.** Rubik carries body and UI; Cormorant carries the hero name
-  and page titles. The pairing is the site's strongest visual signal after the ground.
+- **System monospace for the site's own UI.** One Menlo stack
+  (`"Menlo", Monaco, "Courier New", monospace`) carries display, body and code, and the
+  site's own styles declare no `@font-face`. Exceptions that still load webfonts sit outside
+  that contract: KaTeX math, iframe-embedded diagrams/demos and `/repo-audit/`. Hierarchy
+  comes from size, weight and tracking, not a second face.
 - **Flat elevation.** Cards rest on the page with a hairline. Shadow appears only on hover
   or in overlays; there is no ambient drop-shadow layer.
 - **Everything is a card, and every content card is the same card.** One recipe
@@ -613,23 +616,39 @@ block. Font-set generators keep `assertContrast()` (4.5:1 text, 3:1 large text).
 
 ### Families
 
-1. **Rubik** — body, UI, labels, buttons, navigation. Self-hosted variable font, weight axis
-   300–900, four unicode subsets (cyrillic-ext, cyrillic, latin-ext, latin) × upright/italic
-   = eight `@font-face` blocks. `--font-sans` starts with `"Rubik"`. Do not add a second
-   sans family.
-2. **Cormorant** — display only: hero name, brand wordmark, major page titles. Self-hosted
-   variable serif, weight 400–700, full Cyrillic. Never body, never UI.
-3. **SF Mono stack** (`SF Mono, Monaco, Cascadia Mono, Roboto Mono, monospace`) — code and
-   tabular identifiers only.
+1. **Menlo stack** (`"Menlo", Monaco, "Courier New", monospace`) — one face for display,
+   body, UI, labels, buttons, navigation and code. `--font-sans`, `--font-display` and
+   `--font-mono` all resolve to this stack in `src/styles/global.css`, and the site's own
+   styles declare no `@font-face` (pages do not load webfonts for their own UI). On macOS
+   Menlo covers both Latin and Cyrillic (U+0410–044F); the `Courier New` / generic
+   `monospace` fallback applies only on platforms without Menlo. Do not add a second family.
+2. **Display and body share the stack.** Hierarchy comes from the size, weight and tracking
+   table below, never from a second typeface. The previous self-hosted Rubik/Cormorant
+   webfonts were removed from the site CSS in commit `051309c` (2026-12-25).
+3. **We already ship webfont exceptions — keep them scoped, do not copy them into site
+   UI.**
+   - **KaTeX math** — `src/components/MathStyles.astro` imports `katex/dist/katex.min.css`
+     (20 `@font-face` rules; woff2 files, one inline base64), mounted only on glossary pages whose
+     term contains a formula.
+   - **Embedded diagrams** — `src/components/ProjectDiagram.astro` renders
+     `public/diagrams/*.html` in an iframe; those pages load Google Fonts Cormorant/Inter
+     themselves.
+   - **Standalone demo** — `public/demos/trino-federation/index.html` carries its own
+     `@font-face` / Inter references.
+   - **`/repo-audit/`** — references `/fonts/{inter,cormorant}-*.woff2` (files are emitted
+     to `dist/fonts`).
+   - **OG assets** — `scripts/og-fonts/` holds static Inter and Cormorant TTFs for the
+     generated OG banners and graph image (`scripts/generate-graph-og.mjs`); these are
+     render-time assets, not loaded by pages.
 
 ### Hierarchy
 
 | Token / role | Size | Weight | Line-height | Tracking | Use |
 |---|---|---|---|---|---|
-| `display-hero` | `clamp(2.5rem, 2.5rem + 0.6vw, 3rem)` (40–48px) | 700 | 1.05 | -0.03em | Hero name, Cormorant |
-| `page-title` (h1) | same clamp | 700 | 1.05 | -0.02em | Page titles, Cormorant (face set by the page component; size by the token) |
-| `prose-h1` | same clamp | 700 | 1.2 | -0.02em | The `# Title` that opens a case body, Rubik |
-| `section-h2` | `clamp(1.9rem, 2.3vw, 2.4rem)` (30–38px) | 700 | 1.1 | — | Display section headings, Cormorant |
+| `display-hero` | `clamp(2.5rem, 2.5rem + 0.6vw, 3rem)` (40–48px) | 700 | 1.05 | -0.03em | Hero name, Menlo |
+| `page-title` (h1) | same clamp | 700 | 1.05 | -0.02em | Page titles, Menlo (face set by the page component; size by the token) |
+| `prose-h1` | same clamp | 700 | 1.2 | -0.02em | The `# Title` that opens a case body, Menlo |
+| `section-h2` | `clamp(1.9rem, 2.3vw, 2.4rem)` (30–38px) | 700 | 1.1 | — | Display section headings, Menlo |
 | `prose-h2` | `clamp(1.375rem, 1.1rem + 0.9vw, 2rem)` (22–32px) | 600 | 1.2 | -0.015em | Headings inside case/article prose, over a 1px rule |
 | `prose-h3` | `clamp(1.125rem, 1.02rem + 0.35vw, 1.375rem)` (18–22px) | 700 | 1.25 | — | Sub-sections inside prose |
 | `prose-h4` | `1rem` | 600 | 1.6 (inherited) | 0.04em, uppercase | Fourth level; uppercase is what keeps it distinct |
@@ -841,7 +860,7 @@ at that size. Placeholders use `--text-muted`.
   content scrolls under it.
 - **Drawer** (`#site-nav`) — fixed, `min(320px, 86vw)`, opaque `background-primary`, single
   inline-end hairline, no shadow. Opened from the bar; close control lives inside the panel.
-- **Brand pill** (`.nav-brand`) — `background-secondary` fill, accent border, Cormorant
+- **Brand pill** (`.nav-brand`) — `background-secondary` fill, accent border, Menlo
   wordmark at 1.15rem. It links to About, so it carries a control's affordances.
 - **Theme toggle** — 34px circle, `background-secondary`, hairline border; hover rotates
   15° and scales 1.1. The 34px circle is below the 44px touch floor, so coarse pointers get
@@ -1020,7 +1039,7 @@ dbt-charts exports and are deliberately absent from the gate's slug list.
 - Canvas (`bayesian`) reads tokens as *specified text*, so no `--dv-*` may contain `var()`
   or `color-mix()`.
 - Two deliberate deviations from the prose scale: base 14px/1.5 (dashboard density) and no
-  Cormorant (demo headings are Rubik).
+  separate display face (demo headings use the same Menlo stack as the site).
 - Data colour reaches the DOM through classes (`seq-3`, `cat-7`, `dv-s1`), never inline
   styles, so it re-resolves on a theme change with no JavaScript.
 
@@ -1167,7 +1186,9 @@ to ink — on cream the flash is the darkest value, not the lightest. Zero JS.
 - **Don't use the accent as link text on a light card without measuring it.** A vivid accent
   that works as a button fill often fails as link text.
 - **Don't hardcode a hex in a component.** It will be right in one theme and wrong in two.
-- **Don't add a second sans family.** Cormorant is display, not a body alternative.
+- **Don't add a webfont or a second type family.** Menlo carries display, body and code;
+  a separate display face would reintroduce a webfont download and break the one-stack
+  contract.
 - **Don't justify prose or enable hyphenation** to fix a ragged edge.
 - **Don't step dark-theme surfaces lighter** "for convention" — it drops `--text-muted`
   under AA. The inverted ladder is the fix, not the bug.
@@ -1326,6 +1347,7 @@ sequence that produced it.
 | 2026-12 | Card recipe unified (`--card-padding`, `--card-radius`) | One card system across `/`, `/projects/`, `/writing/` |
 | 2026-12 | Dark theme became Zed One Dark Pro; cyberpunk became TokyoNight Moon | Two editor palettes replace indigo/near-black; the action accent is now theme-owned, only light's sienna stays brand-bound |
 | 2026-12 | Dot-grid wallpaper added back to the page ground | Honeycomb stays retired; the dot recipe is shared with boards and demos |
+| 2026-12-25 | Site, demos and preview switched to Menlo system monospace (commit `051309c`); DESIGN.md updated | Site CSS: self-hosted Rubik/Cormorant and their LCP preloads removed, one Menlo stack for display, body and code; exceptions remain: KaTeX, frame-embedded diagrams/demos, `/repo-audit/` |
 
 **Open debt, named rather than hidden:** the palette classifier is not normalised, so the
 55–65% dominant row is not meaningful on the saturated theme (see §Measured area audit);

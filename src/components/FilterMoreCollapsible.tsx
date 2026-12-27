@@ -11,6 +11,7 @@
 import { Collapsible } from '@base-ui/react/collapsible';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ICON } from '../lib/icons';
+import '../styles/filter-more.css';
 
 interface Props {
   label: string;
@@ -56,7 +57,7 @@ export default function FilterMoreCollapsible({ label, idPrefix = '', children }
     <Collapsible.Root ref={rootRef} className="filter-more-root" open={open} onOpenChange={setOpen}>
       <Collapsible.Trigger
         ref={triggerRef}
-        className="filter-tag filter-more"
+        className="filter-more"
         id={`${p}project-more-toggle`}
         aria-controls={panelId}
       >
