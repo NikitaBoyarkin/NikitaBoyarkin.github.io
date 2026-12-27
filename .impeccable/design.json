@@ -1,0 +1,843 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-27T22:48:42Z",
+  "title": "Design System: Personal Projects Portfolio",
+  "extensions": {
+    "colorMeta": {
+      "background-primary": {
+        "role": "neutral",
+        "displayName": "One Dark Canvas",
+        "canonical": "#23272e",
+        "tonalRamp": [
+          "#090b0f",
+          "#21242a",
+          "#3c4047",
+          "#595e66",
+          "#797d86",
+          "#9a9fa8",
+          "#c0c4cb",
+          "#eceff3"
+        ]
+      },
+      "background-secondary": {
+        "role": "neutral",
+        "displayName": "One Dark Panel",
+        "canonical": "#1e2227",
+        "tonalRamp": [
+          "#090b0e",
+          "#212429",
+          "#3c4046",
+          "#595e64",
+          "#797e84",
+          "#9a9fa5",
+          "#c0c4c9",
+          "#eceff2"
+        ]
+      },
+      "background-tertiary": {
+        "role": "neutral",
+        "displayName": "One Dark Active Line",
+        "canonical": "#2c313a",
+        "tonalRamp": [
+          "#090b0f",
+          "#20242c",
+          "#3b4049",
+          "#585e68",
+          "#787e88",
+          "#999faa",
+          "#c0c4cd",
+          "#eceff4"
+        ]
+      },
+      "card-background": {
+        "role": "neutral",
+        "displayName": "One Dark Panel Card",
+        "canonical": "#1e2227",
+        "tonalRamp": [
+          "#090b0e",
+          "#212429",
+          "#3c4046",
+          "#595e64",
+          "#797e84",
+          "#9a9fa5",
+          "#c0c4c9",
+          "#eceff2"
+        ]
+      },
+      "surface-secondary": {
+        "role": "neutral",
+        "displayName": "Secondary Surface",
+        "canonical": "#2c313a",
+        "tonalRamp": [
+          "#090b0f",
+          "#20242c",
+          "#3b4049",
+          "#585e68",
+          "#787e88",
+          "#999faa",
+          "#c0c4cd",
+          "#eceff4"
+        ]
+      },
+      "interactive-normal": {
+        "role": "neutral",
+        "displayName": "Interactive Normal",
+        "canonical": "#2c313a",
+        "tonalRamp": [
+          "#090b0f",
+          "#20242c",
+          "#3b4049",
+          "#585e68",
+          "#787e88",
+          "#999faa",
+          "#c0c4cd",
+          "#eceff4"
+        ]
+      },
+      "interactive-hover": {
+        "role": "neutral",
+        "displayName": "One Dark Seam Hover",
+        "canonical": "#3e4452",
+        "tonalRamp": [
+          "#090b11",
+          "#1f242f",
+          "#3a404d",
+          "#575e6c",
+          "#767d8d",
+          "#979eaf",
+          "#bfc4d1",
+          "#ebeef6"
+        ]
+      },
+      "code-background": {
+        "role": "neutral",
+        "displayName": "Code Panel",
+        "canonical": "#1e2227",
+        "tonalRamp": [
+          "#090b0e",
+          "#212429",
+          "#3c4046",
+          "#595e64",
+          "#797e84",
+          "#9a9fa5",
+          "#c0c4c9",
+          "#eceff2"
+        ]
+      },
+      "table-header-background": {
+        "role": "neutral",
+        "displayName": "Table Header Panel",
+        "canonical": "#1e2227",
+        "tonalRamp": [
+          "#090b0e",
+          "#212429",
+          "#3c4046",
+          "#595e64",
+          "#797e84",
+          "#9a9fa5",
+          "#c0c4c9",
+          "#eceff2"
+        ]
+      },
+      "text-normal": {
+        "role": "neutral",
+        "displayName": "One Dark Foreground",
+        "canonical": "#abb2bf",
+        "tonalRamp": [
+          "#090b10",
+          "#1f242d",
+          "#3a404b",
+          "#585e69",
+          "#777d8a",
+          "#989fab",
+          "#bfc4ce",
+          "#ebeff5"
+        ]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Lifted Comment Grey",
+        "canonical": "#949aa5",
+        "tonalRamp": [
+          "#090b0f",
+          "#20242c",
+          "#3b4049",
+          "#585e68",
+          "#787d88",
+          "#999faa",
+          "#c0c4cd",
+          "#eceff4"
+        ]
+      },
+      "border-color": {
+        "role": "neutral",
+        "displayName": "One Dark Seam",
+        "canonical": "#3e4452",
+        "tonalRamp": [
+          "#090b11",
+          "#1f242f",
+          "#3a404d",
+          "#575e6c",
+          "#767d8d",
+          "#979eaf",
+          "#bfc4d1",
+          "#ebeef6"
+        ]
+      },
+      "border-active": {
+        "role": "primary",
+        "displayName": "Active Border Blue",
+        "canonical": "#61afef",
+        "tonalRamp": [
+          "#000b25",
+          "#002453",
+          "#00427a",
+          "#01629d",
+          "#3383c0",
+          "#57a5e5",
+          "#93cbfb",
+          "#d1f3ff"
+        ]
+      },
+      "blockquote-border": {
+        "role": "neutral",
+        "displayName": "Quote Seam",
+        "canonical": "#3e4452",
+        "tonalRamp": [
+          "#090b11",
+          "#1f242f",
+          "#3a404d",
+          "#575e6c",
+          "#767d8d",
+          "#979eaf",
+          "#bfc4d1",
+          "#ebeef6"
+        ]
+      },
+      "table-border": {
+        "role": "neutral",
+        "displayName": "Table Seam",
+        "canonical": "#3e4452",
+        "tonalRamp": [
+          "#090b11",
+          "#1f242f",
+          "#3a404d",
+          "#575e6c",
+          "#767d8d",
+          "#979eaf",
+          "#bfc4d1",
+          "#ebeef6"
+        ]
+      },
+      "text-accent": {
+        "role": "primary",
+        "displayName": "One Dark Action Blue",
+        "canonical": "#61afef",
+        "tonalRamp": [
+          "#000b25",
+          "#002453",
+          "#00427a",
+          "#01629d",
+          "#3383c0",
+          "#57a5e5",
+          "#93cbfb",
+          "#d1f3ff"
+        ]
+      },
+      "text-accent-hover": {
+        "role": "primary",
+        "displayName": "Action Blue Hover",
+        "canonical": "#74ade8",
+        "tonalRamp": [
+          "#000b22",
+          "#00244e",
+          "#014174",
+          "#286096",
+          "#4981b9",
+          "#6aa3dd",
+          "#9fc9f5",
+          "#d7f2ff"
+        ]
+      },
+      "accent-ink": {
+        "role": "primary",
+        "displayName": "Accent Fill Ink",
+        "canonical": "#23272e",
+        "tonalRamp": [
+          "#090b0f",
+          "#21242a",
+          "#3c4047",
+          "#595e66",
+          "#797d86",
+          "#9a9fa8",
+          "#c0c4cb",
+          "#eceff3"
+        ]
+      },
+      "button-bg": {
+        "role": "primary",
+        "displayName": "Action Button Neutral",
+        "canonical": "#171717",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ]
+      },
+      "button-bg-hover": {
+        "role": "primary",
+        "displayName": "Action Button Hover",
+        "canonical": "#2e2e2e",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ]
+      },
+      "button-ink": {
+        "role": "neutral",
+        "displayName": "Cream Button Ink",
+        "canonical": "#f8f2da",
+        "tonalRamp": [
+          "#0d0b04",
+          "#282414",
+          "#45402c",
+          "#635e49",
+          "#837d68",
+          "#a49f88",
+          "#c9c4b3",
+          "#f1efe4"
+        ]
+      },
+      "text-accent-dataviz": {
+        "role": "secondary",
+        "displayName": "One Dark Cyan Dataviz",
+        "canonical": "#56b6c2",
+        "tonalRamp": [
+          "#001015",
+          "#002d37",
+          "#004c57",
+          "#006c77",
+          "#248c98",
+          "#4eafbb",
+          "#8fd1da",
+          "#d0f7fc"
+        ]
+      },
+      "text-accent-figure": {
+        "role": "secondary",
+        "displayName": "Figure Orange",
+        "canonical": "#fe4e02",
+        "tonalRamp": [
+          "#2d0000",
+          "#640000",
+          "#920000",
+          "#ba0000",
+          "#e22f00",
+          "#ff5a1c",
+          "#ff9b74",
+          "#ffd8bf"
+        ]
+      },
+      "kg-core-articles": {
+        "role": "secondary",
+        "displayName": "Graph Core Periwinkle",
+        "canonical": "#8d82ff",
+        "tonalRamp": [
+          "#0c0032",
+          "#24006b",
+          "#3d2098",
+          "#5845bc",
+          "#7567e2",
+          "#948aff",
+          "#bbb8ff",
+          "#e8e8ff"
+        ]
+      },
+      "cream-surface": {
+        "role": "tertiary",
+        "displayName": "Cream Picture Surface",
+        "canonical": "#f8f2d8",
+        "tonalRamp": [
+          "#0d0b03",
+          "#282412",
+          "#45402b",
+          "#635e48",
+          "#837e66",
+          "#a49f87",
+          "#c9c4b2",
+          "#f1efe3"
+        ]
+      },
+      "banner-ink-deep": {
+        "role": "tertiary",
+        "displayName": "Deep Banner Ink",
+        "canonical": "#0a0070",
+        "tonalRamp": [
+          "#020231",
+          "#0b1169",
+          "#1c3096",
+          "#3652ba",
+          "#5374e0",
+          "#7297ff",
+          "#a2c1ff",
+          "#d9eeff"
+        ]
+      },
+      "brand-blue": {
+        "role": "tertiary",
+        "displayName": "Brand Signal Blue",
+        "canonical": "#1400c3",
+        "tonalRamp": [
+          "#040044",
+          "#10008d",
+          "#1400c2",
+          "#223ee8",
+          "#3a66ff",
+          "#578cff",
+          "#8dbdff",
+          "#ccedff"
+        ]
+      },
+      "wallpaper-line": {
+        "role": "neutral",
+        "displayName": "Dot Grid Seam",
+        "canonical": "rgba(171, 178, 191, 0.10)",
+        "tonalRamp": [
+          "#090b10",
+          "#1f242d",
+          "#3a404b",
+          "#585e69",
+          "#777d8a",
+          "#989fab",
+          "#bfc4ce",
+          "#ebeff5"
+        ]
+      },
+      "shadow-color": {
+        "role": "neutral",
+        "displayName": "Shadow Black",
+        "canonical": "rgba(0, 0, 0, 0.45)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display-hero": {
+        "displayName": "Display Hero",
+        "purpose": "Hero name; Menlo 700 with tight tracking."
+      },
+      "section-h2": {
+        "displayName": "Section H2",
+        "purpose": "Display section headings."
+      },
+      "page-title": {
+        "displayName": "Page Title",
+        "purpose": "Page h1; minimum above the section-h2 maximum."
+      },
+      "prose-h1": {
+        "displayName": "Prose H1",
+        "purpose": "The # Title that opens a case or article body."
+      },
+      "prose-h2": {
+        "displayName": "Prose H2",
+        "purpose": "Headings inside case/article prose over a 1px rule."
+      },
+      "prose-h3": {
+        "displayName": "Prose H3",
+        "purpose": "Sub-sections inside prose."
+      },
+      "prose-h4": {
+        "displayName": "Prose H4",
+        "purpose": "Fourth level; uppercase keeps it distinct."
+      },
+      "card-title": {
+        "displayName": "Card Title",
+        "purpose": "Project and article card titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default UI and card body."
+      },
+      "prose": {
+        "displayName": "Prose",
+        "purpose": "Reading column at 66ch."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "Compact secondary text (notes, STAR values)."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Audience bar and fine metadata."
+      },
+      "micro-label": {
+        "displayName": "Micro Label",
+        "purpose": "Badges and compact labels; the 0.72rem legibility floor."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "All button labels."
+      },
+      "pill": {
+        "displayName": "Pill",
+        "purpose": "Index pill buttons — title only, 44px tall."
+      },
+      "input": {
+        "displayName": "Input",
+        "purpose": "Search and text fields; the 1rem iOS zoom floor."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Code and tabular identifiers; inherits 1em."
+      }
+    },
+    "shadows": [
+      {
+        "name": "level-0 flat",
+        "value": "none",
+        "purpose": "Every card at rest, bands, the drawer — held by a 1px hairline."
+      },
+      {
+        "name": "level-1 button lift",
+        "value": "0 8px 20px color-mix(in srgb, var(--text-accent) 25%, transparent)",
+        "purpose": "Button hover with translateY(-2px)."
+      },
+      {
+        "name": "level-1 badge lift",
+        "value": "0 4px 12px color-mix(in srgb, var(--text-accent) 15%, transparent)",
+        "purpose": "Badge hover with translateY(-2px)."
+      },
+      {
+        "name": "level-1 pill lift",
+        "value": "0 10px 24px var(--shadow-color)",
+        "purpose": "Index pill hover with translateY(-2px)."
+      },
+      {
+        "name": "level-1 bento lift",
+        "value": "0 14px 36px var(--shadow-color)",
+        "purpose": "Bento cell hover with translateY(-3px)."
+      },
+      {
+        "name": "level-2 pressed",
+        "value": "0 2px 6px color-mix(in srgb, var(--text-accent) 18%, transparent)",
+        "purpose": "Button :active, returning to translateY(0)."
+      },
+      {
+        "name": "level-3 raised card",
+        "value": "0 20px 40px color-mix(in srgb, var(--shadow-color) 60%, transparent)",
+        "purpose": "Project card hover with translateY(-6px) and a 30% accent border."
+      },
+      {
+        "name": "level-4 search dropdown",
+        "value": "0 20px 50px var(--shadow-color)",
+        "purpose": "Search panel anchored under its toggle."
+      },
+      {
+        "name": "level-4 featured card",
+        "value": "0 12px 40px var(--shadow-color)",
+        "purpose": "The one card that rests elevated."
+      },
+      {
+        "name": "level-5 dialog",
+        "value": "1px hairline + rgb(0 0 0 / 55%) scrim, no shadow",
+        "purpose": "Shortcut sheet opened with showModal()."
+      },
+      {
+        "name": "menu shadow",
+        "value": "var(--shadow-menu)",
+        "purpose": "Theme and drawer menus."
+      },
+      {
+        "name": "popup shadow",
+        "value": "var(--shadow-popup)",
+        "purpose": "Small anchored popups."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-interaction",
+        "value": "0.2s ease",
+        "purpose": "Default transition for transforms, colours, borders, shadows."
+      },
+      {
+        "name": "ease-pill",
+        "value": "0.18s ease",
+        "purpose": "Index pill hover: transform, border-color, box-shadow."
+      },
+      {
+        "name": "ease-chrome",
+        "value": "0.3s ease",
+        "purpose": "Chrome rotation (theme toggle) and search toggle scale."
+      },
+      {
+        "name": "global-colour",
+        "value": "0.2s ease",
+        "purpose": "Global background-color/color/border-color transition."
+      },
+      {
+        "name": "ground-drift",
+        "value": "24s linear infinite",
+        "purpose": "Homepage --gradient-page oversized layer; removed under reduced motion."
+      },
+      {
+        "name": "accrual-bloom",
+        "value": "34s linear infinite",
+        "purpose": "Homepage reversed accent bloom at opacity 0.22 (0.28 cream)."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "480px"
+      },
+      {
+        "name": "phone-compact",
+        "value": "520px"
+      },
+      {
+        "name": "phone-select",
+        "value": "599px"
+      },
+      {
+        "name": "large-phone",
+        "value": "640px"
+      },
+      {
+        "name": "large-phone-stack",
+        "value": "767px"
+      },
+      {
+        "name": "tablet",
+        "value": "768px"
+      },
+      {
+        "name": "article-meta-fold",
+        "value": "900px"
+      },
+      {
+        "name": "small-desktop-tighten",
+        "value": "1023px"
+      },
+      {
+        "name": "small-desktop-bento",
+        "value": "1024px"
+      },
+      {
+        "name": "wide",
+        "value": "1100px"
+      },
+      {
+        "name": "large-card-cta",
+        "value": "1140px"
+      },
+      {
+        "name": "ultra-wide",
+        "value": "1440px"
+      },
+      {
+        "name": "ultra-wide-max",
+        "value": "1920px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one conversion action on a surface; neutral fill in dark/light, magenta in cyberpunk.",
+      "html": "<button class=\"ds-btn-primary\">Смотреть кейсы <span aria-hidden=\"true\">→</span></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border: 1px solid transparent; border-radius: var(--radius-md, 8px); background: linear-gradient(135deg, var(--button-bg, #171717), var(--button-bg-hover, #2e2e2e)); color: var(--button-ink, #f8f2da); font-family: \"Menlo\", Monaco, \"Courier New\", monospace; font-size: 0.9rem; font-weight: 500; line-height: 1.2; white-space: nowrap; cursor: pointer; transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }\n.ds-btn-primary:not(:disabled):hover { background: var(--button-bg-hover, #2e2e2e); transform: translateY(-2px); box-shadow: 0 8px 20px color-mix(in srgb, var(--text-accent, #61afef) 25%, transparent); }\n.ds-btn-primary:not(:disabled):active { transform: translateY(0); box-shadow: 0 2px 6px color-mix(in srgb, var(--text-accent, #61afef) 18%, transparent); }\n.ds-btn-primary:focus-visible { outline: 2px solid var(--text-accent, #61afef); outline-offset: 2px; }\n.ds-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Paired, lighter CTA: transparent fill, accent ink, 1px accent border.",
+      "html": "<button class=\"ds-btn-secondary\">Смотреть код</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border: 1px solid var(--text-accent, #61afef); border-radius: var(--radius-md, 8px); background: transparent; color: var(--text-accent, #61afef); font-family: \"Menlo\", Monaco, \"Courier New\", monospace; font-size: 0.9rem; font-weight: 500; line-height: 1.2; white-space: nowrap; cursor: pointer; transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease; }\n.ds-btn-secondary:not(:disabled):hover { background: color-mix(in srgb, var(--text-accent, #61afef) 10%, transparent); color: var(--text-accent-hover, #74ade8); transform: translateY(-2px); box-shadow: 0 8px 20px color-mix(in srgb, var(--text-accent, #61afef) 25%, transparent); }\n.ds-btn-secondary:focus-visible { outline: 2px solid var(--text-accent, #61afef); outline-offset: 2px; }\n.ds-btn-secondary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }"
+    },
+    {
+      "name": "Demo Button",
+      "kind": "button",
+      "refersTo": "button-demo",
+      "description": "Third action on a card (open a live board): accent-tinted fill and border.",
+      "html": "<button class=\"ds-btn-demo\">Открыть демо</button>",
+      "css": ".ds-btn-demo { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border: 1px solid color-mix(in srgb, var(--text-accent, #61afef) 40%, transparent); border-radius: var(--radius-md, 8px); background: color-mix(in srgb, var(--text-accent, #61afef) 12%, transparent); color: var(--text-accent, #61afef); font-family: \"Menlo\", Monaco, \"Courier New\", monospace; font-size: 0.9rem; font-weight: 500; line-height: 1.2; white-space: nowrap; cursor: pointer; transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }\n.ds-btn-demo:not(:disabled):hover { background: color-mix(in srgb, var(--text-accent, #61afef) 22%, transparent); border-color: color-mix(in srgb, var(--text-accent, #61afef) 60%, transparent); transform: translateY(-2px); box-shadow: 0 8px 20px color-mix(in srgb, var(--text-accent, #61afef) 25%, transparent); }\n.ds-btn-demo:focus-visible { outline: 2px solid var(--text-accent, #61afef); outline-offset: 2px; }"
+    },
+    {
+      "name": "Nav CTA",
+      "kind": "button",
+      "refersTo": "nav-cta",
+      "description": "Persistent nav action; cream plate with brand-blue ink, the pair the light icon plate wears.",
+      "html": "<a class=\"ds-nav-cta\" href=\"#\">Написать</a>",
+      "css": ".ds-nav-cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; border: 1px solid var(--nav-cta-ring, rgba(20, 0, 195, 0.22)); border-radius: var(--radius-md, 8px); background: var(--nav-cta-bg, #f8f2d8); color: var(--nav-cta-ink, #1400c3); font-family: \"Menlo\", Monaco, \"Courier New\", monospace; font-size: 0.85rem; font-weight: 500; line-height: 1.2; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease; }\n.ds-nav-cta:hover { background: var(--nav-cta-bg-hover, #efe7c4); transform: translateY(-2px); box-shadow: 0 8px 20px color-mix(in srgb, var(--text-accent, #61afef) 25%, transparent); }\n.ds-nav-cta:focus-visible { outline: 2px solid var(--text-accent, #61afef); outline-offset: 2px; }"
+    },
+    {
+      "name": "Index Pill Button",
+      "kind": "button",
+      "refersTo": "button-pill",
+      "description": "Signature 44px full-radius record button used by every index catalogue (projects, writing, glossary, library, demos, networking, explorer).",
+      "html": "<div class=\"ds-pill-row\"><a class=\"ds-pill\" href=\"#\" title=\"Короткое описание записи\">Retention-когорта</a><a class=\"ds-pill\" href=\"#\" title=\"Короткое описание записи\">A/B-тест</a><a class=\"ds-pill\" href=\"#\" title=\"Короткое описание записи\">RFM-сегментация</a></div>",
+      "css": ".ds-pill-row { display: flex; flex-wrap: wrap; gap: 8px 12px; }\n.ds-pill { display: inline-flex; align-items: center; block-size: 2.75rem; max-inline-size: 100%; padding: 0 16px; border: 1px solid var(--border-color, #3e4452); border-radius: var(--radius-full, 9999px); background: linear-gradient(180deg, var(--card-background, #1e2227), color-mix(in srgb, var(--card-background, #1e2227) 88%, var(--background-primary, #23272e))); color: var(--text-normal, #abb2bf); font-family: \"Menlo\", Monaco, \"Courier New\", monospace; font-size: 0.875rem; font-weight: 600; line-height: 1.3; text-decoration: none; white-space: nowrap; transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease; }\n.ds-pill:hover { border-color: var(--border-active, #61afef); transform: translateY(-2px); box-shadow: 0 10px 24px var(--shadow-color, rgba(0, 0, 0, 0.45)); }\n.ds-pill:focus-visible { border-color: var(--border-active, #61afef); outline: 2px solid var(--text-accent, #61afef); outline-offset: 2px; }"
+    },
+    {
+      "name": "Content Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "The one card recipe: gradient surface, 1px hairline, 16px radius, 24px padding, hover lift to accent border.",
+      "html": "<article class=\"ds-card\"><h3 class=\"ds-card-title\">Retention-когорта</h3><p class=\"ds-card-body\">Что удерживает пользователя на второй неделе.</p></article>",
+      "css": ".ds-card { display: flex; flex-direction: column; gap: 12px; padding: var(--card-padding, 24px); border: 1px solid var(--border-color, #3e4452); border-radius: var(--card-radius, 16px); background: linear-gradient(180deg, var(--card-background, #1e2227), color-mix(in srgb, var(--card-background, #1e2227) 88%, var(--background-primary, #23272e))); color: var(--text-normal, #abb2bf); font-family: \"Menlo\", Monaco, \"Courier New\", monospace; transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }\n.ds-card:hover { transform: translateY(-6px); border-color: color-mix(in srgb, var(--text-accent, #61afef) 30%, transparent); box-shadow: 0 20px 40px color-mix(in srgb, var(--shadow-color, rgba(0, 0, 0, 0.45)) 60%, transparent); }\n.ds-card-title { margin: 0; font-size: 1.25rem; font-weight: 600; line-height: 1.5; color: var(--text-normal, #abb2bf); }\n.ds-card-body { margin: 0; font-size: 1.125rem; line-height: 1.5; color: var(--text-normal, #abb2bf); }"
+    },
+    {
+      "name": "Skill Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Accent-tinted full-radius badge for tools and skills; hover steps fill/border and lifts 2px.",
+      "html": "<span class=\"ds-badge\">SQL</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; gap: 0.4em; padding: 8px 16px; border: 1px solid color-mix(in srgb, var(--text-accent, #61afef) 20%, transparent); border-radius: var(--radius-full, 9999px); background: color-mix(in srgb, var(--text-accent, #61afef) 8%, transparent); color: var(--text-accent, #61afef); font-family: \"Menlo\", Monaco, \"Courier New\", monospace; font-size: 0.875rem; font-weight: 500; line-height: 1.4; transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }\n.ds-badge:hover { background: color-mix(in srgb, var(--text-accent, #61afef) 15%, transparent); border-color: color-mix(in srgb, var(--text-accent, #61afef) 40%, transparent); transform: translateY(-2px); box-shadow: 0 4px 12px color-mix(in srgb, var(--text-accent, #61afef) 15%, transparent); }"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text field on the tertiary well, 1rem type (iOS zoom floor), focus-visible 2px accent ring.",
+      "html": "<input class=\"ds-input\" type=\"search\" placeholder=\"Поиск по сайту\" aria-label=\"Поиск по сайту\">",
+      "css": ".ds-input { inline-size: 100%; padding: 12px 16px; border: 1px solid var(--border-color, #3e4452); border-radius: var(--radius-md, 8px); background: var(--background-tertiary, #2c313a); color: var(--text-normal, #abb2bf); font-family: \"Menlo\", Monaco, \"Courier New\", monospace; font-size: 1rem; line-height: 1.5; }\n.ds-input::placeholder { color: var(--text-muted, #949aa5); opacity: 1; }\n.ds-input:focus { border-color: var(--text-accent, #61afef); }\n.ds-input:focus-visible { outline: 2px solid var(--text-accent, #61afef); outline-offset: 1px; }"
+    },
+    {
+      "name": "Icon Plate",
+      "kind": "custom",
+      "refersTo": "badge",
+      "description": "Theme-aware plate under every glyph: cream+orange on dark, cream+brand blue on light, tertiary+accent pixel square in cyberpunk.",
+      "html": "<span class=\"ds-icon-tile\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 19V5M4 19h16M8 15l4-5 3 3 4-6\"/></svg></span>",
+      "css": ".ds-icon-tile { display: inline-flex; align-items: center; justify-content: center; inline-size: 40px; block-size: 40px; flex: none; border-radius: var(--icon-radius, 24%); background: var(--icon-bed, #f8f2d8); color: var(--icon-ink, #ff4e02); box-shadow: var(--icon-shadow, none); filter: var(--icon-glow, none); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Editor Buffer",
+    "overview": "Something between a technical notebook and a printed report: a quiet editor ground, neutral ink, monospace (Menlo) titles, flat cards held by a seam, and one blue thing per screen that you can click.\n\nA trilingual (RU/EN/FR) personal portfolio for a product/data analyst, built with Astro and deployed to GitHub Pages. The design language is a three-theme system: by default Zed's One Dark Pro (a neutral editor canvas, panel-toned cards, the theme's blue action accent), light cream paper with a sienna accent, and TokyoNight Moon for cyberpunk. Every theme keeps stepped surface roles and reserves one accent for interactive semantics. Projects are presented as a filterable catalogue of compact pill buttons grouped by track; the homepage is a new-tab surface built around an AJTBD bento board over a WebGPU hero shader. The reading surfaces are editorial — one system monospace stack over a 66-character measure.\n\nThe site is not a dashboard of numbers. It is an argument: hypothesis → experiment → metric → growth. The visual system carries that argument by keeping decoration quiet (gradients, one glow, one dot grid) and letting measured figures, case text and the catalogue do the work.",
+    "keyCharacteristics": [
+      "An editor canvas, not a filled colour field — One Dark page #23272e, panel-tone cards #1e2227, and a #3e4452 seam carrying the edge.",
+      "One accent, semantic — the theme's blue/sienna means interactive and nothing else.",
+      "System monospace for the site's own UI — one Menlo stack for display, body and code, no @font-face.",
+      "Flat elevation — cards rest on the page with a hairline; shadow is a state, not a surface.",
+      "Everything is a card on one recipe — or a 44px pill for an index record.",
+      "Progressive enhancement is a design rule — no-JS and reduced-motion states are complete pages."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "The action accent is theme-owned and exclusive to interactive semantics — links, active nav, focus rings, border-active, badge pills. Never fill a content block, never colour a chart, never decorate. Its rarity is the point.",
+        "section": "colors"
+      },
+      {
+        "name": "The Measured-Not-Eyeballed Rule",
+        "body": "Every text/background pair is bound to the contrast hook or a gradient/parity test. A value that cannot be measured (gradient, blend-mode layer) gets its own test or is not shipped.",
+        "section": "colors"
+      },
+      {
+        "name": "The Seam-Not-Edge Rule",
+        "body": "Dark-theme borders are ~1.5:1 seams by design. Any control that needs a 3:1 boundary takes --text-muted, never --border-color.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Stack Rule",
+        "body": "Menlo carries display, body and code. Hierarchy comes from size, weight and tracking; a second family is a webfont regression and a contract break.",
+        "section": "typography"
+      },
+      {
+        "name": "The 66ch Rule",
+        "body": "Every reading surface holds a 66ch measure; a wider frame never stretches a paragraph.",
+        "section": "typography"
+      },
+      {
+        "name": "The rem Rule",
+        "body": "Type sizes are set in rem, never px, and never below 0.72rem.",
+        "section": "typography"
+      },
+      {
+        "name": "The Frame-Is-Not-the-Measure Rule",
+        "body": "--content-max (1180px) frames the page; the 66ch measure lives on prose elements and never leaves them.",
+        "section": "layout"
+      },
+      {
+        "name": "The Drawer-at-Every-Width Rule",
+        "body": "The nav is an off-canvas drawer at every width. There is no reserved rail strip; --rail-w is dead budget and stays unused.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat-by-Default Rule",
+        "body": "Surfaces are flat at rest. Shadow appears only as a response to state (hover, active, focus) or in an overlay.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Gradient-Is-Never-Text Rule",
+        "body": "No gradient paints text; background-clip: text is absent and stays absent.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Two-Ground Rule",
+        "body": "Nothing that hard-codes a white flash touches cream: the light sprite reverses the ramp so the flash is the darkest value. Depth, like everything else, resolves per theme.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One Card Recipe Rule",
+        "body": "Card padding and radius live once as --card-padding and --card-radius in global.css, and every repeated card unit takes them. A literal value on a card is drift, not hierarchy.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Transparent-Border Rule",
+        "body": "Every button carries a 1px transparent border so the primary, secondary and demo variants share one box height in a row.",
+        "section": "components"
+      },
+      {
+        "name": "The 44px Pill Rule",
+        "body": "Any index of records renders as a wrapping row of content-sized 44px full-radius pills: title on the face, description as tooltip, metadata in the visually-hidden label. A bento grid of preview cards is retired for index catalogues.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Use the accent for links, active nav, focus rings, border-active and badge pills — and for nothing else.",
+      "Put measured results in --text-accent-figure at bold ≥18.75px; keep bare counts and years in body ink.",
+      "Keep every card on the one recipe: same padding, radius, gradient, hairline.",
+      "Render index catalogues as wrapping rows of 44px full-radius pill buttons — title only, description as tooltip, metadata in the visually-hidden label.",
+      "Set type in rem; let the reader's default font size win.",
+      "Give every interactive element a visible :focus-visible outline (2px, offset 2px).",
+      "Verify a colour change through contrast-gate and a gradient change through tests/lib/gradient-tokens.test.ts.",
+      "Keep the no-JS or reduced-motion state a complete page."
+    ],
+    "donts": [
+      "Don't put a --dv-* token on anything interactive. Dataviz colour is information; the action accent stays at 10% only if it keeps the affordances to itself.",
+      "Don't ship a theme colour that fails AA against both the page and the card surface.",
+      "Don't use the accent as link text on a light card without measuring it. A vivid accent that works as a button fill often fails as link text.",
+      "Don't hardcode a hex in a component. It will be right in one theme and wrong in two.",
+      "Don't add a webfont or a second type family. Menlo carries display, body and code; a separate display face would reintroduce a webfont download and break the one-stack contract.",
+      "Don't justify prose or enable hyphenation to fix a ragged edge.",
+      "Don't step dark-theme surfaces lighter \"for convention\" — it drops --text-muted under AA. The inverted ladder is the fix, not the bug.",
+      "Don't reintroduce a reserved nav-rail strip. The nav is a drawer at every width.",
+      "Don't add background-clip: text. Gradient text is unmeasurable and dies under forced-colors.",
+      "Don't raise a gradient tint past its measured margin (light hero accent 11%) without re-running the gate.",
+      "Don't turn an index back into a bento grid of preview cards. The pill row is the index; cover and description belong to the record page."
+    ]
+  }
+}

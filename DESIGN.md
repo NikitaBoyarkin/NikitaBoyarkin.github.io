@@ -1,9 +1,8 @@
 ---
-version: alpha
 name: Personal Projects Portfolio
-description: Bilingual (RU/EN) portfolio for a product/data analyst — a three-theme system (Zed One Dark Pro by default, cream paper, TokyoNight Moon), one blue action accent per theme, a single system Menlo monospace stack for display, body and code, and a grouped project board.
+description: Trilingual (RU/EN/FR) portfolio for a product/data analyst — a three-theme system (Zed One Dark Pro by default, cream paper, TokyoNight Moon), one theme-owned action accent, a single Menlo system monospace stack for display, body and code, flat hairline cards, and 44px pill indexes.
 colors:
-  # 60% — dominant surfaces
+  # 60% — dominant surfaces (dark defaults; light and cyberpunk remap every name)
   background-primary: "#23272e"
   background-secondary: "#1e2227"
   background-tertiary: "#2c313a"
@@ -34,42 +33,43 @@ colors:
   # picture regime + chrome
   cream-surface: "#f8f2d8"
   banner-ink-deep: "#0a0070"
+  brand-blue: "#1400c3"
   wallpaper-line: "rgba(171, 178, 191, 0.10)"
   shadow-color: "rgba(0, 0, 0, 0.45)"
 
 typography:
   display-hero:
     fontFamily: '"Menlo", Monaco, "Courier New", monospace'
-    fontSize: clamp(2.5rem, 2.5rem + 0.6vw, 3rem)
+    fontSize: "clamp(2.5rem, 2.5rem + 0.6vw, 3rem)"
     fontWeight: 700
     lineHeight: 1.05
-    letterSpacing: -0.03em
+    letterSpacing: "-0.03em"
   section-h2:
     fontFamily: '"Menlo", Monaco, "Courier New", monospace'
-    fontSize: clamp(1.9rem, 2.3vw, 2.4rem)
+    fontSize: "clamp(1.9rem, 2.3vw, 2.4rem)"
     fontWeight: 700
     lineHeight: 1.1
   page-title:
     fontFamily: '"Menlo", Monaco, "Courier New", monospace'
-    fontSize: clamp(2.5rem, 2.5rem + 0.6vw, 3rem)
+    fontSize: "clamp(2.5rem, 2.5rem + 0.6vw, 3rem)"
     fontWeight: 700
     lineHeight: 1.05
-    letterSpacing: -0.02em
+    letterSpacing: "-0.02em"
   prose-h1:
     fontFamily: '"Menlo", Monaco, "Courier New", monospace'
-    fontSize: clamp(2.5rem, 2.5rem + 0.6vw, 3rem)
+    fontSize: "clamp(2.5rem, 2.5rem + 0.6vw, 3rem)"
     fontWeight: 700
     lineHeight: 1.2
-    letterSpacing: -0.02em
+    letterSpacing: "-0.02em"
   prose-h2:
     fontFamily: '"Menlo", Monaco, "Courier New", monospace'
-    fontSize: clamp(1.375rem, 1.1rem + 0.9vw, 2rem)
+    fontSize: "clamp(1.375rem, 1.1rem + 0.9vw, 2rem)"
     fontWeight: 600
     lineHeight: 1.2
-    letterSpacing: -0.015em
+    letterSpacing: "-0.015em"
   prose-h3:
     fontFamily: '"Menlo", Monaco, "Courier New", monospace'
-    fontSize: clamp(1.125rem, 1.02rem + 0.35vw, 1.375rem)
+    fontSize: "clamp(1.125rem, 1.02rem + 0.35vw, 1.375rem)"
     fontWeight: 700
     lineHeight: 1.25
   prose-h4:
@@ -77,7 +77,7 @@ typography:
     fontSize: 1rem
     fontWeight: 600
     lineHeight: 1.6
-    letterSpacing: 0.04em
+    letterSpacing: "0.04em"
   card-title:
     fontFamily: '"Menlo", Monaco, "Courier New", monospace'
     fontSize: 1.25rem
@@ -113,93 +113,107 @@ typography:
     fontSize: 0.9rem
     fontWeight: 500
     lineHeight: 1.2
+  pill:
+    fontFamily: '"Menlo", Monaco, "Courier New", monospace'
+    fontSize: 0.875rem
+    fontWeight: 600
+    lineHeight: 1.3
+  input:
+    fontFamily: '"Menlo", Monaco, "Courier New", monospace'
+    fontSize: 1rem
+    fontWeight: 400
+    lineHeight: 1.5
   mono:
     fontFamily: '"Menlo", Monaco, "Courier New", monospace'
-    fontSize: 1em
+    fontSize: "1em"
 
 rounded:
-  sm: 6px
-  md: 8px
-  lg: 12px
-  xl: 16px
-  full: 9999px
+  sm: "6px"
+  md: "8px"
+  lg: "12px"
+  xl: "16px"
+  full: "9999px"
 
 spacing:
-  1: 0.25rem
-  2: 0.5rem
-  3: 0.75rem
-  4: 1rem
-  5: 1.25rem
-  6: 1.5rem
-  8: 2rem
-  10: 2.5rem
-  12: 3rem
-  16: 4rem
-  20: 5rem
-  page-gutter: 1.25rem
-  content-max: 1180px
-  prose-measure: 66ch
+  "1": "0.25rem"
+  "2": "0.5rem"
+  "3": "0.75rem"
+  "4": "1rem"
+  "5": "1.25rem"
+  "6": "1.5rem"
+  "8": "2rem"
+  "10": "2.5rem"
+  "12": "3rem"
+  "16": "4rem"
+  "20": "5rem"
+  page-gutter: "1.25rem"
+  content-max: "1180px"
+  prose-measure: "66ch"
 
 components:
   button-primary:
-    background: "{colors.button-bg}"
-    background-hover: "{colors.button-bg-hover}"
+    backgroundColor: "{colors.button-bg}"
     textColor: "{colors.button-ink}"
     typography: "{typography.button}"
     rounded: "{rounded.md}"
     padding: "{spacing.3} {spacing.5}"
-    border: "1px solid transparent"
+  button-primary-hover:
+    backgroundColor: "{colors.button-bg-hover}"
+    textColor: "{colors.button-ink}"
+    typography: "{typography.button}"
+    rounded: "{rounded.md}"
+    padding: "{spacing.3} {spacing.5}"
   button-secondary:
+    backgroundColor: "transparent"
     textColor: "{colors.text-accent}"
-    borderColor: "{colors.text-accent}"
     typography: "{typography.button}"
     rounded: "{rounded.md}"
     padding: "{spacing.3} {spacing.5}"
   button-demo:
     backgroundColor: "color-mix(in srgb, {colors.text-accent} 12%, transparent)"
     textColor: "{colors.text-accent}"
-    borderColor: "color-mix(in srgb, {colors.text-accent} 40%, transparent)"
     typography: "{typography.button}"
     rounded: "{rounded.md}"
+    padding: "{spacing.3} {spacing.5}"
+  button-pill:
+    backgroundColor: "{colors.card-background}"
+    textColor: "{colors.text-normal}"
+    typography: "{typography.pill}"
+    rounded: "{rounded.full}"
+    padding: "0 {spacing.4}"
+    height: "2.75rem"
   nav-cta:
     backgroundColor: "{colors.cream-surface}"
-    textColor: "{colors.background-primary}"
+    textColor: "{colors.brand-blue}"
     typography: "{typography.label}"
     rounded: "{rounded.md}"
     padding: "{spacing.2} {spacing.4}"
   card:
     backgroundColor: "{colors.card-background}"
     textColor: "{colors.text-normal}"
-    borderColor: "{colors.border-color}"
     rounded: "{rounded.xl}"
     padding: "{spacing.6}"
-  card-hover:
-    borderColor: "color-mix(in srgb, {colors.text-accent} 30%, transparent)"
-    shadow: "0 20px 40px color-mix(in srgb, {colors.shadow-color} 60%, transparent)"
-    transform: "translateY(-6px)"
   badge:
     backgroundColor: "color-mix(in srgb, {colors.text-accent} 8%, transparent)"
     textColor: "{colors.text-accent}"
-    borderColor: "color-mix(in srgb, {colors.text-accent} 20%, transparent)"
     rounded: "{rounded.full}"
     padding: "{spacing.2} {spacing.4}"
   input:
     backgroundColor: "{colors.background-tertiary}"
     textColor: "{colors.text-normal}"
-    borderColor: "{colors.border-color}"
+    typography: "{typography.input}"
     rounded: "{rounded.md}"
     padding: "{spacing.3} {spacing.4}"
-    fontSize: 1rem
 ---
 
-# Personal Projects Portfolio — DESIGN.md
+# Design System: Personal Projects Portfolio
 
 This file is the design contract for the site. An agent reading it should be able to add
 a page, a card, a chart or a button that looks and behaves like the rest of the site
 without reading `global.css` first.
 
-**Read order.** §Visual Theme & Atmosphere → §Color Palette & Roles → §Typography →
-§Layout → §Components. Everything after that is depth for a specific surface.
+**Read order.** §Overview → §Colors → §Typography → §Layout → §Components. Everything after
+that is depth for a specific surface.
 
 **Source of truth.** The palette and the hexagon geometry live in `src/lib/brand.ts`;
 the CSS custom properties live in `src/styles/global.css` (three theme blocks) and
@@ -228,48 +242,30 @@ rather than copying values, so it cannot drift from the tokens. Its contrast tab
 in the browser from the live tokens; the two seams it will show — One Dark's 1.54:1 border
 and TokyoNight's 1.56:1 — are the recorded exception, not a defect in the preview.
 
----
+## Overview
 
-## Contents
-
-1. [Visual Theme & Atmosphere](#visual-theme--atmosphere)
-2. [Color Palette & Roles](#color-palette--roles)
-3. [Typography Rules](#typography-rules)
-4. [Layout Principles](#layout-principles)
-5. [Component Stylings](#component-stylings)
-6. [Signature Surfaces](#signature-surfaces)
-7. [Depth, Elevation & Motion](#depth-elevation--motion)
-8. [Shapes](#shapes)
-9. [Do's and Don'ts](#dos-and-donts)
-10. [Responsive Behavior](#responsive-behavior)
-11. [Agent Prompt Guide](#agent-prompt-guide)
-12. [Appendix — Design History](#appendix--design-history)
-
----
-
-## Visual Theme & Atmosphere
-
-A bilingual (RU/EN) personal portfolio for a product/data analyst, built with Astro and
-deployed to GitHub Pages. The design language is a three-theme system: by default Zed's
-One Dark Pro (a neutral editor canvas, panel-toned cards, the theme's blue action accent),
-light cream paper with a sienna accent, and TokyoNight Moon for cyberpunk. Every theme keeps
-stepped surface roles and reserves one accent for interactive semantics. Projects are
-presented as a filterable board grouped by track; the homepage is a new-tab surface built
-around an RPG-style map of the site's sections. The reading surfaces are editorial — one system monospace stack
-(`"Menlo", Monaco, "Courier New", monospace`) over a 66-character measure.
-
-The site is **not** a dashboard of numbers. It is an argument: hypothesis → experiment →
-metric → growth. The visual system carries that argument by keeping decoration quiet
-(gradients, one glow, one dot grid) and letting measured figures, case text and the board
-do the work.
-
-### Atmosphere in one line
+**Creative North Star: "The Editor Buffer"**
 
 Something between a technical notebook and a printed report: a quiet editor ground, neutral
 ink, monospace (Menlo) titles, flat cards held by a seam, and one blue thing per screen that
 you can click.
 
-### Key characteristics
+A trilingual (RU/EN/FR) personal portfolio for a product/data analyst, built with Astro and
+deployed to GitHub Pages. The design language is a three-theme system: by default Zed's One
+Dark Pro (a neutral editor canvas, panel-toned cards, the theme's blue action accent), light
+cream paper with a sienna accent, and TokyoNight Moon for cyberpunk. Every theme keeps stepped
+surface roles and reserves one accent for interactive semantics. Projects are presented as a
+filterable catalogue of compact pill buttons grouped by track; the homepage is a new-tab
+surface built around an AJTBD bento board over a WebGPU hero shader. The reading surfaces are
+editorial — one system monospace stack (`"Menlo", Monaco, "Courier New", monospace`) over a
+66-character measure.
+
+The site is **not** a dashboard of numbers. It is an argument: hypothesis → experiment →
+metric → growth. The visual system carries that argument by keeping decoration quiet
+(gradients, one glow, one dot grid) and letting measured figures, case text and the catalogue
+do the work.
+
+### Key Characteristics
 
 - **An editor canvas, not a filled colour field.** The dark page is Zed's One Dark Pro
   canvas `#23272e`. A card is the panel tone `#1e2227` — *darker* than the buffer it sits
@@ -285,22 +281,24 @@ you can click.
   comes from size, weight and tracking, not a second face.
 - **Flat elevation.** Cards rest on the page with a hairline. Shadow appears only on hover
   or in overlays; there is no ambient drop-shadow layer.
-- **Everything is a card, and every content card is the same card.** One recipe
-  (`--card-padding`, `--card-radius`, `--gradient-surface`, 1px border) serves project,
-  article and dashboard cards.
-- **Progressive enhancement is a design rule.** The board, the hero shader, the RPG graph
-  and the demo boards all have a no-JS or reduced-motion state that is a complete page, not
-  a fallback notice.
+- **Everything is a card, and every content card is the same card—or a pill.** One card
+  recipe (`--card-padding`, `--card-radius`, `--gradient-surface`, 1px border) serves project
+  cards, article cards and dashboard cards; index catalogues render as wrapping rows of
+  44px full-radius pill buttons (title only, description as tooltip).
+- **Progressive enhancement is a design rule.** The catalogue lenses, the hero shader, the
+  explorer presses and the demo boards all have a no-JS or reduced-motion state that is a
+  complete page, not a fallback notice.
 
-### Design principles
+### Design Principles
 
-1. **One accent = one meaning.** Coral is action. Teal is information. Orange is a measured
-   result. If a new element needs a fourth meaning, it gets a neutral, not a hue.
+1. **One accent = one meaning.** Blue/sienna is action. Teal is information. Orange is a
+   measured result. If a new element needs a fourth meaning, it gets a neutral, not a hue.
 2. **Contrast is measured, never eyeballed.** Every text/background pair is bound to a gate;
    a value that cannot be measured (gradients, blend-mode layers) gets its own test or is
    not shipped.
 3. **One role, one size.** Body prose is 1.125rem everywhere it appears. Cards are 16px
-   radius everywhere. A second value for the same role is drift, not hierarchy.
+   radius everywhere. Pill indexes are 44px tall everywhere. A second value for the same
+   role is drift, not hierarchy.
 4. **Decorate with structure, not with colour.** Density, rules, stepping and type weight
    carry hierarchy. Colour carries meaning.
 5. **The reader's preferences win.** `rem` over `px`, `prefers-reduced-motion`,
@@ -310,19 +308,85 @@ you can click.
 
 | Surface | Route | What makes it itself |
 |---|---|---|
-| Home (new-tab) | `/`, `/en/` | Sticky bar with portrait/clock, WebGPU aurora ground, AJTBD bento, RPG map |
-| Project catalogue | `/projects/`, `/en/projects/` | Four lenses: grouped board, cards, rows, table |
+| Home (new-tab) | `/`, `/en/`, `/fr/` | Sticky bar with portrait/clock/search, WebGPU aurora ground, AJTBD bento |
+| Project catalogue | `/projects/`, `/en/projects/`, `/fr/projects/` | Four lenses: grouped pill board (default), real-data cards, freshest rows, table |
 | Case study | `/projects/<slug>/` | 66ch prose, article meta strip, fitted dashboard frame |
-| Writing archive | `/writing/`, `/en/writing/` | Row list, metadata gutter, no card track |
-| Demos hub | `/demos/` | Full-bleed catalogue + standalone boards |
+| Writing archive | `/writing/`, `/en/writing/` | Wrapping row of compact pill buttons, excerpt as tooltip |
+| Demos hub | `/demos/` | Pill list of boards + standalone boards |
+| Glossary | `/glossary/` | Term pills grouped by level, definition pages at 66ch |
+| Library | `/library/` | One button catalogue of sources |
+| Explorer | `/explorer/` | Horizontal top bar of facet selects, results as pill buttons |
+| Networking / achievements / talks | `/networking/`, `/achievements/`, `/talks/` | Pill indexes and compact record boards on the same tokens |
 | Knowledge graph | `/graph/` | Bleed layout, categorical dataviz palette |
-| Personal layer | `/whois/`, `/value/`, `/work-with-me/` | Same tokens, denser proof blocks |
+| Personal layer | `/`, `/about/`, `/contact/` | Same tokens, denser proof blocks |
 
----
+> `/whois/`, `/value/`, `/work-with-me/`, `/now/`, `/hire/`, `/hire/*`, `/navigation/`,
+> `/notes/` and `/guides/` are retired and redirect to `/`, `/about/` or `/writing/`.
 
-## Color Palette & Roles
+### Design History
 
-### Semantic tokens — all three themes
+This is a compressed record of decisions that still shape the current surface. The full
+narrative lives in `docs/prd-*.md`; this file describes the system as it is, not the
+sequence that produced it.
+
+| When | Decision | Why it still matters |
+|---|---|---|
+| 2026-09 | Editorial + bento homepage replaced the dashboard stack | The site argues; it does not report counts |
+| 2026-10 | Dominant surface moved to signal blue `#1400c3` | Forced the inverted elevation ladder and the periwinkle hairline |
+| 2026-10 | Primary button fill moved orange → neutral `#171717` | The accent is action semantics, not the CTA's paint |
+| 2026-10 | Banner accent moved to `BANNER_ACCENT` `#b8431f` | The orange measures 2.96:1 on cream |
+| 2026-10 | Reading measure unified at 66ch | Two surfaces read as one type system |
+| 2026-11 | Prose size raised to 1.125rem, one `--text-body` | Seven drifted sizes collapsed into one role |
+| 2026-11 | Figure ink added (`--text-accent-figure`) | Separates "measured result" from "clickable" without a second accent |
+| 2026-11 | Page-level honeycomb wallpaper removed | The ground is the surface; texture belongs to boards and banners |
+| 2026-11 | Cyberpunk button inverted to the theme's magenta | The theme's documented break from the dark/light neutral pair |
+| 2026-11 | Nav became a drawer at every width | Removed the reserved rail strip from the layout |
+| 2026-12 | AJTBD bento added to both homepages | Audience and job framing replaced the skills wall |
+| 2026-12 | Card recipe unified (`--card-padding`, `--card-radius`) | One card system across `/`, `/projects/`, `/writing/` |
+| 2026-12 | Dark theme became Zed One Dark Pro; cyberpunk became TokyoNight Moon | Two editor palettes replace indigo/near-black; the action accent is now theme-owned, only light's sienna stays brand-bound |
+| 2026-12 | Dot-grid wallpaper added back to the page ground | Honeycomb stays retired; the dot recipe is shared with boards and demos |
+| 2026-12-25 | Site, demos and preview switched to Menlo system monospace (commit `051309c`) | Self-hosted Rubik/Cormorant and their LCP preloads removed, one Menlo stack for display, body and code; exceptions remain: KaTeX, frame-embedded diagrams/demos, `/repo-audit/` |
+| 2026-12-25/26 | RPG map and the «Найм» pill left `/`; `/hire/`, `/navigation/`, `/notes/`, `/guides/` retired; `/whois/`, `/value/`, `/work-with-me/` folded into `/about/` | The homepage is the bento alone; every section stays reachable from the drawer registry (`src/lib/sections.ts`) |
+| 2026-12-27 | Index catalogues unified into the 44px pill recipe (projects board, writing, glossary, library, demos, networking, explorer), explorer facets became a horizontal top bar of Base UI selects, about AskMe removed | The index reads faster as buttons; cover and description belong to the record page |
+
+**Open debt, named rather than hidden:** the palette classifier is not normalised, so the
+55–65% dominant row is not meaningful on the saturated theme (see §Measured area audit);
+`public/demos/demo.css` restates the site tokens because `public/` cannot import them, and
+the parity test is the only thing keeping the copy honest; and gradient contrast is measured
+and composited by a test, not covered by the contrast hook.
+
+## Colors
+
+The palette is formalized against the 60-30-10 rule (`docs/prd-palette-60-30-10.md`): 60%
+dominant surfaces, 30% secondary neutrals (text and borders), 10% accent for interactive
+semantics. Every token maps to exactly one role; `--code-background` and
+`--table-header-background` are aliases of the tertiary surface, not separate colours.
+
+### Primary
+
+- **One Dark Action Blue** (`#61afef`, cyberpunk **TokyoNight Action Blue** `#82aaff`, light
+  **Burnt Sienna** `#a8331a`): links, active nav, focus rings, `border-active` and badge
+  pills. Never a content fill, never a chart colour, never decoration.
+
+### Secondary
+
+- **Cyan Dataviz** (`#56b6c2` / `#0d7377` light / `#4fd6be` cyberpunk): site charts only —
+  never a control.
+- **Figure Orange** (`#fe4e02` / `#f24a00` light / inherits dark for cyberpunk): numbers
+  stated as results, at bold ≥18.75px. Nothing clickable takes it.
+- **Graph Core Periwinkle** (`#8d82ff` / `#1400c3` light / inherits dark for cyberpunk):
+  graph core «Статьи» node.
+
+### Tertiary
+
+- **Cream Picture Surface** (`#f8f2d8`): the OG-banner and illustration ground; the nav CTA
+  plate; the dark-theme icon bed.
+- **Deep Banner Ink** (`#0a0070`) and **Brand Blue** (`#1400c3`): banner ink, the nav CTA's
+  ink on cream.
+- **Interactive Hover Well** (`#3e4452` dark, `#e4e4e7` light, `#3b4261` cyberpunk): hover
+  well on controls and menus.
+
+### Neutral
 
 The frontmatter carries the dark (default) values. Light and cyberpunk re-map the same
 names; a component never needs to know which theme is active.
@@ -423,12 +487,6 @@ job. AA is still enforced, by the contrast gate.
 
 ### Color Roles — 60-30-10
 
-The palette is formalized against the 60-30-10 rule
-(`docs/prd-palette-60-30-10.md`): 60% dominant surfaces, 30% secondary neutrals (text and
-borders), 10% accent for interactive semantics. Every token maps to exactly one role;
-`--code-background` and `--table-header-background` are aliases of the tertiary surface,
-not separate colours.
-
 Application budget: dominant 55–65% of any screen, secondary 25–35%, accent **≤15%**. The
 accent is reserved for links, active nav, focus rings, `border-active`, accent bars and
 badge pills — never as the fill of a content block.
@@ -448,7 +506,7 @@ Cyberpunk  60% ▰▰▰▰▰▰▰▰▰▰  #222436 night blue · 30% ▰▰�
 
 Bar widths are illustrative; the measured audit is below.
 
-### Color wheel & harmony
+### Color Wheel & Harmony
 
 - **Dominant + accent = a split that still reads.** On One Dark the neutral canvas and the
   theme's blue sit far enough apart that the 10% accent reads as tension rather than as a
@@ -466,6 +524,19 @@ Bar widths are illustrative; the measured audit is below.
   not palette drift.
 - **The rule is a guide; contrast is the law.** Deviations are recorded here and in the
   PRD; the contrast gate is non-negotiable.
+
+### Named Rules
+
+**The One Accent Rule.** The action accent is theme-owned and exclusive to interactive
+semantics — links, active nav, focus rings, `border-active`, badge pills. Never fill a
+content block, never colour a chart, never decorate. Its rarity is the point.
+
+**The Measured-Not-Eyeballed Rule.** Every text/background pair is bound to the contrast hook
+or a gradient/parity test. A value that cannot be measured (gradient, blend-mode layer) gets
+its own test or is not shipped.
+
+**The Seam-Not-Edge Rule.** Dark-theme borders are ~1.5:1 seams by design. Any control that
+needs a 3:1 boundary takes `--text-muted`, never `--border-color`.
 
 ### Contrast Verification
 
@@ -495,7 +566,7 @@ token or `transparent`, and composites the ramp at 0/25/50/75/100% over the surf
 replaces, asserting the text token there holds AA. The narrowest margin is the light-theme
 hero under `--text-accent` at 4.93:1 — raising that tint past ~11% turns the gate red.
 
-### Measured area audit
+### Measured Area Audit
 
 `scripts/audit-palette-coverage.mjs` (Playwright + pngjs) screenshots `/` at three widths
 in all three themes and classifies each pixel to the nearest palette hex (Euclidean RGB,
@@ -519,17 +590,19 @@ The 2026-10-20 run is the single consistent baseline. Screenshots + `summary.jso
 The default (dark) values live in the frontmatter. Light and cyberpunk re-map the same
 semantic tokens; `--shadow-color` is the clearest expression of each theme's temperature:
 
-- **Dark** `rgba(0, 0, 0, 0.4)` — a real shadow on a filled ground.
+- **Dark** `rgba(0, 0, 0, 0.45)` — a real shadow on a filled ground.
 - **Light** `rgba(0, 0, 0, 0.08)` — a paper shadow.
-- **Cyberpunk** `rgba(255, 133, 105, 0.15)` — an accent-tinted glow.
+- **Cyberpunk** `rgba(0, 0, 0, 0.45)` — a night-blue ground; the accent-tinted hero glow
+  steps up to 14% instead.
 
 Cyberpunk keeps the dark theme's accent so accent-tint recipes (badges, facets, counts)
-pass contrast on both; only the button fill differs — cream with near-black ink.
+pass contrast on both; its primary button is the one saturated fill — the theme's magenta
+`#c099ff` with the page ground `#222436` as ink, and hover `#fca7ea`.
 
 `localStorage['theme']` is the state. Demos are same-origin browsing contexts, so a write in
 the parent fires a `storage` event inside an iframe; no parent-side code is needed.
 
-### Brand source of truth
+### Brand Source of Truth
 
 `src/lib/brand.ts` holds the palette and the hexagon geometry that the site and the OG
 banners share. The pixel banner renderer (`scripts/lib/pixel-og.mjs`) derives an eight-step
@@ -567,7 +640,7 @@ palette drift):
 - `demo.css` — `public/` is copied verbatim and cannot `@import` from `src/styles/`, so the
   demo tokens are restated and `tests/lib/demo-tokens.test.ts` compares them.
 
-### Pictures — the cream image regime
+### Pictures — the Cream Image Regime
 
 Contract and measured tables: `design-plans/cream-image-regime.md`.
 
@@ -610,9 +683,14 @@ result: `assertSource` checks the rasteriser canvas and a bare-surface corner,
 `assertPalette` throws on any off-ramp pixel, `assertBlocks` throws on any non-uniform 5×5
 block. Font-set generators keep `assertContrast()` (4.5:1 text, 3:1 large text).
 
----
+## Typography
 
-## Typography Rules
+**Display Font:** Menlo stack (`"Menlo", Monaco, "Courier New", monospace`)
+**Body Font:** Menlo stack (same — one face for everything the site owns)
+**Label/Mono Font:** Menlo stack (same — code and tabular identifiers inherit `1em`)
+
+**Character:** One system monospace stack carrying display, body, UI, labels, buttons,
+navigation and code; hierarchy comes from size, weight and tracking, not a second face.
 
 ### Families
 
@@ -659,6 +737,8 @@ block. Font-set generators keep `assertContrast()` (4.5:1 text, 3:1 large text).
 | `label` | `0.8125rem` (13px) | 400 | 1.4 | — | Audience bar, fine metadata |
 | `micro-label` | `0.72rem` (11.5px) | 500–600 | 1.3 | — | Badges, compact labels — the legibility floor |
 | `button` | `0.9rem` (14.4px) | 500 | 1.2 | — | All button labels |
+| `pill` | `0.875rem` (14px) | 600 | 1.3 | — | Index pill buttons (title only) |
+| `input` | `1rem` (16px) | 400 | 1.5 | — | Search / text fields — the iOS zoom floor |
 | `mono` | `1em` (inherits) | 400 | 1.5 | — | Code, tabular identifiers |
 
 **The heading registry is intentionally two-level at page scale.** `--type-page-title` has a
@@ -668,12 +748,12 @@ freezes the count of `font-size` rules resolving to a page-title level; a compon
 restate a size for those selectors. Size the wrapper, not the heading, when a hero block
 needs to scale.
 
-### Prose rules
+### Prose Rules
 
 - **Measure is 66ch on both reading surfaces** — project pages and posts — set by
   `--prose-measure` in `src/styles/prose.css`. The two surfaces used to disagree (84 vs 72
   characters), which read as two type systems. 66ch sits in the centre of the comfortable
-  45–75ch band.
+  45–75ch band. Glossary term pages also centre their definition column at 66ch.
 - **Prose size is 1.125rem wherever prose appears.** Outside the Markdown layer the same
   value is named `--text-body`. The previous 16px / 16.8px / 15.2px spread was drift.
   Bound by `tests/lib/body-type-scale.test.ts`.
@@ -691,7 +771,17 @@ needs to scale.
   The size stays load-bearing even though One Dark's ground lifts `#fe4e02` to 4.50:1: the
   light theme's adaptation is 3.14:1, still large-text only, and one rule serves both.
 
-### Type guardrails
+### Named Rules
+
+**The One Stack Rule.** Menlo carries display, body and code. Hierarchy comes from size,
+weight and tracking; a second family is a webfont regression and a contract break.
+
+**The 66ch Rule.** Every reading surface holds a 66ch measure; a wider frame never stretches
+a paragraph.
+
+**The rem Rule.** Type sizes are set in `rem`, never `px`, and never below `0.72rem`.
+
+### Type Guardrails
 
 - **`rem`, never `px`,** for type sizes. A hard `18px` on `body` throws away a reader's
   raised default.
@@ -702,11 +792,9 @@ needs to scale.
 - **Headings use `text-wrap: balance`; body uses `pretty`.** Already global; do not restate
   per component.
 
----
+## Layout
 
-## Layout Principles
-
-### Spacing system
+### Spacing System
 
 Base unit 4px. Every captured value is a multiple of it.
 
@@ -721,9 +809,9 @@ Base unit 4px. Every captured value is a multiple of it.
 
 - Section rhythm uses `--space-8`–`--space-12`; the 64/80px steps are for page-level bands.
 - Card interior: `--card-padding` (24px), one value for every repeated card unit.
-- Inline clusters (buttons, chips, tags): `--space-2`–`--space-3` between siblings.
+- Inline clusters (buttons, chips, tags, pills): `--space-2`–`--space-3` between siblings.
 
-### Grid and container
+### Grid and Container
 
 - **Tablet and below:** `body` is capped at 1000px, centred, with `--page-pad` gutters.
 - **≥1100px:** the body cap lifts; `main` and `footer` hold `--content-max` (1180px), centred,
@@ -731,10 +819,9 @@ Base unit 4px. Every captured value is a multiple of it.
 - **The reading measure is not the frame.** The 66ch cap lives on the prose elements, so a
   wider container never stretches paragraphs.
 - **Project grids use `auto-fit` with a minimum card width**, so cards reflow without a
-  media query per breakpoint.
-- **The homepage board is the one element with its own width law:** the RPG map caps itself
-  at `min(100%, 56rem)` so the heading, the switch and the tiles share one column. It does
-  not centre on the viewport.
+  media query per breakpoint. Pill rows are flex-wrap with content-sized items instead.
+- **The homepage board is the one element with its own width law:** the AJTBD bento and the
+  hero copy share one column; the retired RPG map was capped at `min(100%, 56rem)`.
 - **The nav is an off-canvas drawer at every width.** It is fixed at
   `min(320px, 86vw)`, opaque, with a single inline-end hairline, and it holds the page
   scroll only while open. `--rail-w` and `--rail-total` are still declared but nothing
@@ -744,14 +831,14 @@ Base unit 4px. Every captured value is a multiple of it.
   `main`'s cap and gutter. Only the grid and panels stretch; lead copy keeps its own measure
   and each demo board caps its prose and charts.
 
-### Whitespace philosophy
+### Whitespace Philosophy
 
 Density comes from content, not from padding tricks. A case page is allowed to be long and
 tight; the spaces that matter are the ones that separate *kinds* of content — a heading from
 its body, a card grid from a lead, a board from the prose that argues about it. The site
 does not add air to look premium; it removes air where two elements are the same thing.
 
-### Reading layout (article template)
+### Reading Layout (Article Template)
 
 Ported from a research-article template: hairline-divided meta strip, small-caps labels,
 display title over a dek, hairline section rules. What was **not** ported: the monochrome
@@ -776,9 +863,226 @@ this site's tokens — the port is layout and rhythm only.
   inside the case panel, tracks inside `/talks/`) keeps the chip strip at every width — it is a
   control inside a panel, not the page's navigation.
 
----
+### Named Rules
 
-## Component Stylings
+**The Frame-Is-Not-the-Measure Rule.** `--content-max` (1180px) frames the page; the 66ch
+measure lives on prose elements and never leaves them.
+
+**The Drawer-at-Every-Width Rule.** The nav is an off-canvas drawer at every width. There is
+no reserved rail strip; `--rail-w` is dead budget and stays unused.
+
+### Responsive Behavior
+
+#### Breakpoints
+
+| Width | Name | What changes |
+|---|---|---|
+| < 520px | Small phone | The wordmark leaves the top-bar row (visually clipped, still named); the portrait alone carries the brand link |
+| < 480px | Phone | CTA rows stack full-width; buttons get `min-height: 44px` |
+| ≤ 599px | Phone | The topic select steps from 0.82rem to 1rem (iOS zoom floor) |
+| ≤ 640px | Large phone | Bento grid drops to one column; wide cells stop spanning |
+| ≤ 767px | Large phone | Compact board cards stack cover-over-body; the home bar hides the clock |
+| ≥ 768px | Tablet | The home bar shows the clock and the compass chips |
+| < 900px | Breakpoint | Article meta folds to two columns and stays there down to 320px |
+| ≤ 1023px | Small desktop | Top-bar gap tightens to 8px |
+| ≤ 1024px | Small desktop | Bento grid drops from three columns to two |
+| ≥ 1100px | Wide | `body` cap lifts; `main`/`footer` hold 1180px; TOC rail may appear |
+| ≥ 1100px | Wide | Project and article section tabs become the sticky left rail; below it they are the chip strip |
+| ≥ 1140px | Large | Grouped board cards drop the cover and take a full-width CTA block so every card in a row is the same height |
+| 1440 / 1920px | Wide / ultra-wide | The demo catalogue grid fills the window at 4 / 5 columns (bleed pages only) |
+
+There is no right-hand CTA rail rule any more: `--rail-w` and `--rail-total` are declared
+but consumed by nothing, and the drawer sizes itself at `min(320px, 86vw)`.
+
+#### Touch Targets
+
+- 44×44px floor on coarse pointers. The 34px theme toggle, the compact header chips and the
+  compact pills all inflate their hit area under `@media (pointer: coarse)` or meet the
+  44px floor directly.
+- Buttons get `min-height: 44px` at ≤480px, where the CTA row also stacks.
+- Index pills are `block-size: 2.75rem` (44px) at every width.
+- iOS zoom floor: inputs are 1rem, and the select steps to 1rem at ≤599px.
+- `-webkit-tap-highlight-color: transparent` on `html`; the site's own `:hover`/`:active`
+  states carry the press, so a rounded chip never gets a square blue box.
+
+#### Collapsing Strategy
+
+- **Nav** — drawer at every width; the top bar holds brand and tools. Cards reflow via
+  `auto-fit`, pill rows via `flex-wrap`, not a breakpoint ladder.
+- **RPG map** (unwired from `/`, kept in the repo) — 4×4 flat grid, folds to two columns
+  below 761px and hides the 3D switch: a projected sphere of thirteen nodes is unreadable at
+  phone width.
+- **Article meta** — four cells → two columns at 900px, and stays two down to 320px (four
+  stacked rows would put ~900px of metadata between title and first sentence).
+- **One column at every width for the reading column** — the measure is fixed by `ch`, so it
+  narrows naturally with the font size rather than with a media query.
+
+#### Images
+
+- Hero covers: 1200×600 SVG, 2:1, `width: 100%`, no crop; the container caps at 900px.
+- Banners: 1200×630 PNG, cream ground, dark ink, quantised to the brand ramp.
+- Template thumbnails / card covers keep their ratio; lazy-load below the fold, never the
+  LCP image.
+- A board in a case page is fitted to its content height; a board in a post keeps its
+  authored height (280–540px).
+
+## Elevation & Depth
+
+There is no ambient shadow layer. A card at rest is held by its hairline; shadow is a
+*state*, not a surface. Depth also comes from tonal stepping (the inverted dark ladder),
+the page-ground gradient and the dot-grid texture — never from a floating drop shadow.
+
+### Shadow Vocabulary
+
+| State | Treatment | Use |
+|---|---|---|
+| Level 0 — flat | Surface + 1px hairline, no shadow | Every card at rest, bands, the drawer |
+| Level 1 — lift | `translateY(-2px)` + `0 8px 20px` accent@25% | Button hover |
+| | `translateY(-2px)` + `0 4px 12px` accent@15% | Badge hover |
+| | `translateY(-3px)` + `0 14px 36px` shadow | Bento cell hover |
+| | `translateY(-2px)` + `0 10px 24px` shadow | Pill button hover |
+| Level 2 — pressed | `translateY(0)` + `0 2px 6px` accent@18% | Button `:active` |
+| Level 3 — raised card | `translateY(-6px)` + `0 20px 40px` shadow@60% | Project card hover |
+| Level 4 — overlay | `0 20px 50px` shadow | Search dropdown |
+| | `0 12px 40px` shadow | Featured card (the one card that rests elevated) |
+| Level 5 — dialog | 1px hairline + `rgb(0 0 0 / 55%)` scrim, **no shadow** | Shortcut sheet |
+
+- Hover lift is `translateY` plus a shadow derived from `--shadow-color` — never scale or
+  opacity alone.
+- Cards lift more than buttons; buttons get an accent-tinted shadow.
+- Reveal motion uses the shared easing with a downward translate and delay classes for
+  stagger.
+- `--shadow-color` is theme-scoped: black 45% dark, black 8% light, black 45% cyberpunk.
+
+### Named Rules
+
+**The Flat-by-Default Rule.** Surfaces are flat at rest. Shadow appears only as a response
+to state (hover, active, focus) or in an overlay.
+
+**The Gradient-Is-Never-Text Rule.** No gradient paints text; `background-clip: text` is
+absent and stays absent.
+
+### Motion Contract
+
+- Transitions are 0.2s `ease` for interaction; 0.3s for chrome (theme toggle rotation);
+  pills use 0.18s `ease` for `transform`, `border-color` and `box-shadow`.
+- `background-color`, `color`, `border-color` transition globally at 0.2s. A gradient cannot
+  join that list, which is why gradient surfaces animate `transform` instead.
+- **`prefers-reduced-motion: reduce`** removes the ground drift, the pixel-burst VFX, the
+  RPG graph and the reveal motion. It does not remove state changes — a hover still tints.
+- **`prefers-contrast: more` / `forced-colors: active` / `print`** collapse gradients to
+  flat surfaces. `html:root` wins those blocks on specificity, not source order.
+
+### Gradients
+
+Five named tokens, one family, declared once in `:root`, bound by
+`tests/lib/gradient-tokens.test.ts`.
+
+| Token | Composition | Applied to | Text on it |
+|---|---|---|---|
+| `--gradient-hero` | radial accent tint (10%; 14% cyberpunk) → transparent | `.intro-section::before` | `--text-normal`, `--text-accent` |
+| `--gradient-surface` | card → 88% card / 12% page (light 94%) | every repeated card and pill | `--text-normal` |
+| `--gradient-button` | `--button-bg` → `--button-bg-hover` at 135° | `.button` | `--button-ink` |
+| `--gradient-rule` | accent → transparent at 90° | `#projects > h2::after` | — (hairline) |
+| `--gradient-page` | primary → secondary 55% → card 100% at 135° | `html` ground | `--text-normal`, `--text-accent` |
+
+Rules: every stop is an existing token or `transparent`; a theme block may override the
+*composition* but never the colour; no gradient paints text; all five collapse to flat
+equivalents under `print`, `forced-colors` and `prefers-contrast: more`; gradients are not
+transitionable, so hover stays on `transform` and `box-shadow`.
+
+The one animated surface is the homepage ground. Two CSS layers sit behind the new-tab
+content: an oversized copy of `--gradient-page` sliding on a 24s closed orbit (a `transform`
+on an oversized layer, so it is compositor-only) and a reversed 34s accent bloom at
+`opacity` 0.22 (0.28 on cream). `mix-blend-mode` measured inert in that stacking position
+(≤2/255 for every mode, against 46/255 for `normal`), so opacity is the only strength lever.
+When the WebGPU hero shader is alive it replaces both layers; they stay in the markup and
+come back on any decline path. All of it is removed under `print`, `forced-colors`,
+`prefers-contrast: more` and `prefers-reduced-motion`.
+
+### Wallpaper
+
+- **Dot grid behind every page since 2026-12-21.** The honeycomb that sat behind every page was
+  retired on 2026-11-20; the dot texture kept on the boards is now the page ground too
+  (`body::before`). It stays texture — never a surface — and drops out under print, forced
+  colours and stronger contrast.
+- The recipe has three copies: `body::before` and `.graph-board` in `global.css`, plus
+  `body::before` in `public/demos/demo.css`. `tests/lib/demo-tokens.test.ts` binds all three,
+  so a cell-size or gradient edit cannot drift.
+- The tokens now serve three consumers: the page wallpaper, the OG banners and the
+  `.graph-board` dot grid.
+- Geometry is still the nav-logo hexagon (flat top/bottom, vertices left/right) at R = 14px,
+  so the repeat unit is exactly `3R × √3R` = 42 × 24. A 1px error would read as a visible
+  seam every 42px, so the tile is pixel-diffed against a generated reference.
+- Colour is one token per theme (`--wallpaper-line`) over one theme-independent tile
+  (`--wallpaper-tile`). Alpha stays tiny (0.10 dark, 0.08 cyberpunk, 0.16 light) —
+  texture, never a surface. The dark theme's ink changed family with the palette (One
+  Dark's foreground, not the old teal), which is why its alpha stepped up. Light keeps the
+  teal but needs 0.16: at 0.07 its dot measured 1.09:1 on `#f4efca` and disappeared;
+  0.16 measures 1.24:1, matching the dark theme's 1.22:1 dot.
+
+### Hero Shader
+
+`HomeNewTab` renders `HeroShader.astro` as a fixed, `aria-hidden` background canvas behind
+the AJTBD bento. It is decoration; no content depends on it. The old pan/zoom canvas hero
+is gone from `/` — it measured a zero-height band on this page and pushed the hiring route
+above the fold.
+
+- One WebGPU instance, four generator passes. The palette is read from the live tokens at
+  mount (`--background-primary`, `--background-secondary`, `--card-background`,
+  `--border-color`, `--text-accent`, `--text-normal`); the one colour the palette does not
+  ship — a curtain core — is mixed in sRGB from those tokens (`lift()`), never a literal.
+- **Dark and cyberpunk run an aurora; light runs a curtain with no aurora** and multiplies its
+  flow (a curtain light enough to read on cream is a stain, not weather). A theme within a
+  family recolours the instance; a family switch remounts it.
+- **Decline paths are silent and total:** no WebGPU, terminal GPU failure, reduced motion,
+  stronger contrast, forced colours, or the module failing to load. The canvas stays empty
+  and the two CSS drift layers are already in the markup, so the page never depends on the
+  GPU.
+- Cost stays off the critical path: the module is imported after `load` and first idle, and
+  the canvas is a fixed background rather than an in-flow element, so it cannot move the
+  LCP text or the fold.
+- Colour is token-only. No new hex, and no `--dv-*` in the shader.
+
+### Pixel VFX on the Board
+
+A 23-frame sprite sheet (`public/fx/pixel-burst.png`) steps across a `::after` on `.rpg-card`,
+`.nt-hire` and `.rpg-switch` while the pointer or focus is on them, then stops. It is
+feedback, not a surface: hover-capable pointers only, 1.15s, `display: none` under print,
+forced-colors, stronger contrast and reduced motion. Two sheets, one per ground: the effect
+hard-codes a white flash, which cream swallows, so `pixel-burst-light.png` reverses the ramp
+to ink — on cream the flash is the darkest value, not the lightest. Zero JS.
+
+### Named Rules (Depth)
+
+**The Two-Ground Rule.** Nothing that hard-codes a white flash touches cream: the light
+sprite reverses the ramp so the flash is the darkest value. Depth, like everything else,
+resolves per theme.
+
+## Shapes
+
+| Token | Value | Use |
+|---|---|---|
+| `--radius-sm` | 6px | Tight inline elements |
+| `--radius-md` | 8px | Buttons, inputs, nav brand, search |
+| `--radius-lg` | 12px | Card covers, nested panels, sticky-note cards |
+| `--radius-xl` | 16px | Every repeated card (`--card-radius`) |
+| `--radius-full` | 9999px | Badges, count pills, index pills, chips |
+
+- The card edge is the state signal: hover moves the hairline to accent@30% and lifts the
+  surface. Do not paint an accent bar on a card to mark it active.
+- **Pills are fully rounded** (`--radius-full`) and 44px tall; the active pill keeps the
+  accent border and accent ink, not an accent fill.
+- Covers keep 2:1 geometry; changing the ratio breaks the LCP preload and the LHCI
+  `image-aspect-ratio` assertion.
+
+### Named Rules
+
+**The One Card Recipe Rule.** Card padding and radius live once as `--card-padding` and
+`--card-radius` in `global.css`, and every repeated card unit takes them. A literal value on
+a card is drift, not hierarchy.
+
+## Components
 
 Every component below uses tokens only. States are part of the component, not a later pass.
 
@@ -791,10 +1095,10 @@ is not 2px shorter than the bordered secondary and demo it shares a row with.
 
 | Variant | Fill | Ink | Border | Use |
 |---|---|---|---|---|
-| **Primary** (`button`) | `--gradient-button` (`#171717` → `#2e2e2e`) | `--button-ink` `#f8f2da` | transparent | The one conversion action on a surface |
+| **Primary** (`button`) | `--gradient-button` (`#171717` → `#2e2e2e`; cyberpunk magenta → pink) | `--button-ink` | transparent | The one conversion action on a surface |
 | **Secondary** (`.button-secondary`) | transparent | `--text-accent` | 1px `--text-accent` | The paired, lighter CTA |
 | **Demo** (`.button-demo`) | accent 12% | `--text-accent` | accent 40% | Third action on a card (open a board) |
-| **Nav CTA** (`.nav-cta`) | `--cream-surface` `#f8f2d8` | `#1400c3` | brand blue 22% | Persistent nav action; cream plate + brand-blue ink — the pair the light-theme icon plate wears |
+| **Nav CTA** (`.nav-cta`) | `--nav-cta-bg` `#f8f2d8` | `--nav-cta-ink` `#1400c3` | brand blue 22% | Persistent nav action; cream plate + brand-blue ink — the pair the light-theme icon plate wears |
 
 States (declared once for the whole family):
 
@@ -810,10 +1114,46 @@ States (declared once for the whole family):
 - **200% text** — the card CTA is the one place `nowrap` has nowhere to go; it is measured
   there and allowed to wrap its label.
 
+**Named rule — The Transparent-Border Rule.** Every button carries a 1px transparent border
+so the primary, secondary and demo variants share one box height in a row.
+
+### Pill Index Buttons (Signature)
+
+Index catalogues are **wrapping rows of compact pill buttons**, not card grids: `/projects/`
+default lens, `/writing/`, `/glossary/`, `/library/`, `/demos/`, `/networking/` and
+`/explorer/` all use the same recipe. The record's title is on the face; its description or
+excerpt is the button's `title` tooltip; category, date and metadata ride in a
+`visually-hidden` label. The record's full page owns the cover and the argument.
+
+- **Shape:** full radius (`--radius-full`), `block-size: 2.75rem` (44px), padding
+  `0 var(--space-4)` (0 16px).
+- **Surface:** `--gradient-surface` fill and a 1px `--border-color` edge; text
+  `--text-normal` at 0.875rem / 600 / 1.3.
+- **Row:** `display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3)` (8px 12px).
+  Each pill is content-sized; the title ellipsizes only when a single pill runs wider than
+  the page.
+- **Hover:** border steps to `--border-active`, `translateY(-2px)`, shadow
+  `0 10px 24px var(--shadow-color)`; transition 0.18s ease on transform, border-color,
+  box-shadow.
+- **Focus-visible:** border `--border-active` plus 2px solid `--text-accent` outline,
+  offset 2px — instant, never on a transitioned property.
+- **Active record** (`/explorer/`): accent border and accent ink (`--text-accent`) — not an
+  accent fill — and its relation block takes a full row (`flex: 1 0 100%`) directly below.
+- **Specific components:** `ProjectBoard` with `buttons` (`.project.project-button`),
+  `DemoButton` (`.demo-button`), `GlossaryIndexPage`/`GlossaryFilter` (`.term-button`),
+  `PostButton` (`.post-button`, `blog.css`), `ExplorerApp` (`.xp-button`), library and
+  meetup buttons, plus the writing/glossary filter rows.
+- **Tests:** `tests/lib/demos-hub-buttons.test.ts`, `tests/lib/explorer-buttons.test.ts`,
+  `tests/lib/writing-buttons.test.ts`, `tests/lib/glossary-buttons.test.ts` each pin the
+  44px height, the full radius, the ellipsis and the wrapping row.
+
+**Named rule — The 44px Pill Rule.** Any index of records renders as a wrapping row of
+content-sized 44px full-radius pills: title on the face, description as tooltip, metadata
+in the visually-hidden label. A bento grid of preview cards is retired for index catalogues.
+
 ### Cards
 
-One recipe for project, article and dashboard cards — `tests/lib/card-recipe.test.ts`
-binds it.
+One recipe for project and article cards — `tests/lib/card-recipe.test.ts` binds it.
 
 | Property | Value |
 |---|---|
@@ -828,22 +1168,27 @@ binds it.
 The card's own edge is the state signal: hover moves the border to accent@30% and lifts the
 surface. There is no painted accent bar. A project card previews the **Result** and only the
 Result: the compact `StarBlock` drops Situation / Task / Actions, and the surviving sentence
-is never clamped (the full skeleton lives on the project page).
+is never clamped (the full skeleton lives on the project page). Cards still own the
+real-data lens, article/term boards that opt in, and mixed boards (project/topic pages);
+index pages use pills.
 
-### Badges and chips
+### Badges and Chips
 
 - **Skill badge** — accent 8% fill, accent text, accent 20% border, full radius, padding
   8px 16px, 0.875rem / 500. Hover: 15% fill, 40% border, `translateY(-2px)`, accent 15%
   shadow. A tool icon inside is sized in `em`, so one class serves badge and chip.
+- **Chip** (`.bento-chip` / `.xp-chip`) — compact accent-tinted pill at the 0.72rem
+  micro-label floor; the same recipe as the badge at smaller scale.
 - **Count pill** — full radius, accent-tinted, tabular figures.
 - **Provenance pill** — only where provenance is the exception, never on every card.
 
-### Inputs and selects
+### Inputs and Selects
 
 | Control | Surface | Border | Radius | Type |
 |---|---|---|---|---|
 | Search / text input | `--background-tertiary` | 1px `--border-color` | 8px | 1rem |
 | Topic select | `--background-tertiary` | 1px `--border-color`, full pill | full | 0.82rem (1rem ≤599px) |
+| Explorer facet select trigger | `--background-tertiary` / gradient surface | 1px `--border-color` | full pill | 0.875rem |
 
 The search field is always 1rem; the select is 0.82rem on desktop and steps to 1rem at
 ≤599px. The step is not a style choice: iOS Safari zooms the viewport on focus of a control
@@ -851,6 +1196,11 @@ under 16px. Focus uses a 2px accent outline in addition to the border change. `a
 none` plus a CSS caret replaces the native select indicator. A selected tag is shown by an
 accent border, never by accent text — accent ink on the tertiary surface does not clear AA
 at that size. Placeholders use `--text-muted`.
+
+Explorer facets are one horizontal bar of Base UI select triggers above the results (the
+left-rail select is retired). The server-rendered tag rows stay for no-JS and are hidden
+only once the island marks the panel ready (`[data-xp-selects-ready]`), so a failed
+hydration never leaves the panel empty.
 
 ### Navigation
 
@@ -860,19 +1210,23 @@ at that size. Placeholders use `--text-muted`.
   content scrolls under it.
 - **Drawer** (`#site-nav`) — fixed, `min(320px, 86vw)`, opaque `background-primary`, single
   inline-end hairline, no shadow. Opened from the bar; close control lives inside the panel.
+  The drawer list is the `SECTIONS` registry (home, projects, demos, about, achievements,
+  networking, glossary, graph, talks, library, writing, explorer, topics, repo-audit).
 - **Brand pill** (`.nav-brand`) — `background-secondary` fill, accent border, Menlo
-  wordmark at 1.15rem. It links to About, so it carries a control's affordances.
-- **Theme toggle** — 34px circle, `background-secondary`, hairline border; hover rotates
-  15° and scales 1.1. The 34px circle is below the 44px touch floor, so coarse pointers get
-  an inflated hit area.
+  wordmark at 1.15rem, 44px min height. It links to About, so it carries a control's
+  affordances.
+- **Theme toggle** — 34px circle, `background-secondary`, hairline border, opens a
+  three-row `menuitemradio` theme menu (dark / light / cyberpunk); hover rotates 15° and
+  scales 1.1. The 34px circle is below the 44px touch floor, so coarse pointers get an
+  inflated hit area.
 - **Search dropdown** — anchors to the left edge of its toggle and opens rightward; inside
   the drawer it fits the drawer width instead of overhanging.
-- On the home pages the bar also carries the portrait, clock, compact search, social chips
+- On the home pages the bar also carries the portrait, clock, compact search, compass chips
   and the Telegram CTA; below 768px the clock leaves the row, and below 520px the wordmark is
   clipped (still in the DOM as the link's accessible name) so the portrait alone carries the
   brand link.
 
-### Icon plate
+### Icon Plate
 
 Every glyph is one drawing with two families. `src/lib/icons.ts` holds `GLYPH` — the 24×24
 stroke family — and `PIXEL_ICON` — the same drawings quantised onto a 16×16 cell grid
@@ -906,34 +1260,34 @@ Cost of the second family, measured on `/`: 16.3 KB raw of `<g class="i-px">` ma
 is paid on every theme because the swap is CSS, not JavaScript — the alternative was a
 client-side render of the icons, which is exactly what this site does not do.
 
-### Catalogue surfaces
+### Catalogue Surfaces
 
-- **Lens switch** (`/projects/`) — four lenses as a segmented control: grouped board
-  (default), real-data cards, freshest twelve as rows, table. The board is one `<section>`
-  per non-empty track, labelled by an `<h2>` (card titles are `<h3>`), cards in
-  `repeat(auto-fill, minmax(min(100%, 320px), 1fr))`. Every lens is server-rendered; three
-  panels ship `hidden` and `<noscript>` hides the tablist. `?view=` is client state via
-  `history.replaceState`; `?tool=`, `?sphere=`, `?sort=` and `#track-…` survive every write.
+- **Lens switch** (`/projects/`) — four lenses as a segmented control: grouped board of
+  **pills** (default), real-data cards, freshest twelve as rows, table. The board is one
+  `<section>` per non-empty track, labelled by an `<h2>` (record titles are inner headings).
+  Every lens is server-rendered; three panels ship `hidden` and `<noscript>` hides the
+  tablist. `?view=` is client state via `history.replaceState`; `?tool=`, `?sphere=`,
+  `?sort=` and `#track-…` survive every write.
 - **Table** — eight columns (case · track · data · published · updated · GitHub · repository
   · stack), an em dash plus hidden text for empty cells, one named
   `role="region" tabindex="0"` scrollport. `main table` becomes its own scroller globally;
   this table resets to `display: table` and lets its wrapper scroll.
-- **Writing index** — an archive **list**: one row per post, hairline between rows, a
-  `border-top` opening the set. Two columns at ≥721px: a fixed 9.5rem metadata gutter
-  (category pill, `date · read time` in tabular figures, optional "updated" pill) and the
-  reading column. The row is the whole target through a stretched title link; hover tints
-  the rule and title, never lifts the row. Below 721px it folds to one column in DOM order.
+- **Writing index** — a **pill row** (`PostButton` + `.post-buttons` in `blog.css`), one
+  pill per post, title on the face and excerpt in `title`; category, date and reading time
+  live in the visually-hidden label. The old card list and the `/notes/` and `/guides/`
+  sections are retired.
+- **Glossary index** — terms as `.term-button` pills grouped by level, definition as
+  tooltip; the filter page and the static page share the same markup.
+- **Explorer** — horizontal top bar of Base UI facet selects; results as `.xp-button`
+  pills. The active record's related records open in a full-width relation block directly
+  under its pill.
 - **Sticky-note card** (`.board-card`) — a secondary-surface panel with a 12px radius and
-  16px padding, used by the value offers, the contact form and the feedback form. Hover is
-  `translateY(-2px)` plus `0 8px 20px shadow`, with the border stepping to accent@30%; a
-  form overrides the lift so a field does not move under the pointer.
+  16px padding, used by contact and feedback forms. Hover is `translateY(-2px)` plus
+  `0 8px 20px shadow`, with the border stepping to accent@30%; a form overrides the lift
+  so a field does not move under the pointer.
 
-### Feedback and overlays
+### Feedback and Overlays
 
-- **Ask-me toggle** (`/about/`) — the demo recipe (12% fill, 40% border) on an **opaque**
-  `color-mix` over `--background-secondary`, because a FAB floats over arbitrary content.
-  A labelled pill ≥640px, a 52px icon circle below. Hover steps to 22% / 60% and moves the
-  ink to `--text-accent-hover`: accent on the 22% fill is 4.40:1, under AA for 14.4px/500.
 - **Shortcut sheet** — a native `<dialog>` opened with `showModal()` (focus trap, inert page,
   Esc for free), on `--background-secondary` over `rgb(0 0 0 / 55%)`, capped at 26rem.
   Closes on Esc, on a click outside its own box (tested with `getBoundingClientRect()`), and
@@ -941,62 +1295,8 @@ client-side render of the icons, which is exactly what this site does not do.
 - **Reveal animations** — a reveal never gates content already on screen. The hidden state
   is applied per element by script, only below the fold; a stylesheet-level `opacity: 0`
   would hide the LCP element until the script runs.
-
----
-
-## Signature Surfaces
-
-These are the site's own surfaces and set pieces. Each has a complete state for when its
-enhancement is unavailable — no GPU, no JavaScript, reduced motion, print.
-
-### Gradients
-
-Five named tokens, one family, declared once in `:root`, bound by
-`tests/lib/gradient-tokens.test.ts`.
-
-| Token | Composition | Applied to | Text on it |
-|---|---|---|---|
-| `--gradient-hero` | radial accent tint (10%; 14% cyberpunk) → transparent | `.intro-section::before` | `--text-normal`, `--text-accent` |
-| `--gradient-surface` | card → 88% card / 12% page (light 94%) | every repeated card | `--text-normal` |
-| `--gradient-button` | `--button-bg` → `--button-bg-hover` at 135° | `.button` | `--button-ink` |
-| `--gradient-rule` | accent → transparent at 90° | `#projects > h2::after` | — (hairline) |
-| `--gradient-page` | primary → secondary 55% → card 100% at 135° | `html` ground | `--text-normal`, `--text-accent` |
-
-Rules: every stop is an existing token or `transparent`; a theme block may override the
-*composition* but never the colour; no gradient paints text (`background-clip: text` is
-absent and stays absent — it is unmeasurable and dies under forced-colors); all five
-collapse to flat equivalents under `print`, `forced-colors` and `prefers-contrast: more`;
-gradients are not transitionable, so hover stays on `transform` and `box-shadow`.
-
-The one animated surface is the homepage ground. Two CSS layers sit behind the new-tab
-content: an oversized copy of `--gradient-page` sliding on a 24s closed orbit (a `transform`
-on an oversized layer, so it is compositor-only) and a reversed 34s accent bloom at
-`opacity` 0.22 (0.28 on cream). `mix-blend-mode` measured inert in that stacking position
-(≤2/255 for every mode, against 46/255 for `normal`), so opacity is the only strength lever.
-When the WebGPU hero shader is alive it replaces both layers; they stay in the markup and
-come back on any decline path. All of it is removed under `print`, `forced-colors`,
-`prefers-contrast: more` and `prefers-reduced-motion`.
-
-### Wallpaper
-
-- **Dot grid behind every page since 2026-12-21.** The honeycomb that sat behind every page was
-  retired on 2026-11-20; the dot texture kept on the boards is now the page ground too
-  (`body::before`). It stays texture — never a surface — and drops out under print, forced
-  colours and stronger contrast.
-- The recipe has three copies: `body::before` and `.graph-board` in `global.css`, plus
-  `body::before` in `public/demos/demo.css`. `tests/lib/demo-tokens.test.ts` binds all three,
-  so a cell-size or gradient edit cannot drift.
-- The tokens now serve three consumers: the page wallpaper, the OG banners and the
-  `.graph-board` dot grid.
-- Geometry is still the nav-logo hexagon (flat top/bottom, vertices left/right) at R = 14px,
-  so the repeat unit is exactly `3R × √3R` = 42 × 24. A 1px error would read as a visible
-  seam every 42px, so the tile is pixel-diffed against a generated reference.
-- Colour is one token per theme (`--wallpaper-line`) over one theme-independent tile
-  (`--wallpaper-tile`). Alpha stays tiny (0.10 dark, 0.08 cyberpunk, 0.16 light) —
-  texture, never a surface. The dark theme's ink changed family with the palette (One
-  Dark's foreground, not the old teal), which is why its alpha stepped up. Light keeps the
-  teal but needs 0.16: at 0.07 its dot measured 1.09:1 on `#f4efca` and disappeared;
-  0.16 measures 1.24:1, matching the dark theme's 1.22:1 dot.
+- The `/about/` Ask-me widget and its floating action button were removed (2026-12-27);
+  do not reintroduce a floating Q&A affordance.
 
 ### Demos
 
@@ -1004,8 +1304,9 @@ The standalone boards under `public/demos/<slug>/` load two shared files from th
 root — `/demos/demo.css` and `/demos/demo-theme.js` — and follow the site's three themes
 instead of shipping an ad-hoc palette. A board reaches a reader three ways, independently:
 as an iframe in the `Дашборд` panel of its project page, as an iframe an article embeds,
-and as the card's `Демо` button. `volta-board/` and `trino-federation/` are generated
-dbt-charts exports and are deliberately absent from the gate's slug list.
+and as the pill button on `/demos/` (the hub lists boards as 44px `DemoButton` pills, one
+wrapping row per locale). `volta-board/` and `trino-federation/` are generated dbt-charts
+exports and are deliberately absent from the gate's slug list.
 
 - Each hand-authored board carries the same interaction layer: focusable marks with
   `data-tip`, a tooltip on hover and focus, arrows/Home/End to walk the marks and Escape to
@@ -1043,34 +1344,11 @@ dbt-charts exports and are deliberately absent from the gate's slug list.
 - Data colour reaches the DOM through classes (`seq-3`, `cat-7`, `dv-s1`), never inline
   styles, so it re-resolves on a theme change with no JavaScript.
 
-### Hero shader
+### RPG Map (Retired from `/`, Kept in Repo)
 
-`HomeNewTab` renders `HeroShader.astro` as a fixed, `aria-hidden` background canvas behind
-the RPG board and the AJTBD bento. It is decoration; no content depends on it. The old
-pan/zoom canvas hero is gone from `/` — it measured a zero-height band on this page and
-pushed the hiring route above the fold.
-
-- One WebGPU instance, four generator passes. The palette is read from the live tokens at
-  mount (`--background-primary`, `--background-secondary`, `--card-background`,
-  `--border-color`, `--text-accent`, `--text-normal`); the one colour the palette does not
-  ship — a curtain core — is mixed in sRGB from those tokens (`lift()`), never a literal.
-- **Dark and cyberpunk run an aurora; light runs a curtain with no aurora** and multiplies its
-  flow (a curtain light enough to read on cream is a stain, not weather). A theme within a
-  family recolours the instance; a family switch remounts it.
-- **Decline paths are silent and total:** no WebGPU, terminal GPU failure, reduced motion,
-  stronger contrast, forced colours, or the module failing to load. The canvas stays empty
-  and the two CSS drift layers are already in the markup, so the page never depends on the
-  GPU.
-- Cost stays off the critical path: the module is imported after `load` and first idle, and
-  the canvas is a fixed background rather than an in-flow element, so it cannot move the
-  LCP text or the fold.
-- Colour is token-only. No new hex, and no `--dv-*` in the shader.
-
-### RPG map
-
-`HomeRpgMap.astro` is the retired RPG navigation board (unwired from `/` on 2026-12-25);
-`src/lib/rpg-*` and their unit tests stay in the repo. It renders one `<ul>` holding every
-section except `home`.
+`HomeRpgMap.astro` is the retired RPG navigation board (unwired from `/` on 2026-12-25;
+the «Найм» pill followed); `src/lib/rpg-*` and their unit tests stay in the repo. It renders
+one `<ul>` holding every section except `home`.
 
 - The flat board is a 2×7 plan in `src/lib/rpg-map.ts`: compact buttons — icon, name, count
   — in a full-radius pill, capped by the board's own `min(100%, 56rem)`. The long flavour
@@ -1099,173 +1377,19 @@ section except `home`.
 - The drag is decoration: no destination is reachable only by rotating, so arrow keys keep
   scrolling the page.
 
----
+### Agent Prompt Guide
 
-## Depth, Elevation & Motion
-
-There is no ambient shadow layer. A card at rest is held by its hairline; shadow is a
-*state*, not a surface.
-
-| State | Treatment | Use |
-|---|---|---|
-| Level 0 — flat | Surface + 1px hairline, no shadow | Every card at rest, bands, the drawer |
-| Level 1 — lift | `translateY(-2px)` + `0 8px 20px` accent@25% | Button hover |
-| | `translateY(-2px)` + `0 4px 12px` accent@15% | Badge hover |
-| | `translateY(-3px)` + `0 14px 36px` shadow | Bento cell hover |
-| Level 2 — pressed | `translateY(0)` + `0 2px 6px` accent@18% | Button `:active` |
-| Level 3 — raised card | `translateY(-6px)` + `0 20px 40px` shadow@60% | Project card hover |
-| Level 4 — overlay | `0 20px 50px` shadow | Search dropdown |
-| | `0 12px 40px` shadow | Featured card (the one card that rests elevated) |
-| Level 5 — dialog | 1px hairline + `rgb(0 0 0 / 55%)` scrim, **no shadow** | Shortcut sheet |
-
-- Hover lift is `translateY` plus a shadow derived from `--shadow-color` — never scale or
-  opacity alone.
-- Cards lift more than buttons; buttons get an accent-tinted shadow.
-- Reveal motion uses the shared easing with a downward translate and delay classes for
-  stagger.
-- `--shadow-color` is theme-scoped: black 45% dark, black 8% light, black 45% cyberpunk.
-
-### Motion contract
-
-- Transitions are 0.2s `ease` for interaction; 0.3s for chrome (theme toggle rotation).
-- `background-color`, `color`, `border-color` transition globally at 0.2s. A gradient cannot
-  join that list, which is why gradient surfaces animate `transform` instead.
-- **`prefers-reduced-motion: reduce`** removes the ground drift, the pixel-burst VFX, the
-  RPG graph and the reveal motion. It does not remove state changes — a hover still tints.
-- **`prefers-contrast: more` / `forced-colors: active` / `print`** collapse gradients to
-  flat surfaces. `html:root` wins those blocks on specificity, not source order.
-
-### Pixel VFX on the board
-
-A 23-frame sprite sheet (`public/fx/pixel-burst.png`) steps across a `::after` on `.rpg-card`,
-`.nt-hire` and `.rpg-switch` while the pointer or focus is on them, then stops. It is
-feedback, not a surface: hover-capable pointers only, 1.15s, `display: none` under print,
-forced-colors, stronger contrast and reduced motion. Two sheets, one per ground: the effect
-hard-codes a white flash, which cream swallows, so `pixel-burst-light.png` reverses the ramp
-to ink — on cream the flash is the darkest value, not the lightest. Zero JS.
-
----
-
-## Shapes
-
-| Token | Value | Use |
-|---|---|---|
-| `--radius-sm` | 6px | Tight inline elements |
-| `--radius-md` | 8px | Buttons, inputs, nav brand, search |
-| `--radius-lg` | 12px | Card covers, nested panels |
-| `--radius-xl` | 16px | Every repeated card (`--card-radius`) |
-| `--radius-full` | 9999px | Badges, count pills, chips, RPG buttons |
-
-- The card edge is the state signal: hover moves the hairline to accent@30% and lifts the
-  surface. Do not paint an accent bar on a card to mark it active.
-- Covers keep 2:1 geometry; changing the ratio breaks the LCP preload and the LHCI
-  `image-aspect-ratio` assertion.
-
----
-
-## Do's and Don'ts
-
-### Do
-
-- Use the accent for links, active nav, focus rings, `border-active` and badge pills — and
-  for nothing else.
-- Put measured results in `--text-accent-figure` at bold ≥18.75px; keep bare counts and
-  years in body ink.
-- Keep every card on the one recipe: same padding, radius, gradient, hairline.
-- Set type in `rem`; let the reader's default font size win.
-- Give every interactive element a visible `:focus-visible` outline (2px, offset 2px).
-- Verify a colour change through `contrast-gate` and a gradient change through
-  `tests/lib/gradient-tokens.test.ts`.
-- Keep the no-JS or reduced-motion state a complete page.
-
-### Don't
-
-- **Don't put a `--dv-*` token on anything interactive.** Dataviz colour is information; the
-  action accent stays at 10% only if it keeps the affordances to itself.
-- **Don't ship a theme colour that fails AA against both the page and the card surface.**
-- **Don't use the accent as link text on a light card without measuring it.** A vivid accent
-  that works as a button fill often fails as link text.
-- **Don't hardcode a hex in a component.** It will be right in one theme and wrong in two.
-- **Don't add a webfont or a second type family.** Menlo carries display, body and code;
-  a separate display face would reintroduce a webfont download and break the one-stack
-  contract.
-- **Don't justify prose or enable hyphenation** to fix a ragged edge.
-- **Don't step dark-theme surfaces lighter** "for convention" — it drops `--text-muted`
-  under AA. The inverted ladder is the fix, not the bug.
-- **Don't reintroduce a reserved nav-rail strip.** The nav is a drawer at every width.
-- **Don't add `background-clip: text`.** Gradient text is unmeasurable and dies under
-  forced-colors.
-- **Don't raise a gradient tint past its measured margin** (light hero accent 11%) without
-  re-running the gate.
-
----
-
-## Responsive Behavior
-
-### Breakpoints
-
-| Width | Name | What changes |
-|---|---|---|
-| < 520px | Small phone | The wordmark leaves the top-bar row (visually clipped, still named); the portrait alone carries the brand link |
-| < 480px | Phone | CTA rows stack full-width; buttons get `min-height: 44px` |
-| ≤ 599px | Phone | The topic select steps from 0.82rem to 1rem (iOS zoom floor) |
-| ≤ 640px | Large phone | Bento grid drops to one column; wide cells stop spanning |
-| ≤ 767px | Large phone | Compact board cards stack cover-over-body; the home bar hides the clock |
-| ≥ 768px | Tablet | The home bar shows the clock and the persona chips |
-| < 900px | Breakpoint | Article meta folds to two columns and stays there down to 320px |
-| ≤ 1023px | Small desktop | Top-bar gap tightens to 8px |
-| ≤ 1024px | Small desktop | Bento grid drops from three columns to two |
-| ≥ 1100px | Wide | `body` cap lifts; `main`/`footer` hold 1180px; TOC rail may appear |
-| ≥ 1100px | Wide | Project and article section tabs become the sticky left rail; below it they are the chip strip |
-| ≥ 1140px | Large | Grouped board cards drop the cover and take a full-width CTA block so every card in a row is the same height |
-| 1440 / 1920px | Wide / ultra-wide | The demo catalogue grid fills the window at 4 / 5 columns (bleed pages only) |
-
-There is no right-hand CTA rail rule any more: `--rail-w` and `--rail-total` are declared
-but consumed by nothing, and the drawer sizes itself at `min(320px, 86vw)`.
-
-### Touch targets
-
-- 44×44px floor on coarse pointers. The 34px theme toggle, the compact header chips and the
-  52px Ask-me circle all inflate their hit area under `@media (pointer: coarse)`.
-- Buttons get `min-height: 44px` at ≤480px, where the CTA row also stacks.
-- iOS zoom floor: inputs are 1rem, and the select steps to 1rem at ≤599px.
-- `-webkit-tap-highlight-color: transparent` on `html`; the site's own `:hover`/`:active`
-  states carry the press, so a rounded chip never gets a square blue box.
-
-### Collapsing strategy
-
-- **Nav** — drawer at every width; the top bar holds brand, persona chips (≥768px) and
-  tools. Cards reflow via `auto-fit`, not a breakpoint ladder.
-- **RPG map** — 4×4 flat grid, folds to two columns below 761px and hides the 3D switch: a
-  projected sphere of thirteen nodes is unreadable at phone width.
-- **Article meta** — four cells → two columns at 900px, and stays two down to 320px (four
-  stacked rows would put ~900px of metadata between title and first sentence).
-- **One column at every width for the reading column** — the measure is fixed by `ch`, so it
-  narrows naturally with the font size rather than with a media query.
-
-### Images
-
-- Hero covers: 1200×600 SVG, 2:1, `width: 100%`, no crop; the container caps at 900px.
-- Banners: 1200×630 PNG, cream ground, dark ink, quantised to the brand ramp.
-- Template thumbnails / card covers keep their ratio; lazy-load below the fold, never the
-  LCP image.
-- A board in a case page is fitted to its content height; a board in a post keeps its
-  authored height (280–540px).
-
----
-
-## Agent Prompt Guide
-
-### Quick reference
+#### Quick Reference
 
 | Need | Use |
 |---|---|
 | Page ground | `--background-primary` (never a literal) |
 | Card | `--gradient-surface`, 1px `--border-color`, 16px radius, 24px padding |
+| Index record | 44px pill: `--gradient-surface`, 1px `--border-color`, full radius, title only |
 | Body text | `--text-normal`, 1.125rem / 1.5 |
 | Metadata | `--text-muted`, ≥0.72rem |
 | Link / focus / active | `--text-accent`, `--border-active` |
-| Primary action | `.button` (neutral fill, cream ink) |
+| Primary action | `.button` (neutral fill, cream ink; cyberpunk magenta) |
 | Secondary action | `.button.button-secondary` (outline accent) |
 | Third action (open board) | `.button-demo` (accent tint) |
 | Measured result | `.figure`, `--text-accent-figure`, bold ≥18.75px |
@@ -1273,7 +1397,7 @@ but consumed by nothing, and the drawer sizes itself at `min(320px, 86vw)`.
 | Radius | 8px controls, 16px cards, full pills |
 | Spacing | `--space-*` only; 24px card interior, 32–48px between blocks |
 
-### Ready-to-use prompts
+#### Ready-to-Use Prompts
 
 **New page**
 
@@ -1282,6 +1406,14 @@ but consumed by nothing, and the drawer sizes itself at `min(320px, 86vw)`.
 > `--type-section-h2`, body at `--text-normal` / 1.125rem. One primary `.button`; any
 > secondary action uses `.button-secondary`. No new hex, no new radius, no new shadow. Add
 > the route to `src/lib/sections.ts` if it belongs in navigation.
+
+**New index / catalogue page**
+
+> Render each record as a compact pill button from the 44px recipe: `block-size: 2.75rem`,
+> full radius, `--gradient-surface`, 1px `--border-color`, `0 var(--space-4)` padding,
+> 0.875rem / 600 ink at `--text-normal`; title on the face, description in `title`,
+> metadata in a `visually-hidden` label; a wrapping flex row with `--space-2`/`--space-3`
+> gaps. Do not build a card grid for an index.
 
 **New card**
 
@@ -1311,7 +1443,7 @@ but consumed by nothing, and the drawer sizes itself at `min(320px, 86vw)`.
 > hierarchy table or a literal; (4) does the state exist for hover / focus / disabled;
 > (5) does it survive light and cyberpunk. Most "off" is one of those five.
 
-### Pre-flight checklist
+#### Pre-Flight Checklist
 
 - [ ] No literal colour in the component; every value resolves through a token.
 - [ ] Works in dark, light and cyberpunk.
@@ -1323,34 +1455,41 @@ but consumed by nothing, and the drawer sizes itself at `min(320px, 86vw)`.
 - [ ] No-JS state is a complete page.
 - [ ] No second accent, no `--dv-*` on an affordance, no `background-clip: text`.
 
----
+## Do's and Don'ts
 
-## Appendix — Design History
+### Do:
 
-This is a compressed record of decisions that still shape the current surface. The full
-narrative lives in `docs/prd-*.md`; this file describes the system as it is, not the
-sequence that produced it.
+- Use the accent for links, active nav, focus rings, `border-active` and badge pills — and
+  for nothing else.
+- Put measured results in `--text-accent-figure` at bold ≥18.75px; keep bare counts and
+  years in body ink.
+- Keep every card on the one recipe: same padding, radius, gradient, hairline.
+- Render index catalogues as wrapping rows of 44px full-radius pill buttons — title only,
+  description as tooltip, metadata in the visually-hidden label.
+- Set type in `rem`; let the reader's default font size win.
+- Give every interactive element a visible `:focus-visible` outline (2px, offset 2px).
+- Verify a colour change through `contrast-gate` and a gradient change through
+  `tests/lib/gradient-tokens.test.ts`.
+- Keep the no-JS or reduced-motion state a complete page.
 
-| When | Decision | Why it still matters |
-|---|---|---|
-| 2026-09 | Editorial + bento homepage replaced the dashboard stack | The site argues; it does not report counts |
-| 2026-10 | Dominant surface moved to signal blue `#1400c3` | Forced the inverted elevation ladder and the periwinkle hairline |
-| 2026-10 | Primary button fill moved orange → neutral `#171717` | The accent is action semantics, not the CTA's paint |
-| 2026-10 | Banner accent moved to `BANNER_ACCENT` `#b8431f` | The orange measures 2.96:1 on cream |
-| 2026-10 | Reading measure unified at 66ch | Two surfaces read as one type system |
-| 2026-11 | Prose size raised to 1.125rem, one `--text-body` | Seven drifted sizes collapsed into one role |
-| 2026-11 | Figure ink added (`--text-accent-figure`) | Separates "measured result" from "clickable" without a second accent |
-| 2026-11 | Page-level honeycomb wallpaper removed | The ground is the surface; texture belongs to boards and banners |
-| 2026-11 | Cyberpunk button inverted to cream fill | The theme's documented break from the dark/light pair |
-| 2026-11 | Nav became a drawer at every width | Removed the reserved rail strip from the layout |
-| 2026-12 | AJTBD bento added to both homepages | Audience and job framing replaced the skills wall |
-| 2026-12 | Card recipe unified (`--card-padding`, `--card-radius`) | One card system across `/`, `/projects/`, `/writing/` |
-| 2026-12 | Dark theme became Zed One Dark Pro; cyberpunk became TokyoNight Moon | Two editor palettes replace indigo/near-black; the action accent is now theme-owned, only light's sienna stays brand-bound |
-| 2026-12 | Dot-grid wallpaper added back to the page ground | Honeycomb stays retired; the dot recipe is shared with boards and demos |
-| 2026-12-25 | Site, demos and preview switched to Menlo system monospace (commit `051309c`); DESIGN.md updated | Site CSS: self-hosted Rubik/Cormorant and their LCP preloads removed, one Menlo stack for display, body and code; exceptions remain: KaTeX, frame-embedded diagrams/demos, `/repo-audit/` |
+### Don't:
 
-**Open debt, named rather than hidden:** the palette classifier is not normalised, so the
-55–65% dominant row is not meaningful on the saturated theme (see §Measured area audit);
-`public/demos/demo.css` restates the site tokens because `public/` cannot import them, and
-the parity test is the only thing keeping the copy honest; and gradient contrast is measured
-and composited by a test, not covered by the contrast hook.
+- **Don't put a `--dv-*` token on anything interactive.** Dataviz colour is information; the
+  action accent stays at 10% only if it keeps the affordances to itself.
+- **Don't ship a theme colour that fails AA against both the page and the card surface.**
+- **Don't use the accent as link text on a light card without measuring it.** A vivid accent
+  that works as a button fill often fails as link text.
+- **Don't hardcode a hex in a component.** It will be right in one theme and wrong in two.
+- **Don't add a webfont or a second type family.** Menlo carries display, body and code;
+  a separate display face would reintroduce a webfont download and break the one-stack
+  contract.
+- **Don't justify prose or enable hyphenation** to fix a ragged edge.
+- **Don't step dark-theme surfaces lighter** "for convention" — it drops `--text-muted`
+  under AA. The inverted ladder is the fix, not the bug.
+- **Don't reintroduce a reserved nav-rail strip.** The nav is a drawer at every width.
+- **Don't add `background-clip: text`.** Gradient text is unmeasurable and dies under
+  forced-colors.
+- **Don't raise a gradient tint past its measured margin** (light hero accent 11%) without
+  re-running the gate.
+- **Don't turn an index back into a bento grid of preview cards.** The pill row is the
+  index; cover and description belong to the record page.
