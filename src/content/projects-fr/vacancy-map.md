@@ -37,7 +37,7 @@ tools:
   - PostHog
   - GitHub Actions
 date: 2026-11-24
-updated: 2026-12-10
+updated: 2026-12-27
 github: https://github.com/NikitaBoyarkin/vacancy-map
 bet: "Un marché ne se montre pas comme une moyenne : il vit dans la géographie et dans le fait qu’une minorité annonce un salaire, donc la carte, la part avec salaire et la médiane sur les salaires annoncés doivent se tenir côte à côte plutôt que séparément."
 failureBar: "Une tranche n’est acceptée que si elle se reproduit depuis l’instantané : les statistiques du README sont contrôlées contre stats.json par test, le sitemap contre les chemins construits, et une offre clôturée n’apparaît jamais dans l’instantané courant."
