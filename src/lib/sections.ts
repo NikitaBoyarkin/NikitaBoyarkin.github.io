@@ -216,6 +216,33 @@ export const SECTIONS: readonly SectionDef[] = [
 ] as const;
 
 /**
+ * The side rail's captions. The rail groups the SAME registry rows by subject,
+ * in registry order: a caption is structure, not a destination, and a section
+ * missing from every group (or listed twice) is caught by the rail's own test.
+ * `keys` order matches `SECTIONS` — the built drawer contract checks the row
+ * order, and a group must never reshuffle it.
+ */
+export interface SectionGroup {
+  title: Record<Locale, string>;
+  keys: readonly SectionKey[];
+}
+
+export const SECTION_GROUPS: readonly SectionGroup[] = [
+  {
+    title: { ru: 'Кейсы и опыт', en: 'Work & profile', fr: 'Travaux et profil' },
+    keys: ['home', 'projects', 'demos', 'about', 'achievements', 'networking'],
+  },
+  {
+    title: { ru: 'База знаний', en: 'Knowledge', fr: 'Base de connaissances' },
+    keys: ['glossary', 'graph', 'talks', 'library', 'writing', 'explorer', 'topics'],
+  },
+  {
+    title: { ru: 'Служебное', en: 'Utilities', fr: 'Utilitaires' },
+    keys: ['repo-audit'],
+  },
+] as const;
+
+/**
  * `public/` path of a section's OG banner; the generator writes exactly this,
  * one file per locale that has a banner. The banner paints the label and
  * description as text, so it is locale-specific: an EN or FR page would

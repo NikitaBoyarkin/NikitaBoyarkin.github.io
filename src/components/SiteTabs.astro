@@ -1,14 +1,14 @@
 ---
-// Dev-only Arc-style opened-pages rail + Zed-style tab navigation.
+// Arc-style opened-pages rail + Zed-style tab navigation — production chrome,
+// the same shell contract the portfolio borrowed from Interview Prep.
 //
-// The rail, its hotkeys and its gutter CSS exist ONLY in `astro dev`, and only
-// on localhost: `import.meta.env.DEV` folds to `false` at build time, so the
-// false branch emits no markup, no CSS and no JS (the `is:inline` rule from
-// DevSourcePanel.astro is load-bearing: a plain `<script>`/`<style>` is hoisted
-// into every page's bundle regardless of the conditional). The hostname gate in
-// the inline script covers `astro dev --host` on a LAN. Runtime and styles live
-// in SiteTabsRuntime.astro / SiteTabsStyles.astro so each file stays under the
-// repo's large-file guard; both are `is:inline` and mounted only from this branch.
+// The rail is reader-controlled: hidden until `#tabs-toggle` in the header
+// opens it, and the choice persists in `localStorage['site-tabs-ui']`. Its
+// strip on <body> is reserved before first paint by Base.astro's boot script
+// when that preference is 'open'. Runtime and styles live in
+// SiteTabsRuntime.astro / SiteTabsStyles.astro so each file stays under the
+// repo's large-file guard; both are `is:inline` (a plain `<script>`/`<style>`
+// is hoisted into every page's bundle regardless of the conditional).
 //
 // Session contract is unchanged: `sessionStorage['site-tabs:v1']` holds an
 // ordered list of `{ href, label }` tabs, one per internal page visited, and
@@ -32,9 +32,10 @@ interface Props {
   lang?: Locale;
 }
 const { lang = 'ru' } = Astro.props;
-const dev = import.meta.env.DEV;
 const homeUrl = withBase(`${localePrefix(lang)}/`);
 const labels = {
+  show: pick(lang, { ru: 'Показать вкладки', en: 'Show tabs', fr: 'Afficher les onglets' }),
+  hide: pick(lang, { ru: 'Скрыть вкладки', en: 'Hide tabs', fr: 'Masquer les onglets' }),
   strip: pick(lang, { ru: 'Открытые вкладки', en: 'Open tabs', fr: 'Onglets ouverts' }),
   close: pick(lang, { ru: 'Закрыть вкладку', en: 'Close tab', fr: 'Fermer l’onglet' }),
   untitled: pick(lang, { ru: 'Главная', en: 'Home', fr: 'Accueil' }),
@@ -61,22 +62,22 @@ const iconPrefixes = SECTIONS.flatMap((section) =>
 );
 ---
 
-{
-  dev && (
-    <>
-      <nav
-        class="site-tabs"
-        id="site-tabs"
-        aria-label={labels.strip}
-        data-home={homeUrl}
-        data-base={import.meta.env.BASE_URL}
-        data-close-label={labels.close}
-        data-untitled={labels.untitled}
-        data-switcher-label={labels.switcher}
-        data-switcher-hint={labels.hint}
-        data-icon-prefixes={JSON.stringify(iconPrefixes)}
-        hidden
-      >
+<>
+    <nav
+      class="site-tabs"
+      id="site-tabs"
+      aria-label={labels.strip}
+      data-home={homeUrl}
+      data-base={import.meta.env.BASE_URL}
+      data-close-label={labels.close}
+      data-untitled={labels.untitled}
+      data-tabs-show={labels.show}
+      data-tabs-hide={labels.hide}
+      data-switcher-label={labels.switcher}
+      data-switcher-hint={labels.hint}
+      data-icon-prefixes={JSON.stringify(iconPrefixes)}
+      hidden
+    >
         <ul class="site-tabs-track" id="site-tabs-track"></ul>
         {/* The close glyph is cloned out of this template by the script below. */}
         <template id="site-tab-close-template">
@@ -110,6 +111,4 @@ const iconPrefixes = SECTIONS.flatMap((section) =>
 
       <SiteTabsRuntime />
       <SiteTabsStyles />
-    </>
-  )
-}
+</>

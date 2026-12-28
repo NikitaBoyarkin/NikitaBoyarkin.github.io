@@ -266,12 +266,17 @@ describe('homepage new tab (built HTML)', () => {
       // would be a second, unaccounted pathway.
       expect(d, `${lang}: the shortcut chips are back`).not.toContain('class="nt-shortcuts"');
 
-      // The opened-pages rail and its tab hotkeys are dev-only: a built page
-      // must carry neither the rail markup nor its session-storage boot.
-      expect(d, `${lang}: the dev tab rail leaked into the build`).not.toContain(
+      // The opened-pages rail is production chrome since the Interview Prep
+      // shell port: the built page carries the hidden rail, the header toggle
+      // and the session-storage contract. It starts hidden until the reader
+      // opens it; the gutter is reserved by Base's pre-paint boot.
+      expect(d, `${lang}: the opened-pages rail is missing from the build`).toContain(
         'id="site-tabs"',
       );
-      expect(d, `${lang}: the dev tab storage key leaked into the build`).not.toContain(
+      expect(d, `${lang}: the tab toggle is missing from the header`).toContain(
+        'id="tabs-toggle"',
+      );
+      expect(d, `${lang}: the tab storage key is missing from the build`).toContain(
         'site-tabs:v1',
       );
     });

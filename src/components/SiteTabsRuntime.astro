@@ -6,25 +6,35 @@
           const switcherList = document.getElementById('site-tab-switcher-list');
           if (!strip || !track || !switcher || !switcherList) return;
 
-          // Same local-only rule as DevSourcePanel.astro: `astro dev --host`
-          // must not hand dev chrome or its keyboard bindings to the LAN.
-          const IS_LOCAL = /^(localhost|127\.0\.0\.1|::1|\[::1\]|0\.0\.0\.0)$/.test(
-            window.location.hostname,
-          );
-          if (!IS_LOCAL) {
-            strip.remove();
-            switcher.remove();
-            document.documentElement.removeAttribute('data-tabs');
-            return;
-          }
-
           const KEY = 'site-tabs:v1';
           const RECENT_KEY = 'site-tabs:recent:v1';
+          // Reader preference, same key family as the example's shell: the
+          // rail is hidden until the header toggle opens it, and the choice
+          // outlives the page. Tabs stay sessionStorage content.
+          const UI_KEY = 'site-tabs-ui';
           const MAX = 12;
           const home = strip.dataset.home || '/';
           const base = strip.dataset.base || '/';
           const closeLabel = strip.dataset.closeLabel || 'Close tab';
           const untitled = strip.dataset.untitled || '';
+          const LABEL_SHOW = strip.dataset.tabsShow || 'Show tabs';
+          const LABEL_HIDE = strip.dataset.tabsHide || 'Hide tabs';
+          const tabsToggle = document.getElementById('tabs-toggle');
+
+          const pref = () => {
+            try {
+              return localStorage.getItem(UI_KEY) === 'open';
+            } catch {
+              return false;
+            }
+          };
+          const setPref = (open) => {
+            try {
+              localStorage.setItem(UI_KEY, open ? 'open' : 'closed');
+            } catch {
+              // localStorage blocked — the choice lasts for this page view
+            }
+          };
           let prefixes = [];
           try {
             prefixes = JSON.parse(strip.dataset.iconPrefixes || '[]');
@@ -160,8 +170,18 @@
               li.append(a, close);
               track.append(li);
             }
-            strip.hidden = tabs.length < 2;
-            document.documentElement.setAttribute('data-tabs', strip.hidden ? 'closed' : 'open');
+            // Reader-controlled sidebar: what draws the rail is the stored
+            // preference, not the tab count. One tab under an expanded rail
+            // is exactly what «open» means; `data-tabs` reserves the gutter.
+            const open = pref();
+            strip.hidden = !open;
+            document.documentElement.setAttribute('data-tabs', open ? 'open' : 'closed');
+            if (tabsToggle) {
+              tabsToggle.setAttribute('aria-expanded', String(open));
+              const label = open ? LABEL_HIDE : LABEL_SHOW;
+              tabsToggle.setAttribute('aria-label', label);
+              tabsToggle.setAttribute('title', label);
+            }
           }
 
           function renderSwitcher() {
@@ -289,6 +309,13 @@
           remember(norm(location.href), titleLabel(), false);
           renderSwitcher();
 
+          // The header toggle flips the persisted preference; render() draws
+          // the rail and rewrites the button's state from it.
+          tabsToggle?.addEventListener('click', () => {
+            setPref(!pref());
+            render();
+          });
+
           const isTyping = (target) => {
             const el = target;
             if (!el || typeof el.tagName !== 'string') return false;
@@ -350,6 +377,14 @@
 
             const mod = event.metaKey || event.ctrlKey;
             if (!mod || !event.altKey) return;
+
+            // ⌥⌘T — show / hide the opened-pages rail (persisted).
+            if (event.code === 'KeyT' || event.key.toLowerCase() === 't') {
+              event.preventDefault();
+              setPref(!pref());
+              render();
+              return;
+            }
 
             // ⌥⌘← / ⌥⌘→ — previous / next tab in rail order.
             if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {

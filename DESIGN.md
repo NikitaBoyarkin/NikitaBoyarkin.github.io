@@ -822,11 +822,13 @@ Base unit 4px. Every captured value is a multiple of it.
   media query per breakpoint. Pill rows are flex-wrap with content-sized items instead.
 - **The homepage board is the one element with its own width law:** the AJTBD bento and the
   hero copy share one column; the retired RPG map was capped at `min(100%, 56rem)`.
-- **The nav is an off-canvas drawer at every width.** It is fixed at
-  `min(320px, 86vw)`, opaque, with a single inline-end hairline, and it holds the page
-  scroll only while open. `--rail-w` and `--rail-total` are still declared but nothing
-  consumes them; do not reintroduce a reserved rail strip, and do not size the drawer from
-  them — the drawer sizes itself.
+- **The shell is floating chrome, ported from Interview Prep.** From ≥1100px the left
+  rail is a persistent 248px floating column (`--side-w`); the body reserves its strip and
+  collapses it to 0 with `body.side-collapsed` (persisted in localStorage `side`, mirrored
+  before paint as `html[data-side="closed"]`). Below 1100px the same panel is an off-canvas
+  drawer below the pill bar. The opened-pages rail is a 56px floating strip on the end edge,
+  hidden until the header `#tabs-toggle` opens it (`site-tabs-ui`). The per-page TOC rail,
+  when visible, sits between the side rail and the column and reserves its own strip too.
 - **Bleed pages** (`/demos/`, `/graph/`, `/`) set `html.bleed`, which lifts `body`'s and
   `main`'s cap and gutter. Only the grid and panels stretch; lead copy keeps its own measure
   and each demo board caps its prose and charts.
@@ -868,8 +870,11 @@ this site's tokens — the port is layout and rhythm only.
 **The Frame-Is-Not-the-Measure Rule.** `--content-max` (1180px) frames the page; the 66ch
 measure lives on prose elements and never leaves them.
 
-**The Drawer-at-Every-Width Rule.** The nav is an off-canvas drawer at every width. There is
-no reserved rail strip; `--rail-w` is dead budget and stays unused.
+**The Floating-Shell Rule.** Header, side rail, footer and opened-pages rail are inset,
+rounded, bordered and shadowed surfaces over the dot-field ground. The side rail is a
+persistent column from 1100px (the body reserves `--side-current`); below 1100px it becomes
+the off-canvas drawer below the pill bar. `--rail-w`/`--rail-total` stay unused; the new
+shell reads `--side-w`, `--side-w-collapsed` and `--tab-rail-w`.
 
 ### Responsive Behavior
 
@@ -886,7 +891,7 @@ no reserved rail strip; `--rail-w` is dead budget and stays unused.
 | < 900px | Breakpoint | Article meta folds to two columns and stays there down to 320px |
 | ≤ 1023px | Small desktop | Top-bar gap tightens to 8px |
 | ≤ 1024px | Small desktop | Bento grid drops from three columns to two |
-| ≥ 1100px | Wide | `body` cap lifts; `main`/`footer` hold 1180px; TOC rail may appear |
+| ≥ 1100px | Wide | `body` cap lifts; side rail becomes a persistent 248px column (body reserves its strip); `main`/`footer` hold 1180px; TOC rail may appear between rail and column |
 | ≥ 1100px | Wide | Project and article section tabs become the sticky left rail; below it they are the chip strip |
 | ≥ 1140px | Large | Grouped board cards drop the cover and take a full-width CTA block so every card in a row is the same height |
 | 1440 / 1920px | Wide / ultra-wide | The demo catalogue grid fills the window at 4 / 5 columns (bleed pages only) |
@@ -1204,14 +1209,25 @@ hydration never leaves the panel empty.
 
 ### Navigation
 
-- **Top bar** (`.nav-mobile`, sticky, `z-index: --z-dialog`) — `background-primary` at 88%
-  with `backdrop-filter: blur(14px) saturate(1.1)`, a 1px bottom hairline, height
-  `--nav-mobile-h` (`65px + env(safe-area-inset-top)`). It is the only blurred surface:
-  content scrolls under it.
-- **Drawer** (`#site-nav`) — fixed, `min(320px, 86vw)`, opaque `background-primary`, single
-  inline-end hairline, no shadow. Opened from the bar; close control lives inside the panel.
-  The drawer list is the `SECTIONS` registry (home, projects, demos, about, achievements,
-  networking, glossary, graph, talks, library, writing, explorer, topics, repo-audit).
+- **Top bar** (`.nav-mobile`, sticky `top: 8px`, `z-index: --z-dialog`) — a floating pill:
+  inset from the viewport, rounded `--radius-xl`, 1px border, `--shadow-popup`,
+  `background-primary` at 88% with `backdrop-filter: blur(14px) saturate(1.1)`. It carries
+  the rail toggle, brand pill, clock/search (home), inline home link (≥1200px), language
+  switch, Telegram CTA, theme picker and the opened-pages toggle. `--nav-mobile-h` is
+  measured as the pill's height + 24px breathing room.
+- **Side rail** (`#site-nav`) — at ≥1100px a fixed 248px floating column inset 8px from the
+  viewport, translucent and rounded like the bar; collapsed by `#nav-toggle` (persisted in
+  `side`). Below 1100px the same panel is an off-canvas drawer below the pill bar with a
+  scrim and its own close control. Its list is the `SECTIONS` registry, grouped by
+  `SECTION_GROUPS` (work & profile, knowledge, utilities) in registry order; group captions
+  are plain `<li>`s, never links.
+- **Footer** (`footer#contact`) — a floating pill matching the header: inset from the
+  viewport, rounded, bordered, shadowed, holding the five outbound chips, the Telegram CTA
+  and the copyright.
+- **Opened-pages rail** (`#site-tabs`) — production chrome: fixed floating strip on the end
+  edge, shown by `#tabs-toggle` and persisted in `site-tabs-ui`; tabs live in
+  `sessionStorage['site-tabs:v1']`. Shortcuts: `⌥⌘←/→` prev/next, `⌃⇥` Zed-style switcher,
+  `⌥⌘W` close others, `⌥⌘T` toggle rail, `⌥⌘S` toggle the side rail.
 - **Brand pill** (`.nav-brand`) — `background-secondary` fill, accent border, Menlo
   wordmark at 1.15rem, 44px min height. It links to About, so it carries a control's
   affordances.
@@ -1486,7 +1502,9 @@ one `<ul>` holding every section except `home`.
 - **Don't justify prose or enable hyphenation** to fix a ragged edge.
 - **Don't step dark-theme surfaces lighter** "for convention" — it drops `--text-muted`
   under AA. The inverted ladder is the fix, not the bug.
-- **Don't reintroduce a reserved nav-rail strip.** The nav is a drawer at every width.
+- **Don't flatten the shell back to a full-bleed bar + drawer-only nav.** The floating pill
+  header, persistent ≥1100px side rail and floating footer are the Interview Prep shell
+  contract; the drawer-at-every-width rule is retired.
 - **Don't add `background-clip: text`.** Gradient text is unmeasurable and dies under
   forced-colors.
 - **Don't raise a gradient tint past its measured margin** (light hero accent 11%) without

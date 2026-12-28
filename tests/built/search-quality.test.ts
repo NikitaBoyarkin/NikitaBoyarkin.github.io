@@ -352,10 +352,14 @@ async function searchInUi(path: string, query: string, facet?: string): Promise<
   try {
     await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle' });
     // On `/` the `/` shortcut belongs to the top bar's search, so open the
-    // header panel the way a pointer user would: drawer first, then its toggle.
-    // The field is addressed by id, not by `input[type=search]`: the bar's own
-    // field is first in the DOM since 2026-11-28 and would swallow the query.
-    await page.locator('#nav-toggle').click();
+    // header panel the way a pointer user would: the side rail first (desktop
+    // ships it expanded; a phone starts with the drawer closed), then its
+    // search toggle. The field is addressed by id, not by `input[type=search]`:
+    // the bar's own field is first in the DOM since 2026-11-28 and would
+    // swallow the query.
+    if (!(await page.locator('#search-toggle').isVisible())) {
+      await page.locator('#nav-toggle').click();
+    }
     await page.locator('#search-toggle').click();
     await page.locator('#search-input').fill(query);
     await waitForSearchResults(page);

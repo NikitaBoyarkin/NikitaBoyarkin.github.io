@@ -19,7 +19,7 @@ import {
 import type { Alternates, Locale } from '../lib/i18n';
 import { HREFLANG, LOCALES, OG_LOCALE, pick } from '../lib/i18n';
 import { faviconForPath } from '../lib/favicon';
-import { SECTIONS, sectionForPath, sectionOgPath } from '../lib/sections';
+import { SECTIONS, SECTION_GROUPS, sectionForPath, sectionOgPath } from '../lib/sections';
 import { frAlternateFromEn } from '../lib/fr-routes';
 import Analytics from '../components/Analytics.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
@@ -296,6 +296,8 @@ const t = {
     en: { dark: 'dark', light: 'light', cyberpunk: 'cyberpunk' },
     fr: { dark: 'sombre', light: 'clair', cyberpunk: 'cyberpunk' },
   }),
+  tabsShow: pick(lang, { ru: 'Показать вкладки', en: 'Show tabs', fr: 'Afficher les onglets' }),
+  tabsHide: pick(lang, { ru: 'Скрыть вкладки', en: 'Hide tabs', fr: 'Masquer les onglets' }),
 };
 
 // The drawer's links, in order, each with a 24×24 stroke glyph — straight from
@@ -310,6 +312,17 @@ const navLinks = SECTIONS.map((section) => ({
   href: withBase(section.href[lang]),
   label: section.label[lang],
   icon: ICON[section.icon],
+}));
+
+// The side rail's captioned groups, read from the same registry. A row is
+// looked up rather than duplicated; a key that lost its section costs a
+// missing row, not a broken build.
+const navGroups = SECTION_GROUPS.map((group) => ({
+  title: group.title[lang],
+  items: group.keys.flatMap((key) => {
+    const item = navLinks.find((link) => link.key === key);
+    return item ? [item] : [];
+  }),
 }));
 
 // The destinations rendered inline in the top bar. The bar surfaces one — the
@@ -585,29 +598,31 @@ const websiteLd = {
     </script>
 
     {
-      /* Dev-only: reserve the opened-pages rail gutter before the first paint,
-         the same bargain as the theme boot. SiteTabs owns the authoritative
-         state afterwards and keeps `data-tabs` in sync. In a build this whole
-         script is absent, so no `site-tabs:v1` key is ever read in prod. */
-      import.meta.env.DEV && (
-        <script is:inline>
-          (function () {
-            var IS_LOCAL = /^(localhost|127\.0\.0\.1|::1|\[::1\]|0\.0\.0\.0)$/.test(
-              window.location.hostname,
-            );
-            if (!IS_LOCAL) return;
-            try {
-              var tabs = JSON.parse(sessionStorage.getItem('site-tabs:v1') || '[]');
-              if (Array.isArray(tabs) && tabs.length >= 2) {
-                document.documentElement.setAttribute('data-tabs', 'open');
-              }
-            } catch (e) {
-              // sessionStorage blocked — the rail draws without a pre-paint gutter
-            }
-          })();
-        </script>
-      )
+      /* Shell state before first paint: the opened-pages rail's end gutter
+         (`data-tabs`) and the collapsed side rail on desktop (`data-side`).
+         SiteTabs and the rail module own the authoritative state afterwards
+         and keep both attributes in sync. `site-tabs-ui` is the reader's
+         persisted rail toggle; tabs themselves stay per-tab sessionStorage. */
     }
+    <script is:inline>
+      (function () {
+        var html = document.documentElement;
+        try {
+          if (localStorage.getItem('site-tabs-ui') === 'open') {
+            html.setAttribute('data-tabs', 'open');
+          }
+        } catch (e) {
+          // storage blocked — the rail starts closed
+        }
+        try {
+          if (localStorage.getItem('side') === 'closed') {
+            html.setAttribute('data-side', 'closed');
+          }
+        } catch (e) {
+          // storage blocked — the rail starts expanded
+        }
+      })();
+    </script>
 
     <Analytics />
     <BeaconMetrics />
@@ -650,6 +665,10 @@ const websiteLd = {
         ) : (
           <svg class="icon-tile nav-brand-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={ICON.about} />
         )}
+        <span class="nav-brand-text">
+          <b>Nikita Boyarkin</b>
+          <span class="nav-brand-role">{t.roleTitle}</span>
+        </span>
       </a>
       {/* Homepage only: the live clock and the site search, moved out of the
           hero. On every other page the bar keeps its navigation groups, since
@@ -776,6 +795,29 @@ const websiteLd = {
     ))}
   </ul>
 </div>
+
+      {/* Opened-pages rail toggle: the right-edge Arc-style rail is hidden
+          until this opens it (persisted in localStorage `site-tabs-ui`).
+          aria-expanded is the state; the two glyphs swap off it by CSS. */}
+      <button
+        id="tabs-toggle"
+        class="tabs-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="site-tabs"
+        aria-label={t.tabsShow}
+        title={t.tabsShow}
+        aria-keyshortcuts="Meta+Alt+T Control+Alt+T"
+      >
+        <svg class="i-show" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="m15 9-4 3 4 3" />
+        </svg>
+        <svg class="i-hide" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="m11 9 4 3-4 3" />
+        </svg>
+      </button>
 
       {/* With scripting off the drawer never slides in (`body.nav-open` is set
           by the script below), so this row is the only route to ten of the
@@ -932,33 +974,42 @@ const websiteLd = {
         {
           /* `prefetchAll` is off (astro.config.mjs): a hover used to pull the
              whole page for every anchor, including 566 KB of noindex
-             `/repo-audit/`. The drawer's destinations opt in explicitly; the
-             audit page opts out. */
-          navLinks.map((item) => (
-            <li>
-              <a
-                href={item.href}
-                class={isNavCurrent(item.key) ? 'active' : ''}
-                aria-current={isNavCurrent(item.key) ? 'page' : undefined}
-                data-astro-prefetch={item.key === 'repo-audit' ? 'false' : 'hover'}
-              >
-                <svg
-                  class="icon-tile link-icon"
-                  viewBox="0 0 24 24"
-                  width="24"
-                  height="24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                  focusable="false"
-                  set:html={item.icon}
-                />
-                <span>{item.label}</span></a
-              >
-            </li>
+             `/repo-audit/`. The rail's destinations opt in explicitly; the
+             audit page opts out.
+
+             Group captions are plain <li>s, not links: the built drawer
+             contract extracts every <a> in this list in order, and the caption
+             is structure (it must not look or count as a destination). */
+          navGroups.map((group) => (
+            <>
+              <li class="side-title" aria-hidden="true">{group.title}</li>
+              {group.items.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    class={isNavCurrent(item.key) ? 'active' : ''}
+                    aria-current={isNavCurrent(item.key) ? 'page' : undefined}
+                    data-astro-prefetch={item.key === 'repo-audit' ? 'false' : 'hover'}
+                  >
+                    <svg
+                      class="icon-tile link-icon"
+                      viewBox="0 0 24 24"
+                      width="24"
+                      height="24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                      focusable="false"
+                      set:html={item.icon}
+                    />
+                    <span>{item.label}</span></a
+                  >
+                </li>
+              ))}
+            </>
           ))
         }
       </ul>
@@ -1222,77 +1273,152 @@ const websiteLd = {
         });
       })();
 
-      // Off-canvas navigation. The panel is a drawer at every width — hidden by
-      // default, sliding in from the left; the toggle lives in the top bar and
-      // morphs ☰ → ✕. It is taken out of the a11y tree while it is hidden.
+      // Navigation rail — one panel, two behaviours, the same contract as the
+      // Interview Prep shell:
+      //   ≥1100px — a floating column in the flow; the toggle collapses it
+      //     (`body.side-collapsed`) and the reserved strip returns to the page.
+      //     The choice persists in localStorage `side` and the head script
+      //     applies it before first paint as `html[data-side="closed"]`.
+      //   <1100px — the same panel is an off-canvas drawer (`body.nav-open`)
+      //     over `.nav-scrim`; never persisted. `#nav-toggle` flips both states,
+      //     and the label/glyph follow aria-expanded.
+      // `inert` while unreachable, Escape/scrim/link-click close, focus moves
+      // into the panel on open and back to the trigger on close.
       (function () {
         const toggle = document.getElementById('nav-toggle');
+        const rail = document.getElementById('site-nav');
         const links = document.getElementById('nav-links');
-        const nav = document.getElementById('site-nav');
         const scrim = document.getElementById('nav-scrim');
-        if (!toggle || !links || !nav) return;
+        if (!toggle || !rail || !links) return;
+        const DESKTOP = window.matchMedia('(min-width: 1100px)');
         const LABEL_OPEN = toggle.dataset.labelOpen || 'Menu';
         const LABEL_CLOSE = toggle.dataset.labelClose || 'Close';
+        const body = document.body;
+        const html = document.documentElement;
 
-        const isOpen = () => document.body.classList.contains('nav-open');
+        const stored = () => {
+          try {
+            return localStorage.getItem('side');
+          } catch (e) {
+            return null;
+          }
+        };
+        const persist = (open) => {
+          try {
+            localStorage.setItem('side', open ? 'open' : 'closed');
+          } catch (e) {
+            // storage blocked — the choice lasts for this page view
+          }
+        };
 
-        // A drawer that is off-screen is still focusable — inert it while
-        // closed so keyboard/AT users never tab into translated-away links.
+        const isOpen = () =>
+          DESKTOP.matches ? !body.classList.contains('side-collapsed') : body.classList.contains('nav-open');
+
         function syncInert() {
-          if (isOpen()) nav.removeAttribute('inert');
-          else nav.setAttribute('inert', '');
+          if (isOpen()) rail.removeAttribute('inert');
+          else rail.setAttribute('inert', '');
         }
 
-        function setOpen(open) {
-          // Closing makes the drawer `inert`, and an inert subtree cannot hold
-          // focus — the browser drops it to <body> and a keyboard user loses
-          // their place (WCAG 2.4.3). Read the state *before* `syncInert()` and
-          // hand focus back to the trigger, the same contract SearchBox and the
-          // AskMe dialog already implement.
-          const hadFocusInside = nav.contains(document.activeElement);
-          document.body.classList.toggle('nav-open', open);
-          links.classList.toggle('open', open);
+        function syncTrigger(open) {
           toggle.setAttribute('aria-expanded', String(open));
           toggle.setAttribute('aria-label', open ? LABEL_CLOSE : LABEL_OPEN);
-          syncInert();
-          // Move focus into the revealed drawer: the links precede the trigger in
-          // the DOM, so without this a keyboard user tabs straight past the menu
-          // (WCAG 2.4.3 Focus Order).
-          if (open) links.querySelector('a')?.focus();
-          else if (hadFocusInside) toggle.focus();
+          toggle.setAttribute('title', open ? LABEL_CLOSE : LABEL_OPEN);
         }
 
+        function setOpen(open, moveFocus = true) {
+          // Read focus BEFORE `syncInert()`: an inert subtree drops focus to
+          // <body>, so the "was inside" fact has to be captured first.
+          const hadFocusInside = rail.contains(document.activeElement);
+          if (DESKTOP.matches) {
+            body.classList.toggle('side-collapsed', !open);
+            html.removeAttribute('data-side');
+            persist(open);
+          } else {
+            // The drawer starts below the floating bar; its bottom edge is not
+            // a constant, so measure it at open time.
+            const bar = document.querySelector('.nav-mobile');
+            if (bar) {
+              html.style.setProperty('--bar-h', `${Math.ceil(bar.getBoundingClientRect().bottom)}px`);
+            }
+            body.classList.toggle('nav-open', open);
+            links.classList.toggle('open', open);
+          }
+          syncTrigger(open);
+          syncInert();
+          if (open) {
+            if (moveFocus) links.querySelector('a')?.focus();
+          } else if (hadFocusInside) toggle.focus();
+        }
+
+        // Mirror the pre-paint closed state onto <body> on desktop, then drop
+        // the attribute so the body class owns the state for the session.
+        if (DESKTOP.matches) {
+          body.classList.toggle('side-collapsed', stored() === 'closed' || html.getAttribute('data-side') === 'closed');
+          html.removeAttribute('data-side');
+        }
+        syncTrigger(isOpen());
+        syncInert();
+
         toggle.addEventListener('click', () => setOpen(!isOpen()));
-        // The drawer's in-panel ✕. Same `setOpen(false)` contract as the scrim
+        // The drawer's in-panel ✕ (mobile only). Same contract as the scrim
         // and Escape, so focus still returns to the bar trigger.
         document.getElementById('nav-close')?.addEventListener('click', () => setOpen(false));
-        links.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+        // A drawer navigation is a one-shot; the desktop column stays as the
+        // reader put it.
+        links.querySelectorAll('a').forEach((a) =>
+          a.addEventListener('click', () => {
+            if (!DESKTOP.matches) setOpen(false);
+          }),
+        );
         scrim?.addEventListener('click', () => setOpen(false));
         document.addEventListener('keydown', (e) => {
           // A nested panel (search) handles Escape itself and calls
-          // preventDefault. Closing the drawer underneath it left that panel
-          // open behind a scrim, announcing aria-expanded="true" on a widget
-          // nobody could reach.
-          // An open modal (`?` sheet, a talk card) owns Escape: it sits above
-          // the drawer and is about to close, so closing the drawer underneath
-          // it would cost the reader the menu they had — one key, one action.
-          if (e.key === 'Escape' && !e.defaultPrevented && isOpen() && !document.querySelector('dialog[open]')) setOpen(false);
+          // preventDefault; an open modal (`?` sheet, a talk card) owns Escape
+          // too — one key, one action.
+          if (e.key === 'Escape' && !e.defaultPrevented && !DESKTOP.matches && isOpen() && !document.querySelector('dialog[open]')) setOpen(false);
         });
-        syncInert();
+
+        window.addEventListener('resize', () => {
+          if (!body.classList.contains('nav-open')) return;
+          const bar = document.querySelector('.nav-mobile');
+          if (bar) {
+            html.style.setProperty('--bar-h', `${Math.ceil(bar.getBoundingClientRect().bottom)}px`);
+          }
+        });
+
+        // ⌥⌘S (Ctrl+Alt+S on Windows/Linux) flips the rail without stealing
+        // focus — the same chord the Interview Prep shell binds.
+        document.addEventListener('keydown', (e) => {
+          if (e.defaultPrevented || e.shiftKey) return;
+          if (!(e.metaKey || e.ctrlKey) || !e.altKey) return;
+          if (e.code !== 'KeyS' && e.key.toLowerCase() !== 's') return;
+          e.preventDefault();
+          setOpen(!isOpen(), false);
+        });
+
+        // Crossing the breakpoint changes what the toggle means: drop the
+        // drawer and restore the stored column state.
+        DESKTOP.addEventListener('change', () => {
+          body.classList.remove('nav-open');
+          links.classList.remove('open');
+          html.removeAttribute('data-side');
+          body.classList.toggle('side-collapsed', stored() === 'closed');
+          syncTrigger(isOpen());
+          syncInert();
+        });
       })();
 
-      // The bar's height is not a function of the viewport alone: it is two rows
-      // below 768px, one row of 44px coarse-pointer targets above that, and its
-      // chip row wraps to a second line around 1024px on a touch device (measured:
-      // 129px of bar under a 77px token). CSS guesses; this measures. The
-      // media-query values stay as the pre-JS fallback for the sticky offsets.
+      // The bar's height is not a function of the viewport alone: it wraps on
+      // phones and around 1024px on a touch device. CSS guesses; this measures
+      // the floating pill's height plus its top/bottom breathing room, and the
+      // media-query value stays as the pre-JS fallback for sticky offsets.
       (function () {
         const bar = document.querySelector('.nav-mobile');
         if (!bar || !window.ResizeObserver) return;
         const root = document.documentElement;
         const sync = () => {
           const h = Math.ceil(bar.getBoundingClientRect().height);
-          if (h > 0) root.style.setProperty('--nav-mobile-h', h + 'px');
+          if (h > 0) root.style.setProperty('--nav-mobile-h', h + 24 + 'px');
         };
         new ResizeObserver(sync).observe(bar);
         sync();
@@ -1598,8 +1724,8 @@ const websiteLd = {
       .nav-mobile > .nav-brand {
         background: transparent;
         border-color: transparent;
-        padding: var(--space-1);
-        gap: 0;
+        padding: var(--space-1) var(--space-2);
+        gap: var(--space-2);
       }
 
       .nav-brand-text {

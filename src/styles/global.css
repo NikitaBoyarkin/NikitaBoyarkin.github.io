@@ -673,26 +673,34 @@ p {
    <nav> elements (.prev-next, .pagination, .about-jump) and turned them into
    fixed, z-index-1200 drawer panels. */
 #site-nav {
+  /* Floating drawer below the pill bar: inset from the viewport edge, rounded,
+     bordered, shadowed — the same surface as the bar and the footer. On
+     ≥1100px the desktop media query at the end of this file turns the same
+     panel into the persistent left rail. */
   position: fixed;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: min(320px, 86vw);
+  inset-block: calc(var(--bar-h, var(--nav-mobile-h)) + var(--space-2))
+    calc(var(--space-2) + env(safe-area-inset-bottom));
+  inset-inline-start: var(--space-2);
+  width: min(320px, calc(86vw - var(--space-2)));
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--space-5);
-  padding: calc(var(--space-5) + env(safe-area-inset-top)) var(--space-5)
-    calc(var(--space-5) + env(safe-area-inset-bottom));
+  gap: var(--space-4);
+  padding: var(--space-5);
   overflow-y: auto;
   overscroll-behavior: contain;
-  background-color: var(--background-primary);
-  border: 0;
-  border-inline-end: 1px solid var(--border-color);
-  border-radius: 0;
-  box-shadow: none;
+  background-color: color-mix(in srgb, var(--background-primary) 88%, transparent);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-popup);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
   z-index: var(--z-dialog);
-  transform: translateX(-100%);
-  transition: transform 0.25s ease, background-color 0.2s ease, border-color 0.2s ease;
+  transform: translateX(calc(-100% - var(--space-8)));
+  transition:
+    transform 0.25s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 body.nav-open #site-nav {
@@ -768,23 +776,28 @@ body.nav-open .nav-scrim {
   pointer-events: auto;
 }
 
-/* Top bar — drawer trigger at the left edge, then brand and the actions.
-   Visible at every width, since the nav is a drawer everywhere. Full-bleed:
-   the negative margins cancel body's padding so the sticky bar has no gap. */
+/* Top bar — a floating pill exactly like the Interview Prep header: sticky
+   with a breathing gap from the viewport edge, rounded corners and a shadow,
+   so it reads as a layer above the page rather than a strip welded to the top.
+   The page gutter stays on body; `margin-block-start` lifts the pill so its
+   top edge sits `--space-2` off the viewport while its width is the content
+   column's width (not full-bleed). */
 .nav-mobile {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-3);
   position: sticky;
-  top: 0;
-  min-height: var(--nav-mobile-h);
+  top: var(--space-2);
+  min-height: 60px;
   z-index: var(--z-dialog);
-  margin-block: calc(-1 * var(--page-pad)) var(--space-4);
-  margin-inline: calc(-1 * var(--page-pad));
-  padding: calc(var(--space-4) + env(safe-area-inset-top)) var(--space-5) var(--space-4);
+  margin-block: calc(var(--space-2) - var(--page-pad)) var(--space-4);
+  margin-inline: 0;
+  padding: var(--space-2) var(--space-3);
   background-color: color-mix(in srgb, var(--background-primary) 88%, transparent);
-  border-bottom: 1px solid var(--border-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-popup);
   -webkit-backdrop-filter: blur(14px) saturate(1.1);
   backdrop-filter: blur(14px) saturate(1.1);
 }
@@ -2099,16 +2112,21 @@ nav ul.links a[aria-current="page"] {
   font-size: 1.05rem;
 }
 
-/* Footer */
+/* Footer — the closing floating pill, matching the header: inset from the
+   viewport edge, rounded, bordered, lifted by a shadow. Inset margins plus its
+   inner padding keep the content aligned with the page gutter. */
 footer {
   text-align: center;
-  /* The last line of the page must clear the home indicator once
-     `viewport-fit=cover` lets content sit under it. */
-  padding: var(--space-10) 0 calc(var(--space-10) + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--border-color);
+  margin: var(--space-12) var(--space-2) var(--space-2);
+  padding: var(--space-5) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+  background-color: color-mix(in srgb, var(--background-primary) 88%, transparent);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-popup);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
   color: var(--text-muted);
-  font-size: 0.9rem;
-  margin-top: var(--space-8);
+  font-size: 0.85rem;
 }
 
 /* The footer carries two things: one route to contact (`/contact/`, RU or EN)
@@ -4494,12 +4512,15 @@ nav .search-panel {
      right. `:has(main > #inner-toc)` keeps pages without a rail untouched.
      The full-bleed top bar cancels the wider start gutter with an equal
      negative margin so it still spans the viewport. */
+  /* The side rail sits first, then the on-page TOC rail, then the column.
+     Both are fixed, so both strips are reserved here and the shell's
+     `--side-current` token drops to 0 when the side rail is collapsed. */
   body:has(main > #inner-toc:not([hidden])) {
-    padding-inline-start: var(--toc-rail-total);
+    padding-inline-start: calc(var(--side-current, 0px) + var(--toc-rail-total));
   }
 
-  body:has(main > #inner-toc:not([hidden])) .nav-mobile {
-    margin-inline-start: calc(-1 * var(--toc-rail-total));
+  #inner-toc {
+    left: calc(var(--side-current, 0px) + var(--toc-rail-gap));
   }
 
   /* The rail now carries the table of contents where it is visible, so the
@@ -4517,11 +4538,7 @@ nav .search-panel {
   }
 
   html.toc-collapsed body:has(main > #inner-toc:not([hidden])) {
-    padding-inline-start: var(--page-pad);
-  }
-
-  html.toc-collapsed body:has(main > #inner-toc:not([hidden])) .nav-mobile {
-    margin-inline-start: calc(-1 * var(--page-pad));
+    padding-inline-start: calc(var(--side-current, 0px) + var(--page-pad));
   }
 
   html.toc-collapsed #toc-restore {
@@ -5501,3 +5518,241 @@ html[data-theme="cyberpunk"] .theme-toggle .glyph-cyber,
   }
 }
 
+
+/* ============================================================
+   Shell chrome — floating pill header, persistent side rail, floating footer
+   and the opened-pages rail toggle. Ported in shape from Interview Prep
+   (`src/layouts/Base.astro` + `src/styles/global.css` §17 there) so both sites
+   share one shell grammar while keeping their own palettes.
+
+   State:
+     body.side-collapsed  ≥1100px — the rail slides out; `--side-current` → 0
+     body.nav-open        <1100px — the same panel is the off-canvas drawer
+     html[data-side]      pre-paint mirror of the persisted collapse, removed
+                          by the rail module once it owns the state
+   ============================================================ */
+
+:root {
+  --side-w: 248px;
+  --side-w-collapsed: 0px;
+  --side-gap: var(--space-2);
+}
+
+/* The opened-pages rail toggle shares the round 34px vocabulary of the nav
+   toggle and the theme picker. Its two glyphs swap off aria-expanded; the
+   label lives on the SiteTabs runtime. */
+.tabs-toggle {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  background: var(--background-secondary);
+  color: var(--text-accent);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.tabs-toggle:hover {
+  background: var(--interactive-hover);
+  border-color: var(--text-accent);
+}
+
+.tabs-toggle:active {
+  transform: scale(0.94);
+}
+
+.tabs-toggle:focus-visible {
+  outline: 2px solid var(--border-active);
+  outline-offset: 2px;
+}
+
+.tabs-toggle svg {
+  display: block;
+}
+
+.tabs-toggle .i-hide {
+  display: none;
+}
+
+.tabs-toggle[aria-expanded="true"] .i-show {
+  display: none;
+}
+
+.tabs-toggle[aria-expanded="true"] .i-hide {
+  display: block;
+}
+
+@media (pointer: coarse), (max-width: 767px) {
+  .tabs-toggle {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* Rail panel: head (mobile), nav list, then utilities. */
+#site-nav .nav-drawer-head {
+  order: 0;
+}
+
+#site-nav ul.links {
+  order: 1;
+  gap: var(--space-1);
+}
+
+#site-nav .nav-aux {
+  order: 2;
+}
+
+#site-nav .nav-social {
+  order: 3;
+}
+
+/* Group captions: structure, not links — muted, small, never accent. */
+#site-nav .side-title {
+  margin: var(--space-3) var(--space-2) var(--space-1);
+  padding: 0 var(--space-2);
+  list-style: none;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+#site-nav .side-title:first-child {
+  margin-top: 0;
+}
+
+/* Side rows mirror the example's `.side-link`: a flat row with the icon slot
+   left of the label, hover tint, and a 2px inset accent bar for the current
+   page (normal ink on the secondary surface, not accent ink). */
+#site-nav ul.links a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.35;
+  text-decoration: none;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+#site-nav ul.links .link-icon {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  opacity: 0.7;
+}
+
+#site-nav ul.links a:hover {
+  color: var(--text-normal);
+  background: color-mix(in srgb, var(--text-normal) 8%, transparent);
+}
+
+#site-nav ul.links a:hover .link-icon,
+#site-nav ul.links a[aria-current="page"] .link-icon {
+  opacity: 1;
+}
+
+#site-nav ul.links a[aria-current="page"],
+#site-nav ul.links a.active {
+  color: var(--text-normal);
+  background: var(--background-secondary);
+  box-shadow: inset 2px 0 0 var(--text-accent);
+  text-decoration: none;
+}
+
+#site-nav ul.links a:focus-visible {
+  outline: 2px solid var(--border-active);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1099px) {
+  body {
+    --side-current: 0px;
+  }
+}
+
+@media (min-width: 1100px) {
+  body {
+    --side-current: var(--side-w);
+    padding-inline-start: calc(var(--side-current) + var(--side-gap) + var(--page-pad));
+    transition: padding-inline-start 0.25s ease;
+  }
+
+  body.side-collapsed,
+  html[data-side="closed"] body {
+    --side-current: var(--side-w-collapsed);
+  }
+
+  /* The rail floats 8px off the viewport edges, below the pill bar in the
+     stacking order, and is a full-height column. */
+  #site-nav {
+    inset-block: var(--space-2);
+    inset-inline-start: var(--space-2);
+    width: var(--side-w);
+    padding: var(--space-5);
+    transform: translateX(0);
+    z-index: var(--z-sticky);
+  }
+
+  body.side-collapsed #site-nav,
+  html[data-side="closed"] #site-nav {
+    transform: translateX(calc(-100% - var(--space-8)));
+  }
+
+  #site-nav .nav-drawer-head {
+    display: none;
+  }
+
+  .nav-scrim {
+    display: none;
+  }
+
+  /* Full-bleed board pages (`html.bleed`) keep the rail's strip too: the
+     earlier rule zeroes body padding for them and outranks a bare `body`. */
+  html.bleed body {
+    padding-inline-start: calc(var(--side-current) + var(--side-gap) + var(--page-pad));
+    padding-inline-end: calc(var(--page-pad) + var(--tab-rail-current, 0px));
+  }
+
+  /* The opened-pages rail is a fixed right strip, so the body reserves both
+     the side rail and the tab rail; the header stays inside the content box. */
+  html[data-tabs="open"] body {
+    padding-inline-end: calc(var(--page-pad) + var(--tab-rail-w, 56px));
+  }
+}
+
+/* Keep the footer a floating pill at narrow widths too: the old mobile
+   override stripped its horizontal padding and would flatten the inset. */
+@media (max-width: 480px) {
+  footer {
+    margin: var(--space-10) 0 var(--space-2);
+    padding: var(--space-4) var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom));
+  }
+}
+
+@media print {
+  #site-nav,
+  .nav-scrim,
+  .tabs-toggle {
+    display: none;
+  }
+
+  body {
+    padding-inline-start: 0 !important;
+    padding-inline-end: 0 !important;
+  }
+}

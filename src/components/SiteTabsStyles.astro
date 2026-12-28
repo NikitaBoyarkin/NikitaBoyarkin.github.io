@@ -5,28 +5,30 @@
         }
 
         /* Gutter reservation: the same bargain as Base.astro's pre-paint
-           `data-tabs` boot, kept dev-only with the rail itself. */
+           `data-tabs` boot. The rail floats 4px off the end edge and its
+           reserved strip is exactly `--tab-rail-w`, so the page never slides
+           under it. */
         html[data-tabs='open'] body {
           padding-inline-end: calc(var(--page-pad) + var(--tab-rail-w));
         }
 
-        html[data-tabs='open'] .nav-mobile,
-        html.bleed[data-tabs='open'] .nav-mobile {
-          margin-inline-end: calc(-1 * (var(--page-pad) + var(--tab-rail-w)));
-        }
-
         .site-tabs {
           position: fixed;
-          inset-block: 0;
-          inset-inline-end: 0;
+          inset-block: var(--space-2);
+          inset-inline-end: var(--space-1);
           z-index: var(--z-sticky);
           display: flex;
           flex-direction: column;
           align-items: center;
-          inline-size: var(--tab-rail-w);
-          padding-block: var(--nav-mobile-h) var(--space-4);
-          background-color: var(--background-secondary);
-          border-inline-start: 1px solid var(--border-color);
+          inline-size: calc(var(--tab-rail-w) - 2 * var(--space-1));
+          padding-block: var(--space-3);
+          background-color: color-mix(in srgb, var(--background-primary) 88%, transparent);
+          border: 1px solid var(--border-color);
+          border-radius: var(--radius-xl);
+          box-shadow: var(--shadow-popup);
+          -webkit-backdrop-filter: blur(14px) saturate(1.1);
+          backdrop-filter: blur(14px) saturate(1.1);
+          overflow-x: visible;
         }
 
         .site-tabs[hidden],
@@ -233,10 +235,6 @@
 
           html[data-tabs='open'] body {
             padding-inline-end: var(--page-pad);
-          }
-
-          html[data-tabs='open'] .nav-mobile {
-            margin-inline-end: calc(-1 * var(--page-pad));
           }
         }
       </style>

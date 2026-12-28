@@ -19,7 +19,7 @@ import { describe, it, expect } from 'bun:test';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-import { SECTIONS, sectionForPath } from '../../src/lib/sections';
+import { SECTIONS, SECTION_GROUPS, sectionForPath } from '../../src/lib/sections';
 import { ICON } from '../../src/lib/icons';
 
 const EN_PAGES = resolve(__dirname, '../../src/pages/en');
@@ -125,6 +125,16 @@ describe('section registry (src/lib/sections.ts)', () => {
     expect(sectionForPath('/fr/navigation/')).toBeNull();
     // Segment boundaries matter: `graph` must not claim `/graphics/`.
     expect(sectionForPath('/graphics/')).toBeNull();
+  });
+
+  it('groups every section exactly once, in registry order', () => {
+    const grouped = SECTION_GROUPS.flatMap((group) => group.keys);
+    expect(grouped).toEqual(SECTIONS.map((section) => section.key));
+    for (const group of SECTION_GROUPS) {
+      for (const lang of ['ru', 'en', 'fr'] as const) {
+        expect(group.title[lang].trim().length).toBeGreaterThan(0);
+      }
+    }
   });
 
   it('matches home only on the exact root, never as a prefix', () => {

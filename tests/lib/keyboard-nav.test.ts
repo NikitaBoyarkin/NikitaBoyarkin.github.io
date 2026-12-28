@@ -119,24 +119,26 @@ describe('? dialog', () => {
     expect(ru.some((keys) => keys.startsWith('g'))).toBe(false);
   });
 
-  it('keeps the tab rail and its hotkeys dev-only', () => {
+  it('ships the opened-pages rail as production chrome, hidden until toggled', () => {
     const tabs =
       read('src/components/SiteTabs.astro') +
       read('src/components/SiteTabsRuntime.astro') +
       read('src/components/SiteTabsStyles.astro');
     const base = read('src/layouts/Base.astro');
-    expect(tabs).toMatch(/const dev = import\.meta\.env\.DEV;/);
-    expect(tabs).toMatch(/dev && \(/);
+    // Not gated by import.meta.env.DEV any more: the rail renders on every
+    // built page and its visibility is the reader's localStorage preference.
+    expect(tabs).not.toMatch(/import\.meta\.env\.DEV/);
     expect(tabs).toMatch(/<script is:inline>/);
     expect(tabs).toMatch(/<style is:inline>/);
-    const boot = base.slice(base.indexOf("import.meta.env.DEV && ("));
-    expect(boot).toContain('site-tabs:v1');
-    // Prod help sheet must not advertise dev-only keys.
-    expect(shortcutRows('ru').map((row) => row.keys)).not.toContain('⌥⌘W');
-    expect(shortcutRows('en').map((row) => row.keys)).not.toContain('⌥⌘← / ⌥⌘→');
+    expect(tabs).toContain('site-tabs-ui');
+    expect(base).toMatch(/id="tabs-toggle"/);
+    expect(base).toContain('site-tabs-ui');
+    // The help sheet advertises the tab keys now that they ship in prod.
+    expect(shortcutRows('ru').map((row) => row.keys)).toContain('⌥⌘W');
+    expect(shortcutRows('en').map((row) => row.keys)).toContain('⌥⌘← / ⌥⌘→');
   });
 
-  it('binds Zed-style tab navigation and lists it only in dev', () => {
+  it('binds Zed-style tab navigation and lists it in the help sheet', () => {
     const tabs = read('src/components/SiteTabsRuntime.astro');
     // Prev/next in rail order, Zed's Ctrl+Tab switcher, and the close-others
     // chord with its guard that keeps ⌘W alone when there is one tab.
@@ -146,10 +148,12 @@ describe('? dialog', () => {
     expect(tabs).toMatch(/const mod = event\.metaKey \|\| event\.ctrlKey;\s*if \(!mod \|\| !event\.altKey\) return;/);
     expect(tabs).toMatch(/if \(tabs\.length < 2\) return;/);
     for (const lang of ['ru', 'en', 'fr'] as const) {
-      const devKeys = shortcutRows(lang, true).map((row) => row.keys);
-      expect(devKeys).toContain('⌥⌘← / ⌥⌘→');
-      expect(devKeys).toContain('⌃⇥');
-      expect(devKeys).toContain('⌥⌘W');
+      const keys = shortcutRows(lang).map((row) => row.keys);
+      expect(keys).toContain('⌥⌘← / ⌥⌘→');
+      expect(keys).toContain('⌃⇥');
+      expect(keys).toContain('⌥⌘W');
+      expect(keys).toContain('⌥⌘S');
+      expect(keys).toContain('⌥⌘T');
     }
   });
 
