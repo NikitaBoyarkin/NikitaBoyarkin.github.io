@@ -141,8 +141,6 @@ describe("chrome icons are CSS-driven (no morph parser)", () => {
         "glyph-cyber",
         "glyph-menu",
         "glyph-close",
-        "glyph-search",
-        "glyph-x",
       ]) {
         expect(html, `missing .${cls}`).toContain(cls);
       }
@@ -162,27 +160,23 @@ describe("chrome icons are CSS-driven (no morph parser)", () => {
         /html\[data-theme=["']?cyberpunk["']?\][^{]*\.glyph-cyber[^{]*\{\s*display:\s*block/,
       );
       expect(css).toMatch(/#nav-toggle\[aria-expanded=["']?true["']?\][^{]*\.glyph-close[^{]*\{\s*display:\s*block/);
-      expect(css).toMatch(
-        /#search-toggle\[aria-expanded=["']?true["']?\][^{]*\.glyph-x[^{]*\{\s*display:\s*block/,
-      );
     });
 
-    it("ships both icon families on the search toggle's glyphs", () => {
+    it("ships both icon families on the drawer toggle's glyphs", () => {
       // The theme swaps stroke ↔ pixel by CSS; a hardcoded `<path>` in either
       // SVG would leave the button vector-only under cyberpunk.
       const glyphs =
-        html.match(/<svg class="glyph glyph-(?:search|x)"[^>]*>[\s\S]*?<\/svg>/g) ?? [];
-      expect(glyphs.length, 'search toggle glyphs').toBe(2);
+        html.match(/<svg class="[^"]*glyph-(?:menu|close)[^"]*"[^>]*>[\s\S]*?<\/svg>/g) ?? [];
+      expect(glyphs.length, 'drawer toggle glyphs').toBe(2);
       for (const glyph of glyphs) {
         expect(glyph).toContain('class="i-vec"');
         expect(glyph).toContain('class="i-px"');
       }
     });
 
-    it("keeps the drawer and search toggles accessible", () => {
+    it("keeps the drawer and theme toggles accessible", () => {
       // The swap is visual; the control still needs a name and a state.
       expect(html).toMatch(/id="nav-toggle"[^>]*aria-expanded="false"/);
-      expect(html).toMatch(/id="search-toggle"[^>]*aria-expanded="false"/);
       expect(html).toMatch(/id="theme-toggle"[^>]*aria-label="[^"]+"/);
     });
   });
@@ -272,7 +266,7 @@ describe("chrome icons are CSS-driven (no morph parser)", () => {
       // parser; a future component importing `morphicons/astro` into Base or
       // SearchBox puts it back on 223 pages and fails here.
       expect(page("/index.html")).not.toMatch(SHELL_CHUNK);
-      expect(page("/contact/index.html")).not.toMatch(SHELL_CHUNK);
+      expect(page("/search/index.html")).not.toMatch(SHELL_CHUNK);
     });
   });
 });

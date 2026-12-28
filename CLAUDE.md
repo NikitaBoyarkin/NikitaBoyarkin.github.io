@@ -104,12 +104,12 @@ bun run sync:activity
 │   │   ├── SearchBox.astro   # client-side search over search-index.json
 │   │   └── Analytics.astro   # PostHog (inert until PUBLIC_POSTHOG_KEY env var is set) + custom events (project_viewed, post_read, lang_switched)
 │   ├── pages/
-│   │   ├── index.astro / about.astro / contact.astro / graph.astro
+│   │   ├── index.astro / about.astro / graph.astro
 │   │   ├── writing/                   # section directory, not a single page
 │   │   ├── projects/[slug].astro   # RU project pages
 │   │   ├── posts/[slug].astro      # blog post pages
 │   │   ├── topics/                 # topic pages
-│   │   ├── en/                     # EN mirror: index, about, graph, writing, contact, projects/[slug].astro, posts/[slug].astro
+│   │   ├── en/                     # EN mirror: index, about, graph, writing, projects/[slug].astro, posts/[slug].astro
 │   │   ├── 404.astro
 │   │   ├── robots.txt.ts / rss.xml.ts / search-index.json.ts / graph.json.ts / graph-en.json.ts
 │   │   ├── llms.txt.ts + .well-known/llms.txt.ts   # share one generator (src/lib/llms-txt.ts) — llms.txt for LLM/AI-search citability; robots.txt explicitly allows known AI crawlers

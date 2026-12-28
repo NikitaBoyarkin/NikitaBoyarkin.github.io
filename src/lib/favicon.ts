@@ -9,7 +9,7 @@
  * The registry (`SECTIONS` via `sectionForPath`) answers for every route the
  * drawer names. The exceptions below are routes that are pages without being
  * sections: the article permalinks live under `/posts/` while the section route
- * is `/writing/`, and contact, search and feedback are single pages.
+ * is `/writing/`, and search and feedback are single pages.
  * `demos/<slug>/` is a standalone board while
  * `/demos/` is the hub — the hub keeps the demos glyph, the board gets its own.
  */
@@ -24,7 +24,6 @@ export function faviconKeyForPath(pathname: string): string | null {
   const en = first === 'en';
   const rest = en ? second : first;
 
-  if (rest === 'contact') return 'contact';
   if (rest === 'search') return 'search';
   if (rest === 'feedback') return 'feedback';
   /* `/posts/<slug>/` is an article; `/writing/` is its section route. */

@@ -19,8 +19,14 @@ import { HREFLANG, LOCALES, pick } from '../lib/i18n';
 interface Props {
   locale: Locale;
   alternates: Alternates;
+  /** `header` matches the 34px round controls of the top pill bar. */
+  variant?: 'default' | 'header';
+  /** Unique DOM id prefix: the header and the rail/drawer each mount a picker. */
+  idPrefix?: string;
 }
-const { locale, alternates } = Astro.props;
+const { locale, alternates, variant = 'default', idPrefix = 'lang' } = Astro.props;
+const toggleId = `${idPrefix}-toggle`;
+const menuId = `${idPrefix}-menu`;
 
 const languageNames: Record<Locale, string> = {
   ru: 'Русский',
@@ -56,23 +62,23 @@ const options = LOCALES.filter((code) => alternates[code]).map((code) => ({
 }));
 ---
 
-<div class="lang-picker">
+<div class="lang-picker" data-variant={variant}>
   <button
-    id="lang-toggle"
+    id={toggleId}
     class="lang-toggle"
     type="button"
     aria-label={buttonLabel}
     title={title}
     aria-haspopup="menu"
     aria-expanded="false"
-    aria-controls="lang-menu"
+    aria-controls={menuId}
   >
     <svg class="icon-tile" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.globe} />
     <span class="lang-toggle-code">{currentCode}</span>
     <svg class="icon-tile lang-toggle-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON['chevron-down']} />
   </button>
 
-  <ul id="lang-menu" class="theme-menu" role="menu" aria-label={ariaLabel} hidden>
+  <ul id={menuId} class="theme-menu" role="menu" aria-label={ariaLabel} hidden>
     {
       options.map((option) => (
         <li role="none">
@@ -148,6 +154,27 @@ const options = LOCALES.filter((code) => alternates[code]).map((code) => ({
   .lang-toggle:hover {
     border-color: var(--border-active);
   }
+
+  /* Header variant: same 34px round control as the theme/tab toggles, and the
+     menu hangs off the button's end edge so it cannot overflow the viewport. */
+  .lang-picker[data-variant='header'] .lang-toggle {
+    height: 34px;
+    min-width: 0;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-full);
+    gap: var(--space-1);
+    font-size: 0.78rem;
+  }
+  .lang-picker[data-variant='header'] .theme-menu {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+  }
+  @media (pointer: coarse), (max-width: 767px) {
+    .lang-picker[data-variant='header'] .lang-toggle {
+      min-width: 44px;
+      height: 44px;
+    }
+  }
   .lang-toggle:focus-visible {
     outline: 2px solid var(--text-accent);
     outline-offset: 2px;
@@ -199,8 +226,8 @@ const options = LOCALES.filter((code) => alternates[code]).map((code) => ({
   const pickers = document.querySelectorAll<HTMLElement>('.lang-picker');
 
   for (const picker of pickers) {
-    const toggle = picker.querySelector<HTMLButtonElement>('#lang-toggle');
-    const menu = picker.querySelector<HTMLElement>('#lang-menu');
+    const toggle = picker.querySelector<HTMLButtonElement>('.lang-toggle');
+    const menu = picker.querySelector<HTMLElement>('.theme-menu');
     if (!toggle || !menu) continue;
     const items = () =>
       Array.from(menu.querySelectorAll<HTMLAnchorElement>('[role="menuitemradio"]'));

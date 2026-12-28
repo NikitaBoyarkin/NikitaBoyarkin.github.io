@@ -77,9 +77,6 @@ export const GLYPH = {
   // arrive in the tab strip as the same picture.
   'repo-audit':
     '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
-  contact:
-    '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
-
   // --- persona (nav roles) ----------------------------------------------
   hr: '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16h6"/><path d="M14 10h5"/><path d="M14 14h5"/>',
   manager: BRIEFCASE,

@@ -97,7 +97,6 @@ console.log('wrote public/apple-touch-icon.png (180x180)');
  * not sections of the drawer, so they cannot hold a registry entry.
  */
 const EXTRA = {
-  contact: 'contact',
   search: 'search',
   feedback: 'message',
   games: 'gamepad',

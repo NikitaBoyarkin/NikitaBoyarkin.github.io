@@ -8,13 +8,14 @@
 // link under the hero CTAs, written in `HomeNewTab` rather than `NextStep`. It
 // left on 2026-11-08 with the hero's proof card on the owner's call, so the
 // homepage is deliberately absent here — its one primary ask is the Telegram
-// button (`telegram_hero`, guarded by `tests/lib/persona.test.ts`), and the
-// contact page stays reachable from the drawer and the footer on every page.
+// button (`telegram_hero`, guarded by `tests/lib/persona.test.ts`). The
+// standalone /contact/ page was removed on 2026-12-29, so the ask now goes
+// straight to Telegram.
 //
 // Each assertion is scoped twice — to the `<main>` element and to the single
 // anchor carrying the surface — because `data-analytics="contact_page_click"`
-// and `href="/contact/"` are also emitted by the nav and footer on every page.
-// A page-wide substring check would pass with the block deleted.
+// is also emitted by the homepage handshake. A page-wide substring check would
+// pass with the block deleted.
 //
 // Requires `bun run build` first.
 
@@ -25,10 +26,10 @@ import { resolve } from 'node:path';
 const DIST = resolve(__dirname, '../../dist');
 
 const PAGES = [
-  { file: 'projects/index.html', surface: 'projects_index', contact: '/contact/' },
-  { file: 'en/projects/index.html', surface: 'projects_index', contact: '/en/contact/' },
-  { file: 'writing/index.html', surface: 'writing_index', contact: '/contact/' },
-  { file: 'en/writing/index.html', surface: 'writing_index', contact: '/en/contact/' },
+  { file: 'projects/index.html', surface: 'projects_index', contact: 'https://t.me/lofinibo' },
+  { file: 'en/projects/index.html', surface: 'projects_index', contact: 'https://t.me/lofinibo' },
+  { file: 'writing/index.html', surface: 'writing_index', contact: 'https://t.me/lofinibo' },
+  { file: 'en/writing/index.html', surface: 'writing_index', contact: 'https://t.me/lofinibo' },
 ] as const;
 
 const html = new Map<string, string>();

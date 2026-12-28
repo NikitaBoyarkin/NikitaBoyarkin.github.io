@@ -38,7 +38,7 @@ const source = import.meta.env.DEV ? sourceForPath(Astro.url.pathname) : null;
       </div>
 
       {/* Bottom-left on purpose: the `AskMe` FAB owns bottom-right at the same
-          `--z-float` layer, and the two would overlap on `/contact/`. */}
+          `--z-float` layer, and the two would overlap on the rail. */}
       <style is:inline>
         .dev-source {
           position: fixed;

@@ -66,7 +66,6 @@ const t = {
   graph: pick(uiLang, { ru: 'Граф', en: 'Graph', fr: 'Graphe' }),
   about: pick(uiLang, { ru: 'Обо мне', en: 'About', fr: 'À propos' }),
   networking: pick(uiLang, { ru: 'Нетворкинг', en: 'Networking', fr: 'Réseau' }),
-  contact: pick(uiLang, { ru: 'Контакты', en: 'Contact', fr: 'Contact' }),
   page: pick(uiLang, { ru: 'Страница', en: 'Page', fr: 'Page' }),
   nav: pick(uiLang, { ru: 'Хлебные крошки', en: 'Breadcrumb', fr: 'Fil d’Ariane' }),
 };
@@ -168,8 +167,7 @@ switch (section) {
   }
   case 'explorer':
   case 'graph':
-  case 'about':
-  case 'contact': {
+  case 'about': {
     if (second) break;
     crumbs = [home, { label: t[section] }];
     break;

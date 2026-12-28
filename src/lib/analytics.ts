@@ -88,28 +88,11 @@ export interface AnalyticsEventMap {
     surface: 'writing' | 'glossary' | 'explorer' | 'talks';
   };
   projects_track_filter: { track: string; results_count: number; locale: Locale };
-  contact_submit: { locale: Locale };
-  contact_form_error: {
-    locale: Locale;
-    reason: 'validation' | 'rate_limited' | 'server' | 'network';
-  };
-  // Шаг воронки «заявка»: страница контактов загрузилась. До него вход на
-  // `/contact/` был выводим только из `$pageview` (и то лишь по URL), поэтому
-  // воронка не отличала «открыл контакты» от «ушёл на любую другую страницу».
-  contact_page_view: { locale: Locale };
-  // Props mirror the delegated [data-analytics] handler in Analytics.astro, which
-  // attaches `{ path }` to every named CTA and adds `surface` when the element
-  // carries `data-analytics-surface` — declaring `{ locale }` here would be a
-  // type map that lies about what ships. Locale is still recoverable in PostHog
-  // from the event's URL (/en/contact/ vs /contact/).
-  // `surface` is optional because it follows the attribute, but both contact
-  // pages always pass `contact_cta` (contact.astro / en/contact.astro).
-  booking_click: { path: string; surface?: string };
-  // Any anchor that opens the contact page, not the booking page. `surface`
-  // names the placement (`nav`, `footer`, `case_next_step`,
+  // Any anchor that opens the Telegram ask from a NextStep block / homepage
+  // handshake. `surface` names the placement (`case_next_step`,
   // `post_next_step`) so "read a case, then wrote" stays separable from a
-  // header click. Added 2026-10-31: before it, 262 `/contact/` anchors shipped
-  // with exactly one instrumented (a lang switch).
+  // header click. The /contact/ page was removed 2026-12-29; the event name
+  // stays for series continuity.
   contact_page_click: { path: string; surface?: string };
   // The anonymous survey. `source` separates invited answers from open ones, so
   // the invite funnel can be read without ever capturing the token itself.
@@ -131,7 +114,6 @@ export interface AnalyticsEventMap {
   source_external: { path: string };
   /** Certificate PDF opened/downloaded from an achievements detail page. */
   certificate_pdf: { path: string };
-  linkedin_contact: { path: string };
   // The homepage's first screen, rebuilt 2026-11-01 around who → proven → do.
   // `telegram_header` is the bar's labelled CTA — deliberately not
   // `telegram_footer` (the chip beside it) because the two surfaces answer

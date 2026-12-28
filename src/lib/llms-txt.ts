@@ -186,9 +186,6 @@ export async function buildLlmsTxt(site: string): Promise<string> {
   add(`- [Explorer (RU)](${abs("explorer/")}): every project, article, glossary term, library source, Volta module and topic in one filterable list — with addressable filters and a relation panel.`);
   add(`- [Explorer (EN)](${abs("en/explorer/")}): the English content explorer.`);
   add(`- [Explorer (FR)](${abs("fr/explorer/")}): the French content explorer.`);
-  add(`- [Contact (RU)](${abs("contact/")}): how to reach me.`);
-  add(`- [Contact (EN)](${abs("en/contact/")}): English contact page.`);
-  add(`- [Contact (FR)](${abs("fr/contact/")}): French contact page.`);
   add(`- [Games (RU)](${abs("games/")}): playable analytics arcade — 10 zero-dependency SVG mini-games (A/B test, funnel drop, cohort catch, SQL, retention, metric match) + arcade (snake, pong, 2048). Phone + desktop.`);
   add(`- [Demos (RU)](${abs("demos/")}): every demo board in one index — A/B, cohorts, RFM, churn, SQL, dashboards.`);
   add(`- [Demos (EN)](${abs("en/demos/")}): the same index with English chrome; the boards themselves are in Russian.`);
@@ -210,7 +207,6 @@ export async function buildLlmsTxt(site: string): Promise<string> {
   add(`- [Graphe des conférences (FR)](${abs("fr/talks/")}): the Matemarketing 2026 programme graph, with French talk titles.`);
   add(`- [Bibliothèque (FR)](${abs("fr/library/")}): the shelf in French.`);
   add(`- [Explorateur (FR)](${abs("fr/explorer/")}): every entity in one filterable list.`);
-  add(`- [Contact (FR)](${abs("fr/contact/")}): how to reach me.`);
   add(`- [Démos (FR)](${abs("fr/demos/")}): the demo index with French chrome.`);
   add();
 

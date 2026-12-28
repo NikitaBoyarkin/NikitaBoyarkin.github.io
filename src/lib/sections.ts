@@ -271,7 +271,7 @@ export function sectionForPath(pathname: string): SectionKey | null {
       const href = stripSlashes(section.href[locale]);
       /* `home` is exact-match only, in BOTH locales. The RU href is the empty
          string and the EN one is `en`, so a prefix rule would let `en` claim
-         every EN route the registry does not name (`/en/contact/`, `/en/search/`,
+         every EN route the registry does not name (`/en/search/`,
          `/en/posts/<slug>/`) and hand them the home banner and the home tab
          icon. A section that answers for routes it does not own is worse than
          no match at all. */

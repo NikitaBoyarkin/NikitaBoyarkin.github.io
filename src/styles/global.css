@@ -2129,12 +2129,9 @@ footer {
   font-size: 0.85rem;
 }
 
-/* The footer carries two things: one route to contact (`/contact/`, RU or EN)
-   and the copyright. It is the only in-`<main>` way to reach contact on a page
-   other than /contact — every persona landing, project and post used to end with
-   no next step at all, because the sole link lived in the off-canvas drawer. The
-   direct booking link deliberately stays off it: `tests/lib/persona.test.ts`
-   freezes the owner's call that `booking_click` fires only from /contact. */
+/* The footer carries the Telegram contact ask and the copyright. The
+   standalone /contact/ page was removed on 2026-12-29; the in-page asks now
+   point straight at Telegram (`NextStep`, footer and header CTAs). */
 footer p {
   margin-top: var(--space-4);
   opacity: 0.9;

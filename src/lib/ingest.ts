@@ -2,7 +2,7 @@
 // own Supabase Edge Function, which writes it to public.analytics_events.
 //
 // The endpoint is a constant with a placeholder, not an env var — a var that is
-// missing from CI fails silently (see src/lib/contact.ts), while a placeholder
+// missing from CI fails silently, while a placeholder
 // is greppable and keeps the site inert until someone replaces it.
 //
 // The payload is JSON text sent through sendBeacon. That produces

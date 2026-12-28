@@ -111,7 +111,6 @@
 | `/writing/` | Архив статей с пагинацией |
 | `/topics/`, `/topics/<tag>/` | Таксономия тем и группировка по уровню |
 | `/graph/` | Граф знаний по заметкам: сообщества, force-раскладка, зум |
-| `/contact/` | Контакты |
 | `/404` | Есть во всех трёх локалях (`/en/404/`, `/fr/404/`) |
 
 Генерируемые адреса: `/rss.xml`, `/sitemap-index.xml`, `/robots.txt`,
@@ -255,13 +254,13 @@ Lighthouse CI работает отдельно — см. [CI/CD](#cicd).
 │   ├── content.config.ts   # схемы Zod, 22 коллекции
 │   ├── content/            # Markdown и MDX всех коллекций
 │   ├── layouts/            # Base.astro, Post.astro, Term.astro
-│   ├── components/         # 94 компонентов
+│   ├── components/         # 92 компонентов
 │   ├── lib/                # чистая логика: metrics, graph…
-│   ├── pages/              # 100 модулей маршрутов
+│   ├── pages/              # 97 модулей маршрутов
 │   ├── data/               # данные графиков, github-activity
 │   └── styles/             # global.css, blog.css
 ├── scripts/                # OG, синхронизация, check_site
-├── tests/lib/              # 113 файлов bun:test
+├── tests/lib/              # 112 файлов bun:test
 ├── docs/                   # PRD, ADR, SPEC
 ├── monitoring/             # RED-стек: Prometheus, Grafana
 └── public/                 # картинки, шрифты, демо
@@ -394,7 +393,7 @@ Lighthouse CI работает отдельно — см. [CI/CD](#cicd).
 `post_read`, `lang_switched`, `theme_change`,
 `random_post_click`, `section_viewed`, `outbound_click`, `search_used`,
 `search_no_results`, `read_depth`, `filter_applied`,
-`projects_track_filter`, `contact_page_view`, `talk_open`,
+`projects_track_filter`, `contact_page_click`, `talk_open`,
 `graph_node_click`. Суперсвойства: `site` (`"portfolio"` — по нему тайлы
 отделяют этот сайт от `mm-program-page` в общем проекте PostHog), `locale`,
 `theme`, `prefers_reduced_motion`, `initial_referrer_class`,

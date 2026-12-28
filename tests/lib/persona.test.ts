@@ -11,7 +11,6 @@ import {
   writeAudience,
 } from '../../src/lib/analytics';
 import { AUDIENCES, DEFAULT_AUDIENCE } from '../../src/lib/projects';
-import { CAL_BOOKING_URL } from '../../src/lib/contact';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Ph = any;
@@ -284,11 +283,10 @@ describe('homepage primary CTA (docs/cta-inventory.md)', () => {
     );
     // Chips moved to the footer (2026-12-21); `_footer` names now match their place.
     expect(bar().slice(bar().indexOf('<footer')), 'chips left the footer').toContain('<div class="nav-chips">');
-    // The retired booking button stays retired, and the booking URL still belongs
-    // to the contact pages even though the homepage no longer links it.
+    // The retired booking button stays retired; the /contact/ section (and its
+    // cal.com booking CTA) was removed on 2026-12-29.
     expect(gate(), 'the booking button must not be back on the homepage').not.toContain('booking_click');
-    expect(gate(), 'the hero must not reference the booking URL').not.toContain('CAL_BOOKING_URL');
-    expect(CAL_BOOKING_URL, 'the contact pages still depend on it').toMatch(/^https:\/\/cal\.com\//);
+    expect(gate(), 'the hero must not reference a booking URL').not.toContain('cal.com/');
   });
 
   it('fires no cta_exposure — the board carries no exposed CTA to have a rate for', () => {
@@ -349,8 +347,8 @@ describe('sticky action rail (Base.astro) — retired', () => {
     expect(s, 'the retired CV file link is back in the layout').not.toContain(
       'CV-Nikita-Boyarkin.pdf',
     );
-    // The rail/nav booking button was removed on 2026-10-10; booking_click now
-    // fires only from /contact and /en/contact.
+    // The rail/nav booking button was removed on 2026-10-10; the /contact/
+    // section followed on 2026-12-29, so neither the event nor the URL returns.
     expect(s, 'the rail/nav must not carry the retired booking link').not.toContain(
       'booking_click',
     );

@@ -25,7 +25,6 @@ import Analytics from '../components/Analytics.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import LangSwitch from '../components/LangSwitch.astro';
 import HeaderNewTab from '../components/HeaderNewTab.astro';
-import SearchBox from '../components/SearchBox.astro';
 import ShortcutHelp from '../components/ShortcutHelp.astro';
 import SiteTabs from '../components/SiteTabs.astro';
 import BeaconMetrics from '../components/BeaconMetrics.astro';
@@ -55,7 +54,6 @@ interface Props {
   relNext?: string;
   activeNav?:
     | 'writing'
-    | 'contact'
     | 'home'
     | 'about'
     | 'achievements'
@@ -210,7 +208,6 @@ const displayTitle =
   (alternates || counterpartHref) && !carriesMarker ? `${title}${localeMarker}` : title;
 const ogDisplayTitle = ogTitle ?? displayTitle;
 const aboutHref = withBase(`${lang === 'ru' ? '' : `${lang}/`}about/`);
-const contactHref = withBase(`${lang === 'ru' ? '' : `${lang}/`}contact/`);
 // Every other section href now comes from `src/lib/sections.ts` — see `navLinks`
 // below. Keeping a second copy here is exactly how the drawer and the OG
 // banner name drift apart.
@@ -253,8 +250,6 @@ const t = {
     en: 'Product Analyst',
     fr: 'Analyste produit',
   }),
-  navContact: pick(lang, { ru: 'Написать', en: 'Message me', fr: 'Écrire' }),
-  langLabel: pick(lang, { ru: 'Язык страницы', en: 'Page language', fr: 'Langue de la page' }),
   // Names the brand link on `/`, where the bar drops the wordmark below 520px
   // and the portrait is `alt=""` — without this the link has no accessible name.
   navAbout: pick(lang, { ru: 'Обо мне', en: 'About me', fr: 'À propos' }),
@@ -266,11 +261,9 @@ const t = {
     en: 'Message me',
     fr: 'Écrire',
   }),
-  // The drawer's second action. Honest about the language: the only rendering
-  // is Russian, so the EN label carries the marker rather than a promise.
-  // The footer's own label now names the act and goes straight to Telegram
+  // The footer's own label names the act and goes straight to Telegram
   // (owner's call, 2026-12-21), the same ask as the bar's CTA above. The
-  // drawer button stays the noun «Контакты» and is the route to /contact/.
+  // standalone /contact/ section was removed on 2026-12-29.
   footerContact: pick(lang, {
     ru: 'Написать',
     en: 'Message me',
@@ -671,8 +664,8 @@ const websiteLd = {
         </span>
       </a>
       {/* Homepage only: the live clock and the site search, moved out of the
-          hero. On every other page the bar keeps its navigation groups, since
-          the search there lives in the drawer (`SearchBox`). */}
+          hero. The side rail carries navigation only — search was removed from
+          it on the owner's call; `/search/` remains the addressable page. */}
       {isHome && <HeaderNewTab lang={lang} />}
       {/* The bar's hiring button left on the owner's call (2026-12-21): the
           role landings stay reachable from the homepage strip, the drawer and
@@ -710,25 +703,14 @@ const websiteLd = {
           width on navigation again. The drawer's phone copy (`.nav-social`,
           below 768px) and the footer carry them now. */}
 
-      {/* Visible locale segmented control: only shown where this page has a
-          twin in another locale, and hidden below 768px where the footer
-          instance carries the same links. */}
+      {/* One language button with a menu — the same picker the rail carries,
+          not a segmented RU/EN/FR row. Shown where this page has a twin in
+          another locale; hidden below 768px, where the rail/drawer instance
+          takes over. */}
       {langOptions.length > 1 && (
-        <nav class="lang-inline lang-inline-bar" aria-label={t.langLabel}>
-          {langOptions.map((option) =>
-            option.current ? (
-              <span class="lang-inline-current" aria-current="true">{option.short}</span>
-            ) : (
-              <a
-                href={option.href}
-                hreflang={HREFLANG[option.code]}
-                lang={HREFLANG[option.code]}
-                data-analytics={`lang_switch_${option.code}`}
-                title={option.name}
-              >{option.short}</a>
-            )
-          )}
-        </nav>
+        <div class="lang-inline-bar">
+          <LangSwitch locale={lang} alternates={switchAltMap} variant="header" />
+        </div>
       )}
       {/* The bar's one labelled action, at its right edge: the same ask as the
           drawer's Telegram button, but readable without opening the menu.
@@ -879,16 +861,15 @@ const websiteLd = {
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICON.close} />
         </button>
       </div>
-      {/* Utilities sit above the primary links: the search dropdown opens
-          downward from its toggle, and at the rail's bottom edge there was no
-          room for it. Search + language share one row; the theme toggle now
-          lives in the top bar, so it is reachable with the drawer closed. */}
+      {/* Utilities sit below the primary links. Search is deliberately not in
+          the side menu (removed on the owner's call): this row keeps only the
+          language picker (phones; the header picker covers ≥768px) and the
+          shortcut-sheet trigger; the theme toggle lives in the top bar. */}
       <div class="nav-aux">
         <div class="nav-tools">
           {Object.keys(altMap).length > 1 && (
-            <LangSwitch locale={lang} alternates={switchAltMap} />
+            <LangSwitch locale={lang} alternates={switchAltMap} idPrefix="lang-rail" />
           )}
-          <SearchBox lang={lang} />
           {/* Without a visible trigger the sheet is reachable only by guessing
               the key: touch, screen-reader and switch users never could. Same
               icon-row shape as language and search. */}
@@ -910,31 +891,6 @@ const websiteLd = {
             >?</button
           >
         </div>
-        <a
-          class="button nav-cta"
-          href={contactHref}
-          data-analytics="contact_page_click"
-          data-analytics-surface="nav"
-        >
-          <svg
-            class="icon-tile btn-icon"
-            viewBox="0 0 24 24"
-            width="16"
-            height="16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-            focusable="false"
-            set:html={ICON.contact}
-          />
-          {t.navContact}
-        </a>
-        {/* The CV download that used to sit beside this button was removed on the
-            owner's call (2026-11-01), so the drawer carries the contact CTA
-            alone. */}
       </div>
 
       {/* Phones only: the footer carries the outbound chips at every width
@@ -1034,13 +990,11 @@ const websiteLd = {
       <slot />
     </main>
 
-    {/* The footer's contact button now goes straight to Telegram (owner's call,
-        2026-12-21) — the same ask as the bar's CTA. The route to /contact/
-        survives in the drawer behind the hamburger; the `<main>` contact asks
-        on catalog pages and role landings are unchanged. A direct booking link
-        deliberately does NOT live here — the owner's call, frozen by
-        `tests/lib/persona.test.ts`, is that it fires only from /contact; see
-        the note next to `footer p` in global.css. */}
+    {/* The footer's contact button goes straight to Telegram (owner's call,
+        2026-12-21) — the same ask as the bar's CTA. The standalone /contact/
+        section was removed on 2026-12-29, so the footer and the NextStep
+        blocks are the in-page asks; the `id="contact"` anchor is kept for the
+        old CSS/scroll contracts, not as a route. */}
     <footer id="contact">
       {/* The five outbound links (GitHub, LinkedIn, Telegram, Hugging Face,
           the community chat) took over this row from the top bar on the
@@ -1920,55 +1874,22 @@ const websiteLd = {
         padding: var(--space-2) var(--space-4);
       }
 
-      .lang-inline {
-        display: inline-flex;
-        flex-direction: row;
-        align-items: center;
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-md);
-        background: var(--background-secondary);
-        overflow: hidden;
-      }
-
-      .lang-inline a,
-      .lang-inline-current {
+      /* The header's single language picker (LangSwitch, header variant). It
+         replaces the RU/EN/FR chip row and steps aside below 768px, where the
+         rail/drawer instance is the only language control. */
+      .lang-inline-bar {
         display: inline-flex;
         align-items: center;
-        justify-content: center;
-        min-width: 2.25rem;
-        min-height: 2.25rem;
-        padding: 0 var(--space-2);
-        color: var(--text-muted);
-        font-size: 0.78rem;
-        font-weight: 600;
-        letter-spacing: 0.02em;
-        text-decoration: none;
-      }
-
-      .lang-inline a + a,
-      .lang-inline-current + a,
-      .lang-inline a + .lang-inline-current,
-      .lang-inline-current + .lang-inline-current {
-        border-left: 1px solid var(--border-color);
-      }
-
-      .lang-inline a:hover {
-        color: var(--text-accent);
-        background: var(--interactive-hover);
-      }
-
-      .lang-inline-current {
-        color: var(--text-accent);
-        background: color-mix(in srgb, var(--text-accent) 8%, transparent);
-      }
-
-      .lang-inline a:focus-visible {
-        outline: 2px solid var(--text-accent);
-        outline-offset: -2px;
       }
 
       @media (max-width: 767px) {
         .lang-inline-bar {
+          display: none;
+        }
+      }
+
+      @media (min-width: 768px) {
+        :global(#site-nav .lang-picker) {
           display: none;
         }
       }

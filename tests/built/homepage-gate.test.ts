@@ -179,8 +179,8 @@ describe('homepage new tab (built HTML)', () => {
       expect(block, `${lang}: handshake lost the cases action`).toContain(
         `href="${lang === 'ru' ? '/projects/' : `/${lang}/projects/`}"`,
       );
-      expect(block, `${lang}: handshake lost the contact action`).toContain(
-        `href="${lang === 'ru' ? '/contact/' : `/${lang}/contact/`}"`,
+      expect(block, `${lang}: handshake lost the Telegram action`).toContain(
+        'href="https://t.me/lofinibo"',
       );
     });
 

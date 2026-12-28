@@ -57,7 +57,7 @@ describe('section tab icons (src/lib/sections.ts ↔ public/icons/)', () => {
   // that was added to the registry without re-running `bun run icons` would just
   // keep the wrong tab icon forever, and nothing in the build would complain.
   const ICONS = resolve(__dirname, '../../public/icons');
-  const EXTRA = ['contact', 'search', 'feedback', 'games', 'board', 'diagram'];
+  const EXTRA = ['search', 'feedback', 'games', 'board', 'diagram'];
 
   it('has a generated favicon for every registered section', () => {
     const missing = SECTIONS.map((s) => `favicon-${s.key}.svg`).filter(

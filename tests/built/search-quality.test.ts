@@ -8,11 +8,10 @@
 //  2. `ё` — Pagefind normalises it, so "учет" and "учёт" must agree. This is
 //     the cheapest proof the RU stemmer is on.
 //  3. Facets — `type` narrows to posts only; the Explorer handoff depends on it.
-//  4. Client wiring — the box must actually reach Pagefind. On 2026-11-08 it did
-//     not: `pagefindUrl` was never read from the DOM, the ReferenceError was
-//     swallowed by `catch {}`, and every query fell back to title matching. The
-//     index was fine the whole time, which is why the index-only assertions
-//     below cannot catch it — hence the browser test.
+//  4. Client wiring — after search left the side menu, `/search/?q=` is the
+//     surviving browser surface: the island must load `search-index.json` and
+//     rank the query (not render an empty or wrong-locale list). The index-only
+//     assertions cannot catch a wiring failure, hence the browser test.
 //
 // Requires `bun run build` first (reads dist/, including dist/pagefind).
 
@@ -330,19 +329,21 @@ afterAll(async () => {
   server?.kill();
 });
 
-/** Wait for the engine to paint, not for a wall-clock second: on a loaded CI
- *  runner (run 49168411817) the fixed sleep read 0 links and looked like a
- *  wiring regression. A title-fallback result is still one link, so the `> 1`
- *  assertion below keeps exactly the teeth it had before. */
+/** Wait for the addressable search island to paint, not for a wall-clock
+ *  second: a loaded CI runner made a fixed sleep read 0 links and look like a
+ *  wiring regression. */
 async function waitForSearchResults(page: import('playwright').Page): Promise<void> {
   await page.waitForFunction(
-    () => document.querySelectorAll('#search-results a').length > 0,
+    () => document.querySelectorAll('#search-page-hits a').length > 0,
     null,
     { timeout: 5000 },
   );
 }
 
-async function searchInUi(path: string, query: string, facet?: string): Promise<string[]> {
+/** The side menu no longer mounts SearchBox; `/search/?q=` is the surviving
+ *  browser-side search surface. It loads `/search-index.json`, ranks it in the
+ *  island and paints hits into `#search-page-hits`. */
+async function searchInUi(path: string, query: string): Promise<string[]> {
   const page = await browser!.newPage();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
@@ -350,26 +351,11 @@ async function searchInUi(path: string, query: string, facet?: string): Promise<
     if (m.type() === 'error') errors.push(`console: ${m.text()}`);
   });
   try {
-    await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle' });
-    // On `/` the `/` shortcut belongs to the top bar's search, so open the
-    // header panel the way a pointer user would: the side rail first (desktop
-    // ships it expanded; a phone starts with the drawer closed), then its
-    // search toggle. The field is addressed by id, not by `input[type=search]`:
-    // the bar's own field is first in the DOM since 2026-11-28 and would
-    // swallow the query.
-    if (!(await page.locator('#search-toggle').isVisible())) {
-      await page.locator('#nav-toggle').click();
-    }
-    await page.locator('#search-toggle').click();
-    await page.locator('#search-input').fill(query);
+    const url = `${BASE}${path}?q=${encodeURIComponent(query)}`;
+    await page.goto(url, { waitUntil: 'networkidle' });
     await waitForSearchResults(page);
-    if (facet) {
-      await page.locator(`[data-facet="${facet}"]`).click();
-      await waitForSearchResults(page);
-      await page.waitForTimeout(300); // let the facet filter settle
-    }
     const routes = await page.evaluate(() =>
-      [...document.querySelectorAll('#search-results a')].map((a) => a.getAttribute('href') ?? ''),
+      [...document.querySelectorAll('#search-page-hits a')].map((a) => a.getAttribute('href') ?? ''),
     );
     if (!routes.length && errors.length)
       throw new Error(`search produced no results; browser errors: ${errors.join(' | ')}`);
@@ -380,24 +366,16 @@ async function searchInUi(path: string, query: string, facet?: string): Promise<
 }
 
 describe.skipIf(!CHROME)('client wiring (browser)', () => {
-  it('reaches Pagefind instead of the title fallback', async () => {
-    // The fallback returns one glossary row for "когорт"; the real engine
-    // returns the post as well. One row is the fingerprint of the 2026-11-08 bug.
-    const routes = await searchInUi('/', 'когорт');
+  it('ranks a Russian query and finds the post', async () => {
+    const routes = await searchInUi('/search/', 'когорт');
     expect(routes.length).toBeGreaterThan(1);
     expect(routes.some((r) => r.startsWith('/posts/'))).toBe(true);
   }, 30_000);
 
   it('keeps an English query inside the English index', async () => {
-    const routes = await searchInUi('/en/', 'retention');
+    const routes = await searchInUi('/en/search/', 'retention');
     expect(routes.length).toBeGreaterThan(0);
     expect(routes.every((r) => r.startsWith('/en/'))).toBe(true);
-  }, 30_000);
-
-  it('the facet button narrows results to posts', async () => {
-    const routes = await searchInUi('/', 'retention', 'post');
-    expect(routes.length).toBeGreaterThan(0);
-    expect(routes.every((r) => r.startsWith('/posts/'))).toBe(true);
   }, 30_000);
 
   it('the `/` shortcut focuses the hero search and leaves the drawer shut', async () => {
