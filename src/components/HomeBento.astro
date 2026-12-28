@@ -16,76 +16,21 @@
 // - `tests/built/homepage-gate.test.ts` forbids a second `<h1>` in the body, so
 //   every heading here is `<h2>`/`<h3>`.
 //
-// Chips reuse the site's `.bento-chip` recipe and `SkillIcon`; the numbers come
-// from `METRICS`, the same single source the hero strip reads, so a drifted
-// figure here would fail `tests/lib/metrics.test.ts` rather than ship.
-import { METRICS } from '../lib/metrics';
-import { formatNumber } from '../lib/format';
-import { localePrefix, pick, type Locale } from '../lib/i18n';
-import { withBase } from '../lib/path';
+// Chips reuse the site's `.bento-chip` recipe and `SkillIcon`.
+import { pick, type Locale } from '../lib/i18n';
 import SkillIcon from './SkillIcon.astro';
 
 interface Props {
   lang?: Locale;
 }
 const { lang = 'ru' } = Astro.props;
-const n = (value: number) => formatNumber(value, undefined, lang);
 
 const t = {
   title: pick(lang, {
-    ru: 'Что я делаю и для кого',
-    en: 'What I do and for whom',
-    fr: 'Ce que je fais, et pour qui',
+    ru: 'Что я делаю',
+    en: 'What I do',
+    fr: 'Ce que je fais',
   }),
-  lede: pick(lang, {
-    ru: 'Не список навыков — четыре работы, которые довожу до измеримого результата, и инструменты под каждую.',
-    en: 'Not a list of skills — four jobs I take to a measurable result, and the tools each one needs.',
-    fr: 'Pas une liste de compétences — quatre missions menées jusqu’à un résultat mesurable, et les outils de chacune.',
-  }),
-  whoLabel: pick(lang, { ru: 'Кто я', en: 'Who I am', fr: 'Qui je suis' }),
-  whoHeading: pick(lang, {
-    ru: 'Никита Бояркин — продуктовый аналитик',
-    en: 'Nikita Boyarkin — product analyst',
-    fr: 'Nikita Boyarkin — analyste produit',
-  }),
-  whoBody: pick(lang, {
-    ru: 'Большая работа: помочь продуктовой команде принимать решения на данных и доводить их до измеримого роста — гипотеза → эксперимент → метрика → решение.',
-    en: 'Big job: help a product team decide on data and carry the decision to measurable growth — hypothesis → experiment → metric → decision.',
-    fr: 'La grande mission : aider une équipe produit à décider sur les données et à porter la décision jusqu’à une croissance mesurable — hypothèse → expérimentation → métrique → décision.',
-  }),
-  whoMeta: pick(lang, {
-    ru: `${n(METRICS.portfolio.projects)} кейсов с открытым кодом и живым демо.`,
-    en: `${n(METRICS.portfolio.projects)} cases with open code and a live demo.`,
-    fr: `${n(METRICS.portfolio.projects)} cas avec le code ouvert et une démo en ligne.`,
-  }),
-  whoLink: pick(lang, { ru: 'Обо мне →', en: 'About me →', fr: 'À propos →' }),
-  audienceLabel: pick(lang, { ru: 'Для кого', en: 'Who this is for', fr: 'Pour qui' }),
-  audience: [
-    [
-      pick(lang, { ru: 'HR', en: 'HR', fr: 'RH' }),
-      pick(lang, {
-        ru: 'проверить, что цифры настоящие, а не заявленные',
-        en: 'check that the numbers are real, not claimed',
-        fr: 'vérifier que les chiffres sont réels, pas déclarés',
-      }),
-    ],
-    [
-      pick(lang, { ru: 'Тимлид', en: 'Team lead', fr: 'Responsable d’équipe' }),
-      pick(lang, {
-        ru: 'закрыть разрыв в продуктовой аналитике на проекте',
-        en: 'close the product-analytics gap on a project',
-        fr: 'combler le manque d’analyse produit sur un projet',
-      }),
-    ],
-    [
-      pick(lang, { ru: 'PM', en: 'PM', fr: 'PM' }),
-      pick(lang, {
-        ru: 'забрать метод, код и шаблон',
-        en: 'take the method, the code and the template',
-        fr: 'reprendre la méthode, le code et le modèle',
-      }),
-    ],
-  ],
   jobLabel: pick(lang, { ru: 'Работа', en: 'Job', fr: 'Mission' }),
   when: pick(lang, { ru: 'Когда', en: 'When', fr: 'Quand' }),
   want: pick(lang, { ru: 'Хочу', en: 'I want', fr: 'Je veux' }),
@@ -213,64 +158,13 @@ const t = {
       tools: ['RFM', 'SQL', 'scikit-learn'],
     },
   ],
-  skillsLabel: pick(lang, {
-    ru: 'Навыки — инструменты под эти работы',
-    en: 'Skills — the tools behind these jobs',
-    fr: 'Compétences — les outils derrière ces missions',
-  }),
-  skills: [
-    [
-      pick(lang, { ru: 'Анализ', en: 'Analysis', fr: 'Analyse' }),
-      ['SQL', 'Python', 'pandas', 'NumPy', 'DuckDB'],
-    ],
-    [
-      pick(lang, { ru: 'Визуализация', en: 'Visualization', fr: 'Visualisation' }),
-      ['Plotly', 'Tableau', 'Superset', 'Streamlit', 'D3'],
-    ],
-    [
-      pick(lang, { ru: 'Эксперименты', en: 'Experiments', fr: 'Expérimentations' }),
-      ['A/B', 'AA-tests', 'Causal inference'],
-    ],
-    [
-      pick(lang, { ru: 'Инфра', en: 'Infra', fr: 'Infra' }),
-      ['PostgreSQL', 'dbt', 'Airflow', 'Docker', 'Supabase', 'PostHog'],
-    ],
-  ] as Array<[string, string[]]>,
-  skillsLink: pick(lang, { ru: 'Все проекты →', en: 'All projects →', fr: 'Tous les projets →' }),
 };
-
-const aboutHref = withBase(`${localePrefix(lang)}about/`);
-const projectsHref = withBase(`${localePrefix(lang)}projects/`);
 ---
 
 <section class="home-bento" aria-labelledby="home-bento-title">
   <h2 id="home-bento-title" class="hb-title">{t.title}</h2>
-  <p class="hb-lede">{t.lede}</p>
 
-  <div class="bento-grid bento-mosaic">
-    {/* Кто я — the Big Job. Spans two of the three mosaic columns. */}
-    <article class="bento-cell bento-cell-wide hb-cell">
-      <p class="bento-cell-title">{t.whoLabel}</p>
-      <h3 class="bento-cell-heading">{t.whoHeading}</h3>
-      <p class="bento-cell-text">{t.whoBody}</p>
-      <p class="hb-meta">{t.whoMeta}</p>
-      <a class="bento-cell-link" href={aboutHref}>{t.whoLink}</a>
-    </article>
-
-    {/* Для кого — AJTBD segmentation by job, not by demographics. */}
-    <article class="bento-cell hb-cell">
-      <p class="bento-cell-title">{t.audienceLabel}</p>
-      <ul class="hb-audience">
-        {t.audience.map(([role, job]) => (
-          <li>
-            <span class="hb-audience-role">{role}</span>
-            <span class="hb-audience-job">{job}</span>
-          </li>
-        ))}
-      </ul>
-    </article>
-
-    {/* Core Jobs. */}
+  <div class="bento-grid hb-jobs">
     {t.jobs.map((job, i) => (
       <article class="bento-cell hb-cell">
         <p class="bento-cell-title">{t.jobLabel} {String(i + 1).padStart(2, '0')}</p>
@@ -291,24 +185,6 @@ const projectsHref = withBase(`${localePrefix(lang)}projects/`);
         </div>
       </article>
     ))}
-
-    {/* Навыки — the Small Jobs, grouped by the job family they serve. */}
-    <article class="bento-cell bento-cell-wide hb-cell">
-      <p class="bento-cell-title">{t.skillsLabel}</p>
-      <div class="stack-groups">
-        {t.skills.map(([group, tools]) => (
-          <div class="stack-group">
-            <span class="stack-group-name">{group}</span>
-            <div class="bento-chip-list">
-              {tools.map((tool) => (
-                <span class="bento-chip">{/^[A-Za-z]/.test(tool) ? <SkillIcon name={tool} /> : null}{tool}</span>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-      <a class="bento-cell-link" href={projectsHref}>{t.skillsLink}</a>
-    </article>
   </div>
 </section>
 
@@ -330,11 +206,18 @@ const projectsHref = withBase(`${localePrefix(lang)}projects/`);
     margin: 0 0 var(--space-3);
   }
 
-  .hb-lede {
-    max-width: 62ch;
-    margin: 0 0 var(--space-8);
-    color: var(--text-muted);
-    line-height: 1.55;
+  /* Four peer jobs read as a balanced 2×2 board: the old 3-column mosaic left
+     the fourth card alone on a row. */
+  .home-bento .hb-jobs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+    align-items: stretch;
+  }
+
+  @media (max-width: 640px) {
+    .home-bento .hb-jobs {
+      grid-template-columns: 1fr;
+    }
   }
 
   /* A job card carries more than the generic cell: keep the same surface
@@ -351,43 +234,6 @@ const projectsHref = withBase(`${localePrefix(lang)}projects/`);
     margin: 0;
     font-size: 0.85rem;
     color: var(--text-muted);
-  }
-
-  .hb-audience {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
-  .hb-audience li {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    padding-bottom: var(--space-3);
-    border-bottom: 1px solid var(--border-color);
-  }
-
-  .hb-audience li:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
-  }
-
-  .hb-audience-role {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--text-accent);
-  }
-
-  .hb-audience-job {
-    font-size: 0.9rem;
-    line-height: 1.45;
-    color: var(--text-normal);
   }
 
   /* The AJTBD formula: When → want → so that. Label column auto-sizes, so the
@@ -426,8 +272,7 @@ const projectsHref = withBase(`${localePrefix(lang)}projects/`);
     color: var(--text-muted);
   }
 
-  .hb-cell .bento-chip-list,
-  .hb-cell .stack-groups {
+  .hb-cell .bento-chip-list {
     margin-top: var(--space-2);
   }
 

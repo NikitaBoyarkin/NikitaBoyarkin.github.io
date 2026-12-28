@@ -17,7 +17,7 @@ import {
   WEBSITE_ID,
 } from '../lib/person-jsonld';
 import type { Alternates, Locale } from '../lib/i18n';
-import { HREFLANG, LOCALES, OG_LOCALE, localePrefix, pick } from '../lib/i18n';
+import { HREFLANG, LOCALES, OG_LOCALE, pick } from '../lib/i18n';
 import { faviconForPath } from '../lib/favicon';
 import { SECTIONS, sectionForPath, sectionOgPath } from '../lib/sections';
 import { frAlternateFromEn } from '../lib/fr-routes';
@@ -255,11 +255,6 @@ const t = {
   }),
   navContact: pick(lang, { ru: 'Написать', en: 'Message me', fr: 'Écrire' }),
   langLabel: pick(lang, { ru: 'Язык страницы', en: 'Page language', fr: 'Langue de la page' }),
-  footerNavLabel: pick(lang, { ru: 'Разделы сайта', en: 'Site sections', fr: 'Sections du site' }),
-  footerProjects: pick(lang, { ru: 'Проекты', en: 'Projects', fr: 'Projets' }),
-  footerWriting: pick(lang, { ru: 'Статьи', en: 'Writing', fr: 'Articles' }),
-  footerAbout: pick(lang, { ru: 'Обо мне', en: 'About', fr: 'À propos' }),
-  footerCv: pick(lang, { ru: 'CV', en: 'CV', fr: 'CV' }),
   // Names the brand link on `/`, where the bar drops the wordmark below 520px
   // and the portrait is `alt=""` — without this the link has no accessible name.
   navAbout: pick(lang, { ru: 'Обо мне', en: 'About me', fr: 'À propos' }),
@@ -642,9 +637,6 @@ const websiteLd = {
       {/* The homepage's visible `<h1>` now lives in the handshake block at the
           top of HomeNewTab (name, role, proposition, proof, actions). */}
       <a href={aboutHref} class="nav-brand" aria-label={isHome ? t.navAbout : undefined}>
-        {/* On `/` the bar opens with the portrait instead of the «about» glyph
-            (owner's call, 2026-11-28). `alt=""`: the h1 in the hero names the
-            person, so a described alt would announce the identity twice. */}
         {isHome ? (
           <img
             class="nav-portrait"
@@ -658,10 +650,6 @@ const websiteLd = {
         ) : (
           <svg class="icon-tile nav-brand-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={ICON.about} />
         )}
-        <span class="nav-brand-text">
-          <b>Nikita Boyarkin</b>
-          <span class="nav-brand-role">{t.roleTitle}</span>
-        </span>
       </a>
       {/* Homepage only: the live clock and the site search, moved out of the
           hero. On every other page the bar keeps its navigation groups, since
@@ -1058,31 +1046,6 @@ const websiteLd = {
             })}</span></a
           >
         </div>
-      </div>
-      <div class="footer-meta">
-        <nav class="footer-nav" aria-label={t.footerNavLabel}>
-          <a href={withBase(`${localePrefix(lang)}projects/`)}>{t.footerProjects}</a>
-          <a href={withBase(`${localePrefix(lang)}writing/`)}>{t.footerWriting}</a>
-          <a href={withBase(`${localePrefix(lang)}about/`)}>{t.footerAbout}</a>
-          <a href={withBase('cv/nikita-boyarkin.pdf')} download>{t.footerCv}</a>
-        </nav>
-        {langOptions.length > 1 && (
-          <nav class="lang-inline lang-inline-footer" aria-label={t.langLabel}>
-            {langOptions.map((option) =>
-              option.current ? (
-                <span class="lang-inline-current" aria-current="true">{option.short}</span>
-              ) : (
-                <a
-                  href={option.href}
-                  hreflang={HREFLANG[option.code]}
-                  lang={HREFLANG[option.code]}
-                  data-analytics={`lang_switch_${option.code}`}
-                  title={option.name}
-                >{option.short}</a>
-              )
-            )}
-          </nav>
-        )}
       </div>
       <p>© {new Date().getFullYear()} Nikita Boyarkin</p>
     </footer>
@@ -1630,6 +1593,15 @@ const websiteLd = {
          what they do without opening the drawer. `min-width: 0` on both levels
          is what lets the name truncate with an ellipsis instead of pushing the
          controls off the row. */
+      /* The bar's brand mark is the portrait/icon alone: no text, no pill
+         surface. The drawer brand keeps its label. */
+      .nav-mobile > .nav-brand {
+        background: transparent;
+        border-color: transparent;
+        padding: var(--space-1);
+        gap: 0;
+      }
+
       .nav-brand-text {
         display: flex;
         flex-direction: column;
@@ -1822,37 +1794,6 @@ const websiteLd = {
         padding: var(--space-2) var(--space-4);
       }
 
-      .footer-meta {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: center;
-        gap: var(--space-3);
-        margin-top: var(--space-3);
-      }
-
-      .footer-nav {
-        display: flex;
-        flex-direction: row;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: var(--space-2) var(--space-4);
-      }
-
-      .footer-nav a {
-        display: inline-flex;
-        align-items: center;
-        min-height: 44px;
-        color: var(--text-muted);
-        font-size: 0.85rem;
-        text-decoration: none;
-      }
-
-      .footer-nav a:hover {
-        color: var(--text-accent);
-        text-decoration: underline;
-      }
-
       .lang-inline {
         display: inline-flex;
         flex-direction: row;
@@ -1906,11 +1847,6 @@ const websiteLd = {
         }
       }
 
-      @media (min-width: 768px) {
-        .lang-inline-footer {
-          display: none;
-        }
-      }
     </style>
   <ShortcutHelp lang={lang} />
   </body>

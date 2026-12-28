@@ -262,14 +262,14 @@ describe('homepage primary CTA (docs/cta-inventory.md)', () => {
   const gate = () => src('src/components/HomeNewTab.astro');
   const bar = () => src('src/layouts/Base.astro');
 
-  it('keeps the CV out of the hero; the footer carries the one download', () => {
-    // The critique put the CV back as a footer affordance; the hero stays
-    // focused on the two handshake actions, and no retired CV event returns.
+  it('keeps the CV out of the hero and the footer; no retired CV event returns', () => {
+    // Owner's call 2026-12-28: no CV download anywhere on the site. The hero
+    // and the footer both stay free of it, and no retired CV event returns.
     expect(gate(), 'the hero links the CV again').not.toContain('cv/nikita-boyarkin.pdf');
     expect(gate(), 'HomeNewTab emits the retired CV event').not.toContain('cv_download');
     expect(bar(), 'Base emits the retired CV event').not.toContain('cv_download');
     const foot = bar().slice(bar().indexOf('<footer'));
-    expect(foot, 'the footer lost the CV download').toContain('cv/nikita-boyarkin.pdf');
+    expect(foot, 'the footer brings the CV download back').not.toContain('cv/nikita-boyarkin.pdf');
   });
 
   it('carries the Telegram action in the top bar, not in the body', () => {
