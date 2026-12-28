@@ -27,7 +27,7 @@ tools:
   - Astro
   - GitHub Actions
 date: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-19
 github: https://github.com/NikitaBoyarkin/tiny-projects
 bet: "Une réponse courte ne devient une preuve que si la source, l’instantané et la porte sont à côté du chiffre : une question, un dossier."
 failureBar: "Une réponse est rejetée si answer.py n’est pas déterministe, si le chiffre du README contredit answer.json, ou si le hub s’écarte du manifeste."

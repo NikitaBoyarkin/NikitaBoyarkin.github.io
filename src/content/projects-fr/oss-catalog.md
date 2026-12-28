@@ -25,7 +25,7 @@ tools:
   - Pagefind
   - uv
 date: 2026-11-01
-updated: 2026-11-06
+updated: 2026-12-27
 github: https://github.com/NikitaBoyarkin/oss-catalog
 bet: "Le catalogue doit être une projection de données machine plutôt qu’un tableau tenu à la main : sinon les fiches et GitHub divergent sans que personne ne le remarque."
 failureBar: "La compilation n’est acceptée que si le validateur passe sur chaque page, qu’un rendu répété laisse le fichier inchangé, et qu’un champ absent de la source n’atteint jamais le frontmatter."

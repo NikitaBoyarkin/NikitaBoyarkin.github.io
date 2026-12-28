@@ -36,7 +36,7 @@ tools:
   - Streamlit
   - Parquet
 date: 2026-11-18
-updated: 2026-12-10
+updated: 2026-12-28
 github: https://github.com/NikitaBoyarkin/portfolio-pulse
 bet: "Une pile de données n’a besoin ni de serveur ni de facture : quand la source est une API et le volume de quelques dizaines de milliers de lignes, un fichier DuckDB et dbt produisent la même couche de marts qu’un entrepôt cloud pour 0 ₽ et sans secret dans un tableau de bord public."
 failureBar: "La pile n’est acceptée que si une commande reproduit l’exécution, si les tests dbt passent sur des données fraîches, et si le tableau de bord public ne contient aucun dépôt privé."
