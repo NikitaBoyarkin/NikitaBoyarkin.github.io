@@ -152,9 +152,11 @@ describe('homepage new tab (built HTML)', () => {
     });
 
     it(`${file}: carries one handshake proposition in <main>, outside the nav landmark`, () => {
-      // The handshake sits BEFORE the AJTBD bento: visible name, role,
-      // proposition, proof points and two actions — all inside <main> and
-      // outside every <nav> block.
+      // The handshake sits BEFORE the AJTBD bento: visible name, role and
+      // proposition, plus one Telegram action — all inside <main> and
+      // outside every <nav> block. On 2026-12-28 (aee5e34, owner's call) the
+      // proof-point list and the /projects/ cases action were removed; those
+      // removals are pinned here so neither can quietly return.
       const d = doc();
       const handshake = d.indexOf('class="nt-handshake"');
       const bento = d.indexOf('class="home-bento"');
@@ -175,11 +177,16 @@ describe('homepage new tab (built HTML)', () => {
       const block = d.slice(handshake, bento);
       expect(block, `${lang}: handshake lost the identity`).toContain('Никита Бояркин');
       expect(block, `${lang}: handshake lost its proposition`).toContain('nt-proposition');
-      expect(block, `${lang}: handshake lost its proof points`).toContain('class="nt-proof"');
-      expect(block, `${lang}: handshake lost the cases action`).toContain(
+      expect(block, `${lang}: the proof points are back`).not.toContain('class="nt-proof"');
+      expect(block, `${lang}: the cases action is back`).not.toContain(
         `href="${lang === 'ru' ? '/projects/' : `/${lang}/projects/`}"`,
       );
-      expect(block, `${lang}: handshake lost the Telegram action`).toContain(
+      const actions = block.slice(block.indexOf('class="nt-actions"'));
+      expect(
+        actions.match(/<a\s/g)?.length ?? 0,
+        `${lang}: handshake must carry exactly one action`,
+      ).toBe(1);
+      expect(actions, `${lang}: handshake lost the Telegram action`).toContain(
         'href="https://t.me/lofinibo"',
       );
     });
