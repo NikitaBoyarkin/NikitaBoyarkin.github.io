@@ -66,11 +66,12 @@ def resolve_relative(page: Path, url: str) -> Path:
 
 def check_required_pages() -> int:
     errors = 0
+    # /contact/ (and /fr/contact/) was removed in 78afede — the contact CTA now
+    # lives in the floating shell, so these two paths are no longer required.
     required = [
         DIST / "index.html",
         DIST / "about" / "index.html",
         DIST / "writing" / "index.html",
-        DIST / "contact" / "index.html",
         DIST / "projects" / "rfm" / "index.html",
         DIST / "projects" / "bot" / "index.html",
         DIST / "projects" / "cohort" / "index.html",
@@ -128,7 +129,6 @@ def check_required_pages() -> int:
         # FR locale (prefixDefaultLocale: false → FR under /fr/)
         DIST / "fr" / "index.html",
         DIST / "fr" / "about" / "index.html",
-        DIST / "fr" / "contact" / "index.html",
         DIST / "fr" / "projects" / "index.html",
         DIST / "fr" / "projects" / "volta" / "index.html",
         DIST / "fr" / "projects" / "volta" / "funnel" / "index.html",
