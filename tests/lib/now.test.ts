@@ -55,12 +55,10 @@ describe('«Сейчас» — one list, two surfaces', () => {
     expect(card).toMatch(/from '\.\.\/lib\/now'/);
   });
 
-  it('lives on /about only — not on the hiring lanes, not on either homepage', () => {
+  it('lives on /about only — not on either homepage', () => {
     // The card's one surface is `/about`, mounted from the MDX (asserted above).
     // It came off `/` and `/en/` on 2026-11-04 (the homepage is the new-tab
-    // surface) and off the colleague lane on 2026-11-16, when that lane dropped
-    // its library/now cell along with the graph and the featured case — the
-    // guard is here so neither removal can quietly revert.
+    // surface). The guard is here so the removal cannot quietly revert.
     for (const file of [
       'src/pages/index.astro',
       'src/pages/en/index.astro',

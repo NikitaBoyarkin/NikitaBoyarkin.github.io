@@ -14,6 +14,8 @@ import { localeLinker } from "./src/lib/locale-linker.ts";
 import { katexMath } from "./src/lib/katex-math.ts";
 import { wikilinks } from "./src/lib/wikilink.ts";
 
+import icon from "astro-icon";
+
 // github-dark paints comments `#6a737d` — 3.05:1 on the theme's own `#24292e`
 // code block, under WCAG AA; axe flags 5 color-contrast nodes on
 // /posts/cohort-retention-guide/. GitHub's later revision of that same token is
@@ -257,35 +259,31 @@ export default defineConfig({
     // prefix root and `src/pages/404.astro` strips the prefix for deep paths.
     "/Personal_Projects.github.io/": "/",
   },
-  integrations: [
-    // Base UI islands on `/` (the «Найм» menu). The site is otherwise Astro-only;
-    // this integration is scoped to that one interactive surface.
-    react(),
-    // MDX inherits `markdown.processor` (satteri) by default — the /about body
-    // is authored as .mdx so its copy is editable without touching .astro.
-    mdx(),
-    sitemap({
-      i18n: {
-        defaultLocale: "ru",
-        locales: { ru: "ru-RU", en: "en-US", fr: "fr-FR" },
-      },
-      changefreq: "weekly",
-      priority: 0.7,
-      // No top-level `lastmod`: it would override the per-URL value below.
-      serialize: (item) => {
-        const lastmod = lastmodByPath.get(new URL(item.url).pathname);
-        return lastmod ? { ...item, lastmod } : item;
-      },
-      // `/r/<target>/` is a click-tracking hop, not a page: it forwards
-      // immediately and carries `noindex`, so it must not be crawled.
-      // `/dev/` is the break-ui harness: `Astro.rewrite('/404')` turns every
-      // path under it into the 404 page in a build, so the routes exist but
-      // publish nothing to index.
-      filter: (page) =>
-        !page.includes("/404/") &&
-        !page.includes("/r/") &&
-        !page.includes("/feedback/") &&
-        !page.includes("/dev/"),
-    }),
-  ],
+  integrations: [// Base UI islands on `/` (the «Найм» menu). The site is otherwise Astro-only;
+  // this integration is scoped to that one interactive surface.
+  react(), // MDX inherits `markdown.processor` (satteri) by default — the /about body
+  // is authored as .mdx so its copy is editable without touching .astro.
+  mdx(), sitemap({
+    i18n: {
+      defaultLocale: "ru",
+      locales: { ru: "ru-RU", en: "en-US", fr: "fr-FR" },
+    },
+    changefreq: "weekly",
+    priority: 0.7,
+    // No top-level `lastmod`: it would override the per-URL value below.
+    serialize: (item) => {
+      const lastmod = lastmodByPath.get(new URL(item.url).pathname);
+      return lastmod ? { ...item, lastmod } : item;
+    },
+    // `/r/<target>/` is a click-tracking hop, not a page: it forwards
+    // immediately and carries `noindex`, so it must not be crawled.
+    // `/dev/` is the break-ui harness: `Astro.rewrite('/404')` turns every
+    // path under it into the 404 page in a build, so the routes exist but
+    // publish nothing to index.
+    filter: (page) =>
+      !page.includes("/404/") &&
+      !page.includes("/r/") &&
+      !page.includes("/feedback/") &&
+      !page.includes("/dev/"),
+  }), icon()],
 });

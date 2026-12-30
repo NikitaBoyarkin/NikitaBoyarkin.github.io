@@ -84,12 +84,13 @@ no raw hex**; axis B uses the names verbatim and may add component-scoped
 .xp-facet-item.is-active   accent border + accent text (never an accent fill)
 .xp-toolbar        query + sort + count row above the results
 .xp-count          "показано N из M · за X мс"
-.xp-list           result list
-.xp-item           one result row (card language: gradient-surface + hairline)
-.xp-item.is-active
-.xp-item-kind      kind chip
-.xp-item-meta      metadata row
-.xp-rel            relations block inside a row
+.xp-buttons        result list: wrapping row of compact pill buttons
+.xp-entry          one result list item
+.xp-button         result pill (44px; title only, description as tooltip)
+.xp-entry.is-active
+.xp-button-title   ellipsized title on the pill
+.xp-rel-entry      full-row list item holding the active record's relations
+.xp-rel            relations block inside the results list
 .xp-rel-group      one relation-type group
 .xp-rel-type       -type label
 .xp-empty          empty state
