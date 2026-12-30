@@ -233,3 +233,106 @@ describe('built project FAQ', () => {
     }
   });
 });
+
+/** Per-entity share cards for LinkedIn/Telegram (checked on built HTML, not frontmatter).
+ *
+ * A project's frontmatter can declare `ogImage` while the template forgets to
+ * pass it to <Base> — that is exactly how the 70 EN/FR project pages shipped a
+ * generic section banner even though their Article JSON-LD named the right PNG.
+ * The only place crawler and human agree is the emitted <head>.
+ */
+const SHARE_DIRS = [
+  'projects',
+  'en/projects',
+  'fr/projects',
+  'posts',
+  'en/posts',
+  'fr/posts',
+  'projects/volta',
+  'en/projects/volta',
+  'fr/projects/volta',
+] as const;
+
+const VOLTA_BANNER = '/images/og/volta-neobank-case-study.png';
+
+function builtPages(dir: string): string[] {
+  const full = resolve(DIST, dir);
+  if (!existsSync(full)) return [];
+  return readdirSync(full, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && existsSync(resolve(full, entry.name, 'index.html')))
+    .map((entry) => resolve(full, entry.name, 'index.html'));
+}
+
+function pngDimensions(file: string): [number, number] | null {
+  if (!existsSync(file)) return null;
+  const buf = readFileSync(file);
+  if (buf.subarray(1, 4).toString() !== 'PNG') return null;
+  return [buf.readUInt32BE(16), buf.readUInt32BE(20)];
+}
+
+describe('built social preview covers every project and article', () => {
+  const dimensions = new Map<string, [number, number] | null>();
+
+  it('emits a real, per-entity 1200x630 banner for every shareable URL', () => {
+    let checked = 0;
+    for (const dir of SHARE_DIRS) {
+      const pages = builtPages(dir);
+      expect(pages.length).toBeGreaterThan(0);
+      for (const file of pages) {
+        const html = readFileSync(file, 'utf8');
+        const ogImage = /<meta property="og:image" content="([^"]+)"/.exec(html)?.[1];
+        expect(ogImage, `${dir}: missing og:image`).toBeTruthy();
+        const imageUrl = new URL(ogImage as string);
+        expect(imageUrl.protocol).toBe('https:');
+        expect(imageUrl.host).toBe('nikitaboyarkin.github.io');
+        expect(imageUrl.searchParams.get('v'), `${dir}: cache-busting hash`).toMatch(/^[0-9a-f]{8}$/);
+        expect(imageUrl.pathname, `${dir}: generic fallback on ${file}`).not.toMatch(
+          /\/images\/og\/(section-|portfolio-banner-v2)/,
+        );
+        expect(/<meta name="twitter:image" content="([^"]+)"/.exec(html)?.[1]).toBe(ogImage);
+        expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
+        expect(html).toContain('<meta property="og:image:width" content="1200">');
+        expect(html).toContain('<meta property="og:image:height" content="630">');
+
+        if (!dimensions.has(imageUrl.pathname)) {
+          dimensions.set(imageUrl.pathname, pngDimensions(resolve(ROOT, 'public', imageUrl.pathname.slice(1))));
+        }
+        expect(dimensions.get(imageUrl.pathname), `${dir}: ${imageUrl.pathname}`).toEqual([1200, 630]);
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(200);
+  });
+
+  it('agrees with frontmatter on every project and with Volta on every part', () => {
+    const projectDirs: Array<[string, string]> = [
+      ['projects', 'projects'],
+      ['en/projects', 'projects-en'],
+      ['fr/projects', 'projects-fr'],
+    ];
+    for (const [dir, contentDir] of projectDirs) {
+      for (const file of builtPages(dir)) {
+        const slug = file.split('/').at(-2) as string;
+        const frontmatter = readFileSync(resolve(ROOT, 'src', 'content', contentDir, `${slug}.md`), 'utf8').split('---')[1] ?? '';
+        const { ogImage } = parseYaml(frontmatter) ?? {};
+        expect(ogImage, `${dir}/${slug}: frontmatter ogImage`).toBeTruthy();
+        const html = readFileSync(file, 'utf8');
+        const pathname = new URL(/<meta property="og:image" content="([^"]+)"/.exec(html)?.[1] as string).pathname;
+        expect(pathname, `${dir}/${slug}`).toBe(ogImage);
+        // Article JSON-LD advertises the same URL the social crawler gets.
+        const article = jsonLdNodes(html)
+          .flatMap((node) => (Array.isArray(node['@graph']) ? (node['@graph'] as Record<string, unknown>[]) : [node]))
+          .find((node) => node['@type'] === 'Article');
+        expect(String(article?.image), `${dir}/${slug}: JSON-LD image`).toContain(pathname);
+        expect(html).not.toContain('<meta property="og:image:alt" content="Nikita Boyarkin — Product / Data Analyst. Portfolio.">');
+      }
+    }
+    for (const dir of ['projects/volta', 'en/projects/volta', 'fr/projects/volta']) {
+      for (const file of builtPages(dir)) {
+        const html = readFileSync(file, 'utf8');
+        const pathname = new URL(/<meta property="og:image" content="([^"]+)"/.exec(html)?.[1] as string).pathname;
+        expect(pathname, `${dir}: Volta case banner`).toBe(VOLTA_BANNER);
+      }
+    }
+  });
+});

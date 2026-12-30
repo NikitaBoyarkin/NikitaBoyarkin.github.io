@@ -64,8 +64,9 @@ const partUrl = `${siteUrl}${withBase(`projects/volta/${slug}/`)}`;
 const voltaHubUrl = `${siteUrl}${withBase('projects/volta/')}`;
 // No `date`/`dateModified` and no `image`: `voltaPartSchema` carries neither
 // (dates would need a content change — all 23 part files lack both fields),
-// and no raster card exists per part. The SVG project hero is deliberately not
-// used here: og:image consumers do not render SVG.
+// and no raster card exists per part. Social previews still get the parent
+// case-study banner via `ogImage` on <Base>: the SVG project hero is
+// deliberately not used there, because og:image consumers do not render SVG.
 const partJsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -99,6 +100,8 @@ const partJsonLd = {
   title={`${part.data.title} | Volta | Nikita Boyarkin`}
   description={part.data.description}
   ogType="article"
+  ogImage="/images/og/volta-neobank-case-study.png"
+  ogImageAlt={`${part.data.title} — Volta Neobank | Nikita Boyarkin. Портфолио.`}
   activeNav="home"
   canonical={withBase(`projects/volta/${slug}/`)}
   lang="ru"
