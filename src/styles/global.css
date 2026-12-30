@@ -165,12 +165,11 @@
      hex. */
   --kg-core-articles: #8d82ff;
 
-  /* Wallpaper ink — the honeycomb lattice's colour. No longer painted behind
-     the pages: the page layer was removed on 2026-11-20. The token stays as
-     the one source of truth the OG banners transcribe (scripts/lib/og-render.mjs,
-     drift-tested in tests/lib/brand.test.ts) and it tints the `.graph-board`
-     dot grid. Alpha stays tiny so it reads as texture, never as a surface; on
-     the One Dark ground the ink is lifted to 0.10, because 0.07 disappears. */
+  /* Wallpaper ink — one source of truth for the page's ASCII weave, the OG
+     banners (scripts/lib/og-render.mjs, drift-tested in tests/lib/brand.test.ts)
+     and the `.graph-board` dot grid. Alpha stays tiny so it reads as texture,
+     never as a surface; on the One Dark ground the ink is lifted to 0.10,
+     because 0.07 disappears. */
   --wallpaper-line: rgba(171, 178, 191, 0.10);
 
   /* The repeat unit itself is theme-independent — the colour comes from
@@ -434,20 +433,37 @@ body {
      rendering restores the weight instead. */
 }
 
-/* Page wallpaper — the dot grid (DESIGN.md). The honeycomb was retired on
-   2026-11-20; this is the texture that replaced it on the boards, now behind
-   every page. Same recipe as `.graph-board` and `public/demos/demo.css`, bound
-   by tests/lib/demo-tokens.test.ts so the three copies cannot drift.
-   Fixed and pointer-transparent, not `background-attachment: fixed` on body —
-   the latter repaints the dots on every scroll frame. */
+/* Page wallpaper — a diagonal ASCII weave (`/ . \ .` alternating with
+   `\ . / .` on a 16px half-staggered grid), shared with `interview-prep` and
+   `vacancy-map`. Same 64px tile in all three: white-filled SVG <text> mask, so
+   only glyph alpha reaches the screen and `--wallpaper-line` re-inks it per
+   theme. Backslashes are `%5C`: a raw `\` inside a CSS string starts an escape.
+   The dot grid stays on `.graph-board` and `public/demos/demo.css`, bound by
+   tests/lib/demo-tokens.test.ts. Fixed and pointer-transparent, not
+   `background-attachment: fixed` on body — the latter repaints on every scroll. */
 body::before {
+  --ascii-wallpaper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg font-family='Menlo,monospace' font-size='14' fill='%23fff' text-anchor='middle'%3E%3Ctext x='4' y='12'%3E/%3C/text%3E%3Ctext x='20' y='12'%3E.%3C/text%3E%3Ctext x='36' y='12'%3E%5C%3C/text%3E%3Ctext x='52' y='12'%3E.%3C/text%3E%3Ctext x='12' y='28'%3E%5C%3C/text%3E%3Ctext x='28' y='28'%3E.%3C/text%3E%3Ctext x='44' y='28'%3E/%3C/text%3E%3Ctext x='60' y='28'%3E.%3C/text%3E%3Ctext x='4' y='44'%3E/%3C/text%3E%3Ctext x='20' y='44'%3E.%3C/text%3E%3Ctext x='36' y='44'%3E%5C%3C/text%3E%3Ctext x='52' y='44'%3E.%3C/text%3E%3Ctext x='12' y='60'%3E%5C%3C/text%3E%3Ctext x='28' y='60'%3E.%3C/text%3E%3Ctext x='44' y='60'%3E/%3C/text%3E%3Ctext x='60' y='60'%3E.%3C/text%3E%3C/g%3E%3C/svg%3E");
   content: "";
   position: fixed;
   inset: 0;
   z-index: var(--z-decor);
   pointer-events: none;
-  background-image: radial-gradient(circle at 1px 1px, var(--wallpaper-line) 1px, transparent 0);
-  background-size: 32px 32px;
+  background-color: var(--wallpaper-line);
+  -webkit-mask-image: var(--ascii-wallpaper);
+  mask-image: var(--ascii-wallpaper);
+  -webkit-mask-size: 64px 64px;
+  mask-size: 64px 64px;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+/* The homepage (`/`, `/en/`, `/fr/`) is a new-tab surface: flat ground, no
+   wallpaper. `Base.astro` stamps `is-home` on <body> for exactly those three
+   routes, so every other page keeps the ASCII weave. */
+body.is-home::before {
+  display: none;
 }
 
 /* Readable text wrapping — balance headings, pretty body paragraphs */

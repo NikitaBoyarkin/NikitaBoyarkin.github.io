@@ -308,18 +308,49 @@ describe('demo token parity (public/demos/demo.css ↔ src/styles/global.css)', 
     expect(drift(mutated)).toContain(':root --radius-lg: missing from demo.css');
   });
 
-  it('paints the dot wallpaper the site paints', () => {
+  it('paints the dot wallpaper the boards paint', () => {
     // The honeycomb tile is gone from the boards (2026-12-04): the site retired
     // its lattice on 2026-11-20 and kept the dot grid, so demo.css copies the
     // RECIPE now, not a rasterised tile. Both declarations are compared — a
-    // drift in the gradient or in the cell size is the same failure.
+    // drift in the gradient or in the cell size is the same failure. The page
+    // ground moved to the ASCII weave, so only `.graph-board` shares this pair.
     for (const prop of ['background-image', 'background-size']) {
       const site = declaration(GLOBAL, '.graph-board', prop);
       expect(site).not.toBeNull();
       expect(declaration(DEMO, 'body::before', prop)).toBe(site);
-      // The page wallpaper is the third copy of the recipe, not a new texture.
-      expect(declaration(GLOBAL, 'body::before', prop)).toBe(site);
     }
+  });
+
+  it('paints the page wallpaper as an ASCII diagonal weave, not dots', () => {
+    // Same 64px tile as interview-prep and vacancy-map. Binding the glyphs and
+    // the percent-encoded backslash stops a silent revert to the dot grid or a
+    // broken SVG data URI; `body::before` also has to stay off in print /
+    // forced-colors / stronger contrast (global.css degradation block).
+    const block = /body::before\s*\{([\s\S]*?)\}/.exec(stripComments(GLOBAL))?.[1];
+    expect(block, 'global.css has no body::before block').toBeString();
+    const tile = block!.match(/--ascii-wallpaper:\s*url\("([^"]+)"\)/)?.[1];
+    expect(tile, 'page wallpaper has no SVG glyph tile').toBeString();
+    const svg = decodeURIComponent(tile!);
+    expect(svg).toMatch(/<text\b/);
+    expect(svg).toContain('>/<');
+    expect(svg).toContain('>\\<');
+    expect(svg).not.toMatch(/<circle\b/);
+    expect(tile!, 'backslash must be percent-encoded in the CSS string').toContain('%5C');
+    expect(tile!, 'no raw hex in the tile URI').not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(block!).toContain('background-color: var(--wallpaper-line)');
+    expect(block!).toMatch(/mask-size:\s*64px 64px/);
+    expect(block!).not.toContain('radial-gradient');
+
+    const count = (text: string) => (text.match(/>\/</g) ?? []).length;
+    const mutation = GLOBAL.replace('%3E/%3C', '%3E+%3C');
+    expect(mutation).not.toBe(GLOBAL);
+    expect(count(decodeURIComponent(/--ascii-wallpaper:\s*url\("([^"]+)"\)/.exec(mutation)![1]))).toBe(
+      count(svg) - 1,
+    );
+
+    // The homepage new-tab surface keeps a flat ground: Base.astro stamps
+    // `is-home` on <body> for `/`, `/en/` and `/fr/` only.
+    expect(GLOBAL).toMatch(/body\.is-home::before\s*\{\s*display:\s*none;/);
   });
 
   it('declares no --dv-* through var() or color-mix()', () => {
