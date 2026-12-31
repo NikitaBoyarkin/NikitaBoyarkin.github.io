@@ -94,6 +94,7 @@ def check_required_pages() -> int:
         DIST / "posts" / "volta-neobank-case-study" / "index.html",
         DIST / "glossary" / "index.html",
         # Section hubs from src/lib/sections.ts (RU side)
+        DIST / "big-projects" / "index.html",
         DIST / "demos" / "index.html",
         DIST / "graph" / "index.html",
         DIST / "talks" / "index.html",
@@ -118,6 +119,7 @@ def check_required_pages() -> int:
         DIST / "en" / "glossary" / "index.html",
         # EN twins of the section hubs
         DIST / "en" / "projects" / "index.html",
+        DIST / "en" / "big-projects" / "index.html",
         DIST / "en" / "demos" / "index.html",
         DIST / "en" / "graph" / "index.html",
         DIST / "en" / "talks" / "index.html",
@@ -130,6 +132,7 @@ def check_required_pages() -> int:
         DIST / "fr" / "index.html",
         DIST / "fr" / "about" / "index.html",
         DIST / "fr" / "projects" / "index.html",
+        DIST / "fr" / "big-projects" / "index.html",
         DIST / "fr" / "projects" / "volta" / "index.html",
         DIST / "fr" / "projects" / "volta" / "funnel" / "index.html",
         DIST / "fr" / "projects" / "volta" / "ab" / "index.html",

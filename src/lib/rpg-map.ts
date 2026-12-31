@@ -199,7 +199,9 @@ export const MAP_LOCATIONS: readonly MapLocation[] = [
  * explicit list so `everySectionMapped()` reports a real gap instead of
  * silently passing on a section nobody remembered to place.
  */
-export const SLOT_KEYS: readonly SectionKey[] = ['home'];
+// The 2×7 flat board is full, so new sections join the drawer without taking a
+// tile: `big-projects` (2026-12-31) is reachable from the menu and its own URL.
+export const SLOT_KEYS: readonly SectionKey[] = ['home', 'big-projects'];
 
 export const MAPPED_KEYS: readonly SectionKey[] = [
   ...MAP_LOCATIONS.map((location) => location.key),

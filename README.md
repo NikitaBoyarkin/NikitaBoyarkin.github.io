@@ -105,6 +105,7 @@
 |---|---|
 | `/` | Главная: первый экран, заголовочные кейсы, срез карьеры, bento-сетка, избранные тексты |
 | `/projects/` | Каталог: все 35 кейсов доской, сгруппированы по `track` |
+| `/big-projects/` | Отдельные сайты, задеплоенные на GitHub Pages, со ссылками на живые версии и кейсы |
 | `/projects/<slug>/` | Страница кейса (RU / EN / FR) |
 | `/projects/volta/<part>/` | 23 связанные части кейса Volta |
 | `/about/` | О себе и переходы к якорям `#who`, `#work`, `#now`, `#start`, `#value` |
@@ -254,9 +255,9 @@ Lighthouse CI работает отдельно — см. [CI/CD](#cicd).
 │   ├── content.config.ts   # схемы Zod, 22 коллекции
 │   ├── content/            # Markdown и MDX всех коллекций
 │   ├── layouts/            # Base.astro, Post.astro, Term.astro
-│   ├── components/         # 92 компонентов
+│   ├── components/         # 93 компонентов
 │   ├── lib/                # чистая логика: metrics, graph…
-│   ├── pages/              # 97 модулей маршрутов
+│   ├── pages/              # 100 модулей маршрутов
 │   ├── data/               # данные графиков, github-activity
 │   └── styles/             # global.css, blog.css
 ├── scripts/                # OG, синхронизация, check_site

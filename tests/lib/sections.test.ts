@@ -49,8 +49,8 @@ function enTwinBuilt(ruHref: string): boolean {
 }
 
 describe('section registry (src/lib/sections.ts)', () => {
-  it('declares fourteen sections', () => {
-    expect(SECTIONS.length).toBe(14);
+  it('declares fifteen sections', () => {
+    expect(SECTIONS.length).toBe(15);
   });
 
   it('gives every section a unique key', () => {

@@ -31,6 +31,7 @@ import { LOCALES } from './i18n';
 export type SectionKey =
   | 'home'
   | 'projects'
+  | 'big-projects'
   | 'demos'
   | 'about'
   | 'achievements'
@@ -75,6 +76,17 @@ export const SECTIONS: readonly SectionDef[] = [
       fr: 'Catalogue d\'études de cas : tests A/B, rétention, tableaux de bord — quatre vues.',
     },
     icon: 'projects',
+  },
+  {
+    key: 'big-projects',
+    href: { ru: 'big-projects/', en: 'en/big-projects/', fr: 'fr/big-projects/' },
+    label: { ru: 'Большие проекты', en: 'Big projects', fr: 'Grands projets' },
+    description: {
+      ru: 'Отдельные сайты на GitHub Pages: живые приложения со своим адресом.',
+      en: 'Standalone sites on GitHub Pages: live apps at their own address.',
+      fr: 'Sites autonomes sur GitHub Pages : des applications en ligne à leur propre adresse.',
+    },
+    icon: 'big-projects',
   },
   {
     key: 'demos',
@@ -230,7 +242,7 @@ export interface SectionGroup {
 export const SECTION_GROUPS: readonly SectionGroup[] = [
   {
     title: { ru: 'Кейсы и опыт', en: 'Work & profile', fr: 'Travaux et profil' },
-    keys: ['home', 'projects', 'demos', 'about', 'achievements', 'networking'],
+    keys: ['home', 'projects', 'big-projects', 'demos', 'about', 'achievements', 'networking'],
   },
   {
     title: { ru: 'База знаний', en: 'Knowledge', fr: 'Base de connaissances' },

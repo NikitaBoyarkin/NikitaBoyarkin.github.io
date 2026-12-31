@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import BigProjectsPage from '../../components/BigProjectsPage.astro';
+import { withBase } from '../../lib/path';
+---
+
+<Base
+  title="Big projects | Nikita Boyarkin"
+  description="Standalone sites deployed on GitHub Pages: vacancy-map, a replica of the Matemarketing 2026 programme, and Delivery Control Tower."
+  canonical={withBase('en/big-projects/')}
+  activeNav="big-projects"
+  lang="en"
+  alternates={{
+    ru: withBase('big-projects/'),
+    en: withBase('en/big-projects/'),
+    fr: withBase('fr/big-projects/'),
+  }}
+>
+  <BigProjectsPage lang="en" />
+</Base>

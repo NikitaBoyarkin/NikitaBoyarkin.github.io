@@ -51,6 +51,11 @@ const rest = isLocalePath ? segments.slice(1) : segments;
 const t = {
   home: pick(uiLang, { ru: 'Главная', en: 'Home', fr: 'Accueil' }),
   projects: pick(uiLang, { ru: 'Проекты', en: 'Projects', fr: 'Projets' }),
+  'big-projects': pick(uiLang, {
+    ru: 'Большие проекты',
+    en: 'Big projects',
+    fr: 'Grands projets',
+  }),
   writing: pick(uiLang, { ru: 'Статьи', en: 'Writing', fr: 'Articles' }),
   glossary: pick(uiLang, { ru: 'Словарь', en: 'Glossary', fr: 'Glossaire' }),
   library: pick(uiLang, { ru: 'Библиотека', en: 'Library', fr: 'Bibliothèque' }),
@@ -127,6 +132,11 @@ switch (section) {
   case 'library': {
     const hub: Crumb = { label: t.library, href: href('library/') };
     crumbs = second ? [home, hub, { label: humanize(second) }] : [home, hub];
+    break;
+  }
+  case 'big-projects': {
+    if (second) break;
+    crumbs = [home, { label: t['big-projects'] }];
     break;
   }
   case 'demos': {

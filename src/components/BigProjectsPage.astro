@@ -1,0 +1,173 @@
+---
+// `/big-projects/` in all three locales. Server-rendered from one data module
+// (`src/lib/big-projects.ts`) so titles, live URLs and descriptions cannot drift
+// between RU, EN and FR. Every deployed site is a real external link; the case
+// study link stays internal and locale-aware.
+import { BIG_PROJECTS } from '../lib/big-projects';
+import { localePrefix, pick, type Locale } from '../lib/i18n';
+import { withBase } from '../lib/path';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang?: Locale;
+}
+const { lang = 'ru' } = Astro.props;
+
+const t = {
+  title: pick(lang, {
+    ru: 'Большие проекты',
+    en: 'Big projects',
+    fr: 'Grands projets',
+  }),
+  lead: pick(lang, {
+    ru: 'Отдельные сайты, задеплоенные на GitHub Pages: не кейсы внутри портфолио, а живые приложения со своим адресом.',
+    en: 'Standalone sites deployed on GitHub Pages: not case studies inside the portfolio, but live apps at their own address.',
+    fr: 'Sites autonomes déployés sur GitHub Pages : non pas des études de cas dans le portefeuille, mais des applications en ligne à leur propre adresse.',
+  }),
+  open: pick(lang, {
+    ru: 'Открыть сайт',
+    en: 'Open site',
+    fr: 'Ouvrir le site',
+  }),
+  newTab: pick(lang, {
+    ru: 'открывается в новой вкладке',
+    en: 'opens in a new tab',
+    fr: 's’ouvre dans un nouvel onglet',
+  }),
+  caseStudy: pick(lang, { ru: 'Разбор кейса →', en: 'Case study →', fr: 'Étude de cas →' }),
+  github: pick(lang, { ru: 'Код', en: 'Code', fr: 'Code' }),
+};
+
+const prefix = localePrefix(lang);
+---
+
+<div class="big-projects-page">
+  <h1 class="page-title">{t.title}</h1>
+  <p class="big-projects-lead">{t.lead}</p>
+
+  <ul class="big-projects-grid">
+    {
+      BIG_PROJECTS.map((project) => (
+        <li class="big-project-card">
+          <h2 class="big-project-title">{project.title[lang]}</h2>
+          <p class="big-project-summary">{project.summary[lang]}</p>
+          <div class="big-project-links">
+            <a
+              class="big-project-open"
+              href={project.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${project.title[lang]} — ${t.open} (${t.newTab})`}
+            >
+              {t.open}
+              <Icon name="external" size={14} />
+            </a>
+            {project.caseSlug && (
+              <a class="big-project-case" href={withBase(`${prefix}projects/${project.caseSlug}/`)}>
+                {t.caseStudy}
+              </a>
+            )}
+            <a
+              class="big-project-code"
+              href={project.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${project.title[lang]} — ${t.github} (${t.newTab})`}
+            >
+              {t.github}
+            </a>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .big-projects-lead {
+    max-width: 62ch;
+    margin: 0 0 var(--space-6);
+    font-size: var(--text-body);
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+
+  .big-projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .big-project-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--card-padding);
+    border: 1px solid var(--border-color);
+    border-radius: var(--card-radius);
+    background: var(--gradient-surface);
+  }
+
+  .big-project-title {
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.35;
+  }
+
+  .big-project-summary {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+
+  .big-project-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    margin-top: auto;
+    padding-top: var(--space-2);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .big-project-open,
+  .big-project-case,
+  .big-project-code {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    text-decoration: none;
+  }
+
+  .big-project-open {
+    color: var(--text-accent);
+  }
+
+  .big-project-case {
+    color: var(--text-primary);
+  }
+
+  .big-project-code {
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .big-project-open:hover,
+  .big-project-case:hover,
+  .big-project-code:hover {
+    text-decoration: underline;
+  }
+
+  .big-project-open:focus-visible,
+  .big-project-case:focus-visible,
+  .big-project-code:focus-visible {
+    outline: 2px solid var(--text-accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+</style>

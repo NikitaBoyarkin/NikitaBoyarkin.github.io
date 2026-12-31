@@ -105,6 +105,7 @@ const ICON_STROKE = SS / ICON_SCALE; // one cell wide
 const SECTION_RAMP = {
   home: ACCENT,
   projects: ACCENT,
+  'big-projects': RAMP[1],
   demos: RAMP[0],
   about: INK,
   networking: RAMP[1],

@@ -166,6 +166,9 @@ export async function buildLlmsTxt(site: string): Promise<string> {
   add(`- [Projects (RU)](${abs("projects/")}): case catalogue — A/B tests, retention, dashboards, four views.`);
   add(`- [Projects (EN)](${abs("en/projects/")}): the English case catalogue.`);
   add(`- [Projects (FR)](${abs("fr/projects/")}): the French case catalogue.`);
+  add(`- [Big projects (RU)](${abs("big-projects/")}): standalone sites deployed on GitHub Pages — vacancy-map, the Matemarketing 2026 programme replica, Delivery Control Tower.`);
+  add(`- [Big projects (EN)](${abs("en/big-projects/")}): the English big-projects index.`);
+  add(`- [Big projects (FR)](${abs("fr/big-projects/")}): the French big-projects index.`);
   add(`- [Writing (RU)](${abs("writing/")}): articles on SQL, A/B testing, retention, segmentation, automation.`);
   add(`- [Writing (EN)](${abs("en/writing/")}): the same articles in English.`);
   add(`- [Writing (FR)](${abs("fr/writing/")}): the French article index.`);
@@ -201,6 +204,7 @@ export async function buildLlmsTxt(site: string): Promise<string> {
   add(`- [Distinctions (FR)](${abs("fr/achievements/")}): certificates and intensives, one page per certificate.`);
   add(`- [Réseau (FR)](${abs("fr/networking/")}): photos and short notes from meetups and events.`);
   add(`- [Projets (FR)](${abs("fr/projects/")}): the case catalogue in French — A/B tests, retention, dashboards.`);
+  add(`- [Grands projets (FR)](${abs("fr/big-projects/")}): les sites autonomes déployés sur GitHub Pages.`);
   add(`- [Rédaction (FR)](${abs("fr/writing/")}): the French article index.`);
   add(`- [Glossaire (FR)](${abs("fr/glossary/")}): analytics terms defined in French.`);
   add(`- [Graphe (FR)](${abs("fr/graph/")}): the concept graph in French.`);
