@@ -4,8 +4,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "LAUNCH_EDITOR=$HOME/.local/bin/zed-open astro dev",
-    "start": "LAUNCH_EDITOR=$HOME/.local/bin/zed-open astro dev",
+    "dev": "ASTRO_DEV_BACKGROUND=0 LAUNCH_EDITOR=$HOME/.local/bin/zed-open astro dev --host",
+    "start": "ASTRO_DEV_BACKGROUND=0 LAUNCH_EDITOR=$HOME/.local/bin/zed-open astro dev --host",
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
     "astro": "astro",
@@ -51,15 +51,15 @@
     "export:projects": "bun run scripts/export-projects-registry.mjs"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "0.4.10",
-    "@astrojs/mdx": "8.1.6",
-    "@astrojs/react": "7.1.10",
-    "@astrojs/rss": "^4.0.19",
+    "@astrojs/markdown-satteri": "0.5.1",
+    "@astrojs/mdx": "8.2.1",
+    "@astrojs/react": "7.1.13",
+    "@astrojs/rss": "4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "@base-ui/react": "^1.9.0",
     "@oneworks/avatar": "1.0.0-rc.9",
     "@oneworks/avatar-web": "1.0.0-rc.9",
-    "astro": "7.4.13",
+    "astro": "7.5.8",
     "astro-icon": "^1.2.0",
     "katex": "^0.19.0",
     "morphicons": "^1.7.0",
@@ -69,7 +69,7 @@
     "yaml": "^2.9.0"
   },
   "devDependencies": {
-    "@astrojs/check": "0.9.12",
+    "@astrojs/check": "^0.9.12",
     "@happy-dom/global-registrator": "^21.0.4",
     "@types/bun": "^1.4.2",
     "@types/jsdom": "^30.0.0",

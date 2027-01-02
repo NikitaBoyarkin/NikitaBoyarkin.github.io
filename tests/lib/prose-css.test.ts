@@ -33,6 +33,8 @@ import path from 'node:path';
  * is the measure actually ~66ch). That is «Verified by eye» in the PRD, not a test.
  */
 
+import { bentoContainers, needsFullFrame, packRuns, splitRuns } from '../../src/lib/prose-bento';
+
 const ROOT = path.resolve(import.meta.dir, '../..');
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
@@ -188,5 +190,114 @@ describe('wiring — the class styles, the id stays', () => {
       /container-(wide|content)/.test(read(f)),
     );
     expect(dead).toEqual([]);
+  });
+});
+
+/**
+ * The prose bento — 2027-01, owner's call: a reading surface is a board of
+ * cards, not one endless column. `src/lib/prose-bento.ts` cuts the rendered
+ * body at every `h2`; `src/styles/prose-bento.css` is the board.
+ *
+ * What fails when the claim stops being true:
+ *  - the cut stops happening at `h2` (a card swallows the next section);
+ *  - a table, code block or wide embed is filed into a half-width card, where
+ *    it cannot be read;
+ *  - a surface loses the sheet, and the cards render as unstyled sections;
+ *  - a hex literal appears in the board's sheet, taking its colours off the
+ *    tokens the contrast gate reads;
+ *  - the board's column count stops being decided by its own width, which is
+ *    what keeps a 715px case panel from shipping two 38ch columns.
+ *
+ * NOT bound here: the rendered look (does a card actually read at ~56ch). That
+ * is measured by eye and in DESIGN.md, not by a unit test.
+ */
+describe('prose bento', () => {
+  const BENTO = 'src/styles/prose-bento.css';
+  const cfg = read('astro.config.mjs');
+
+  const el = (tagName: string, className: string[] = [], value?: string) => ({
+    type: 'element',
+    tagName,
+    properties: { className },
+    children: [],
+    ...(value === undefined ? {} : { value }),
+  });
+  const text = (value: string) => ({ type: 'text', value });
+  const raw = (value: string) => ({ type: 'raw', value });
+
+  it('cuts at every h2 and keeps the lead as its own cell', () => {
+    const runs = splitRuns([
+      text('\n'),
+      el('p'),
+      text('\n'),
+      el('h2'),
+      el('p'),
+      el('h2'),
+      el('table'),
+    ] as never);
+    expect(runs.map((r) => r.span)).toEqual(['lead', 'wide', 'wide']);
+    expect(runs[0].nodes).toHaveLength(1);
+    // A body that opens on its first h2 still opens with the lead card: the
+    // first cell is the statement, and a half-width opener left a hole beside it.
+    expect(splitRuns([el('h2'), el('p')] as never).map((r) => r.span)).toEqual(['lead']);
+  });
+
+  it('closes every row — a full-width run never leaves a half-taken row behind', () => {
+    const half = () => ({ span: 'half' as const, nodes: [el('p')] as never[] });
+    const wide = () => ({ span: 'wide' as const, nodes: [el('table')] as never[] });
+    const spans = (runs: { span: string }[]) => runs.map((r) => r.span);
+    // A lone half before a full-width run is promoted, so the row is one card.
+    expect(spans(packRuns([half(), wide()] as never))).toEqual(['wide', 'wide']);
+    // Two halves already close their row; a trailing lone half ends the article.
+    expect(spans(packRuns([half(), half(), wide()] as never))).toEqual(['half', 'half', 'wide']);
+    expect(spans(packRuns([wide(), half()] as never))).toEqual(['wide', 'half']);
+  });
+
+  it('gives a table, a code block or a raw embed the full frame', () => {
+    expect(needsFullFrame([el('p'), el('pre')] as never)).toBe(true);
+    expect(needsFullFrame([el('iframe')] as never)).toBe(true);
+    expect(needsFullFrame([el('p'), raw('<div class="chart-card"></div>')] as never)).toBe(true);
+    expect(needsFullFrame([raw('<iframe src="/demos/x/"></iframe>')] as never)).toBe(true);
+    expect(needsFullFrame([el('p'), el('ul')] as never)).toBe(false);
+  });
+
+  it('treats a case panel as the container, so a case section is a card inside it', () => {
+    const panel = el('section', ['section-panel']);
+    expect(bentoContainers({ children: [panel, el('section', ['section-panel'])] } as never)).toHaveLength(2);
+    expect(bentoContainers({ children: [el('h2'), el('p')] } as never)).toHaveLength(1);
+  });
+
+  it('is registered after the case-panel cut, and only on reading collections', () => {
+    const hast = cfg.slice(cfg.indexOf('hastPlugins'));
+    expect(hast.indexOf('proseBento()')).toBeGreaterThan(hast.indexOf('caseSections()'));
+    expect(cfg).toContain('import { proseBento } from "./src/lib/prose-bento.ts";');
+  });
+
+  it('is loaded by every surface that renders the board', () => {
+    for (const rel of [
+      'src/layouts/Post.astro',
+      'src/layouts/Term.astro',
+      'src/pages/library/[slug].astro',
+      'src/pages/projects/[slug].astro',
+      'src/pages/en/projects/[slug].astro',
+      'src/pages/fr/projects/[slug].astro',
+      'src/pages/projects/volta/[part].astro',
+      'src/pages/en/projects/volta/[part].astro',
+      'src/pages/fr/projects/volta/[part].astro',
+    ]) {
+      expect(read(rel), `${rel} does not load prose-bento.css`).toContain('styles/prose-bento.css');
+    }
+  });
+
+  it('lays the board out as twelve columns and keeps colours on tokens', () => {
+    const css = stripComments(read(BENTO));
+    expect(css).toMatch(/\.prose-bento\s*\{[^}]*grid-template-columns:\s*repeat\(12,/);
+    expect(css).toMatch(/\.prose-bento\s*\{[^}]*container-type:\s*inline-size/);
+    expect(css).toMatch(/@container\s+bento\s*\(max-width:/);
+    expect(css).toMatch(/\.prose-card\s*\{[^}]*background:\s*var\(--gradient-surface\)/);
+    expect(css).toMatch(/\.prose-card\s*\{[^}]*border-radius:\s*var\(--card-radius\)/);
+    // The column is released only where a board exists.
+    expect(css).toMatch(/\.prose:has\(>\s*\.prose-bento\)\s*\{[^}]*max-width:\s*100%/);
+    expect(css.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).toEqual([]);
   });
 });

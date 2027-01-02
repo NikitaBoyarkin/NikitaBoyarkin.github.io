@@ -12,6 +12,7 @@ import { figures } from "./src/lib/figures-mdast.ts";
 import { glossaryLinker } from "./src/lib/glossary-linker.ts";
 import { localeLinker } from "./src/lib/locale-linker.ts";
 import { katexMath } from "./src/lib/katex-math.ts";
+import { proseBento } from "./src/lib/prose-bento.ts";
 import { wikilinks } from "./src/lib/wikilink.ts";
 
 import icon from "astro-icon";
@@ -146,7 +147,11 @@ export default defineConfig({
       // dashboard on the project page; a no-op on every other collection.
       // Posts stay one continuous scroll with a TOC, so the post-body panel
       // cutter is gone from this pipeline.
-      hastPlugins: [caseSections()],
+      //
+      // `proseBento` runs after it: a case section becomes a card inside its
+      // panel, and every other reading surface (post, term, library source)
+      // becomes a board of cards directly. See `src/lib/prose-bento.ts`.
+      hastPlugins: [caseSections(), proseBento()],
     }),
   },
   // Keep the OneWorks 3D hero out of the default page load.

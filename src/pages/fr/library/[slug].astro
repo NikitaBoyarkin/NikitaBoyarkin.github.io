@@ -15,6 +15,10 @@ import {
 } from '../../../lib/library';
 import { sectionTitle } from '../../../lib/library-catalog';
 import { withBase } from '../../../lib/path';
+// Same board as the RU source page: `src/lib/prose-bento.ts` cuts the body into
+// `.prose-card` cells, and the sheet ships with the page (a source page keeps its
+// typography local rather than loading prose.css).
+import '../../../styles/prose-bento.css';
 
 // Routes come from the loader, never from frontmatter: getStaticPaths is compiled
 // into a module where the page's own bindings are out of scope.
@@ -364,5 +368,11 @@ const jsonLd = {
   }
   .source-body :global(h2) {
     margin: var(--space-8) 0 var(--space-3);
+  }
+  /* The body arrives as a board of `.prose-card` cells (lib/prose-bento.ts). A
+     card owns its own top edge, so the `--space-8` above is for an h2 that
+     starts a column — inside a card the heading sits on the padding edge. */
+  .source-body :global(.prose-card > h2:first-child) {
+    margin-block-start: 0;
   }
 </style>

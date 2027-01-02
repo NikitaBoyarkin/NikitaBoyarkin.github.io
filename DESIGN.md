@@ -351,6 +351,7 @@ sequence that produced it.
 | 2026-12-27 | Index catalogues unified into the 44px pill recipe (projects board, writing, glossary, library, demos, networking, explorer), explorer facets became a horizontal top bar of Base UI selects, about AskMe removed | The index reads faster as buttons; cover and description belong to the record page |
 | 2027-01 | The top bar left the sticky layer and `ScrollJump` (top / end of page) took the bottom-end corner | A translucent bar over long prose was the site's most-read surface losing to its own chrome; the reader still needs both edges |
 | 2027-01 | «Статьи» gained one section control — a disclosure in the toolbar listing every section with its count and one-line description, each row a real link to `/writing/section/<id>/` — replacing both the category `<select>` and the tag `<select>`; the post list became a card grid with category, date and reading time on the face, and the post eyebrow links to its section («2 из 13») | Two dropdowns asked the reader to learn a taxonomy before narrowing anything, and the title-only pill hid the three facts a post is chosen by |
+| 2027-01 | Every reading body became a bento: one card per H2 run on posts, cases, glossary terms and library sources (`src/lib/prose-bento.ts` + `src/styles/prose-bento.css`) | A 6 000-word case was one undifferentiated column; the board gives every section its own surface and a scanning rhythm, while the measure moves into the cell instead of stretching |
 
 **Open debt, named rather than hidden:** the palette classifier is not normalised, so the
 55–65% dominant row is not meaningful on the saturated theme (see §Measured area audit);
@@ -764,7 +765,9 @@ pages (`posts`, `projects`, `library`, glossary terms, certificates) keep their 
 - **Measure is 66ch on both reading surfaces** — project pages and posts — set by
   `--prose-measure` in `src/styles/prose.css`. The two surfaces used to disagree (84 vs 72
   characters), which read as two type systems. 66ch sits in the centre of the comfortable
-  45–75ch band. Glossary term pages also centre their definition column at 66ch.
+  45–75ch band. Glossary term pages also centre their definition column at 66ch. Since
+  2027-01 the measure lives on the card rather than on the column: the body is a board
+  (`src/styles/prose-bento.css`), and the 45–75ch band is held by the cell width.
 - **Prose size is 1.125rem wherever prose appears.** Outside the Markdown layer the same
   value is named `--text-body`. The previous 16px / 16.8px / 15.2px spread was drift.
   Bound by `tests/lib/body-type-scale.test.ts`.
@@ -788,7 +791,18 @@ pages (`posts`, `projects`, `library`, glossary terms, certificates) keep their 
 weight and tracking; a second family is a webfont regression and a contract break.
 
 **The 66ch Rule.** Every reading surface holds a 66ch measure; a wider frame never stretches
-a paragraph.
+a paragraph. Where a surface is a bento (see below), the measure moves into the card: a
+half-width card on the 1180px frame lands at ~56ch, and a full-width card gives its text a
+centred 66ch column between two equal gutters, so no line ever runs past the band and no
+card leaves the text against one edge.
+
+**The Card-Is-The-Measure Rule.** Since 2027-01 an article body is one card per H2 run
+(`src/lib/prose-bento.ts`, `src/styles/prose-bento.css`). The board may be twelve columns
+wide; the cell's text column is `--prose-measure` and the block does not cap itself a second
+time — the `ch` belongs to the card, because `ch` resolves against the font-size of the
+element that uses it and a heading's own 66ch is 1 214px against the paragraph's 715px. A
+table, a code block or a wide embed promotes its whole run to a full-width cell — those are
+the blocks a half card cannot hold, and `needsFullFrame` is the one place that decides it.
 
 **The rem Rule.** Type sizes are set in `rem`, never `px`, and never below `0.72rem`.
 
@@ -866,6 +880,15 @@ this site's tokens — the port is layout and rhythm only.
   Below 900px it folds to two columns and stays there down to 320px.
 - The left TOC rail starts collapsed on a post by design: the section tabs already index the
   page, and two indexes of one article is a choice the reader should not have to make.
+- **The body is a bento, one card per H2 run** (2027-01). `src/lib/prose-bento.ts` cuts the
+  rendered body at every `h2` and wraps the runs in `.prose-bento`; a case is cut inside the
+  tab panel the case plugin already drew, so a case section is a card in its panel. The first
+  run is always the lead cell — full width, accent hairline — and a run holding a table, a
+  code block or a wide embed is promoted to full width. `packRuns` then closes every row: a
+  full-width run that would start under a half-taken row promotes the card before it, so the
+  board never shows an empty half-cell. The column count is decided by
+  `@container bento`, not by the viewport: a case panel hands the board ~715px on a 1440px
+  screen, where two cards would be 38ch columns.
 - **The section rail is the page's own navigation.** On a project and on a post the tabs are
   a vertical column at the reading column's start edge at ≥1100px, sticky at `--pinned-top`,
   a hairline to their right and a 2px accent segment on the current section — the index rail

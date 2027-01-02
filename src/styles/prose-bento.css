@@ -1,0 +1,179 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Prose bento — the reading surfaces as a board of cards.
+
+   Owner's call, 2027-01: an article body is a bento, not one endless column.
+   `src/lib/prose-bento.ts` cuts the rendered body into `.prose-card` sections
+   (one per H2 run) and wraps them in `.prose-bento`; this sheet is the board
+   itself.
+
+   What this sheet is careful about:
+
+   * The measure does not leave prose — it moves into the cell. A half-width
+     card on the 1180px frame holds a paragraph at ~56ch, inside the 45–75ch
+     band DESIGN.md's measure rule protects. A full-width card carries the
+     measure as its own middle track, so the text is a centred 66ch column
+     rather than a 1152px line or a strip pinned to one edge, and the heading
+     above a paragraph shares its left edge. The board releases `.prose`'s single
+     column, it does not release the reading width.
+   * Colours stay on tokens. `.claude/hooks/contrast-gate.js` fires on writes to
+     every `src/styles/*.css` and resolves only solid hex from the sibling
+     global.css, so a hex here would take the card off the palette the gate
+     reads (`tests/lib/prose-bento.test.ts` fails on one).
+   * The card is the site card recipe (`.project`): `--gradient-surface`, 1px
+     `--border-color`, `--card-radius`, `--card-padding`. A prose card is not
+     interactive, so it takes no hover lift — the lift is the click affordance
+     on a project card and would lie here.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* The frame is the board; the measure lives inside the cards. Scoped to a body
+   that actually carries the board, so a surface without it keeps the single
+   66ch column from prose.css untouched. */
+.prose:has(> .prose-bento) {
+  max-width: 100%;
+}
+
+.prose-bento {
+  display: grid;
+  /* Twelve columns, not two: a cell spans 6, 12, or (later) 4, so the board can
+     hold a mixed row without a second grid. */
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-5);
+  /* The board stands off the page column by the same interval it puts between
+     its own cards. Without it a card ran border-to-border with the frame and
+     read as a section of the page rather than as a panel on it; equal gutters
+     inside and outside make the first and last card read as cards. */
+  padding-inline: var(--space-5);
+  /* Cards keep their own height. Stretching a pair to a shared bottom edge left
+     a short section as a half-empty card — the void read as a rendering fault,
+     worse than a ragged row. */
+  align-items: start;
+  /* A breath between whatever precedes the body (the post's TOC, a term's meta
+     line, a case's tab strip) and the board's first card. */
+  margin-block: var(--space-4) 0;
+  /* The board's width, not the viewport's, decides the column count: a case
+     panel on a 1440px screen hands this board ~715px, which is two 38ch
+     columns — unreadable, and no viewport media query can see that. */
+  container-type: inline-size;
+  container-name: bento;
+}
+
+.prose-bento > .prose-card {
+  position: relative;
+  /* The card is a three-track grid, not a stack: a side gutter, the reading
+     column, and its mirror. The two `1fr` gutters split whatever the card has
+     left over the measure, so the text column lands on the card's centre — at any
+     card width, in a lead cell and in a half cell alike. The measure is stated
+     here, on the card, and not on the children: `--prose-measure` is a `ch`
+     value, and `ch` resolves against the font-size of the element that uses it,
+     so the same cap on an `h2` (up to 2rem) would have allowed 1214px of heading
+     over a 715px paragraph. On the card the `ch` is the body's own size, exactly
+     where `.prose` caps its column.
+     The card keeps its padding, and the tracks live inside it: a `full` child
+     (a table, a code block) spans the padding box, so it keeps the card's inset
+     instead of running into the border. */
+  display: grid;
+  grid-template-columns:
+    [full-start] minmax(0, 1fr)
+    [text-start] minmax(0, var(--prose-measure, 66ch))
+    [text-end] minmax(0, 1fr) [full-end];
+  align-content: start;
+  /* No row track: children keep their own `margin-block` rhythm from prose.css,
+     and this `row-gap` is the one interval the card adds. */
+  row-gap: var(--space-2);
+  grid-column: span 6;
+  padding: var(--card-padding);
+  background: var(--gradient-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--card-radius);
+  /* A `pre` or a wide table inside a half card would otherwise push the grid
+     track; the card clips its own overflow instead of widening the page. */
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+
+/* Everything the author wrote reads in the middle column; only the blocks that
+   `needsFullFrame` promoted to a twelve-column run reach the card's edges. */
+.prose-bento > .prose-card > * {
+  grid-column: text;
+}
+
+.prose-bento > .prose-card > :is(table, pre, figure, picture, video, canvas, svg, iframe, div) {
+  grid-column: full;
+}
+
+/* The track is the measure; a block does not cap itself a second time. The
+   `max-width: var(--prose-measure)` a paragraph carries in `prose.css` resolves
+   its `ch` against *the paragraph's* font-size, and on a surface where the body
+   text is smaller than the card (a library source runs 1.05rem inside an
+   1.125rem card) the text came out 58px narrower than the column and 29px off
+   its centre — a centred column with an off-centre paragraph in it. Filling the
+   track keeps the heading and the text on one left edge.
+
+   The class is doubled on purpose: a surface may cap its own paragraphs (a
+   library source ships `.source-body p { max-width: 65ch }`), that scoped rule
+   ties with a single `.prose-card` on specificity and wins on cascade order, and
+   the column here is the measure, so the fill has to outrank it. */
+.prose-bento .prose-card.prose-card > :is(p, blockquote, ul, ol, h2, h3, h4, h5, h6) {
+  max-width: none;
+}
+
+/* Lead and wide cells take the whole board. */
+.prose-bento > .prose-card--lead,
+.prose-bento > .prose-card--wide {
+  grid-column: 1 / -1;
+}
+
+/* The lead cell is the page's opening statement: one accent hairline marks it
+   as the start of the article, the same signal the About hero panel uses. The
+   bar is drawn as a pseudo-element so it cannot be confused with the heading
+   rule inside the card. */
+.prose-bento > .prose-card--lead::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--text-accent) 0%, transparent 65%);
+}
+
+/* ── Rhythm inside a card ───────────────────────────────────────────────── */
+
+/* A card is its own block: the first child sits on the padding edge, not on the
+   `--space-12` an `h2` carries when it starts a section mid-column. */
+.prose-bento .prose-card > :first-child {
+  margin-block-start: 0;
+}
+
+.prose-bento .prose-card > h2 {
+  margin-block: 0 var(--space-4);
+}
+
+.prose-bento .prose-card > h3 {
+  margin-block: var(--space-4) var(--space-3);
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+
+/* Two cards of prose need ~880px to both hold a readable measure. Below that
+   the board is one column of full-width cards — the same card, stacked. Measured
+   on the board's own width, because the frame that holds it varies per surface:
+   a post hands it 1152px, a case panel 715px. */
+@container bento (max-width: 900px) {
+  .prose-bento > .prose-card {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .prose-bento {
+    gap: var(--space-3);
+    /* The page column already carries its own 15px gutter at this width; a
+       second one here would cost the card 40px of a 360px screen. */
+    padding-inline: 0;
+  }
+
+  .prose-bento > .prose-card {
+    /* A phone card drops to the panel gutter: 24px of padding on a 360px screen
+       leaves 40 characters a line. */
+    padding: var(--space-5) var(--space-4);
+  }
+}

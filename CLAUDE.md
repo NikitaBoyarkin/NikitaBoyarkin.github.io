@@ -25,6 +25,11 @@ That makes "open in editor" in the Astro dev toolbar (Xray islands, Audit findin
 the error overlay open the file as a tab **in the project window**, at the right line —
 `zed <file>` on its own would open a new single-file window instead.
 
+`ASTRO_DEV_BACKGROUND=0` disables Astro 7's agent-only auto-backgrounding (`am-i-vibing`):
+without it, running `bun run dev` from an AI-agent terminal detaches the server and prints a
+one-line JSON status instead of normal dev logs. `--host` binds dual-stack (`*:4321`), so
+both `localhost` / `[::1]` and `127.0.0.1` work.
+
 ```bash
 # Build for production
 bun run build

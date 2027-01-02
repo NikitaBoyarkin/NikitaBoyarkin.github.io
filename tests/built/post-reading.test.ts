@@ -83,12 +83,21 @@ describe.each(PAGES)('article reading layout ($label)', ({ file, source }) => {
     const lead = bodySource.split(/^## /m)[0].trim();
     const firstHeading = body.indexOf('<h2');
     expect(firstHeading).toBeGreaterThan(-1);
+    // 2027-01: the body is a board of cards (`src/lib/prose-bento.ts`), so the
+    // lead paragraph sits inside `<div class="prose-bento"><section class=
+    // "prose-card prose-card--lead">` instead of opening the column itself. The
+    // claim is unchanged — the lead ships before the first heading and it is
+    // visible text, not dead markup.
+    const before = body
+      .slice(body.indexOf('>') + 1, firstHeading)
+      .replace(/<div class="prose-bento">/g, '')
+      .replace(/<section class="prose-card[^"]*">/g, '');
     if (!lead) {
-      // A post that opens on its first H2 ships that heading first.
-      expect(body.slice(body.indexOf('>') + 1, firstHeading).trim()).toBe('');
+      // A post that opens on its first H2 ships that heading first: nothing but
+      // the board's own wrappers sits before it.
+      expect(before.trim()).toBe('');
       return;
     }
-    const before = body.slice(body.indexOf('>') + 1, firstHeading);
     expect(before).toMatch(/^\s*<p\b/);
     // The lead is visible content, not dead markup: its opening words shipped.
     expect(before).toContain(lead.slice(0, 32));

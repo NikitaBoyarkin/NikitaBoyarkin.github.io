@@ -35,17 +35,27 @@ function readText(file: string): string {
   return existsSync(file) ? readFileSync(file, 'utf8') : '';
 }
 
-/** Concatenated CSS of every stylesheet a page links. */
+/** Concatenated CSS of every stylesheet a page links, plus the sheets Astro
+ *  inlined (`build.inlineStylesheets: 'auto'` puts a sheet under ~4kB straight
+ *  into the page — `prose-bento.css` ships that way, so a links-only reader
+ *  would call a correctly styled page naked). */
 function cssOf(html: string): string {
-  return [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)]
+  const linked = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)]
     .map((m) => readText(resolve(DIST, `.${m[1]}`)))
-    .join('\n')
-    .replace(/\s+/g, '');
+    .join('\n');
+  const inlined = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)]
+    .map((m) => m[1])
+    .join('\n');
+  return `${linked}\n${inlined}`.replace(/\s+/g, '');
 }
 
 /** A page "needs" a sheet when its markup carries the selector's anchor. */
 const CONTRACTS: { name: string; markup: RegExp; css: RegExp }[] = [
-  { name: 'prose', markup: /class="prose/, css: /\.prose\{/ },
+  // `class="prose` alone would also match the board's own `prose-bento` /
+  // `prose-card`, and a library source page carries those without prose.css —
+  // it styles its body locally. The prose contract is about the column only.
+  { name: 'prose', markup: /class="prose[" ]/, css: /\.prose\{/ },
+  { name: 'prose bento', markup: /class="prose-bento/, css: /\.prose-bento\{/ },
   { name: 'blog cards', markup: /class="blog-card/, css: /\.blog-card\{/ },
   { name: 'KaTeX', markup: /class="katex/, css: /\.katex/ },
 ];

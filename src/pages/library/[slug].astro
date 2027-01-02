@@ -2,6 +2,10 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import BookRelated from '../../components/BookRelated.astro';
+// The source body is cut into `.prose-card` cells by `src/lib/prose-bento.ts`;
+// the board's own rules ship with the page (a source page does not load
+// prose.css — its typography is local to this file).
+import '../../styles/prose-bento.css';
 import {
   KIND_LABELS,
   STATUS_LABELS,
@@ -360,5 +364,11 @@ const jsonLd = {
   }
   .source-body :global(h2) {
     margin: var(--space-8) 0 var(--space-3);
+  }
+  /* The body arrives as a board of `.prose-card` cells (lib/prose-bento.ts). A
+     card owns its own top edge, so the `--space-8` above is for an h2 that
+     starts a column — inside a card the heading sits on the padding edge. */
+  .source-body :global(.prose-card > h2:first-child) {
+    margin-block-start: 0;
   }
 </style>

@@ -260,7 +260,7 @@ Lighthouse CI работает отдельно — см. [CI/CD](#cicd).
 │   ├── lib/                # чистая логика: metrics, graph…
 │   ├── pages/              # 103 модулей маршрутов
 │   ├── data/               # данные графиков, github-activity
-│   └── styles/             # global.css, blog.css
+│   └── styles/             # global.css, blog.css, prose*.css
 ├── scripts/                # OG, синхронизация, check_site
 ├── tests/lib/              # 114 файлов bun:test
 ├── docs/                   # PRD, ADR, SPEC
