@@ -85,10 +85,11 @@ describe('graph page board (built HTML)', () => {
       expect(doc()).not.toContain('<section class="container');
     });
 
-    it(`${file}: exactly one h1, and it is the page title`, () => {
-      const h1s = doc().match(/<h1[\s>]/g) ?? [];
-      expect(h1s.length).toBe(1);
-      expect(doc()).toContain(`>${h1}</h1>`);
+    it(`${file}: the page title lives in the breadcrumb trail, not in the body`, () => {
+      // Index/hub pages print no `<h1>` of their own: the trail's current-page
+      // crumb is the only place the title appears (owner's decision, 2027-01-02).
+      expect(doc()).not.toMatch(/<h1[\s>]/);
+      expect(doc()).toContain(`aria-current="page">${h1}</span>`);
       expect(doc()).toContain(note);
     });
 

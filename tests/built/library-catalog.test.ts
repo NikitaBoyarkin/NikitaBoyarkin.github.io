@@ -124,8 +124,9 @@ describe.each(PAGES)('library catalogue ($label)', ({ path, dir, localeRoot, h1,
     }
   });
 
-  it('keeps the page <h1> the shelf has always had', () => {
-    expect(html).toMatch(new RegExp(`<h1[^>]*>${h1}</h1>`));
+  it('names the shelf in the breadcrumb trail, not in the body', () => {
+    expect(html).not.toMatch(/<h1[\s>]/);
+    expect(html).toContain(`aria-current="page">${h1}</span>`);
   });
 
   it('groups the cards into the seven sections, with counted headings', () => {

@@ -751,6 +751,14 @@ freezes the count of `font-size` rules resolving to a page-title level; a compon
 restate a size for those selectors. Size the wrapper, not the heading, when a hero block
 needs to scale.
 
+**Index and hub pages carry their title in the breadcrumb trail, not in an `<h1>`** (owner's
+call, 2027-01-02). `/projects/`, `/writing/`, `/library/`, `/demos/`, `/topics/`, `/talks/`,
+`/glossary/`, `/achievements/`, `/networking/`, `/explorer/`, `/graph/`, `/big-projects/` and
+their `en` / `fr` twins open straight into their catalogue; the trail's current-page crumb is
+the page name, so those labels in `Breadcrumbs.astro` are titles, not menu names. Detail
+pages (`posts`, `projects`, `library`, glossary terms, certificates) keep their `<h1>`, and
+`tests/built/hub-titles.test.ts` holds the split in both directions.
+
 ### Prose Rules
 
 - **Measure is 66ch on both reading surfaces** — project pages and posts — set by

@@ -38,8 +38,8 @@ describe('/big-projects/ — standalone GitHub Pages sites', () => {
   for (const { path, title, prefix } of PAGES) {
     it(`${path} renders the section, its drawer row and all three live sites`, () => {
       const source = html.get(path)!;
-      expect(source).toContain(`<h1 class="page-title" data-astro-cid-`);
-      expect(source).toContain(`>${title}<`);
+      expect(source).toContain('class="big-projects-page"');
+      expect(source).toContain(`aria-current="page">${title}</span>`);
       expect(source).toContain(`href="/${prefix}big-projects/"`);
       expect(source).toContain('favicon-big-projects.svg');
       expect(source).toContain('section-big-projects');

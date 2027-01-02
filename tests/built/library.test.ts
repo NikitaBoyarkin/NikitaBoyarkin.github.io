@@ -104,11 +104,11 @@ describe.each(PAGES)('library page contract ($label)', ({ path, dir, localeRoot 
     }
   });
 
-  it('leads with the shelf heading', () => {
-    // Scoped styles put `data-astro-cid-*` on the element, so match the text
-    // between the tags rather than the bare `<h1>text</h1>` form.
+  it('names the shelf in the breadcrumb trail', () => {
+    // Index pages carry no `<h1>`: the trail's current-page crumb is the title.
     const Heading = localeRoot ? 'Library' : 'Библиотека';
-    expect(html).toMatch(new RegExp(`<h1[^>]*>${Heading}</h1>`));
+    expect(html).not.toMatch(/<h1[\s>]/);
+    expect(html).toContain(`aria-current="page">${Heading}</span>`);
   });
 
   it('keeps every «Applied in» link inside this locale', () => {

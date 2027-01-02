@@ -11,7 +11,6 @@
 import type { Locale } from './i18n';
 
 export interface TalksCopy {
-  h1: string;
   headNote: string;
   statTalks: string;
   statTracks: string;
@@ -93,7 +92,6 @@ export function talksCopy(lang: Locale, s: TalksStats): TalksCopy {
   const head = `${s.event.name} · ${s.event.startDate} — ${s.event.endDate}.`;
   if (lang === 'fr') {
     return {
-      h1: 'Graphe des interventions Matemarketing 2026',
       headNote: `${head} Construit à partir du programme de la conférence au moment du build.`,
       statTalks: 'interventions',
       statTracks: 'pistes',
@@ -165,7 +163,6 @@ export function talksCopy(lang: Locale, s: TalksStats): TalksCopy {
   }
   if (lang === 'en') {
     return {
-      h1: 'Matemarketing 2026 talk graph',
       headNote: `${head} Built from the conference programme at build time.`,
       statTalks: 'talks',
       statTracks: 'tracks',
@@ -236,7 +233,6 @@ export function talksCopy(lang: Locale, s: TalksStats): TalksCopy {
     };
   }
   return {
-    h1: 'Граф докладов Матемаркетинг 2026',
     headNote: `${head} Строится из программы конференции на build-time.`,
     statTalks: 'докладов',
     statTracks: 'треков',

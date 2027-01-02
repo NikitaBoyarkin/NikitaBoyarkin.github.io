@@ -61,15 +61,35 @@ const t = {
   glossary: pick(uiLang, { ru: 'Словарь', en: 'Glossary', fr: 'Glossaire' }),
   library: pick(uiLang, { ru: 'Библиотека', en: 'Library', fr: 'Bibliothèque' }),
   demos: pick(uiLang, { ru: 'Демо', en: 'Demos', fr: 'Démos' }),
-  talks: pick(uiLang, { ru: 'Доклады', en: 'Talks', fr: 'Talks' }),
+  // Index pages print no `<h1>` of their own: the current page's crumb is the
+  // only place their title appears, so these labels are the page titles, not
+  // short menu names. Changing one here renames the page.
+  talks: pick(uiLang, {
+    ru: 'Граф докладов Матемаркетинг 2026',
+    en: 'Matemarketing 2026 talk graph',
+    fr: 'Graphe des interventions Matemarketing 2026',
+  }),
   'repo-audit': pick(uiLang, {
     ru: 'Аудит репозиториев',
     en: 'Repo audit',
     fr: 'Audit de dépôts',
   }),
   topics: pick(uiLang, { ru: 'Темы', en: 'Topics', fr: 'Thèmes' }),
-  explorer: pick(uiLang, { ru: 'Обозреватель', en: 'Explorer', fr: 'Explorateur' }),
-  graph: pick(uiLang, { ru: 'Граф', en: 'Graph', fr: 'Graphe' }),
+  explorer: pick(uiLang, {
+    ru: 'Обозреватель контента',
+    en: 'Content explorer',
+    fr: 'Explorateur de contenu',
+  }),
+  graph: pick(uiLang, {
+    ru: 'Граф контента',
+    en: 'Content graph',
+    fr: 'Graphe du contenu',
+  }),
+  achievements: pick(uiLang, {
+    ru: 'Достижения',
+    en: 'Achievements',
+    fr: 'Distinctions',
+  }),
   about: pick(uiLang, { ru: 'Обо мне', en: 'About', fr: 'À propos' }),
   networking: pick(uiLang, { ru: 'Нетворкинг', en: 'Networking', fr: 'Réseau' }),
   page: pick(uiLang, { ru: 'Страница', en: 'Page', fr: 'Page' }),
@@ -182,6 +202,13 @@ switch (section) {
   case 'networking': {
     const hub: Crumb = { label: t.networking, href: href('networking/') };
     crumbs = second ? [home, hub, { label: humanize(second) }] : [home, hub];
+    break;
+  }
+  case 'achievements': {
+    // The index page's own title lives only here (no page `<h1>`), so a nested
+    // certificate page keeps the trail it already had: nothing.
+    if (second) break;
+    crumbs = [home, { label: t.achievements }];
     break;
   }
   case 'explorer':

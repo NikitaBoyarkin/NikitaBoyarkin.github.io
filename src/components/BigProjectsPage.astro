@@ -14,11 +14,6 @@ interface Props {
 const { lang = 'ru' } = Astro.props;
 
 const t = {
-  title: pick(lang, {
-    ru: 'Большие проекты',
-    en: 'Big projects',
-    fr: 'Grands projets',
-  }),
   lead: pick(lang, {
     ru: 'Отдельные сайты, задеплоенные на GitHub Pages: не кейсы внутри портфолио, а живые приложения со своим адресом.',
     en: 'Standalone sites deployed on GitHub Pages: not case studies inside the portfolio, but live apps at their own address.',
@@ -42,7 +37,6 @@ const prefix = localePrefix(lang);
 ---
 
 <div class="big-projects-page">
-  <h1 class="page-title">{t.title}</h1>
   <p class="big-projects-lead">{t.lead}</p>
 
   <ul class="big-projects-grid">

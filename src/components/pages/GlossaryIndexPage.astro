@@ -28,21 +28,18 @@ const copy = pick(lang, {
     description:
       'Словарь продуктовой аналитики: A/B-тестирование, статистика, продуктовые и бизнес-метрики — краткие определения со связями.',
     setName: 'Словарь терминов',
-    h1: 'Словарь',
   },
   en: {
     title: 'Glossary | Nikita Boyarkin',
     description:
       'Product analytics glossary: A/B testing, statistics, product and business metrics — short definitions with connections.',
     setName: 'Glossary',
-    h1: 'Glossary',
   },
   fr: {
     title: 'Glossaire | Nikita Boyarkin',
     description:
       "Glossaire d'analytique produit : tests A/B, statistiques, métriques produit et business — définitions courtes et connexions.",
     setName: 'Glossaire',
-    h1: 'Glossaire',
   },
 });
 
@@ -119,7 +116,6 @@ const alternates = {
   jsonLd={definedTermSetJsonLd}
 >
   <section class="container reveal">
-    <h1 class="page-title">{copy.h1}</h1>
     <GlossaryFilter lang={lang} categories={categoriesFacet} tags={tagFacets} />
     <div id="glossary-static">
       {
