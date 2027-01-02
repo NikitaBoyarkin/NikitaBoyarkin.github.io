@@ -28,6 +28,7 @@ import HeaderNewTab from '../components/HeaderNewTab.astro';
 import ShortcutHelp from '../components/ShortcutHelp.astro';
 import SiteTabs from '../components/SiteTabs.astro';
 import BeaconMetrics from '../components/BeaconMetrics.astro';
+import ScrollJump from '../components/ScrollJump.astro';
 import Ingest from '../components/Ingest.astro';
 // Dev-only copy-the-source-path panel; renders nothing in a build.
 import DevSourcePanel from '../components/DevSourcePanel.astro';
@@ -1056,6 +1057,12 @@ const websiteLd = {
       <p>© {new Date().getFullYear()} Nikita Boyarkin</p>
     </footer>
 
+    {/* The end-of-page marker `ScrollJump`'s down button targets. A real element
+        rather than a computed offset, so the anchor works without the script. */}
+    <span id="page-bottom" aria-hidden="true"></span>
+
+    <ScrollJump lang={lang} />
+
     <DevSourcePanel />
 
     <script is:inline>
@@ -1289,12 +1296,9 @@ const websiteLd = {
             html.removeAttribute('data-side');
             persist(open);
           } else {
-            // The drawer starts below the floating bar; its bottom edge is not
-            // a constant, so measure it at open time.
-            const bar = document.querySelector('.nav-mobile');
-            if (bar) {
-              html.style.setProperty('--bar-h', `${Math.ceil(bar.getBoundingClientRect().bottom)}px`);
-            }
+            // No bar measurement any more: the bar is in flow (2027-01), so the
+            // drawer opens from the page edge instead of below a header that may
+            // have scrolled away.
             body.classList.toggle('nav-open', open);
             links.classList.toggle('open', open);
           }
@@ -1331,14 +1335,6 @@ const websiteLd = {
           // preventDefault; an open modal (`?` sheet, a talk card) owns Escape
           // too — one key, one action.
           if (e.key === 'Escape' && !e.defaultPrevented && !DESKTOP.matches && isOpen() && !document.querySelector('dialog[open]')) setOpen(false);
-        });
-
-        window.addEventListener('resize', () => {
-          if (!body.classList.contains('nav-open')) return;
-          const bar = document.querySelector('.nav-mobile');
-          if (bar) {
-            html.style.setProperty('--bar-h', `${Math.ceil(bar.getBoundingClientRect().bottom)}px`);
-          }
         });
 
         // ⌥⌘S (Ctrl+Alt+S on Windows/Linux) flips the rail without stealing

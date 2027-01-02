@@ -61,7 +61,7 @@ describe('section rail layout', () => {
     expect(block).toContain('border-inline-start: 2px solid transparent');
   });
 
-  it('pins the chip strip under the nav at every width below the rail', () => {
+  it('pins the chip strip to the viewport top at every width below the rail', () => {
     const start = component.indexOf('@media (max-width: 1099px) {');
     expect(start).toBeGreaterThan(-1);
     const block = component.slice(start, component.indexOf('@media (max-width: 767px) {', start));
@@ -69,7 +69,10 @@ describe('section rail layout', () => {
     // to pin exactly like a page-level one.
     expect(block).toContain('.section-tabs > .section-tablist');
     expect(block).toContain('position: sticky');
-    expect(block).toContain('top: var(--nav-mobile-h)');
+    // `--pinned-top`, not the header height: the site header is in flow
+    // (2027-01), so a strip offset by the bar would float 65px down the page.
+    expect(block).toContain('top: var(--pinned-top)');
+    expect(block).not.toContain('top: var(--nav-mobile-h)');
     expect(block).toContain('background: var(--background-primary)');
   });
 

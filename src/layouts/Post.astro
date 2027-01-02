@@ -30,6 +30,12 @@ interface Props {
   keywords?: string[];
   prev?: { href: string; title: string } | null;
   next?: { href: string; title: string } | null;
+  /** The subsection this post belongs to, and its place in it. Both come from
+   *  `src/lib/article-sections.ts`'s registry on the route, so the eyebrow link
+   *  and the «3 из 13» figure are facts about the collection, not authored copy. */
+  sectionHref?: string;
+  sectionPosition?: number;
+  sectionTotal?: number;
   lang?: Locale;
   counterpartHref?: string;
   /** The same article in the other locales. A post has fewer twins than a page:
@@ -38,7 +44,7 @@ interface Props {
   alternates?: Alternates;
 }
 
-const { title, date, updated, category, excerpt, slug, image, related = [], backlinks = [], keywords = [], prev = null, next = null, lang = 'ru', counterpartHref, alternates } = Astro.props;
+const { title, date, updated, category, excerpt, slug, image, related = [], backlinks = [], keywords = [], prev = null, next = null, sectionHref, sectionPosition, sectionTotal, lang = 'ru', counterpartHref, alternates } = Astro.props;
 const rendered = localizeContentLinks(await Astro.slots.render('default'), lang);
 const readTime = estimateReadTime(rendered.replace(/<[^>]*>/g, ' '));
 
@@ -75,6 +81,14 @@ const termHint = pick(lang, {
   fr: 'Cliquez pour ouvrir le terme',
 });
 const categoryDisplay = categoryLabel(category, lang);
+// The eyebrow carries the section link and the post's place in it — the one
+// line a reader needs to know the archive has a shape. Omitted when the route
+// did not hand over a position, so the eyebrow never prints "0 из 0".
+const ofLabel = pick(lang, { ru: 'из', en: 'of', fr: 'sur' });
+const eyebrow =
+  sectionPosition && sectionTotal && sectionTotal > 0
+    ? `${categoryDisplay} · ${sectionPosition} ${ofLabel} ${sectionTotal}`
+    : categoryDisplay;
 const dateModified = updated?.toISOString() ?? date.toISOString();
 const minLabel = pick(lang, { ru: 'мин чтения', en: 'min read', fr: 'min de lecture' });
 const backLabel = pick(lang, { ru: '← К статьям', en: '← All writing', fr: '← Tous les articles' });
@@ -139,6 +153,7 @@ const articleJsonLdGraph = { '@context': 'https://schema.org', '@graph': [articl
   alternates={alternates}
   jsonLd={articleJsonLdGraph}
   searchType="post"
+  crumbTitle={title}
 >
   {/* TOC is the article's only in-page index: the fixed rail and the in-flow
       block both start collapsed, so the first paint is just the prose. An
@@ -159,7 +174,7 @@ const articleJsonLdGraph = { '@context': 'https://schema.org', '@graph': [articl
   )}
 
   <article class="post-content">
-    <ArticleHero eyebrow={categoryDisplay} title={title} dek={excerpt} />
+    <ArticleHero eyebrow={eyebrow} eyebrowHref={sectionHref} title={title} dek={excerpt} />
 
     <ArticleMeta
       lang={lang}

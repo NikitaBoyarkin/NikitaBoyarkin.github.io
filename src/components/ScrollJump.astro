@@ -1,0 +1,169 @@
+---
+/**
+ * Scroll jump — two round buttons in the bottom-right corner: to the top of the
+ * page and to its end. It exists because the header stopped being pinned
+ * (owner's call, 2027-01): before, the bar was always one gesture away, and on a
+ * 6 000-word case the reader had to drag the scrollbar back.
+ *
+ * Zero JavaScript first. Both buttons are real anchors — `#` is the document
+ * top, `#page-bottom` is a marker `Base.astro` renders after the footer — so
+ * with scripting off they still jump, just without easing. The script adds the
+ * two things markup cannot: smooth scrolling that respects
+ * `prefers-reduced-motion`, and hiding the useless button (up at the top, down
+ * at the bottom) so the corner never offers a no-op.
+ *
+ * Placement: `--z-float` (60), under the drawer and every dialog. It is fixed,
+ * so it must never cover a control the page needs — the corner is empty at
+ * every width, and the buttons sit above the safe-area inset on a phone.
+ */
+import Icon from './Icon.astro';
+import { pick, type Locale } from '../lib/i18n';
+
+interface Props {
+  lang?: Locale;
+}
+const { lang = 'ru' } = Astro.props;
+
+const topLabel = pick(lang, { ru: 'Наверх страницы', en: 'Back to top', fr: 'Haut de page' });
+const bottomLabel = pick(lang, { ru: 'В конец страницы', en: 'To the end of the page', fr: 'Fin de page' });
+const groupLabel = pick(lang, {
+  ru: 'Перемещение по странице',
+  en: 'Page navigation',
+  fr: 'Navigation dans la page',
+});
+---
+
+<div class="scroll-jump" data-scroll-jump role="group" aria-label={groupLabel}>
+  <a class="scroll-jump-btn scroll-jump-top" href="#" data-jump="top" aria-label={topLabel} title={topLabel}>
+    <Icon name="chevron-down" size={16} />
+  </a>
+  <a class="scroll-jump-btn" href="#page-bottom" data-jump="bottom" aria-label={bottomLabel} title={bottomLabel}>
+    <Icon name="chevron-down" size={16} />
+  </a>
+</div>
+
+<style>
+  .scroll-jump {
+    position: fixed;
+    inset-block-end: calc(var(--space-4) + env(safe-area-inset-bottom));
+    inset-inline-end: calc(var(--space-4) + env(safe-area-inset-right));
+    z-index: var(--z-float);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .scroll-jump-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-full);
+    background: var(--background-secondary);
+    color: var(--text-normal);
+    box-shadow: var(--shadow-popup);
+    text-decoration: none;
+    transition:
+      color 0.18s ease,
+      border-color 0.18s ease,
+      transform 0.18s ease;
+  }
+
+  /* The up button is the same chevron turned over: one glyph, two directions,
+     no second icon added to the set. */
+  .scroll-jump-top > :global(svg) {
+    transform: rotate(180deg);
+  }
+
+  .scroll-jump-btn:hover,
+  .scroll-jump-btn:focus-visible {
+    color: var(--text-accent);
+    border-color: var(--border-active);
+  }
+
+  .scroll-jump-btn:focus-visible {
+    outline: 2px solid var(--text-accent);
+    outline-offset: 2px;
+  }
+
+  /* Author `display` beats the UA `[hidden]` rule — the script hides one button
+     at each end of the page. */
+  .scroll-jump-btn[hidden] {
+    display: none;
+  }
+
+  /* Paper has an edge and no viewport: a fixed control would print on top of
+     the last paragraph. */
+  @media print {
+    .scroll-jump {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-jump-btn {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-scroll-jump]');
+
+  if (root) {
+    const up = root.querySelector<HTMLAnchorElement>('[data-jump="top"]');
+    const down = root.querySelector<HTMLAnchorElement>('[data-jump="bottom"]');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    /** The document's last scrollable pixel. `documentElement.scrollHeight` is
+     *  the reliable one across browsers; `body` is the fallback for quirks. */
+    const maxScroll = () =>
+      Math.max(
+        0,
+        Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight ?? 0) -
+          window.innerHeight,
+      );
+
+    /** Show a button only when it can do something: up is useless at the top,
+     *  down is useless at the end. A page shorter than the viewport hides both,
+     *  which is also the honest answer. */
+    const sync = (): void => {
+      const y = window.scrollY;
+      const max = maxScroll();
+      if (up) up.hidden = y <= 1;
+      if (down) down.hidden = max <= 1 || y >= max - 1;
+    };
+
+    // rAF-throttled: the listener fires on every scroll frame, the class write
+    // once per frame at most.
+    let queued = false;
+    const onScroll = (): void => {
+      if (queued) return;
+      queued = true;
+      window.requestAnimationFrame(() => {
+        queued = false;
+        sync();
+      });
+    };
+
+    const jump = (target: number) => (event: Event): void => {
+      event.preventDefault();
+      const behavior: ScrollBehavior = reduceMotion.matches ? 'auto' : 'smooth';
+      window.scrollTo({ top: target, behavior });
+      // Keep the URL honest: `#` would push a history entry per click, and
+      // `#page-bottom` would leave a fragment that means nothing on reload.
+      if (target === 0) history.replaceState(null, '', location.pathname + location.search);
+    };
+
+    up?.addEventListener('click', jump(0));
+    down?.addEventListener('click', (event) => {
+      jump(maxScroll())(event);
+    });
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    sync();
+  }
+</script>

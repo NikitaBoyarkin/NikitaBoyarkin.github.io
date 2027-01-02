@@ -190,7 +190,7 @@ const noScriptFallback =
      descendant selector reaches. */
   :global(.section-panel [id]),
   :global(.section-panel[data-panel]) {
-    scroll-margin-top: calc(var(--nav-mobile-h) + var(--space-4));
+    scroll-margin-top: calc(var(--pinned-top) + var(--space-4));
   }
   /* Nested dashboard: same pattern, one step quieter than the page-level tabs
      that contain it. */
@@ -334,7 +334,7 @@ const noScriptFallback =
     }
   }
 
-  /* Below the rail breakpoint the strip pins under the site nav instead of
+  /* Below the rail breakpoint the strip pins to the viewport top instead of
      scrolling away, so a dashboard's own navigation stays reachable at any
      depth of a long panel — the same promise the rail keeps at ≥1100px, where
      it is sticky in its own column. Without this the navigation disappeared the
@@ -342,17 +342,14 @@ const noScriptFallback =
      nine-section article needs it. It covers `--sm` too: an article's sections
      are that variant, and a nested dashboard's strip (the case groups, the
      talks tracks) is the same control one level down.
-     The strip must be opaque — page content scrolls underneath it — and must
-     sit one layer *below* the nav, which is itself sticky at `top: 0` with
-     `z-index: var(--z-dialog)` and `min-height: var(--nav-mobile-h)`; the nav's
-     measured height and the token move together (Base.astro overwrites the
-     token from the real bar). `--z-sticky: 100` < `--z-dialog: 1200`.
-     This is the page's second and last sticky layer: the programme's day
-     headers stay in flow on purpose. */
+     The strip must be opaque — page content scrolls underneath it — and it now
+     sits directly at the viewport edge: the site header is in flow (2027-01),
+     so `--pinned-top` is zero and this is the page's only top-level sticky
+     chrome. `--z-sticky: 100` keeps it under the drawer and the dialogs. */
   @media (max-width: 1099px) {
     .section-tabs > .section-tablist {
       position: sticky;
-      top: var(--nav-mobile-h);
+      top: var(--pinned-top);
       z-index: var(--z-sticky);
       background: var(--background-primary);
       padding-block-start: var(--space-2);
@@ -426,7 +423,7 @@ const noScriptFallback =
   @media (max-width: 1099px) {
     :global(.section-panel [id]),
     :global(.section-panel[data-panel]) {
-      scroll-margin-top: calc(var(--nav-mobile-h) + 84px);
+      scroll-margin-top: calc(var(--pinned-top) + 84px);
     }
   }
 </style>

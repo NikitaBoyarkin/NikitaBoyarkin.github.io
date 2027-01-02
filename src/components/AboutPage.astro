@@ -133,7 +133,7 @@ const { Content } = await render(entry);
   /* Deep links (#who, #work, #value, #start) and the in-page panel switch scroll
      to an anchor — keep it clear of the sticky nav bar. */
   .about-body :global([id]) {
-    scroll-margin-top: calc(var(--nav-mobile-h) + var(--space-4));
+    scroll-margin-top: calc(var(--pinned-top) + var(--space-4));
   }
 
   /* ── Section headings: display face ─────────────────────────── */

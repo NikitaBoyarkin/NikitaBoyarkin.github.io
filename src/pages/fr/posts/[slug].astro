@@ -6,6 +6,7 @@ import { getCollection, render } from 'astro:content';
 import Post from '../../../layouts/Post.astro';
 import { withBase } from '../../../lib/path';
 import { getBacklinks } from '../../../lib/link-index-data';
+import { articleSectionHref, type PostCategory } from '../../../lib/article-sections';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts-fr', (p) => !p.data.draft);
@@ -27,11 +28,17 @@ const ruTwin = ruSlugs.has(slug);
 const enTwin = enSlugs.has(slug);
 
 const sorted = [...allPosts].sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-const idx = sorted.findIndex((p) => p.id === post.id);
-const newer = idx > 0 ? sorted[idx - 1] : null;
-const older = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null;
+// Neighbours inside the post's own subsection — see the RU twin for why.
+const sectionPosts = sorted.filter((candidate) => candidate.data.category === post.data.category);
+const idx = sectionPosts.findIndex((candidate) => candidate.id === post.id);
+const newer = idx > 0 ? sectionPosts[idx - 1] : null;
+const older = idx >= 0 && idx < sectionPosts.length - 1 ? sectionPosts[idx + 1] : null;
 const prev = older ? { href: withBase(`fr/posts/${older.id.replace(/\.md$/, '')}/`), title: older.data.title } : null;
 const next = newer ? { href: withBase(`fr/posts/${newer.id.replace(/\.md$/, '')}/`), title: newer.data.title } : null;
+
+const sectionHref = articleSectionHref('fr', post.data.category as PostCategory);
+const sectionPosition = idx >= 0 ? idx + 1 : undefined;
+const sectionTotal = sectionPosts.length || undefined;
 
 const ruPosts = await getCollection('posts', (p) => !p.data.draft);
 const allProjects = await getCollection('projects-fr', (p) => !p.data.draft);
@@ -77,6 +84,9 @@ const backlinks = await getBacklinks('fr', 'post', slug);
   slug={slug}
   prev={prev}
   next={next}
+  sectionHref={sectionHref}
+  sectionPosition={sectionPosition}
+  sectionTotal={sectionTotal}
   lang="fr"
   alternates={{
     ...(ruTwin ? { ru: withBase(`posts/${slug}/`) } : {}),

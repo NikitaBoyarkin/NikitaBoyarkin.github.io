@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Post from '../../layouts/Post.astro';
 import { withBase } from '../../lib/path';
 import { getBacklinks } from '../../lib/link-index-data';
+import { articleSectionHref, type PostCategory } from '../../lib/article-sections';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts', (p) => !p.data.draft);
@@ -17,13 +18,24 @@ export async function getStaticPaths() {
 const { post, allPosts, enSlugs } = Astro.props;
 const { Content } = await render(post);
 
-// Prev / next by date (newer = next).
+// Prev / next inside the post's own subsection, not across the whole archive:
+// «Гайды» reads as a series, and a rail that jumped from a guide to a decision
+// log claimed an order the category does not have. The order inside a section is
+// the archive's own (newest first), so `older` is still «предыдущая».
 const sorted = [...allPosts].sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-const idx = sorted.findIndex((p) => p.id === post.id);
-const newer = idx > 0 ? sorted[idx - 1] : null;
-const older = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null;
+const sectionPosts = sorted.filter((candidate) => candidate.data.category === post.data.category);
+const idx = sectionPosts.findIndex((candidate) => candidate.id === post.id);
+const newer = idx > 0 ? sectionPosts[idx - 1] : null;
+const older = idx >= 0 && idx < sectionPosts.length - 1 ? sectionPosts[idx + 1] : null;
 const prev = older ? { href: withBase(`posts/${older.id.replace(/\.md$/, '')}/`), title: older.data.title } : null;
 const next = newer ? { href: withBase(`posts/${newer.id.replace(/\.md$/, '')}/`), title: newer.data.title } : null;
+
+// Where this post sits in its subsection, and the subsection's own address —
+// both from the one registry the hub reads, so the eyebrow link and the hub
+// button cannot point at different routes.
+const sectionHref = articleSectionHref('ru', post.data.category as PostCategory);
+const sectionPosition = idx >= 0 ? idx + 1 : undefined;
+const sectionTotal = sectionPosts.length || undefined;
 
 // Резолвим related-пути вида /posts/<slug>/ и /projects/<slug>/ в { href, title }
 const allProjects = await getCollection('projects', (p) => !p.data.draft);
@@ -62,6 +74,9 @@ const backlinks = await getBacklinks('ru', 'post', post.id.replace(/\.md$/, ''))
   slug={post.id.replace(/\.md$/, '')}
   prev={prev}
   next={next}
+  sectionHref={sectionHref}
+  sectionPosition={sectionPosition}
+  sectionTotal={sectionTotal}
   lang="ru"
   counterpartHref={enSlugs.has(post.id.replace(/\.md$/, '')) ? withBase(`en/posts/${post.id.replace(/\.md$/, '')}/`) : undefined}
 >

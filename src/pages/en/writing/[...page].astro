@@ -5,7 +5,10 @@
 import Base from '../../../layouts/Base.astro';
 import PostButton from '../../../components/PostButton.astro';
 import BlogFilter from '../../../components/BlogFilter.astro';
+import ArticleSectionPicker from '../../../components/ArticleSectionPicker.astro';
 import NextStep from '../../../components/NextStep.astro';
+import { articleSectionEntries } from '../../../lib/article-sections';
+import { loadAllBooks } from '../../../lib/library';
 import { estimateReadTime, formatDate } from '../../../lib/date';
 import { categoryLabel } from '../../../lib/categories';
 import { withBase } from '../../../lib/path';
@@ -24,15 +27,7 @@ const { page, totalPages } = Astro.props;
 const allPosts = await loadPosts('posts-en');
 const pagePosts = allPosts.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
-const tagCounts = new Map<string, number>();
-for (const post of allPosts) {
-  for (const tag of post.data.tags ?? []) {
-    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
-  }
-}
-const tags = [...tagCounts.entries()]
-  .map(([tag, count]) => ({ tag, count }))
-  .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+const sections = articleSectionEntries('en', allPosts, (await loadAllBooks('en')).length);
 
 const postsJson = allPosts.map((post) => {
   const slug = post.id.replace(/\.md$/, '');
@@ -76,7 +71,9 @@ const nextUrl = page < totalPages ? `${siteUrl}${withBase(pageHref(page + 1))}` 
     Articles in English. Filter by type:
   </p>
 
-  <BlogFilter lang="en" tags={tags} />
+  <BlogFilter lang="en">
+    <ArticleSectionPicker sections={sections} total={allPosts.length} lang="en" />
+  </BlogFilter>
 
   <div class="post-buttons reveal reveal-delay-2" id="blog-list">
     {

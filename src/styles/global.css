@@ -267,15 +267,23 @@
   --toc-rail-gap: var(--space-6);
   --toc-rail-total: calc(var(--toc-rail-w) + 2 * var(--toc-rail-gap));
 
-  /* Height of the sticky top bar (`.nav-mobile`). The projects
-     filter bar pins directly below it, and a hand-picked offset there drifted
-     from the bar it was meant to sit under — this is the single source for both
-     the bar's own min-height and the filter's sticky offset.
+  /* Height of the top bar (`.nav-mobile`). The bar is in flow, not pinned
+     (2027-01) — this token now describes its height for the homepage hero and
+     for anything that measures the header, not a reserved band at the top of
+     the viewport. Chrome that pins itself to the viewport reads
+     `--pinned-top` below instead.
 
      `env(safe-area-inset-top)` is part of it because `viewport-fit=cover` lets
      the bar paint under the notch; the bar's own padding adds the same inset, so
-     the two must move together or everything pinned below sits 47px too high. */
+     the two must move together. */
   --nav-mobile-h: calc(65px + env(safe-area-inset-top));
+
+  /* Where sticky chrome pins. Zero because no header sits above it any more: a
+     sub-bar that kept the old `--nav-mobile-h` offset would float 65px down the
+     viewport with a strip of page visible above it. The notch is the one thing
+     that does sit above a pinned bar on a phone (`viewport-fit=cover`), so the
+     inset stays in the value. */
+  --pinned-top: env(safe-area-inset-top, 0px);
 
   /* Z-index scale — fixed tokens, no bare layer numbers */
   --z-decor: -1;
@@ -689,12 +697,14 @@ p {
    <nav> elements (.prev-next, .pagination, .about-jump) and turned them into
    fixed, z-index-1200 drawer panels. */
 #site-nav {
-  /* Floating drawer below the pill bar: inset from the viewport edge, rounded,
-     bordered, shadowed — the same surface as the bar and the footer. On
-     ≥1100px the desktop media query at the end of this file turns the same
-     panel into the persistent left rail. */
+  /* Floating drawer below the page edge: inset from the viewport, rounded,
+     bordered, shadowed — the same surface as the bar and the footer. It no
+     longer starts below the bar (2027-01): the bar is in flow, so once the page
+     is scrolled the drawer would open with a 65px void above it showing the
+     content the reader is trying to leave. On ≥1100px the desktop media query at
+     the end of this file turns the same panel into the persistent left rail. */
   position: fixed;
-  inset-block: calc(var(--bar-h, var(--nav-mobile-h)) + var(--space-2))
+  inset-block: calc(var(--space-2) + env(safe-area-inset-top))
     calc(var(--space-2) + env(safe-area-inset-bottom));
   inset-inline-start: var(--space-2);
   width: min(320px, calc(86vw - var(--space-2)));
@@ -792,19 +802,21 @@ body.nav-open .nav-scrim {
   pointer-events: auto;
 }
 
-/* Top bar — a floating pill exactly like the Interview Prep header: sticky
-   with a breathing gap from the viewport edge, rounded corners and a shadow,
-   so it reads as a layer above the page rather than a strip welded to the top.
+/* Top bar — a floating pill exactly like the Interview Prep header: a breathing
+   gap from the page edge, rounded corners and a shadow, so it reads as a layer
+   above the page rather than a strip welded to the top. It is NOT pinned
+   (owner's call, 2027-01): on a long read the bar left a translucent band over
+   the text, and the site's reading surfaces are its main content. It scrolls
+   away with the page; `ScrollJump` is the way back up.
    The page gutter stays on body; `margin-block-start` lifts the pill so its
-   top edge sits `--space-2` off the viewport while its width is the content
+   top edge sits `--space-2` off the page edge while its width is the content
    column's width (not full-bleed). */
 .nav-mobile {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  position: sticky;
-  top: var(--space-2);
+  position: relative;
   min-height: 60px;
   z-index: var(--z-dialog);
   margin-block: calc(var(--space-2) - var(--page-pad)) var(--space-4);
@@ -4307,16 +4319,14 @@ textarea::placeholder {
   }
 }
 
-/* Sticky filter bar on desktop. The offset has to equal the height of whatever
-   sticky chrome sits above it, or a band of cards shows through the gap. That
-   chrome is `.nav-mobile`, which is showing at every width now that the nav is
-   an off-canvas drawer — so the offset comes from the same variable that sets
-   the bar's own height.
+/* Sticky filter bar on desktop. It pins to the viewport top now: the header is
+   in flow (2027-01), so `--pinned-top` is zero — an offset of `--nav-mobile-h`
+   here would leave a band of cards visible above the bar.
    Opaque on purpose — a translucent bar let card text ghost through. */
 @media (min-width: 768px) {
   .project-filter-bar {
     position: sticky;
-    top: var(--nav-mobile-h);
+    top: var(--pinned-top);
     z-index: var(--z-float);
     padding: var(--space-3) 0;
     background: var(--background-primary);
@@ -4775,7 +4785,7 @@ html.bleed .breadcrumbs {
 
   .xp-side {
     position: sticky;
-    top: calc(var(--nav-mobile-h) + var(--space-4));
+    top: calc(var(--pinned-top) + var(--space-4));
   }
 }
 

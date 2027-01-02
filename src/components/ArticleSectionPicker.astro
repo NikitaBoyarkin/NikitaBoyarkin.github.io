@@ -1,0 +1,240 @@
+---
+/**
+ * The «Статьи» section control — ONE disclosure in the toolbar instead of the
+ * two row of pills plus a category `<select>` it replaces (owner's call,
+ * 2027-01: «убери фильтры "Все" и "Все темы", объедини в одну кнопку»).
+ *
+ * Why a `<details>` and not a `<select>`: a native option cannot carry a
+ * description, and the description is half of what these rows say — «Гайды 13 —
+ * пошаговые разборы» tells a reader what the section *is* before they spend a
+ * page on it. Why not a JS popup: every row is a real `<a href>`, so the menu
+ * works with scripting off, opens a real page, and can be sent to someone.
+ *
+ * The rows are the registry in `src/lib/article-sections.ts` — the same list the
+ * section routes and the breadcrumbs read, so a section cannot exist here and
+ * nowhere else. `library` is a row like any other: it is a separate catalogue
+ * page, so its row navigates there rather than filtering this list.
+ */
+import Icon from './Icon.astro';
+import { pick, type Locale } from '../lib/i18n';
+import { withBase } from '../lib/path';
+import { articleSectionHref, type ArticleSectionEntry } from '../lib/article-sections';
+
+interface Props {
+  sections: ArticleSectionEntry[];
+  /** Current section, or nothing for the whole archive. */
+  current?: string;
+  /** Records in the whole archive — the count the "all posts" row prints. */
+  total: number;
+  lang?: Locale;
+}
+
+const { sections, current, total, lang = 'ru' } = Astro.props;
+
+const label = pick(lang, { ru: 'Раздел статей', en: 'Article section', fr: 'Section d’articles' });
+const allLabel = pick(lang, { ru: 'Все записи', en: 'All posts', fr: 'Tous les articles' });
+const countLabel = pick(lang, { ru: 'Записей', en: 'records', fr: 'entrées' });
+
+const allHref = withBase(
+  lang === 'ru' ? 'writing/' : `${lang}/writing/`,
+);
+
+/** The row that names what is on screen: a section, or the whole archive. */
+const active = current ? sections.find((section) => section.id === current) : undefined;
+const activeLabel = active ? pick(lang, active.label) : allLabel;
+const activeCount = active ? active.count : total;
+---
+
+<details class="section-picker" data-section-picker>
+  <summary class="tag-select section-picker-trigger" title={`${label}: ${activeLabel}`}>
+    <Icon name="filter" size={14} class="pill-icon" />
+    <span class="section-picker-label">{activeLabel}</span>
+    <span class="section-picker-count">{activeCount}</span>
+    <span class="visually-hidden"> — {label}</span>
+  </summary>
+
+  <ul class="section-picker-menu" role="list">
+    <li>
+      <a
+        class="section-picker-row"
+        href={allHref}
+        aria-current={active ? undefined : 'page'}
+        data-section-row="all"
+      >
+        <span class="section-picker-row-label">{allLabel}</span>
+        <span class="section-picker-row-count">{total}</span>
+      </a>
+    </li>
+    {
+      sections.map((section) => {
+        const rowLabel = pick(lang, section.label);
+        const description = pick(lang, section.description);
+        const isCurrent = section.id === current;
+        return (
+          <li>
+            <a
+              class:list={['section-picker-row', { 'is-current': isCurrent }]}
+              href={articleSectionHref(lang, section.id)}
+              aria-current={isCurrent ? 'page' : undefined}
+              data-section-row={section.id}
+              title={`${description} ${countLabel}: ${section.count}.`}
+            >
+              <Icon name={section.icon} size={14} />
+              <span class="section-picker-row-body">
+                <span class="section-picker-row-head">
+                  <span class="section-picker-row-label">{rowLabel}</span>
+                  <span class="section-picker-row-count">{section.count}</span>
+                </span>
+                <span class="section-picker-row-desc">{description}</span>
+              </span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</details>
+
+<style>
+  .section-picker {
+    position: relative;
+    max-inline-size: 100%;
+    /* On a section page the picker is the first thing under the standfirst and
+       the grid follows it directly — the gap is the picker's own. Inside the
+       toolbar the row already carries its own margin, so it is zeroed there. */
+    margin-block-end: var(--space-5);
+  }
+
+  :global(.filter-row .section-picker) {
+    margin-block-end: 0;
+  }
+
+  /* The trigger borrows `.tag-select`'s pill (border, ground, caret) from
+     `filter-bar.css` so the toolbar keeps one control shape; it only adds the
+     bits a `<summary>` needs — no list marker, a pointer, and the count. */
+  .section-picker-trigger {
+    list-style: none;
+    padding-inline-end: var(--space-6);
+    cursor: pointer;
+  }
+
+  .section-picker-trigger::-webkit-details-marker {
+    display: none;
+  }
+
+  .section-picker[open] > .section-picker-trigger {
+    border-color: var(--text-accent);
+  }
+
+  .section-picker-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-normal);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .section-picker-count {
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+  }
+
+  .section-picker-menu {
+    position: absolute;
+    z-index: 30;
+    inset-inline-start: 0;
+    inset-block-start: calc(100% + var(--space-2));
+    inline-size: max(18rem, min(26rem, calc(100vw - 2 * var(--space-4))));
+    max-block-size: min(70vh, 32rem);
+    overflow-y: auto;
+    margin: 0;
+    padding: var(--space-2);
+    list-style: none;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--background-secondary);
+    box-shadow: 0 16px 40px var(--shadow-color);
+  }
+
+  .section-picker-row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    color: var(--text-normal);
+    text-decoration: none;
+  }
+
+  .section-picker-row > :global(svg) {
+    flex: 0 0 auto;
+    margin-block-start: 0.15rem;
+    color: var(--text-muted);
+  }
+
+  .section-picker-row:hover,
+  .section-picker-row:focus-visible {
+    background: color-mix(in srgb, var(--text-accent) 10%, transparent);
+  }
+
+  .section-picker-row:focus-visible {
+    outline: 2px solid var(--text-accent);
+    outline-offset: -2px;
+  }
+
+  /* The current section: accent ink and a marker, so the menu says where the
+     reader already is without hiding the row. */
+  .section-picker-row.is-current,
+  .section-picker-row[aria-current='page'] {
+    color: var(--text-accent);
+  }
+
+  .section-picker-row.is-current > :global(svg),
+  .section-picker-row[aria-current='page'] > :global(svg) {
+    color: var(--text-accent);
+  }
+
+  .section-picker-row-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-inline-size: 0;
+  }
+
+  .section-picker-row-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .section-picker-row-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .section-picker-row-count {
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+  }
+
+  .section-picker-row-desc {
+    font-size: 0.78rem;
+    line-height: 1.35;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 599px) {
+    .section-picker-label {
+      font-size: 1rem;
+    }
+
+    .section-picker-trigger {
+      min-block-size: 44px;
+    }
+  }
+</style>

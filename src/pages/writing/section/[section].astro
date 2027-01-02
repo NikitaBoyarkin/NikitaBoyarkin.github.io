@@ -1,0 +1,86 @@
+---
+// One subsection of «Статьи» — `/writing/section/<section>/`.
+//
+// The hub on `/writing/` is a set of buttons; this is where each of them lands,
+// so a section has a real URL a reader can link to (the same shape the trainer
+// uses for `/articles/s/<source>/`). The route exists for every post-backed
+// section in the registry, not only the ones that happen to have records today:
+// a section that empties out loses its hub button but keeps its address, and
+// nothing 404s when the first post of a category is written.
+//
+// Posts render as the index's own pills (`PostButton`, `.post-buttons`) — the
+// subsection is still a catalogue, and the 44px pill rule is what a catalogue
+// here looks like. No pagination: the largest section is under PER_PAGE.
+import Base from '../../../layouts/Base.astro';
+import PostButton from '../../../components/PostButton.astro';
+import ArticleSectionPicker from '../../../components/ArticleSectionPicker.astro';
+import NextStep from '../../../components/NextStep.astro';
+import {
+  articleSectionById,
+  articleSectionEntries,
+  sectionRouteParams,
+  type PostCategory,
+} from '../../../lib/article-sections';
+import { loadPosts } from '../../../lib/posts';
+import { loadAllBooks } from '../../../lib/library';
+import { categoryLabel } from '../../../lib/categories';
+import { estimateReadTime, formatDate } from '../../../lib/date';
+import { withBase } from '../../../lib/path';
+
+export async function getStaticPaths() {
+  return sectionRouteParams().map(({ section }) => ({ params: { section } }));
+}
+
+const section = Astro.params.section as PostCategory;
+const entry = articleSectionById(section);
+if (!entry) throw new Error(`раздел «${section}» отсутствует в реестре статей`);
+
+const allPosts = await loadPosts('posts');
+const posts = allPosts.filter((post) => post.data.category === section);
+const sections = articleSectionEntries('ru', allPosts, (await loadAllBooks('ru')).length);
+
+const title = `${entry.label.ru} — статьи | Nikita Boyarkin`;
+const description = entry.description.ru;
+---
+
+<Base
+  title={title}
+  description={description}
+  canonical={withBase(`writing/section/${entry.id}/`)}
+  activeNav="writing"
+  lang="ru"
+  alternates={{
+    ru: withBase(`writing/section/${entry.id}/`),
+    en: withBase(`en/writing/section/${entry.id}/`),
+    fr: withBase(`fr/writing/section/${entry.id}/`),
+  }}
+>
+  <h1 class="page-title">{entry.label.ru}</h1>
+
+  <p class="reveal" style="color: var(--text-muted); margin-bottom: var(--space-4); max-width: 60ch;">
+    {description} Записей: {posts.length}.
+  </p>
+
+  <ArticleSectionPicker sections={sections} total={allPosts.length} current={entry.id} lang="ru" />
+
+  <div class="post-buttons reveal reveal-delay-2">
+    {
+      posts.map((post) => {
+        const slug = post.id.replace(/\.md$/, '');
+        const readTime = estimateReadTime(post.body ?? '');
+        return (
+          <PostButton
+            href={withBase(`posts/${slug}/`)}
+            title={post.data.title}
+            categoryLabel={categoryLabel(post.data.category, 'ru')}
+            dateLabel={formatDate(post.data.date)}
+            readTimeLabel={readTime ? ` · ${readTime} мин` : ''}
+            excerpt={post.data.excerpt}
+          />
+        );
+      })
+    }
+  </div>
+
+  <NextStep lang="ru" surface="writing_index" variant="writing" />
+</Base>

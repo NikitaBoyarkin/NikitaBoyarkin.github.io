@@ -311,7 +311,8 @@ do the work.
 | Home (new-tab) | `/`, `/en/`, `/fr/` | Sticky bar with portrait/clock/search, WebGPU aurora ground, AJTBD bento |
 | Project catalogue | `/projects/`, `/en/projects/`, `/fr/projects/` | Four lenses: grouped pill board (default), real-data cards, freshest rows, table |
 | Case study | `/projects/<slug>/` | 66ch prose, article meta strip, fitted dashboard frame |
-| Writing archive | `/writing/`, `/en/writing/` | Wrapping row of compact pill buttons, excerpt as tooltip |
+| Writing archive | `/writing/`, `/en/writing/` | Grid of tiles with category · date · reading time on the face, one section picker above it |
+| Article section | `/writing/section/<id>/` | One subsection: the same picker with the current section marked, then its tiles |
 | Demos hub | `/demos/` | Pill list of boards + standalone boards |
 | Glossary | `/glossary/` | Term pills grouped by level, definition pages at 66ch |
 | Library | `/library/` | One button catalogue of sources |
@@ -348,6 +349,8 @@ sequence that produced it.
 | 2026-12-25 | Site, demos and preview switched to Menlo system monospace (commit `051309c`) | Self-hosted Rubik/Cormorant and their LCP preloads removed, one Menlo stack for display, body and code; exceptions remain: KaTeX, frame-embedded diagrams/demos, `/repo-audit/` |
 | 2026-12-25/26 | RPG map and the «Найм» pill left `/`; `/hire/`, `/navigation/`, `/notes/`, `/guides/` retired; `/whois/`, `/value/`, `/work-with-me/` folded into `/about/` | The homepage is the bento alone; every section stays reachable from the drawer registry (`src/lib/sections.ts`) |
 | 2026-12-27 | Index catalogues unified into the 44px pill recipe (projects board, writing, glossary, library, demos, networking, explorer), explorer facets became a horizontal top bar of Base UI selects, about AskMe removed | The index reads faster as buttons; cover and description belong to the record page |
+| 2027-01 | The top bar left the sticky layer and `ScrollJump` (top / end of page) took the bottom-end corner | A translucent bar over long prose was the site's most-read surface losing to its own chrome; the reader still needs both edges |
+| 2027-01 | «Статьи» gained one section control — a disclosure in the toolbar listing every section with its count and one-line description, each row a real link to `/writing/section/<id>/` — replacing both the category `<select>` and the tag `<select>`; the post list became a card grid with category, date and reading time on the face, and the post eyebrow links to its section («2 из 13») | Two dropdowns asked the reader to learn a taxonomy before narrowing anything, and the title-only pill hid the three facts a post is chosen by |
 
 **Open debt, named rather than hidden:** the palette classifier is not normalised, so the
 55–65% dominant row is not meaningful on the saturated theme (see §Measured area audit);
@@ -856,7 +859,7 @@ this site's tokens — the port is layout and rhythm only.
 - The left TOC rail starts collapsed on a post by design: the section tabs already index the
   page, and two indexes of one article is a choice the reader should not have to make.
 - **The section rail is the page's own navigation.** On a project and on a post the tabs are
-  a vertical column at the reading column's start edge at ≥1100px, sticky under the top bar,
+  a vertical column at the reading column's start edge at ≥1100px, sticky at `--pinned-top`,
   a hairline to their right and a 2px accent segment on the current section — the index rail
   the vacancy map uses. The panel keeps `1fr`: the rail is the 200px the layout gives up, not
   a new measure. Below 1100px the same tablist is a chip strip that pins under the top bar for
@@ -1147,15 +1150,25 @@ excerpt is the button's `title` tooltip; category, date and metadata ride in a
   accent fill — and its relation block takes a full row (`flex: 1 0 100%`) directly below.
 - **Specific components:** `ProjectBoard` with `buttons` (`.project.project-button`),
   `DemoButton` (`.demo-button`), `GlossaryIndexPage`/`GlossaryFilter` (`.term-button`),
-  `PostButton` (`.post-button`, `blog.css`), `ExplorerApp` (`.xp-button`), library and
-  meetup buttons, plus the writing/glossary filter rows.
+  `ExplorerApp` (`.xp-button`), library and meetup buttons, plus the glossary filter row.
+  `PostButton` left this list in 2027-01: the writing archive is a card grid (see below).
 - **Tests:** `tests/lib/demos-hub-buttons.test.ts`, `tests/lib/explorer-buttons.test.ts`,
-  `tests/lib/writing-buttons.test.ts`, `tests/lib/glossary-buttons.test.ts` each pin the
-  44px height, the full radius, the ellipsis and the wrapping row.
+  `tests/lib/glossary-buttons.test.ts` each pin the 44px height, the full radius, the
+  ellipsis and the wrapping row; `tests/lib/writing-buttons.test.ts` pins the writing
+  archive's grid and its visible meta instead.
 
 **Named rule — The 44px Pill Rule.** Any index of records renders as a wrapping row of
 content-sized 44px full-radius pills: title on the face, description as tooltip, metadata
 in the visually-hidden label. A bento grid of preview cards is retired for index catalogues.
+
+**The one exception — the writing archive.** `/writing/` renders a card grid, not pills
+(owner's call, 2027-01). A pill shows one fact; a post is chosen by four — what kind of
+piece it is, its title, when it was written, how long it takes — and hiding three of them
+behind a tooltip made every click a guess. The tiles are the card recipe below
+(`--card-padding`, `--card-radius`) at one column of text: title on top, then the category
+in accent ink and the date · reading time in muted ink, pinned to the bottom edge so a row
+of tiles aligns. The exception is scoped to this surface: every other index still uses the
+pill, and a second surface wanting tiles has to say why here first.
 
 ### Cards
 
@@ -1210,12 +1223,20 @@ hydration never leaves the panel empty.
 
 ### Navigation
 
-- **Top bar** (`.nav-mobile`, sticky `top: 8px`, `z-index: --z-dialog`) — a floating pill:
-  inset from the viewport, rounded `--radius-xl`, 1px border, `--shadow-popup`,
+- **Top bar** (`.nav-mobile`, in flow, `z-index: --z-dialog`) — a floating pill:
+  inset from the page edge, rounded `--radius-xl`, 1px border, `--shadow-popup`,
   `background-primary` at 88% with `backdrop-filter: blur(14px) saturate(1.1)`. It carries
   the rail toggle, brand pill, clock/search (home), inline home link (≥1200px), language
-  switch, Telegram CTA, theme picker and the opened-pages toggle. `--nav-mobile-h` is
-  measured as the pill's height + 24px breathing room.
+  switch, Telegram CTA, theme picker and the opened-pages toggle. It is **not pinned**
+  (2027-01): a translucent band over a 6 000-word case costs the reading surface, and the
+  way back up is `ScrollJump`. `--nav-mobile-h` still measures the pill's height + 24px
+  breathing room for the homepage hero; chrome that pins to the viewport reads
+  `--pinned-top` (0) instead.
+- **Scroll jump** (`.scroll-jump`, fixed bottom-end, `z-index: --z-float`) — two 44px round
+  buttons, up and to the end of the page, on every route. Real anchors (`#`, `#page-bottom`)
+  so they work without JavaScript; the script adds smooth scrolling that respects
+  `prefers-reduced-motion` and hides the button that would do nothing at each end. Never
+  printed.
 - **Side rail** (`#site-nav`) — at ≥1100px a fixed 248px floating column inset 8px from the
   viewport, translucent and rounded like the bar; collapsed by `#nav-toggle` (persisted in
   `side`). Below 1100px the same panel is an off-canvas drawer below the pill bar with a

@@ -11,7 +11,10 @@
 import Base from '../../layouts/Base.astro';
 import PostButton from '../../components/PostButton.astro';
 import BlogFilter from '../../components/BlogFilter.astro';
+import ArticleSectionPicker from '../../components/ArticleSectionPicker.astro';
 import NextStep from '../../components/NextStep.astro';
+import { articleSectionEntries } from '../../lib/article-sections';
+import { loadAllBooks } from '../../lib/library';
 import { estimateReadTime, formatDate } from '../../lib/date';
 import { categoryLabel } from '../../lib/categories';
 import { withBase } from '../../lib/path';
@@ -30,17 +33,10 @@ const { page, totalPages } = Astro.props;
 const allPosts = await loadPosts('posts');
 const pagePosts = allPosts.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
-// Tag counts across ALL posts — the filter chips must show totals, not the
-// current page's slice.
-const tagCounts = new Map<string, number>();
-for (const post of allPosts) {
-  for (const tag of post.data.tags ?? []) {
-    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
-  }
-}
-const tags = [...tagCounts.entries()]
-  .map(([tag, count]) => ({ tag, count }))
-  .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+// The section picker's rows: one per section that actually has records, with
+// the counts read off the collections (the library figure comes from the same
+// loader `/library/` prints, so the two numbers cannot disagree).
+const sections = articleSectionEntries('ru', allPosts, (await loadAllBooks('ru')).length);
 
 // Client-side filter data: pre-formatted labels so the bundled script stays
 // dumb (no date/locale logic in JS). `<` is escaped so a stray `<` in an
@@ -95,7 +91,9 @@ const alternates = {
 >
   <h1 class="page-title">Статьи</h1>
 
-  <BlogFilter lang="ru" tags={tags} />
+  <BlogFilter lang="ru">
+    <ArticleSectionPicker sections={sections} total={allPosts.length} lang="ru" />
+  </BlogFilter>
 
   <div class="post-buttons reveal reveal-delay-2" id="blog-list">
     {

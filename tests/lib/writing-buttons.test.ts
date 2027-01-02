@@ -3,21 +3,27 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Writing index («Статьи») — posts render as compact pill buttons, not cards.
+// Writing index («Статьи») — posts render as grid tiles with their facts on the
+// face, not as title-only pills.
 //
-// The defect this binds: `/writing/` used to render each post as a BlogCard in
-// a vertical archive list (`blog-list--rows`): category badge, title, date,
-// excerpt per row. The index reads faster as a row of buttons — title only,
-// excerpt as the tooltip, category / date / read time in the visually-hidden
-// label. The same 44px pill recipe as the glossary, demos and library indexes.
-// `/topics/` and the post page keep `.blog-card` unchanged.
+// The defect this binds, in its second edition. First: `/writing/` was a
+// vertical archive of BlogCards (badge, title, date, excerpt per row) and the
+// index read faster as a row of 44px pills. Then the pill hid the three things
+// a reader chooses a piece by — what kind it is, when it was written, how long
+// it takes — so every click was a guess (owner's call, 2027-01). A pill cannot
+// hold four facts; a grid tile can. What must stay true either way is that the
+// static list and the client-filtered list are the same object, and that the
+// author `display` never beats the `[hidden]` the filter toggles.
 //
 // What fails when the claim stops being true:
-//   - a writing page imports BlogCard again or brings `blog-list--rows` back;
-//   - BlogFilter's client markup drifts back to card shape, so the filtered
-//     row stops matching the static one;
-//   - the CSS leaves blog.css or drops the shared 44px pill recipe;
-//   - the `[hidden]` guard disappears (author `display: flex` beats UA hidden).
+//   - a writing page imports BlogCard again;
+//   - the tile loses its meta row, or the meta goes back into a
+//     `visually-hidden` label;
+//   - BlogFilter's client markup drifts to another shape, so a filtered list
+//     stops looking like the static one;
+//   - the CSS leaves blog.css, stops being a grid, or invents its own padding
+//     and radius instead of the card recipe;
+//   - the `[hidden]` guard disappears (author `display` beats UA hidden).
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf8');
@@ -31,7 +37,7 @@ const BUTTON = read('src/components/PostButton.astro');
 const FILTER = read('src/components/BlogFilter.astro');
 const CSS = read('src/styles/blog.css');
 
-describe('writing index — posts as pill buttons', () => {
+describe('writing index — posts as grid tiles with meta', () => {
   it('renders the three locale pages through PostButton, not the old card list', () => {
     for (const page of PAGES) {
       expect(page).toContain("import PostButton from");
@@ -43,26 +49,39 @@ describe('writing index — posts as pill buttons', () => {
     expect(BUTTON).toContain('class="post-button"');
     expect(BUTTON).toContain('title={excerpt || undefined}');
     expect(BUTTON).toContain('class="post-button-title"');
-    expect(BUTTON).toContain('visually-hidden');
     expect(BUTTON).not.toContain('<article');
   });
 
-  it('mirrors the same button markup in the client filter', () => {
+  it('prints category, date and reading time on the tile, not in a hidden label', () => {
+    expect(BUTTON).toContain('class="post-button-meta"');
+    expect(BUTTON).toContain('class="post-button-category"');
+    expect(BUTTON).toContain('class="post-button-date"');
+    expect(BUTTON).toContain('class="post-button-readtime"');
+    expect(BUTTON).not.toContain('visually-hidden');
+  });
+
+  it('mirrors the same tile markup in the client filter', () => {
     expect(FILTER).toContain('function postButtonHtml(p: Post): string');
     expect(FILTER).toContain('class="post-button"');
     expect(FILTER).toContain('title="${escapeHtml(p.excerpt)}"');
     expect(FILTER).toContain('class="post-button-title"');
+    expect(FILTER).toContain('class="post-button-meta"');
+    expect(FILTER).toContain('class="post-button-category"');
     expect(FILTER).toContain("results.className = 'post-buttons'");
     expect(FILTER).not.toContain('cardHtml');
     expect(FILTER).not.toContain('blog-card');
     expect(FILTER).toContain("querySelectorAll<HTMLElement>('.post-button')");
   });
 
-  it('styles the buttons globally with the 44px pill recipe and a wrapping row', () => {
-    expect(CSS).toMatch(/\.post-buttons \{[\s\S]*?display: flex;[\s\S]*?flex-wrap: wrap;/);
-    expect(CSS).toMatch(/\.post-button \{[\s\S]*?block-size: 2\.75rem;/);
-    expect(CSS).toMatch(/\.post-button \{[\s\S]*?border-radius: var\(--radius-full\);/);
-    expect(CSS).toMatch(/\.post-button-title \{[\s\S]*?text-overflow: ellipsis;/);
+  it('lays the tiles out as a grid on the card recipe', () => {
+    expect(CSS).toMatch(/\.post-buttons \{[\s\S]*?display: grid;/);
+    expect(CSS).toMatch(/\.post-buttons \{[\s\S]*?repeat\(auto-fill, minmax\(/);
+    expect(CSS).toMatch(/\.post-button \{[\s\S]*?padding: var\(--card-padding\);/);
+    expect(CSS).toMatch(/\.post-button \{[\s\S]*?border-radius: var\(--card-radius\);/);
+    expect(CSS).toMatch(/\.post-button-meta \{[\s\S]*?font-size:/);
+    // The 44px pill is retired on this surface: a height that cannot hold a
+    // title plus two facts is the regression, not the recipe.
+    expect(CSS).not.toMatch(/\.post-button \{[\s\S]*?block-size: 2\.75rem;/);
     // Author display beats the UA hidden rule — the old cascade bug.
     expect(CSS).toMatch(/\.post-buttons\[hidden\][\s\S]*?display: none;/);
     expect(CSS).not.toContain('.blog-list--rows');

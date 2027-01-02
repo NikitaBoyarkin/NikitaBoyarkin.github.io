@@ -264,7 +264,7 @@ const total = dayGroups.reduce((n, d) => n + d.talks.length, 0) + unassigned.len
     min-height: 56px;
     padding: var(--space-1) 0;
     border-top: 1px solid color-mix(in srgb, var(--border-color) 45%, transparent);
-    scroll-margin-top: calc(var(--nav-mobile-h) + var(--space-2));
+    scroll-margin-top: calc(var(--pinned-top) + var(--space-2));
     -webkit-tap-highlight-color: transparent;
   }
   .talks-row:active { background: color-mix(in srgb, var(--text-accent) 8%, transparent); }
@@ -303,6 +303,6 @@ const total = dayGroups.reduce((n, d) => n + d.talks.length, 0) + unassigned.len
      at 320px that strip wraps to two rows (~76px), so the offset is the wider
      of the two cases rather than the 390px budget. */
   @media (max-width: 767px) {
-    .talks-row { scroll-margin-top: calc(var(--nav-mobile-h) + 84px); }
+    .talks-row { scroll-margin-top: calc(var(--pinned-top) + 84px); }
   }
 </style>

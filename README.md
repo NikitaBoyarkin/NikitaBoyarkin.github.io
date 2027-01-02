@@ -109,7 +109,8 @@
 | `/projects/<slug>/` | Страница кейса (RU / EN / FR) |
 | `/projects/volta/<part>/` | 23 связанные части кейса Volta |
 | `/about/` | О себе и переходы к якорям `#who`, `#work`, `#now`, `#start`, `#value` |
-| `/writing/` | Архив статей с пагинацией |
+| `/writing/` | Архив статей: хаб разделов и пагинированный список |
+| `/writing/section/<id>/` | Подраздел статей (`guide`, `decision-log`, `framework`, `note`) |
 | `/topics/`, `/topics/<tag>/` | Таксономия тем и группировка по уровню |
 | `/graph/` | Граф знаний по заметкам: сообщества, force-раскладка, зум |
 | `/404` | Есть во всех трёх локалях (`/en/404/`, `/fr/404/`) |
@@ -255,13 +256,13 @@ Lighthouse CI работает отдельно — см. [CI/CD](#cicd).
 │   ├── content.config.ts   # схемы Zod, 22 коллекции
 │   ├── content/            # Markdown и MDX всех коллекций
 │   ├── layouts/            # Base.astro, Post.astro, Term.astro
-│   ├── components/         # 93 компонентов
+│   ├── components/         # 95 компонентов
 │   ├── lib/                # чистая логика: metrics, graph…
-│   ├── pages/              # 100 модулей маршрутов
+│   ├── pages/              # 103 модулей маршрутов
 │   ├── data/               # данные графиков, github-activity
 │   └── styles/             # global.css, blog.css
 ├── scripts/                # OG, синхронизация, check_site
-├── tests/lib/              # 112 файлов bun:test
+├── tests/lib/              # 114 файлов bun:test
 ├── docs/                   # PRD, ADR, SPEC
 ├── monitoring/             # RED-стек: Prometheus, Grafana
 └── public/                 # картинки, шрифты, демо

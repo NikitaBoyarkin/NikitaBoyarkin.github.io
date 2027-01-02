@@ -15,6 +15,7 @@
 import { pick, type Locale } from '../lib/i18n';
 import { withBase } from '../lib/path';
 import { TOPICS, topicLabel } from '../lib/topics';
+import { articleSectionById } from '../lib/article-sections';
 
 interface Props {
   lang?: Locale;
@@ -118,9 +119,17 @@ switch (section) {
     break;
   }
   case 'writing': {
+    const hub: Crumb = { label: t.writing, href: href('writing/') };
     if (!second) crumbs = [home, { label: t.writing }];
-    else if (/^\d+$/.test(second)) {
-      crumbs = [home, { label: t.writing, href: href('writing/') }, { label: `${t.page} ${second}` }];
+    // `/writing/section/<id>/` — a subsection of «Статьи» named by the same
+    // registry the hub buttons read, so the trail cannot disagree with the
+    // button the reader clicked. `library` is not a route in this tree: it is
+    // its own catalogue and keeps its own `case` below.
+    else if (second === 'section' && third) {
+      const entry = articleSectionById(third);
+      crumbs = [home, hub, { label: entry ? pick(uiLang, entry.label) : humanize(third) }];
+    } else if (/^\d+$/.test(second)) {
+      crumbs = [home, hub, { label: `${t.page} ${second}` }];
     }
     break;
   }

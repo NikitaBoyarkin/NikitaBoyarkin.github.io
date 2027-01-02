@@ -1,11 +1,16 @@
 ---
-// One article on the writing index, rendered as a compact pill button.
+// One article on the writing index, rendered as a card tile in the grid.
 //
-// The index is a catalogue, not a preview: the archive used to be a list of
-// cards carrying the excerpt, and forty posts meant scanning forty paragraphs
-// before opening one. The pill carries the title and opens the post; the
-// excerpt stays available as its tooltip, and the category / date / read time
-// stay in the visually-hidden label for screen readers.
+// The index was a row of 44px pills (title only, every other fact pushed into
+// a screen-reader-only label). The owner retired that for this surface in
+// 2027-01: a pill hides the three facts a reader chooses with — what kind of
+// piece it is, when it was written, how long it takes — so every click was a
+// guess. The tile prints them. The excerpt stays the tooltip: it belongs to the
+// article, not to the list.
+//
+// Markup is mirrored by `BlogFilter`'s client render (`postButtonHtml`), because
+// a filtered list must look exactly like the static one. `writing-buttons.test`
+// binds the two together.
 import '../styles/blog.css';
 
 interface Props {
@@ -22,5 +27,11 @@ const { href, title, categoryLabel, dateLabel, readTimeLabel = '', excerpt } = A
 
 <a class="post-button" href={href} title={excerpt || undefined}>
   <span class="post-button-title">{title}</span>
-  <span class="visually-hidden"> — {categoryLabel} · {dateLabel}{readTimeLabel}</span>
+  <span class="post-button-meta">
+    <span class="post-button-category">{categoryLabel}</span>
+    <span class="post-button-facts">
+      <span class="post-button-date">{dateLabel}</span>
+      {readTimeLabel && <span class="post-button-readtime">{readTimeLabel}</span>}
+    </span>
+  </span>
 </a>

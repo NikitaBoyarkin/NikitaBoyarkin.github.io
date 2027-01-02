@@ -254,24 +254,31 @@ button.blog-card-tag:hover {
    unstyled. The `[hidden]` guard lives beside `.blog-list[hidden]` above, for
    the same cascade reason. */
 .post-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+  gap: var(--space-3);
 }
 
+/* The writing index's tile (2027-01). It was a 44px pill until the owner asked
+   for the meta on the face; a pill cannot hold four facts. The card recipe is
+   the site's (`--card-padding` / `--card-radius`), so the tile is the same
+   object as `.blog-card` and `.project`, only denser: title on top, meta
+   pinned to the bottom edge so a row of tiles reads as one grid, not a
+   ragged stack. */
 .post-button {
-  display: inline-flex;
-  align-items: center;
-  block-size: 2.75rem;
-  max-inline-size: 100%;
-  padding: 0 var(--space-4);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-block-size: 8.5rem;
+  padding: var(--card-padding);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-full);
+  border-radius: var(--card-radius);
   background: var(--gradient-surface);
   color: var(--text-normal);
-  font-size: 0.875rem;
+  font-size: 0.9rem;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.35;
   text-decoration: none;
   transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
@@ -290,33 +297,56 @@ button.blog-card-tag:hover {
 
 .post-button-title {
   min-inline-size: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
-/* Phones: a pill truncated mid-word carries no information. Keep the 44px pill
-   on desktop; below 640px turn the same buttons into full-width wrapping rows. */
+/* Category ink is the accent — it names the section the tile belongs to, which
+   is the same accent the section picker and the post eyebrow use. Date and
+   reading time are facts, so they stay muted; `tabular-nums` keeps a column of
+   dates aligned. Two stacked lines, not one wrapping line: with `space-between`
+   a long category («Журнал решений») pushed the facts onto a second row on some
+   tiles and not others, which made a grid of equal cards look ragged. */
+.post-button-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.post-button-category {
+  color: var(--text-accent);
+}
+
+.post-button-facts {
+  display: inline-flex;
+  gap: var(--space-2);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-button {
+    transition: none;
+  }
+
+  .post-button:hover,
+  .post-button:focus-visible {
+    transform: none;
+  }
+}
+
+/* Phones: one column, and the tile keeps its padding — a 44px strip is not a
+   tile. Nothing else changes: the grid already collapses at 19rem. */
 @media (max-width: 640px) {
   .post-buttons {
-    display: grid;
     grid-template-columns: minmax(0, 1fr);
   }
 
   .post-button {
-    display: flex;
-    inline-size: 100%;
-    block-size: auto;
-    min-block-size: 2.75rem;
-    padding: 0.65rem 1rem;
-    border-radius: var(--radius-lg);
-  }
-
-  .post-button-title {
-    white-space: normal;
-    overflow: visible;
-    text-overflow: clip;
-    line-height: 1.35;
+    min-block-size: 0;
   }
 }
 

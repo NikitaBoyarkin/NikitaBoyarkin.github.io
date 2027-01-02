@@ -15,16 +15,47 @@
 interface Props {
   /** Category label, printed as the eyebrow. */
   eyebrow?: string;
+  /** Where the eyebrow points. Absent → the eyebrow stays plain text, which is
+   *  what a post page outside the article registry does. */
+  eyebrowHref?: string;
   title: string;
   /** Standfirst — the post's `excerpt`. */
   dek?: string;
 }
 
-const { eyebrow, title, dek } = Astro.props;
+const { eyebrow, eyebrowHref, title, dek } = Astro.props;
 ---
 
 <header class="post-hero reveal">
-  {eyebrow && <p class="post-eyebrow">{eyebrow}</p>}
+  {
+    eyebrow &&
+      (eyebrowHref ? (
+        <p class="post-eyebrow">
+          <a class="post-eyebrow-link" href={eyebrowHref}>
+            {eyebrow}
+          </a>
+        </p>
+      ) : (
+        <p class="post-eyebrow">{eyebrow}</p>
+      ))
+  }
   <h1 class="post-title">{title}</h1>
   {dek && <p class="post-dek">{dek}</p>}
 </header>
+
+<style>
+  /* The eyebrow keeps its typography from `.post-eyebrow` (`blog.css`); the
+     anchor only removes the default underline and picks up the accent on
+     hover — a link whose whole job is “this post belongs to this section”. */
+  .post-eyebrow-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .post-eyebrow-link:hover,
+  .post-eyebrow-link:focus-visible {
+    color: var(--text-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+</style>
