@@ -49,6 +49,12 @@
   /* Every matrix cell is a tab stop; the ring is the only thing this adds. */
   .cell:focus-visible{outline:2px solid var(--text-accent); outline-offset:2px}
   .demo-kpi-value{font-size:1.05rem; display:block}
+  .demo-lab-link{display:inline-flex; align-items:center; gap:6px; margin-top:var(--space-3);
+    font-weight:600; color:var(--text-accent); text-decoration:none;
+    border:1px solid var(--border-color); border-radius:var(--radius-full);
+    padding:4px var(--space-3)}
+  .demo-lab-link:hover{border-color:var(--text-accent)}
+  .demo-lab-link:focus-visible{outline:2px solid var(--text-accent); outline-offset:2px}
   .caps{font-size:11px; color:var(--dv-label); font-weight:600; margin-bottom:var(--space-2)}
   .note{margin:var(--space-3) 0 0; font-size:12px; color:var(--text-muted)}
   /* Ramp step per cell, applied by class so a theme change re-resolves with no
@@ -76,7 +82,7 @@
 </head>
 <body>
   <h1 class="demo-title">Сравнение моделей оттока и кластеры клиентов</h1>
-  <p class="demo-lede">800 синтетических клиентов, стратифицированный сплит 80/20, <b>random_state=42</b>. Признаки: Age, TenureMonths, MonthlyCharges и три категориальных; TotalCharges исключён — в EDA он оказался точной производной MonthlyCharges × (TenureMonths+1) по всем 800 строкам. Выберите модель: матрица ошибок и метрики ниже пересчитаются.</p>
+  <p class="demo-lede">800 синтетических клиентов, стратифицированный сплит 80/20, <b>random_state=42</b>. Признаки: Age, TenureMonths, MonthlyCharges и три категориальных; TotalCharges исключён — в EDA он оказался точной производной MonthlyCharges × (TenureMonths+1) по всем 800 строкам. Числа этой таблицы — те же, что в закоммиченном <code>reports/models/metrics.json</code> (<code>python/model_bakeoff.py</code>), порог 0,5 на отложенных 160 строках. Выберите модель: матрица ошибок пересчитается.<br><a class="demo-lab-link" href="/demos/ml/lab/">Лаба: девять моделей на одних и тех же точках →</a></p>
 
   <div class="grid">
     <div class="stack">
@@ -92,11 +98,11 @@
             <tr><td>Случайный лес</td><td>0,869</td><td>0,462</td><td>0,300</td><td>0,3636</td><td>0,765</td></tr>
             <tr><td>Градиентный бустинг</td><td>0,875</td><td>0,500</td><td>0,250</td><td>0,3333</td><td>0,793</td></tr>
             <tr><td>k-NN (k = 5)</td><td>0,869</td><td>0,462</td><td>0,300</td><td>0,3636</td><td>0,744</td></tr>
-            <tr><td>Дерево решений</td><td>0,844</td><td>0,273</td><td>0,150</td><td>0,1935</td><td>0,680</td></tr>
+            <tr><td>Дерево решений</td><td>0,812</td><td>0,292</td><td>0,350</td><td>0,3182</td><td>0,614</td></tr>
             <tr><td>SVM (RBF)</td><td>0,875</td><td>0,000</td><td>0,000</td><td>0,0000</td><td>0,738</td></tr>
           </tbody>
         </table>
-        <p class="note">Победитель помечен по ROC-AUC: на 5-фолдовом CV логистическая регрессия тоже первая — 0,862 ± 0,039. Метрики проекта не были закоммичены, поэтому пересчитаны здесь scikit-learn на фиксированном сиде; это не опубликованные числа.</p>
+        <p class="note">Победитель помечен по ROC-AUC. Метрики теперь закоммичены: <code>reports/models/metrics.json</code> в репозитории проекта, генератор — <code>python/model_bakeoff.py</code>, сид 42; тест сверяет артефакт с пересчётом. На 5-фолдовом CV логистическая регрессия тоже первая — 0,862 ± 0,039. Baseline «всегда не уйдёт» даёт те же 0,875 accuracy при AUC 0,500: accuracy здесь не различает модели.</p>
       </section>
 
       <section class="demo-card">
@@ -144,17 +150,17 @@
 <div class="demo-tooltip" id="tip"></div>
 
 <script>
-// Customer_Churn.csv, 800 строк. Метрик моделей в репозитории нет (README прямо
-// говорит, что проект — про пайплайн, а не про качество модели), поэтому они
-// пересчитаны scikit-learn 1.9 на фиксированном сиде: стратифицированный сплит
-// 80/20 (random_state=42), ColumnTransformer (StandardScaler + OneHotEncoder),
-// TotalCharges выброшен по выводу EDA. CM = [TN, FP, FN, TP] на тесте.
+// Customer_Churn.csv, 800 строк. Числа — из reports/models/metrics.json
+// (python/model_bakeoff.py, scikit-learn 1.9, seed 42): стратифицированный сплит
+// 80/20 (random_state=42), ColumnTransformer (StandardScaler + OneHotEncoder)
+// внутри Pipeline, TotalCharges выброшен по выводу EDA. CM = [TN, FP, FN, TP]
+// на отложенных 160 строках при пороге 0,5.
 const MODELS = [
   {n:"Логистическая", acc:.8750, pr:.5000, re:.2000, f1:.2857, auc:.8046, cm:[136,4,16,4], win:true},
   {n:"Случайный лес", acc:.8688, pr:.4615, re:.3000, f1:.3636, auc:.7650, cm:[133,7,14,6]},
   {n:"Градиентный бустинг", acc:.8750, pr:.5000, re:.2500, f1:.3333, auc:.7927, cm:[135,5,15,5]},
   {n:"k-NN (k = 5)", acc:.8688, pr:.4615, re:.3000, f1:.3636, auc:.7443, cm:[133,7,14,6]},
-  {n:"Дерево решений", acc:.8438, pr:.2727, re:.1500, f1:.1935, auc:.6804, cm:[132,8,17,3]},
+  {n:"Дерево решений", acc:.8125, pr:.2917, re:.3500, f1:.3182, auc:.6143, cm:[123,17,13,7]},
   {n:"SVM (RBF)", acc:.8750, pr:0, re:0, f1:0, auc:.7375, cm:[140,0,20,0]}
 ];
 // Mall_Customers.csv, k-means (random_state=42) по «доход / spending score»,

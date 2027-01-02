@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лаба: девять моделей на одних и тех же точках · ML fundamentals</title>
+<meta name="description" content="400 строк Social_Network_Ads, два признака, девять классификаторов: своя граница решений у каждого, одна и та же отложенная выборка. Границы посчитаны scikit-learn, seed 42.">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --paper:#0f2a2b; --card:#16302f; --card-2:#1b3a38;
+  --ink:#e6e8e9; --muted:#9db3b4; --soft:#7d9495;
+  --rule:rgba(230,232,233,.14);
+  --accent:#ff8569; --teal:#4ecdc4; --violet:#a78bfa;
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--font);line-height:1.5;
+  padding:clamp(16px,4vw,48px);-webkit-font-smoothing:antialiased}
+.frame{max-width:1120px;margin:0 auto}
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--soft)}
+h1{font-size:clamp(24px,3.4vw,38px);font-weight:600;letter-spacing:-.02em;line-height:1.12;margin:6px 0 10px;max-width:24ch}
+.lede{max-width:68ch;color:var(--muted);font-size:15px}
+.lede strong{color:var(--ink);font-weight:600}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px}
+h2{font-size:13px;font-weight:600;letter-spacing:.01em;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.chips button{font:inherit;font-size:12px;padding:5px 10px;border-radius:999px;cursor:pointer;
+  color:var(--ink);background:transparent;border:1px solid var(--rule)}
+.chips button:hover{border-color:var(--muted)}
+.chips button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+@media (max-width:820px){.layout{grid-template-columns:1fr}}
+.plot{position:relative;padding:10px 10px 6px}
+canvas{display:block;width:100%;height:auto;border-radius:6px;background:#0b2021;touch-action:none}
+.axes{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--soft);padding:6px 4px 0}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--muted);padding:8px 4px 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.swatch{width:9px;height:9px;border-radius:50%;display:inline-block}
+.hollow{background:var(--paper);border:1.5px solid var(--muted)}
+.toggles{display:grid;gap:6px;font-size:12px;color:var(--muted);margin-top:12px;padding-top:12px;border-top:1px solid var(--rule)}
+.toggles label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.toggles input{accent-color:var(--accent)}
+.tip{position:absolute;pointer-events:none;background:#08191a;border:1px solid var(--rule);
+  border-radius:6px;padding:6px 8px;font-family:var(--mono);font-size:10px;line-height:1.45;
+  color:var(--ink);opacity:0;transition:opacity .12s;max-width:230px;z-index:2}
+.tip b{color:var(--accent);font-weight:600}
+#scores{list-style:none;display:grid;gap:5px}
+#scores button{display:grid;grid-template-columns:1fr auto;width:100%;gap:2px 8px;text-align:left;
+  background:transparent;border:0;border-radius:5px;padding:5px 6px;font:inherit;font-size:12px;
+  color:var(--ink);cursor:pointer}
+#scores button:hover,#scores button[aria-pressed=true]{background:var(--card-2)}
+#scores .name{grid-column:1;color:var(--ink)}
+#scores .val{grid-column:2;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.bar{grid-column:1/-1;position:relative;height:6px;background:rgba(230,232,233,.09);border-radius:3px;margin-top:3px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--teal);border-radius:3px;opacity:.85}
+.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--accent);border-radius:1px}
+.bar b{position:absolute;top:-2px;width:5px;height:10px;margin-left:-2.5px;border-radius:1px;background:var(--muted)}
+.hint{font-size:11px;color:var(--soft);margin-top:8px}
+.note{margin-top:12px;padding-top:12px;border-top:1px solid var(--rule);font-size:12px;color:var(--muted)}
+.note strong{display:block;color:var(--ink);font-size:12px;font-weight:600;margin-bottom:2px}
+.note code{font-family:var(--mono);font-size:10.5px;color:var(--soft);display:block;margin-top:6px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:16px}
+.facts div{font-size:12px;color:var(--muted)}
+.facts b{display:block;font-family:var(--mono);font-size:16px;color:var(--ink);margin-bottom:2px}
+.mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+@media (max-width:560px){.mosaic{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mosaic figure{display:grid;gap:4px;margin:0}
+.mosaic button{all:unset;display:block;cursor:pointer;border-radius:6px}
+.mosaic button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mosaic canvas{display:block;width:100%;height:auto;border-radius:6px;background:#0b2021}
+.mosaic figcaption{display:flex;justify-content:space-between;gap:6px;font-size:10px;color:var(--muted)}
+.mosaic figcaption b{font-family:var(--mono);font-weight:500;color:var(--ink)}
+details{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px;font-size:13px;color:var(--muted)}
+summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:13px}
+details dl{margin-top:10px;display:grid;gap:8px}
+details dt{color:var(--ink);font-weight:600;font-size:12px}
+details dd{font-size:12px;color:var(--muted)}
+footer{margin-top:20px;font-size:11px;color:var(--soft);display:grid;gap:4px}
+footer a{color:var(--teal)}
+</style>
+</head>
+<body>
+<main class="frame">
+  <p class="eyebrow">ML fundamentals · лаба</p>
+  <h1>Одна выборка, девять моделей, девять разных карт</h1>
+  <p class="lede">400 строк <code>Social_Network_Ads</code>: возраст и доход решают, купит ли человек.
+  Каждая модель учится на <strong>одних и тех же 280 точках</strong> и рисует свою границу между
+  «не купит» и «купит». Точки с обводкой — <strong>120 отложенных</strong>: модели их не видели.
+  Ничего не считается в браузере — границы посчитаны scikit-learn, сид 42.</p>
+
+  <div class="chips" id="chips" role="group" aria-label="Метод"></div>
+
+  <div class="layout">
+    <section class="card plot" aria-label="Карта решений">
+      <canvas id="map" width="720" height="720" role="img"
+        aria-label="Карта решений выбранной модели: зоны двух классов, тренировочные и отложенные точки"></canvas>
+      <div class="axes"><span>возраст: 18 → 60</span><span>доход: 15 000 → 150 000 $</span></div>
+      <div class="legend">
+        <span><i class="swatch" style="background:var(--teal)"></i>не купит</span>
+        <span><i class="swatch" style="background:var(--accent)"></i>купит</span>
+        <span><i class="swatch hollow"></i>отложенная точка</span>
+        <span><i class="swatch" style="background:var(--violet)"></i>методы расходятся</span>
+      </div>
+      <div class="toggles">
+        <label><input type="checkbox" id="opt-shading" checked> Тень уверенности (бледнее — модель не уверена)</label>
+        <label><input type="checkbox" id="opt-mistakes"> Кольца на отложенных точках, где модель ошиблась</label>
+        <label><input type="checkbox" id="opt-disagree"> Где девять методов голосуют по-разному</label>
+        <label><input type="checkbox" id="opt-mosaic" checked> Все девять карт рядом</label>
+      </div>
+      <div class="tip" id="tip"></div>
+    </section>
+
+    <div class="grid" style="display:grid;gap:16px">
+      <section class="card">
+        <h2>Точность: отложенные 120 точек</h2>
+        <ol id="scores"></ol>
+        <p class="hint">Полоса — точность на отложенных точках; <b style="color:var(--accent)">оранжевая
+        риска</b> — на обучающих, <b style="color:var(--muted)">серая</b> — тривиальный ответ «всегда
+        не купит» (<span id="baseline-pct">64.3 %</span>). Риска далеко справа от полосы и есть переобучение: модель выучила
+        точки, а не закономерность. Справа — ROC-AUC на отложенных.</p>
+      </section>
+      <section class="card">
+        <h2 id="note-title">Что за метод</h2>
+        <div class="note" id="note"></div>
+        <div class="facts" id="facts"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card" id="mosaic" style="margin-top:16px">
+    <h2>Девять карт рядом: одна выборка, разные допущения о мире</h2>
+    <p class="hint">Каждая миниатюра — та же выборка и тот же сплит, что выше. Нажмите на карту,
+    чтобы открыть её крупно. Цифра под картой — точность на отложенных 120 точках.</p>
+    <div class="mosaic" id="mosaic-grid"></div>
+  </section>
+
+  <details>
+    <summary>Слова, без которых карта не читается</summary>
+    <dl>
+      <dt>Граница решений</dt>
+      <dd>Линия, где модель меняет ответ с «не купит» на «купит». Её форма — не свойство данных,
+      а предположение метода о том, как выглядит мир.</dd>
+      <dt>Переобучение</dt>
+      <dd>Точность на обучающих точках высокая, на отложенных — ниже. Разрыв между ними и есть цена
+      гибкости. Дерево без ограничения всегда доводит тренировочную точность до единицы.</dd>
+      <dt>Индуктивное смещение</dt>
+      <dd>Допущения, с которыми метод приходит: прямая у логистической регрессии, прямоугольники
+      у дерева, острова вокруг соседей у k-NN. Два одинаковых метода с разным гиперпараметром
+      (k = 3 и k = 25) дают разные карты — это видно на переключателе.</dd>
+      <dt>Почему нет «лучшего метода»</dt>
+      <dd>На этой выборке все девять близки по AUC, но карты у них разные. Там, где точек нет,
+      модели уверенно продолжают свой рисунок — и расходятся между собой. Розовая карта
+      «где расходятся» показывает ровно эту зону.</dd>
+      <dt>Что здесь не измеряется</dt>
+      <dd>Причинность, ценность для продукта и поведение на реальных клиентах. Данные синтетические,
+      сигнал держится на возрасте, а 120 отложенных точек дают интервал AUC шириной около ±0.05.</dd>
+    </dl>
+  </details>
+
+  <footer>
+    <span>Данные: <code>data/Social_Network_Ads.csv</code> · 400 строк, 35.8 % купивших ·
+    сплит 70/30, стратифицированный, сид 42.</span>
+    <span>Границы: scikit-learn 1.9, сетка 96×96, <code>python/export_boundaries.py</code>;
+    страница читает <code>lab-data.js</code> и ничего не досчитывает.</span>
+    <span>Кейс: <a href="https://nikitaboyarkin.github.io/projects/ml/">ML Fundamentals — scikit-learn pipeline</a>
+    · исходники: <a href="https://github.com/NikitaBoyarkin/ml">github.com/NikitaBoyarkin/ml</a>
+    · рядом: <a href="../">сравнение моделей оттока</a></span>
+  </footer>
+</main>
+
+<script src="lab-data.js"></script>
+<script>
+(() => {
+  const D = window.LAB_DATA;
+  const canvas = document.getElementById("map");
+  const ctx = canvas.getContext("2d");
+  const tip = document.getElementById("tip");
+  const chips = document.getElementById("chips");
+  const scores = document.getElementById("scores");
+  const noteBox = document.getElementById("note");
+  const noteTitle = document.getElementById("note-title");
+  const facts = document.getElementById("facts");
+  if (!D) {
+    noteBox.textContent = "Нет lab-data.js рядом со страницей. Пересоберите: python python/export_boundaries.py";
+    return;
+  }
+
+  const N = D.grid;
+  const { min: x0, max: x1 } = D.axes.x;
+  const { min: y0, max: y1 } = D.axes.y;
+  const CLASS = ["#4ecdc4", "#ff8569"];
+  const cache = new Map();
+  let selected = D.methods[0].id;
+  let hover = null;
+  const opts = { shading: true, mistakes: false, disagree: false };
+
+  // The artefact stores rows bottom-up (row 0 = smallest salary); a canvas paints
+  // top-down, so the buffer is flipped once here and every consumer agrees.
+  const gridOf = (id) => {
+    if (!cache.has(id)) {
+      const method = D.methods.find((m) => m.id === id);
+      const raw = atob(method.grid);
+      const bytes = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+      const flipped = new Uint8Array(raw.length);
+      for (let r = 0; r < N; r++) {
+        flipped.set(bytes.subarray(r * N, (r + 1) * N), (N - 1 - r) * N);
+      }
+      cache.set(id, flipped);
+    }
+    return cache.get(id);
+  };
+
+  const px = (x) => ((x - x0) / (x1 - x0)) * canvas.width;
+  const py = (y) => canvas.height - ((y - y0) / (y1 - y0)) * canvas.height;
+  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const TEAL = [78, 205, 196], CORAL = [255, 133, 105];
+
+  function paintField(bytes) {
+    const off = document.createElement("canvas");
+    off.width = off.height = N;
+    const octx = off.getContext("2d");
+    const image = octx.createImageData(N, N);
+    const BG = [11, 32, 33];
+    for (let i = 0; i < N * N; i++) {
+      const p = bytes[i] / 255;
+      const t = Math.abs(p - 0.5) * 2;
+      // Confidence is painted as distance from the background, never as alpha:
+      // a pale zone stays readable and k-NN's quantised votes do not punch holes.
+      const weight = opts.shading ? 0.22 + 0.72 * t : 0.88;
+      const rgb = mix(BG, mix(TEAL, CORAL, p), weight);
+      image.data[i * 4] = rgb[0];
+      image.data[i * 4 + 1] = rgb[1];
+      image.data[i * 4 + 2] = rgb[2];
+      image.data[i * 4 + 3] = 255;
+    }
+    octx.putImageData(image, 0, 0);
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(off, 0, 0, canvas.width, canvas.height);
+    ctx.restore();
+  }
+
+  // Marching squares over the 96x96 probability grid: two crossings per cell,
+  // joined into a segment. Cheap, and it gives a real curve instead of blocks.
+  function contour(bytes) {
+    const at = (r, c) => bytes[r * N + c] / 255;
+    const cellW = canvas.width / (N - 1);
+    const cellH = canvas.height / (N - 1);
+    ctx.beginPath();
+    for (let r = 0; r < N - 1; r++) {
+      for (let c = 0; c < N - 1; c++) {
+        const p = [at(r, c), at(r, c + 1), at(r + 1, c + 1), at(r + 1, c)];
+        const pts = [];
+        const edges = [
+          [p[0], p[1], [c, r], [c + 1, r]],
+          [p[1], p[2], [c + 1, r], [c + 1, r + 1]],
+          [p[3], p[2], [c, r + 1], [c + 1, r + 1]],
+          [p[0], p[3], [c, r], [c, r + 1]],
+        ];
+        for (const [a, b, from, to] of edges) {
+          if ((a - 0.5) * (b - 0.5) < 0) {
+            const t = (0.5 - a) / (b - a);
+            pts.push([(from[0] + (to[0] - from[0]) * t) * cellW, (from[1] + (to[1] - from[1]) * t) * cellH]);
+          }
+        }
+        if (pts.length === 2) {
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          ctx.lineTo(pts[1][0], pts[1][1]);
+        }
+      }
+    }
+    ctx.strokeStyle = "rgba(230,232,233,.82)";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+  }
+
+  function disagreement() {
+    const cells = N * N;
+    const votes = new Uint8Array(cells);
+    const all = D.methods.map((m) => gridOf(m.id));
+    for (const bytes of all) for (let i = 0; i < cells; i++) if (bytes[i] > 127) votes[i]++;
+    const off = document.createElement("canvas");
+    off.width = off.height = N;
+    const octx = off.getContext("2d");
+    const image = octx.createImageData(N, N);
+    for (let i = 0; i < cells; i++) {
+      const split = votes[i] > 0 && votes[i] < all.length;
+      image.data[i * 4] = 167; image.data[i * 4 + 1] = 139; image.data[i * 4 + 2] = 250;
+      image.data[i * 4 + 3] = split ? 150 : 0;
+    }
+    octx.putImageData(image, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(off, 0, 0, canvas.width, canvas.height);
+    // Majority vote boundary: same marching squares, on the average vote.
+    const majority = new Uint8Array(cells);
+    for (let i = 0; i < cells; i++) majority[i] = Math.round((votes[i] / all.length) * 255);
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    contour(majority);
+    ctx.restore();
+  }
+
+  function points(bytes) {
+    const method = D.methods.find((m) => m.id === selected);
+    const draw = (test) => {
+      for (const p of D.points) {
+        if (Boolean(p.test) !== test) continue;
+        const cx = px(p.x), cy = py(p.y);
+        const row = Math.min(N - 1, Math.floor((1 - (p.y - y0) / (y1 - y0)) * (N - 1)));
+        const col = Math.min(N - 1, Math.floor((p.x - x0) / (x1 - x0) * (N - 1)));
+        const wrong = test && opts.mistakes && (bytes[row * N + col] > 127 ? 1 : 0) !== p.c;
+        ctx.beginPath();
+        ctx.arc(cx, cy, test ? 5 : 3.4, 0, Math.PI * 2);
+        if (test) {
+          ctx.fillStyle = "#0b2021";
+          ctx.fill();
+          ctx.lineWidth = wrong ? 2.4 : 1.4;
+          ctx.strokeStyle = wrong ? "#ffffff" : CLASS[p.c];
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = CLASS[p.c];
+          ctx.fill();
+          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = "#0b2021";
+          ctx.stroke();
+        }
+      }
+    };
+    draw(false);
+    draw(true);
+    return method;
+  }
+
+  function crosshair() {
+    if (!hover) return;
+    ctx.save();
+    ctx.strokeStyle = "rgba(230,232,233,.28)";
+    ctx.setLineDash([3, 4]);
+    ctx.beginPath();
+    ctx.moveTo(hover.x, 0); ctx.lineTo(hover.x, canvas.height);
+    ctx.moveTo(0, hover.y); ctx.lineTo(canvas.width, hover.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#0b2021";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const bytes = gridOf(selected);
+    paintField(bytes);
+    if (opts.disagree) disagreement();
+    contour(bytes);
+    points(bytes);
+    crosshair();
+  }
+
+  function label(id) { return D.methods.find((m) => m.id === id).label; }
+
+  function select(id) {
+    selected = id;
+    for (const button of chips.children) button.setAttribute("aria-pressed", String(button.dataset.id === id));
+    for (const button of scores.children) {
+      const pressed = button.dataset.id === id;
+      button.setAttribute("aria-pressed", String(pressed));
+      if (pressed) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
+    }
+    const method = D.methods.find((m) => m.id === id);
+    noteTitle.textContent = method.label;
+    noteBox.innerHTML = "";
+    const params = document.createElement("code");
+    params.textContent = method.params;
+    const note = document.createElement("span");
+    note.textContent = method.note;
+    noteBox.append(note, params);
+    facts.textContent = "";
+    const cells = [
+      ["AUC: обучающие", method.train_auc.toFixed(3)],
+      ["AUC: отложенные", method.test_auc.toFixed(3)],
+      ["Разрыв", (method.train_auc - method.test_auc >= 0 ? "+" : "") + (method.train_auc - method.test_auc).toFixed(3)],
+      ["Точность: отложенные", (method.test_accuracy * 100).toFixed(1) + " %"],
+    ];
+    for (const [key, value] of cells) {
+      const div = document.createElement("div");
+      const b = document.createElement("b");
+      b.textContent = value;
+      div.append(b, document.createTextNode(key));
+      facts.append(div);
+    }
+    render();
+  }
+
+  // Nine thumbnails, built once: the same split, nine hypotheses about the shape.
+  const mosaicSection = document.getElementById("mosaic");
+  const mosaicGrid = document.getElementById("mosaic-grid");
+  let mosaicBuilt = false;
+
+  function tile(method) {
+    const size = 240;
+    const square = document.createElement("canvas");
+    square.width = square.height = size;
+    const g = square.getContext("2d");
+    const bytes = gridOf(method.id);
+    const off = document.createElement("canvas");
+    off.width = off.height = N;
+    const octx = off.getContext("2d");
+    const image = octx.createImageData(N, N);
+    const BG = [11, 32, 33];
+    for (let i = 0; i < N * N; i++) {
+      const p = bytes[i] / 255;
+      const nearLine = Math.abs(p - 0.5) < 0.02;
+      const rgb = nearLine
+        ? [230, 232, 233]
+        : mix(BG, mix(TEAL, CORAL, p), 0.46 + 0.54 * Math.abs(p - 0.5) * 2);
+      image.data[i * 4] = rgb[0];
+      image.data[i * 4 + 1] = rgb[1];
+      image.data[i * 4 + 2] = rgb[2];
+      image.data[i * 4 + 3] = 255;
+    }
+    octx.putImageData(image, 0, 0);
+    g.imageSmoothingEnabled = true;
+    g.drawImage(off, 0, 0, size, size);
+    for (const p of D.points) {
+      const cx = ((p.x - x0) / (x1 - x0)) * size;
+      const cy = size - ((p.y - y0) / (y1 - y0)) * size;
+      g.beginPath();
+      g.arc(cx, cy, p.test ? 2.2 : 1.5, 0, Math.PI * 2);
+      if (p.test) {
+        g.lineWidth = 1;
+        g.strokeStyle = CLASS[p.c];
+        g.stroke();
+      } else {
+        g.fillStyle = CLASS[p.c];
+        g.fill();
+      }
+    }
+    return square;
+  }
+
+  function buildMosaic() {
+    if (mosaicBuilt) return;
+    for (const method of D.methods) {
+      const figure = document.createElement("figure");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("aria-label", `${method.label} — открыть крупно`);
+      button.append(tile(method));
+      button.addEventListener("click", () => {
+        select(method.id);
+        canvas.scrollIntoView({ block: "center", behavior: "smooth" });
+      });
+      const caption = document.createElement("figcaption");
+      const name = document.createElement("span");
+      name.textContent = method.label;
+      const score = document.createElement("b");
+      score.textContent = `${(method.test_accuracy * 100).toFixed(0)} %`;
+      caption.append(name, score);
+      figure.append(button, caption);
+      mosaicGrid.append(figure);
+    }
+    mosaicBuilt = true;
+  }
+
+  // Chips: the method switcher.
+  for (const method of D.methods) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.id = method.id;
+    button.textContent = method.label;
+    button.addEventListener("click", () => select(method.id));
+    chips.append(button);
+  }
+
+  // Score rows: held-out accuracy as a bar, training accuracy as a tick.
+  const ranked = [...D.methods].sort((a, b) => b.test_accuracy - a.test_accuracy);
+  for (const method of ranked) {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.id = method.id;
+    const name = document.createElement("span");
+    name.className = "name";
+    name.textContent = method.label;
+    const val = document.createElement("span");
+    val.className = "val";
+    val.textContent = `AUC ${method.test_auc.toFixed(3)}`;
+    const bar = document.createElement("span");
+    bar.className = "bar";
+    const fill = document.createElement("i");
+    fill.style.width = (method.test_accuracy * 100).toFixed(1) + "%";
+    const tick = document.createElement("u");
+    tick.style.left = (method.train_accuracy * 100).toFixed(1) + "%";
+    const mid = document.createElement("b");
+    mid.style.left = ((1 - D.positive_rate) * 100).toFixed(1) + "%";
+    bar.append(fill, tick, mid);
+    button.append(name, val, bar);
+    button.addEventListener("click", () => select(method.id));
+    item.append(button);
+    scores.append(item);
+  }
+
+  for (const [id, key] of [["opt-shading", "shading"], ["opt-mistakes", "mistakes"], ["opt-disagree", "disagree"], ["opt-mosaic", "mosaic"]]) {
+    document.getElementById(id).addEventListener("change", (event) => {
+      if (key === "mosaic") {
+        mosaicSection.hidden = !event.target.checked;
+        if (event.target.checked) buildMosaic();
+        return;
+      }
+      opts[key] = event.target.checked;
+      render();
+    });
+  }
+
+  function pick(event) {
+    const rect = canvas.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width * canvas.width;
+    const y = (event.clientY - rect.top) / rect.height * canvas.height;
+    if (x < 0 || y < 0 || x > canvas.width || y > canvas.height) return;
+    const age = x0 + (x / canvas.width) * (x1 - x0);
+    const salary = y0 + (1 - y / canvas.height) * (y1 - y0);
+    const col = Math.min(N - 1, Math.round((age - x0) / (x1 - x0) * (N - 1)));
+    const row = Math.min(N - 1, Math.round((1 - (salary - y0) / (y1 - y0)) * (N - 1)));
+    const ids = D.methods.map((m) => m.id);
+    const probs = ids.map((id) => gridOf(id)[row * N + col] / 255);
+    const buy = probs.filter((p) => p > 0.5).length;
+    const p = probs[ids.indexOf(selected)];
+    hover = { x, y };
+    tip.innerHTML =
+      `${Math.round(age)} лет · ${Math.round(salary / 1000)} тыс. $<br>` +
+      `<b>${label(selected)}</b>: ${(p * 100).toFixed(0)} % «купит»<br>` +
+      `${buy} из ${ids.length} методов говорят «купит»`;
+    tip.style.opacity = "1";
+    const left = x / canvas.width * rect.width + 14;
+    const top = y / canvas.height * rect.height + 10;
+    tip.style.left = Math.min(left, rect.width - 180) + "px";
+    tip.style.top = Math.min(top, rect.height - 70) + "px";
+    render();
+  }
+
+  canvas.addEventListener("pointermove", pick);
+  canvas.addEventListener("pointerdown", pick);
+  canvas.addEventListener("pointerleave", () => {
+    hover = null;
+    tip.style.opacity = "0";
+    render();
+  });
+
+  document.getElementById("baseline-pct").textContent =
+    ((1 - D.positive_rate) * 100).toFixed(1).replace(".", ",") + " %";
+  if (document.getElementById("opt-mosaic").checked) buildMosaic();
+  select(selected);
+})();
+</script>
+</body>
+</html>
